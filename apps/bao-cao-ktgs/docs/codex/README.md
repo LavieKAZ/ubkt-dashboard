@@ -2,7 +2,7 @@
 
 Cách dùng: mở thư mục dự án trong Codex, dán đúng một dòng lệnh ngắn ở cuối mỗi phiếu.
 Codex làm xong ghi kết quả vào `docs/codex/KET_QUA.md`. Claude đọc tệp đó và rà mã trước khi triển khai.
-Làm lần lượt, xong phiếu này mới giao phiếu sau. Thứ tự còn lại: 10 → 11 → 05.
+Làm lần lượt, xong phiếu này mới giao phiếu sau. Thứ tự còn lại: 12 → 05. Các phiếu từ 11 làm trong thư mục `ubkt-dashboard`.
 
 | Số | Việc | Trạng thái |
 | --- | --- | --- |
@@ -15,5 +15,6 @@ Làm lần lượt, xong phiếu này mới giao phiếu sau. Thứ tự còn l�
 | 07 | Nộp không cần tài khoản; bảng tổng hợp nhắc nhở | Xong – nghiệm thu đạt 02/12/2026 |
 | 08 | Làm lại giao diện theo hệ thống cũ, logo UBKT, vào là chọn đơn vị | Xong – nhưng lấy nhầm mẫu; màu sắc thay bằng phiếu 09 |
 | 09 | Giao diện theo đúng ubkt-dashboard.vercel.app | Xong – nghiệm thu đạt 02/12/2026 |
-| 10 | Rà trường dữ liệu theo hệ thống UBKT Trung ương (chỉ tài liệu) | Đã giao |
-| 11 | Tích hợp vào UBKT Dashboard, thay module báo cáo KT-GS cũ | Đã giao |
+| 10 | Rà trường dữ liệu theo hệ thống UBKT Trung ương (chỉ tài liệu) | Xong – người dùng chốt 02/12/2026, thực hiện ở phiếu 12 |
+| 11 | Tích hợp vào UBKT Dashboard, thay module báo cáo KT-GS cũ | Xong – nghiệm thu đạt 02/12/2026, PR #25 |
+| 12 | Bắt buộc số liệu, bỏ chú thích nhỏ, tách giám sát các Ban HĐND, thêm trường văn bản | Đã giao |
