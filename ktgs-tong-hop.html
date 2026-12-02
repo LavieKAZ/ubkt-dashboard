@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="vi" data-auth-role="admin">
+<html lang="vi" data-auth-role="admin" data-auth-home-only>
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>UBKT · Tổng hợp báo cáo PTDL</title>
 <script src="./assets/vendor/supabase.2.117.2.js"></script>
 <script src="./config.js?v=20260930security1"></script>
-<script src="./auth-guard.js?v=20260930security1"></script>
+<script src="./auth-guard.js?v=20261202archive"></script>
 <style>
 :root{
   --red:#FF0052;--blue:#0055DA;--teal:#00C68D;--gold:#FFD400;
@@ -394,7 +394,7 @@ function init(){
   else window.addEventListener('ubkt-auth-ready',open,{once:true});
 }
 function showLoginPage(){
-  location.href='index.html?next=ktgs-tong-hop.html';
+  location.href='/bao-cao-ktgs/#ubkt';
 }
 function doLogin(){
   showLoginPage();

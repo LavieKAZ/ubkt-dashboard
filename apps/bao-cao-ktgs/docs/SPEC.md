@@ -1,0 +1,31 @@
+# Đặc tả nghiệp vụ – Giai đoạn 1
+
+Bản đầy đủ: Đề án Hệ thống thu thập, thẩm định báo cáo KT-GS – Giai đoạn 1 (Claude Docs của UBKT). Tệp này giữ những gì mã nguồn phải theo đúng.
+
+## Đã thống nhất (02/12/2026)
+
+- Căn cứ chính: Quy định số 225-QĐ/TW ngày 14/10/2026; Điều 30, Điều 32 Điều lệ Đảng; Quyết định 157-QĐ/UBKTTW.
+- "01 cuộc kiểm tra, 01 cuộc giám sát" là nguyên tắc kiểm soát (R02, R03 mức Cảnh báo), không phải chỉ tiêu.
+- "Kiểm tra chấp hành" chỉ dùng cho cấp ủy; ủy ban kiểm tra dùng đúng tên loại theo quy định.
+- Ủy ban kiểm tra cấp dưới không có kiểm soát tài sản, thu nhập (R17).
+- Không lưu họ tên đảng viên; R14 tạm hoãn.
+- Cơ quan tham mưu (Biểu C): Văn phòng Đảng ủy, Ban Xây dựng Đảng, Cơ quan UBKT, Trung tâm Chính trị.
+- Đảng bộ trực thuộc tự khai có ủy ban kiểm tra; có thì mở mục B6.
+- Kỳ báo cáo: 6 tháng và năm.
+- Chi bộ thuộc đảng bộ nộp thẳng; đảng ủy cấp trên xem được báo cáo chi bộ trực thuộc.
+- Lỗi, cảnh báo, căn cứ chỉ hiện trên bảng điều hành của UBKT; màn hình đơn vị không có chú thích cảnh báo (02/12/2026).
+- Đơn vị nộp ở một trang chung, không tài khoản, không link riêng: chọn loại hình → đơn vị → nhập biểu → thông tin người nộp → nộp. Nộp lại được tới khi UBKT xác nhận đạt. Chỉ UBKT đăng nhập.
+- Không xuất phiếu thẩm định từng đơn vị (chưa có căn cứ nguyên văn). Kết quả tổng hợp thành bảng: I. Nội dung chưa bảo đảm đúng quy định; II. Nội dung cần bổ sung; III. Đơn vị chưa nộp – để UBKT ra văn bản nhắc nhở chung.
+
+## Quy trình
+
+Đơn vị vào trang chung → chọn loại hình, đơn vị → nhập → thông tin người nộp → "Nộp báo cáo" (`tdk_nop_cong_khai`, không chặn; hệ thống thẩm định ngầm) → cán bộ UBKT mở, ghi nhận định → "Xác nhận đạt" hoặc "Trả lại đơn vị" → đơn vị sửa, nộp lại.
+
+## Quy tắc
+
+Danh sách, mức, căn cứ: bảng `tdk_rules` (khai trong `supabase/03_seed_danh_muc.sql`). Logic: hàm `tdk_tham_dinh` (`supabase/02_tham_dinh.sql`).
+
+## Việc còn mở
+
+- Trích nguyên văn Điều 4, 5, 6, 7 và điều khoản kiểm soát tài sản, thu nhập của Quy định 225; Điều 30, 32 Điều lệ Đảng, dán vào màn hình "Quy tắc và căn cứ".
+- Kỳ 6 tháng: thêm dòng `tdk_periods` khi bắt đầu thu.
