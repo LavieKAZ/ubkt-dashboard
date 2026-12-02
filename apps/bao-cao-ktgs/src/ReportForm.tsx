@@ -1,3 +1,4 @@
+import { CHU_THE_D, invalidNumber } from './numbers'
 import { Field, Section, Skeleton, StatusPill } from './ui'
 import { useEffect, useMemo, useState } from 'react'
 import ActivityCard from './ActivityCard'
@@ -6,7 +7,7 @@ import { supabase, emptyActivity, emptyReport, catalogCode, MUC, fmtDate, fmtDat
 
 type Props = {
   unit: Unit; period: Period; catalog: CatalogItem[]; parentName?: string; onBack?: () => void
-} & ({ mode: 'public'; stage: ReportStage; draft: ReportDraft; onDraftChange: (draft: ReportDraft) => void }
+} & ({ mode: 'public'; stage: ReportStage; validateNumbers: boolean; draft: ReportDraft; onDraftChange: (draft: ReportDraft) => void }
   | { mode: 'review'; rules: Record<string, Rule> })
 
 const BIEU_TEN: Record<string, string> = {
@@ -24,6 +25,7 @@ export default function ReportForm(props: Props) {
   const [loading, setLoading] = useState(true)
   const [selectedActivity, setSelectedActivity] = useState<string | null>(null)
   const ro = props.mode === 'review'
+  const validateNumbers = props.mode === 'public' && props.validateNumbers
   const stage = props.mode === 'public' ? props.stage : null
   const show = (part: ReportStage) => stage === null || stage === part
   const rules = props.mode === 'review' ? props.rules : {}
@@ -62,11 +64,11 @@ export default function ReportForm(props: Props) {
     if (props.mode === 'public') props.onDraftChange({ report: rep, activities })
   }
   const num = (k: keyof Report, label: string) => (
-    <Field label={label} type="number" min={0} disabled={ro} value={(rep[k] as number | null) ?? ''}
+    <Field label={label} type="number" min={0} disabled={ro} required={!ro} aria-invalid={validateNumbers && invalidNumber(rep[k]) ? true : undefined} value={(rep[k] as number | null) ?? ''}
       onChange={e => setR(k, e.target.value === '' ? null : Number(e.target.value))} />
   )
   const txt = (k: keyof Report, label: string, className?: string, placeholder?: string) => (
-    <Field label={label} type="text" className={className} disabled={ro} placeholder={placeholder}
+    <Field label={label} type="text" className={className} disabled={ro} placeholder={ro ? placeholder : undefined}
       value={(rep[k] as string | null) ?? ''} onChange={e => setR(k, e.target.value || null)} />
   )
 
@@ -99,7 +101,7 @@ export default function ReportForm(props: Props) {
   }
 
   const groups = useMemo(() => {
-    const g: { chu_the: string; loai: 'kiem_tra' | 'giam_sat'; title: string }[] = []
+    const g: { chu_the: string; loai: 'kiem_tra' | 'giam_sat'; title: string; specific?: string }[] = []
     if (unit.bieu === 'A' || unit.bieu === 'B') {
       g.push({ chu_the: 'cap_uy', loai: 'kiem_tra', title: (unit.bieu === 'A' ? 'A3' : 'B3') + '. Kiểm tra của ' + (unit.bieu === 'A' ? 'chi bộ' : 'cấp ủy') })
       g.push({ chu_the: 'cap_uy', loai: 'giam_sat', title: (unit.bieu === 'A' ? 'A4' : 'B4') + '. Giám sát của ' + (unit.bieu === 'A' ? 'chi bộ' : 'cấp ủy') })
@@ -112,7 +114,9 @@ export default function ReportForm(props: Props) {
       g.push({ chu_the: 'tham_muu', loai: 'kiem_tra', title: 'C2. Kiểm tra' })
       g.push({ chu_the: 'tham_muu', loai: 'giam_sat', title: 'C3. Giám sát' })
     }
-    if (unit.bieu === 'D') g.push({ chu_the: 'hdnd', loai: 'giam_sat', title: 'Các cuộc giám sát của HĐND' })
+    if (unit.bieu === 'D') CHU_THE_D.forEach((specific, index) => {
+      g.push({ chu_the: 'hdnd', loai: 'giam_sat', title: 'D' + (index + 1) + '. Giám sát của ' + specific, specific })
+    })
     if (unit.bieu === 'E') g.push({ chu_the: 'mttq', loai: 'giam_sat', title: 'Các cuộc giám sát của MTTQ và các đoàn thể' })
     return g
   }, [unit.bieu, rep.co_ubkt])
@@ -180,6 +184,7 @@ export default function ReportForm(props: Props) {
           {show('plan') && (ab || unit.bieu === 'C') && (
             <Section title={<> {unit.bieu === 'C' ? 'C1' : unit.bieu + '2'}. Kế hoạch kiểm tra, giám sát năm</>}>
               <div className="grid">
+                {txt("ten_chuong_trinh", "Tên chương trình", "span2")}
                 {txt("kh_so", "Số kế hoạch", undefined, "vd: 01-KH/CB")}
                 <Field label="Ngày kế hoạch" type="date" disabled={ro} value={rep.kh_ngay ?? ''} onChange={e => setR('kh_ngay', e.target.value || null)} />
                 {num("kh_so_kt", "Số cuộc kiểm tra dự kiến")}
@@ -189,19 +194,20 @@ export default function ReportForm(props: Props) {
           )}
 
           {groups.filter(g => show(g.chu_the === 'ubkt' ? 'commission' : g.loai === 'kiem_tra' ? 'inspection' : 'supervision')).map(g => {
-            const list = acts.filter(a => a.chu_the === g.chu_the && a.loai_hd === g.loai)
+            const list = acts.filter(a => a.chu_the === g.chu_the && a.loai_hd === g.loai
+              && (!g.specific || (CHU_THE_D.includes(a.chu_the_cu_the ?? '') ? a.chu_the_cu_the : CHU_THE_D[0]) === g.specific))
             return (
-              <Section key={g.chu_the + g.loai} title={g.title} count={list.length}>
+              <Section key={g.specific ?? g.chu_the + g.loai} title={g.title} count={list.length}>
                 {list.map((a, i) => (
                   <ActivityCard key={a._key} a={a} index={i} catalog={catalog}
-                    catCode={catalogCode(unit.bieu, a.chu_the)} readOnly={ro}
+                    catCode={catalogCode(unit.bieu, a.chu_the)} readOnly={ro} validateNumbers={validateNumbers}
                     selected={Boolean(a.id && selectedActivity === a.id)}
                     findingLevel={a.id ? findings.find(f => f.activity_id === a.id && f.muc === 'loi')?.muc
                       ?? findings.find(f => f.activity_id === a.id)?.muc : undefined}
                     onChange={n => setActs(acts.map(x => (x._key === a._key ? n : x)))}
                     onRemove={() => setActs(acts.filter(x => x._key !== a._key))} />
                 ))}
-                {!ro && <button className="add" onClick={() => setActs([...acts, emptyActivity(g.chu_the, g.loai)])}>
+                {!ro && <button className="add" onClick={() => setActs([...acts, { ...emptyActivity(g.chu_the, g.loai), chu_the_cu_the: g.specific ?? null }])}>
                   + Thêm cuộc {g.loai === 'kiem_tra' ? 'kiểm tra' : 'giám sát'}</button>}
                 {ro && list.length === 0 && <p className="empty">Không có cuộc nào.</p>}
               </Section>

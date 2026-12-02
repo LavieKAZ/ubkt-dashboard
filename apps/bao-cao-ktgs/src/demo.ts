@@ -2,6 +2,7 @@
 // Bo quy tac o day la ban sao JS cua ham SQL tdk_tham_dinh, chi dung cho demo.
 // Khi sua quy tac that, sua supabase/02_tham_dinh.sql; ban nay chi can gan dung.
 import data from './demoData.json'
+import { CHU_THE_D, invalidNumber, requiredActivityNumbers, requiredReportNumbers, commonActivityNumbers, civicNumbers, inspectionNumbers, supervisionNumbers } from './numbers'
 
 type Row = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
 const db: Record<string, Row[]> = {
@@ -50,10 +51,12 @@ function thamDinh(reportId: string) {
   }
   if (per.han_nop && r.ngay_nop && r.ngay_nop.slice(0, 10) > per.han_nop.slice(0, 10)) add('R16', 'canh_bao', 'Báo cáo nộp sau hạn.')
   for (const a of acts) {
+    if ((a.den_ngay && a.tu_ngay && a.den_ngay < a.tu_ngay) || (a.tu_ngay && a.tu_ngay > per.den_ngay) || (a.den_ngay && a.den_ngay < per.tu_ngay))
+      add('R15', 'loi', 'Thời gian của cuộc không hợp lệ hoặc nằm ngoài kỳ báo cáo.', a.id)
+    if (['D','E'].includes(u.bieu) || ['hdnd','mttq'].includes(a.chu_the)) continue
     const c = a.noi_dung_ma ? cat[a.noi_dung_ma] : null
     const dang = ['cap_uy', 'ubkt', 'tham_muu'].includes(a.chu_the)
-    if (dang && (!a.noi_dung_ma || !a.doi_tuong_loai || !a.hinh_thuc)) add('R00', 'loi', 'Cuộc chưa chọn đủ hình thức, nội dung, đối tượng.', a.id)
-    if (!a.tu_ngay) add('R00', 'loi', 'Cuộc chưa ghi thời gian bắt đầu.', a.id)
+    if (dang && (!a.noi_dung_ma || !a.doi_tuong_loai || !a.hinh_thuc || (a.chu_the === 'tham_muu' && !['chu_tri','tham_gia'].includes(a.vai_tro)))) add('R00', 'loi', 'Cuộc chưa chọn đủ hình thức, nội dung, đối tượng hoặc vai trò (nếu áp dụng).', a.id)
     if (a.loai_hd === 'giam_sat' && dang && (a.kq_vi_pham > 0 || a.so_xem_xet_kl > 0))
       add('R04', 'loi', 'Cuộc ghi là giám sát nhưng có kết luận vi phạm hoặc xem xét kỷ luật. Giám sát phát hiện dấu hiệu vi phạm thì phải chuyển kiểm tra.', a.id)
     if (u.bieu === 'A' && a.chu_the === 'cap_uy' && a.doi_tuong_loai === 'to_chuc_dang')
@@ -72,8 +75,6 @@ function thamDinh(reportId: string) {
       add('R12', 'canh_bao', `Phát hiện ${a.so_dau_hieu} trường hợp có dấu hiệu vi phạm, mới chuyển kiểm tra ${a.so_chuyen_kt}.`, a.id)
     if (a.loai_hd === 'kiem_tra' && a.kq_vi_pham > 0 && (!(a.tb_so ?? '').trim() || a.so_xem_xet_kl === 0))
       add('R13', 'canh_bao', 'Kết luận có vi phạm nhưng chưa ghi thông báo kết luận hoặc chưa xem xét kỷ luật.', a.id)
-    if ((a.den_ngay && a.tu_ngay && a.den_ngay < a.tu_ngay) || (a.tu_ngay && a.tu_ngay > per.den_ngay) || (a.den_ngay && a.den_ngay < per.tu_ngay))
-      add('R15', 'loi', 'Thời gian của cuộc không hợp lệ hoặc nằm ngoài kỳ báo cáo.', a.id)
     if (a.chu_the === 'ubkt' && (a.hinh_thuc === 'kiem_soat_ts' || c?.chi_ubkt_cap_tren))
       add('R17', 'loi', 'Kiểm soát tài sản, thu nhập không thuộc thẩm quyền ủy ban kiểm tra cấp dưới.', a.id)
   }
@@ -102,7 +103,19 @@ function submitPublic(p: Row) {
   const activities: Row[] = p.cuoc ?? []
   if (activities.length > 100) return error('Quá nhiều cuộc trong một báo cáo.')
   if (activities.some(a => !allowedSubjects[unit.bieu]?.includes(a.chu_the))) return error('Cuộc không đúng biểu của đơn vị.')
-  if (activities.some(a => !['kiem_tra', 'giam_sat'].includes(a.loai_hd))) return error('Cuộc không đúng biểu của đơn vị.')
+  const h = p.bao_cao ?? {}
+  if (activities.some(a => !['kiem_tra', 'giam_sat'].includes(a.loai_hd)
+    || (a.chu_the === 'ubkt' && !h.co_ubkt)
+    || (['hdnd','mttq'].includes(a.chu_the) && a.loai_hd !== 'giam_sat'))) return error('Cuộc không đúng biểu của đơn vị.')
+  if (activities.some(a => a.chu_the === 'hdnd' && !CHU_THE_D.includes(a.chu_the_cu_the))) {
+    return error('Chủ thể giám sát của HĐND không hợp lệ.')
+  }
+  const allActivity = [...commonActivityNumbers, ...civicNumbers, ...inspectionNumbers, ...supervisionNumbers]
+  if (requiredReportNumbers('A').some(k => h[k] < 0)
+    || activities.some(a => allActivity.some(k => a[k] < 0))) return error('Số liệu không được âm.')
+  if (requiredReportNumbers(unit.bieu).some(k => invalidNumber(h[k]))
+    || activities.some(a => requiredActivityNumbers({ chu_the: a.chu_the, loai_hd: a.loai_hd, kq_vi_pham: a.kq_vi_pham })
+      .some(k => invalidNumber(a[k])))) return error('Chưa nhập đủ số liệu.')
 
   const old = db.tdk_reports.find(r => r.unit_id === unit.id && r.period_id === p.period_id)
   if (old?.trang_thai === 'dat') return error('Báo cáo đã được Ủy ban Kiểm tra xác nhận. Muốn sửa, liên hệ Ủy ban Kiểm tra.')
@@ -115,29 +128,35 @@ function submitPublic(p: Row) {
   const nguoi_nop = name.slice(0, 200)
   const chuc_vu = role.slice(0, 200)
   const dien_thoai = sender.dien_thoai?.slice(0, 30) ?? null
-  const h = p.bao_cao ?? {}
   const report = {
     id, unit_id: unit.id, period_id: p.period_id, trang_thai: 'da_nop',
     tong_dv: h.tong_dv ?? null, dv_chinh_thuc: h.dv_chinh_thuc ?? null, dv_du_bi: h.dv_du_bi ?? null,
     dv_mien_sh: h.dv_mien_sh ?? null, so_cap_uy_vien: h.so_cap_uy_vien ?? null, co_chi_uy: h.co_chi_uy ?? null,
+    ten_chuong_trinh: ['A','B','C'].includes(unit.bieu) ? h.ten_chuong_trinh?.slice(0, 500) ?? null : null,
     kh_so: h.kh_so?.slice(0, 100) ?? null, kh_ngay: h.kh_ngay ?? null, kh_so_kt: h.kh_so_kt ?? null,
     kh_so_gs: h.kh_so_gs ?? null, co_ubkt: h.co_ubkt ?? false, so_to_cao: h.so_to_cao ?? 0, so_ky_luat: h.so_ky_luat ?? 0,
     ky_luat_chi_tiet: h.ky_luat_chi_tiet?.slice(0, 500) ?? null, nguoi_lap: h.nguoi_lap?.slice(0, 200) ?? null,
     nguoi_nop, chuc_vu_nguoi_nop: chuc_vu, dien_thoai_nguoi_nop: dien_thoai, ngay_nop, nhan_dinh: null,
     nguoi_duyet: null, ngay_duyet: null, updated_at: ngay_nop,
   }
-  const rows = activities.map((a, i) => ({
-    ...a, id: uuid(), report_id: id, stt: i + 1, created_at: ngay_nop,
-    chu_the_cu_the: a.chu_the_cu_the?.slice(0, 200) ?? null, so_vb: a.so_vb?.slice(0, 100) ?? null,
-    van_ban_giao: a.van_ban_giao?.slice(0, 200) ?? null,
-    noi_dung_ma: db.tdk_catalog.some(c => c.ma === a.noi_dung_ma) ? a.noi_dung_ma : null,
-    noi_dung_mo_ta: a.noi_dung_mo_ta?.slice(0, 1000) ?? null,
-    doi_tuong_mo_ta: a.doi_tuong_mo_ta?.slice(0, 300) ?? null, tb_so: a.tb_so?.slice(0, 100) ?? null,
-    so_dv: a.so_dv ?? 0, so_cap_uy_vien: a.so_cap_uy_vien ?? 0, so_to_chuc: a.so_to_chuc ?? 0,
-    kq_tot: a.kq_tot ?? 0, kq_han_che: a.kq_han_che ?? 0, kq_vi_pham: a.kq_vi_pham ?? 0,
-    so_xem_xet_kl: a.so_xem_xet_kl ?? 0, so_dau_hieu: a.so_dau_hieu ?? 0, so_chuyen_kt: a.so_chuyen_kt ?? 0,
-    so_kien_nghi: a.so_kien_nghi ?? 0, so_kn_da_th: a.so_kn_da_th ?? 0, so_tt_to_chuc_dang: a.so_tt_to_chuc_dang ?? 0,
-  }))
+  const rows = activities.map((a, i) => {
+    const documents = ['A','B','C'].includes(unit.bieu) && (a.loai_hd === 'kiem_tra' || a.hinh_thuc === 'chuyen_de')
+      && (a.chu_the !== 'tham_muu' || a.vai_tro === 'chu_tri')
+    return {
+      ...a, qd_ten: documents ? a.qd_ten?.slice(0, 500) ?? null : null, qd_so: documents ? a.qd_so?.slice(0, 100) ?? null : null,
+      qd_ngay_ky: documents ? a.qd_ngay_ky ?? null : null, tb_ten: documents ? a.tb_ten?.slice(0, 500) ?? null : null,
+      id: uuid(), report_id: id, stt: i + 1, created_at: ngay_nop,
+      chu_the_cu_the: a.chu_the_cu_the?.slice(0, 200) ?? null, so_vb: a.so_vb?.slice(0, 100) ?? null,
+      van_ban_giao: a.van_ban_giao?.slice(0, 200) ?? null,
+      noi_dung_ma: db.tdk_catalog.some(c => c.ma === a.noi_dung_ma) ? a.noi_dung_ma : null,
+      noi_dung_mo_ta: a.noi_dung_mo_ta?.slice(0, 1000) ?? null,
+      doi_tuong_mo_ta: a.doi_tuong_mo_ta?.slice(0, 300) ?? null, tb_so: a.tb_so?.slice(0, 100) ?? null,
+      so_dv: a.so_dv ?? 0, so_cap_uy_vien: a.so_cap_uy_vien ?? 0, so_to_chuc: a.so_to_chuc ?? 0,
+      kq_tot: a.kq_tot ?? 0, kq_han_che: a.kq_han_che ?? 0, kq_vi_pham: a.kq_vi_pham ?? 0,
+      so_xem_xet_kl: a.so_xem_xet_kl ?? 0, so_dau_hieu: a.so_dau_hieu ?? 0, so_chuyen_kt: a.so_chuyen_kt ?? 0,
+      so_kien_nghi: a.so_kien_nghi ?? 0, so_kn_da_th: a.so_kn_da_th ?? 0, so_tt_to_chuc_dang: a.so_tt_to_chuc_dang ?? 0,
+    }
+  })
   if (old) Object.assign(old, report)
   else db.tdk_reports.push(report)
   db.tdk_activities = db.tdk_activities.filter(a => a.report_id !== id).concat(rows)
@@ -260,12 +279,12 @@ function seed(unit_id: string, header: Row, acts: Row[], trang_thai = 'nhap', nh
   const id = uuid()
   db.tdk_reports.push({
     id, unit_id, period_id: '2026-N', trang_thai: 'nhap', tong_dv: null, dv_chinh_thuc: null, dv_du_bi: null, dv_mien_sh: null,
-    so_cap_uy_vien: null, co_chi_uy: null, kh_so: null, kh_ngay: null, kh_so_kt: null, kh_so_gs: null, co_ubkt: false,
+    so_cap_uy_vien: null, co_chi_uy: null, ten_chuong_trinh: null, kh_so: null, kh_ngay: null, kh_so_kt: null, kh_so_gs: null, co_ubkt: false,
     so_to_cao: 0, so_ky_luat: 0, ky_luat_chi_tiet: null, nguoi_lap: 'Bí thư chi bộ', ngay_nop: null, nhan_dinh: null,
     nguoi_duyet: null, ngay_duyet: null, updated_at: now(), ...header,
   })
   acts.forEach((a, i) => db.tdk_activities.push({
-    id: uuid(), report_id: id, hinh_thuc: null, vai_tro: null, chu_the_cu_the: null, so_vb: null, ngay_vb: null, van_ban_giao: null,
+    id: uuid(), report_id: id, qd_ten: null, qd_so: null, qd_ngay_ky: null, tb_ten: null, hinh_thuc: null, vai_tro: null, chu_the_cu_the: null, so_vb: null, ngay_vb: null, van_ban_giao: null,
     noi_dung_ma: null, noi_dung_mo_ta: null, doi_tuong_loai: 'dang_vien', doi_tuong_mo_ta: null, so_dv: 0, so_cap_uy_vien: 0,
     so_to_chuc: 0, tu_ngay: null, den_ngay: null, kq_tot: 0, kq_han_che: 0, kq_vi_pham: 0, so_xem_xet_kl: 0, tb_so: null,
     tb_ngay: null, so_dau_hieu: 0, so_chuyen_kt: 0, so_kien_nghi: 0, so_kn_da_th: 0, so_tt_to_chuc_dang: 0, created_at: now(),
@@ -298,3 +317,7 @@ seed('TT008', { tong_dv: 64, so_cap_uy_vien: 7, kh_so: '01-KH/ĐU', co_ubkt: tru
   { ...GS, hinh_thuc: 'chuyen_de', noi_dung_ma: 'CU04', doi_tuong_loai: 'dang_vien', so_dv: 2, tu_ngay: '2026-07-01', kq_tot: 2 },
   { chu_the: 'ubkt', loai_hd: 'kiem_tra', hinh_thuc: 'kiem_soat_ts', noi_dung_ma: 'UB03', so_dv: 2, tu_ngay: '2026-10-01' },
 ], 'da_nop')
+
+for (const item of data.tdk_hdnd_demo) {
+  seed(item.unit_id, {}, item.chu_the.map(chu_the_cu_the => ({ chu_the: 'hdnd', loai_hd: 'giam_sat', chu_the_cu_the })), 'da_nop')
+}

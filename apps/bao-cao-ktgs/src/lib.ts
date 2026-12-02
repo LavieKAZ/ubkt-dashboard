@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { demoClient } from './demo'
+export { CHU_THE_D } from './numbers'
 
 // VITE_DEMO=1: chay bang du lieu mau trong trinh duyet, khong can Supabase.
 export const DEMO = import.meta.env.VITE_DEMO === '1'
@@ -30,8 +31,8 @@ export type Report = {
   id?: string; unit_id: string; period_id: string; trang_thai: string
   tong_dv: number | null; dv_chinh_thuc: number | null; dv_du_bi: number | null; dv_mien_sh: number | null
   so_cap_uy_vien: number | null; co_chi_uy: boolean | null
-  kh_so: string | null; kh_ngay: string | null; kh_so_kt: number | null; kh_so_gs: number | null
-  co_ubkt: boolean; so_to_cao: number; so_ky_luat: number; ky_luat_chi_tiet: string | null
+  ten_chuong_trinh: string | null; kh_so: string | null; kh_ngay: string | null; kh_so_kt: number | null; kh_so_gs: number | null
+  co_ubkt: boolean; so_to_cao: number | null; so_ky_luat: number | null; ky_luat_chi_tiet: string | null
   nguoi_lap: string | null; ngay_nop: string | null; nhan_dinh: string | null
   nguoi_duyet: string | null; ngay_duyet: string | null
   nguoi_nop?: string | null; chuc_vu_nguoi_nop?: string | null; dien_thoai_nguoi_nop?: string | null
@@ -45,12 +46,13 @@ export type Activity = {
   chu_the_cu_the: string | null; so_vb: string | null; ngay_vb: string | null; van_ban_giao: string | null
   noi_dung_ma: string | null; noi_dung_mo_ta: string | null
   doi_tuong_loai: string | null; doi_tuong_mo_ta: string | null
-  so_dv: number; so_cap_uy_vien: number; so_to_chuc: number
+  so_dv: number | null; so_cap_uy_vien: number | null; so_to_chuc: number | null
   tu_ngay: string | null; den_ngay: string | null
-  kq_tot: number; kq_han_che: number; kq_vi_pham: number; so_xem_xet_kl: number
+  kq_tot: number | null; kq_han_che: number | null; kq_vi_pham: number | null; so_xem_xet_kl: number | null
+  qd_ten: string | null; qd_so: string | null; qd_ngay_ky: string | null; tb_ten: string | null
   tb_so: string | null; tb_ngay: string | null
-  so_dau_hieu: number; so_chuyen_kt: number
-  so_kien_nghi: number; so_kn_da_th: number; so_tt_to_chuc_dang: number
+  so_dau_hieu: number | null; so_chuyen_kt: number | null
+  so_kien_nghi: number | null; so_kn_da_th: number | null; so_tt_to_chuc_dang: number | null
   stt: number | null
 }
 export type ReportStage = 'plan' | 'inspection' | 'supervision' | 'commission' | 'discipline'
@@ -97,25 +99,24 @@ export const DOI_TUONG: Record<string, string> = {
   dang_vien: 'Đảng viên', to_chuc_dang: 'Tổ chức đảng', ngoai_dang: 'Cơ quan, đơn vị, người ngoài Đảng',
 }
 
-export const CHU_THE_D = ['Thường trực HĐND', 'Ban Kinh tế - Ngân sách', 'Ban Văn hóa - Xã hội', 'Ban Pháp chế', 'Tổ đại biểu HĐND', 'Đại biểu HĐND']
 export const CHU_THE_E = ['Ủy ban MTTQ phường', 'Công đoàn', 'Hội Nông dân', 'Hội Liên hiệp Phụ nữ', 'Đoàn Thanh niên', 'Hội Cựu chiến binh', 'Ban Thanh tra nhân dân', 'Ban Giám sát đầu tư của cộng đồng']
 
 export function emptyActivity(chu_the: string, loai_hd: 'kiem_tra' | 'giam_sat'): Activity {
   return {
     _key: crypto.randomUUID(), chu_the, loai_hd, hinh_thuc: null, vai_tro: null, chu_the_cu_the: null,
-    so_vb: null, ngay_vb: null, van_ban_giao: null, noi_dung_ma: null, noi_dung_mo_ta: null,
+    qd_ten: null, qd_so: null, qd_ngay_ky: null, tb_ten: null, so_vb: null, ngay_vb: null, van_ban_giao: null, noi_dung_ma: null, noi_dung_mo_ta: null,
     doi_tuong_loai: chu_the === 'hdnd' || chu_the === 'mttq' ? null : 'dang_vien', doi_tuong_mo_ta: null,
-    so_dv: 0, so_cap_uy_vien: 0, so_to_chuc: 0, tu_ngay: null, den_ngay: null,
-    kq_tot: 0, kq_han_che: 0, kq_vi_pham: 0, so_xem_xet_kl: 0, tb_so: null, tb_ngay: null,
-    so_dau_hieu: 0, so_chuyen_kt: 0, so_kien_nghi: 0, so_kn_da_th: 0, so_tt_to_chuc_dang: 0, stt: null,
+    so_dv: null, so_cap_uy_vien: null, so_to_chuc: null, tu_ngay: null, den_ngay: null,
+    kq_tot: null, kq_han_che: null, kq_vi_pham: null, so_xem_xet_kl: null, tb_so: null, tb_ngay: null,
+    so_dau_hieu: null, so_chuyen_kt: null, so_kien_nghi: null, so_kn_da_th: null, so_tt_to_chuc_dang: null, stt: null,
   }
 }
 
 export function emptyReport(unit_id: string, period_id: string): Report {
   return {
     unit_id, period_id, trang_thai: 'nhap', tong_dv: null, dv_chinh_thuc: null, dv_du_bi: null, dv_mien_sh: null,
-    so_cap_uy_vien: null, co_chi_uy: null, kh_so: null, kh_ngay: null, kh_so_kt: null, kh_so_gs: null,
-    co_ubkt: false, so_to_cao: 0, so_ky_luat: 0, ky_luat_chi_tiet: null, nguoi_lap: null, ngay_nop: null,
+    so_cap_uy_vien: null, co_chi_uy: null, ten_chuong_trinh: null, kh_so: null, kh_ngay: null, kh_so_kt: null, kh_so_gs: null,
+    co_ubkt: false, so_to_cao: null, so_ky_luat: null, ky_luat_chi_tiet: null, nguoi_lap: null, ngay_nop: null,
     nhan_dinh: null, nguoi_duyet: null, ngay_duyet: null,
   }
 }

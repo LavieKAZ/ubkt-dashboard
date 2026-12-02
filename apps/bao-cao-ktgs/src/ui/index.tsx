@@ -3,8 +3,8 @@ import { TRANG_THAI } from '../lib'
 
 type FieldProps = InputHTMLAttributes<HTMLInputElement> & { label: ReactNode; children?: ReactNode }
 
-export function Field({ label, children, className, ...input }: FieldProps) {
-  return <label className={className}>{label}{children ?? <input {...input} />}</label>
+export function Field({ label, children, className, required, ...input }: FieldProps) {
+  return <label className={className}><span>{label}{required && <span className="required-mark" aria-hidden="true"> *</span>}</span>{children ?? <input {...input} required={required} />}</label>
 }
 
 export function Section({ title, count, children, className }: {

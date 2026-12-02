@@ -1,7 +1,8 @@
 import { useState } from 'react'
+import { invalidNumber, requiredActivityNumbers } from './numbers'
 import { Field } from './ui'
 import type { Activity, CatalogItem } from './lib'
-import { HINH_THUC, DOI_TUONG, CHU_THE_D, CHU_THE_E, fmtDate } from './lib'
+import { HINH_THUC, DOI_TUONG, CHU_THE_E, fmtDate } from './lib'
 
 type Props = {
   a: Activity
@@ -11,18 +12,19 @@ type Props = {
   findingLevel?: string
   selected: boolean
   readOnly: boolean
+  validateNumbers?: boolean
   onChange: (a: Activity) => void
   onRemove: () => void
 }
 
-export default function ActivityCard({ a, index, catalog, catCode, findingLevel, selected, readOnly, onChange, onRemove }: Props) {
+export default function ActivityCard({ a, index, catalog, catCode, findingLevel, selected, readOnly, validateNumbers, onChange, onRemove }: Props) {
   const set = (k: keyof Activity, v: unknown) => onChange({ ...a, [k]: v } as Activity)
   const num = (k: keyof Activity, label: string, className?: string) => (
-    <Field label={label} className={className} type="number" min={0} disabled={readOnly} value={(a[k] as number) ?? 0}
-      onChange={e => set(k, e.target.value === '' ? 0 : Number(e.target.value))} />
+    <Field label={label} className={className} type="number" min={0} disabled={readOnly} required={!readOnly} aria-invalid={validateNumbers && invalidNumber(a[k]) ? true : undefined} value={(a[k] as number | null) ?? ''}
+      onChange={e => set(k, e.target.value === '' ? null : Number(e.target.value))} />
   )
   const txt = (k: keyof Activity, label: string, className?: string, placeholder?: string) => (
-    <Field label={label} className={className} type="text" disabled={readOnly} placeholder={placeholder} value={(a[k] as string) ?? ''}
+    <Field label={label} className={className} type="text" disabled={readOnly} placeholder={readOnly ? placeholder : undefined} value={(a[k] as string) ?? ''}
       onChange={e => set(k, e.target.value || null)} />
   )
   const date = (k: keyof Activity, label: string) => (
@@ -32,6 +34,10 @@ export default function ActivityCard({ a, index, catalog, catCode, findingLevel,
   const hinhThuc = HINH_THUC[a.chu_the]?.[a.loai_hd] ?? {}
   const laHdndMttq = a.chu_the === 'hdnd' || a.chu_the === 'mttq'
 
+  const specialized = !laHdndMttq && (a.loai_hd === 'kiem_tra' || a.hinh_thuc === 'chuyen_de')
+  const showDocuments = specialized && (a.chu_the !== 'tham_muu' || a.vai_tro === 'chu_tri')
+  const showNotice = !specialized || showDocuments
+  const numbersMissing = validateNumbers && requiredActivityNumbers(a).some(key => invalidNumber(a[key]))
   const options = catalog.filter(c => {
     if (!c.dung_cho.includes(catCode)) return false
     if (a.hinh_thuc === 'dau_hieu') return c.hinh_thuc === 'dau_hieu'
@@ -46,7 +52,7 @@ export default function ActivityCard({ a, index, catalog, catCode, findingLevel,
   const complete = Boolean(a.hinh_thuc && a.tu_ngay && (laHdndMttq
     ? a.chu_the_cu_the && a.noi_dung_mo_ta && a.doi_tuong_mo_ta
     : a.noi_dung_ma && a.doi_tuong_loai && (a.chu_the !== 'tham_muu' || a.vai_tro)))
-  const showFields = expanded || selected || !complete
+  const showFields = expanded || selected || !complete || numbersMissing
   const form = hinhThuc[a.hinh_thuc ?? ''] ?? a.hinh_thuc
   const content = a.noi_dung_mo_ta || catalog.find(c => c.ma === a.noi_dung_ma)?.ten || a.noi_dung_ma
   const target = a.doi_tuong_mo_ta || DOI_TUONG[a.doi_tuong_loai ?? '']
@@ -62,19 +68,19 @@ export default function ActivityCard({ a, index, catalog, catCode, findingLevel,
           : <strong className="activity-summary" title={summary}>{summary}</strong>}
         <span className="grow" />
         {!showFields && <button className="link" onClick={() => setExpanded(true)}>{readOnly ? 'Xem' : 'Sửa'}</button>}
-        {showFields && complete && !selected && <button className="link" onClick={() => setExpanded(false)}>Thu gọn</button>}
+        {showFields && complete && !selected && !numbersMissing && <button className="link" onClick={() => setExpanded(false)}>Thu gọn</button>}
         {showFields && !readOnly && <button className="link danger" onClick={onRemove}>Xóa cuộc này</button>}
       </div>
       {showFields && <div className="grid">
-        {laHdndMttq && (
+        {a.chu_the === 'mttq' && (
           <Field label="Chủ thể giám sát">
             <select disabled={readOnly} value={a.chu_the_cu_the ?? ''} onChange={e => set('chu_the_cu_the', e.target.value || null)}>
               <option value="">-- chọn --</option>
-              {(a.chu_the === 'hdnd' ? CHU_THE_D : CHU_THE_E).map(x => <option key={x}>{x}</option>)}
+              {CHU_THE_E.map(x => <option key={x}>{x}</option>)}
             </select>
           </Field>
         )}
-        <Field label="Hình thức">
+        <Field label={a.loai_hd === 'kiem_tra' ? 'Loại kiểm tra' : 'Hình thức'}>
           <select disabled={readOnly} value={a.hinh_thuc ?? ''}
             onChange={e => onChange({ ...a, hinh_thuc: e.target.value || null, noi_dung_ma: null })}>
             <option value="">-- chọn --</option>
@@ -92,6 +98,11 @@ export default function ActivityCard({ a, index, catalog, catCode, findingLevel,
         )}
         {txt("so_vb", "Số quyết định / kế hoạch", undefined, "vd: 05-QĐ/CB")}
         {date("ngay_vb", "Ngày ban hành")}
+        {showDocuments && <>
+          {txt("qd_ten", "Tên văn bản, tài liệu", "span2")}
+          {txt("qd_so", "Số quyết định KTGS")}
+          {date("qd_ngay_ky", "Ngày kí ban hành")}
+        </>}
         {!laHdndMttq && (
           <Field className="span2" label="Nội dung">
             <select disabled={readOnly} value={a.noi_dung_ma ?? ''} onChange={e => set('noi_dung_ma', e.target.value || null)}>
@@ -118,23 +129,29 @@ export default function ActivityCard({ a, index, catalog, catCode, findingLevel,
           {num("so_cap_uy_vien", "Trong đó cấp ủy viên")}
           {num("so_to_chuc", "Số tổ chức đảng")}
         </>}
-        {date("tu_ngay", "Từ ngày")}
+        {date("tu_ngay", specialized ? "Ngày bắt đầu" : "Từ ngày")}
         {date("den_ngay", "Đến ngày")}
         {!laHdndMttq && a.loai_hd === 'kiem_tra' && <>
           {num("kq_tot", "Kết quả: thực hiện tốt")}
           {num("kq_han_che", "Có hạn chế, khuyết điểm")}
           {num("kq_vi_pham", "Có vi phạm")}
-          {num("so_xem_xet_kl", "Số phải xem xét kỷ luật")}
-          {txt("tb_so", "Số thông báo kết luận")}
-          {date("tb_ngay", "Ngày thông báo")}
+          {((a.kq_vi_pham ?? 0) > 0 || (readOnly && (a.so_xem_xet_kl ?? 0) > 0)) && num("so_xem_xet_kl", "Số phải xem xét kỷ luật")}
+          {showDocuments && txt("tb_ten", "Tên thông báo kết luận kiểm tra, giám sát", "span2")}
+          {showNotice && <>
+            {txt("tb_so", "Số thông báo kết luận")}
+            {date("tb_ngay", "Ngày thông báo")}
+          </>}
         </>}
         {!laHdndMttq && a.loai_hd === 'giam_sat' && <>
           {num("kq_tot", "Kết quả: thực hiện tốt")}
           {num("kq_han_che", "Có hạn chế, khuyết điểm")}
           {num("so_dau_hieu", "Phát hiện dấu hiệu vi phạm")}
           {num("so_chuyen_kt", "Đã chuyển kiểm tra")}
-          {txt("tb_so", "Số thông báo kết quả")}
-          {date("tb_ngay", "Ngày thông báo")}
+          {showDocuments && txt("tb_ten", "Tên thông báo kết luận kiểm tra, giám sát", "span2")}
+          {showNotice && <>
+            {txt("tb_so", specialized ? "Số thông báo kết luận" : "Số thông báo kết quả")}
+            {date("tb_ngay", "Ngày thông báo")}
+          </>}
         </>}
         {laHdndMttq && <>
           {num("so_kien_nghi", "Số kiến nghị")}

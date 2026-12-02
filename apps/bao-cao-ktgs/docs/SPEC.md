@@ -17,6 +17,11 @@ Bản đầy đủ: Đề án Hệ thống thu thập, thẩm định báo cáo 
 - Đơn vị nộp ở một trang chung, không tài khoản, không link riêng: chọn loại hình → đơn vị → nhập biểu → thông tin người nộp → nộp. Nộp lại được tới khi UBKT xác nhận đạt. Chỉ UBKT đăng nhập.
 - Không xuất phiếu thẩm định từng đơn vị (chưa có căn cứ nguyên văn). Kết quả tổng hợp thành bảng: I. Nội dung chưa bảo đảm đúng quy định; II. Nội dung cần bổ sung; III. Đơn vị chưa nộp – để UBKT ra văn bản nhắc nhở chung.
 
+- Theo Phiếu 12, văn bản và ngày tháng có thể để trống. Mọi ô số lượng hiện hành của bước phải có số nguyên không âm, kể cả số 0. Chỉ thu số phải xem xét kỷ luật khi số có vi phạm lớn hơn 0. R00 chỉ xét các ô chọn hình thức, nội dung, loại đối tượng và vai trò khi áp dụng.
+- Biểu D tách giám sát của Thường trực HĐND, Ban Kinh tế - Ngân sách và Ban Văn hóa - Xã hội. Biểu D, E chỉ áp dụng R15 và R16.
+- Bổ sung Tên chương trình và dữ kiện quyết định, thông báo theo Phiếu 10. Biểu C chỉ hiện khối quyết định, thông báo cho vai trò Chủ trì. Giữ nguyên cặp Số quyết định / kế hoạch, Ngày ban hành và dữ liệu cũ. Dùng danh mục mã địa phương.
+- Giám sát thường xuyên tiếp tục thu số phát hiện và số đã chuyển. Chưa tạo liên kết hồ sơ.
+
 ## Quy trình
 
 Đơn vị vào trang chung → chọn loại hình, đơn vị → nhập → thông tin người nộp → "Nộp báo cáo" (`tdk_nop_cong_khai`, không chặn; hệ thống thẩm định ngầm) → cán bộ UBKT mở, ghi nhận định → "Xác nhận đạt" hoặc "Trả lại đơn vị" → đơn vị sửa, nộp lại.

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { activityStage, CHU_THE_D, invalidNumber, requiredActivityNumbers, requiredReportNumbers } from './numbers'
 import type { FormEvent } from 'react'
 import ReportForm from './ReportForm'
 import { emptyReport, fmtDateTime, supabase } from './lib'
@@ -23,7 +24,11 @@ function readDraft(unit: Unit, period: Period): ReportDraft {
     const stored = localStorage.getItem(draftKey(unit, period))
     if (stored) {
       const parsed = JSON.parse(stored) as ReportDraft
-      if (parsed.report?.unit_id === unit.id && parsed.report.period_id === period.id && Array.isArray(parsed.activities)) return parsed
+      if (parsed.report?.unit_id === unit.id && parsed.report.period_id === period.id && Array.isArray(parsed.activities)) return {
+        ...parsed,
+        activities: parsed.activities.map(a => a.chu_the === 'hdnd' && !CHU_THE_D.includes(a.chu_the_cu_the ?? '')
+          ? { ...a, chu_the_cu_the: CHU_THE_D[0] } : a),
+      }
     }
   } catch { /* Tiếp tục bằng nháp trong bộ nhớ. */ }
   return blank
@@ -35,6 +40,7 @@ export default function PublicSubmission() {
   const [periods, setPeriods] = useState<Period[]>([])
   const [periodId, setPeriodId] = useState('')
   const [step, setStep] = useState(0)
+  const [validateNumbers, setValidateNumbers] = useState(false)
   const [pickerOpen, setPickerOpen] = useState(false)
   const [position, setPosition] = useState('')
   const [search, setSearch] = useState('')
@@ -83,6 +89,7 @@ export default function PublicSubmission() {
 
   function go(next: number) {
     setStep(next)
+    setValidateNumbers(false)
     setNotice('')
     window.scrollTo(0, 0)
   }
@@ -118,6 +125,7 @@ export default function PublicSubmission() {
     try {
       const h = draft.report
       const bao_cao = {
+        ten_chuong_trinh: h.ten_chuong_trinh,
         tong_dv: h.tong_dv, dv_chinh_thuc: h.dv_chinh_thuc, dv_du_bi: h.dv_du_bi, dv_mien_sh: h.dv_mien_sh,
         so_cap_uy_vien: h.so_cap_uy_vien, co_chi_uy: h.co_chi_uy, kh_so: h.kh_so, kh_ngay: h.kh_ngay,
         kh_so_kt: h.kh_so_kt, kh_so_gs: h.kh_so_gs, co_ubkt: h.co_ubkt, so_to_cao: h.so_to_cao,
@@ -178,6 +186,25 @@ export default function PublicSubmission() {
     { name: 'Mặt trận Tổ quốc và các đoàn thể', items: units.filter(u => u.bieu === 'E' && matches(u)) },
   ].filter(group => group.items.length)
   const activities = draft?.activities.filter(a => draft.report.co_ubkt || a.chu_the !== 'ubkt') ?? []
+  const entryStage = stage !== 'info' && stage !== 'preview' ? stage : undefined
+  const numbersMissing = Boolean(draft && unit && entryStage && (
+    requiredReportNumbers(unit.bieu, entryStage).some(key => invalidNumber(draft.report[key]))
+    || activities.some(a => activityStage(a) === entryStage && requiredActivityNumbers(a).some(key => invalidNumber(a[key])))
+  ))
+
+  function nextStep() {
+    if (numbersMissing) {
+      setValidateNumbers(true)
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const first = document.querySelector<HTMLInputElement>('.public-main input[aria-invalid="true"]')
+        first?.focus({ preventScroll: true })
+        first?.scrollIntoView({ block: 'center' })
+      }))
+      return
+    }
+    go(step + 1)
+  }
+
   const inspections = activities.filter(a => a.loai_hd === 'kiem_tra').length
 
   return <div className="app public-app">
@@ -186,7 +213,7 @@ export default function PublicSubmission() {
         <Identity />
         <div className="identity-divider" />
         <h1>Báo cáo công tác kiểm tra, giám sát</h1>
-        {period && <p>Kỳ báo cáo: {period.ten} · Tự lưu nháp</p>}
+        {period && <p>Kỳ báo cáo: {period.ten}</p>}
       </div>
       {loading && <Skeleton />}
       {loadError && <p className="alert err" role="alert">{loadError}</p>}
@@ -228,7 +255,7 @@ export default function PublicSubmission() {
           }}>{periods.map(p => <option key={p.id} value={p.id}>{p.ten}</option>)}</select></Field>}
           <div className="unit-picker" onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setPickerOpen(false) }}
             onKeyDown={e => { if (e.key === 'Escape') setPickerOpen(false) }}>
-            <Field label="Đơn vị" type="search" value={search} placeholder="Tìm hoặc chọn đơn vị" autoComplete="off"
+            <Field label="Đơn vị" type="search" value={search} autoComplete="off"
               aria-expanded={pickerOpen} aria-controls="unit-options" onFocus={() => setPickerOpen(true)}
               onChange={e => { setSearch(e.target.value); setUnit(null); setDraft(null); setPickerOpen(true); setNotice('') }} />
             {pickerOpen && <div className="unit-options" id="unit-options">
@@ -241,20 +268,20 @@ export default function PublicSubmission() {
             </div>}
           </div>
           {unit && <div className="unit-selected"><strong>{unitName(unit)}</strong><span className="bieu">Biểu {unit.bieu}</span></div>}
-          <Field label="Họ và tên người lập báo cáo (bắt buộc)" autoComplete="name" maxLength={200}
+          <Field label="Họ và tên người lập báo cáo" required autoComplete="name" maxLength={200}
             value={sender.ho_ten} onChange={e => updateSender('ho_ten', e.target.value)} />
           <div className="sender-grid">
-            <Field label="Chức danh"><select value={position} onChange={e => {
+            <Field label="Chức danh" required><select required value={position} onChange={e => {
               setPosition(e.target.value); updateSender('chuc_vu', e.target.value === 'Khác' ? '' : e.target.value)
             }}><option value="">-- chọn --</option>{positions.map(p => <option key={p}>{p}</option>)}</select></Field>
             <Field label="Số điện thoại" type="tel" autoComplete="tel" maxLength={30}
               value={sender.dien_thoai} onChange={e => updateSender('dien_thoai', e.target.value)} />
           </div>
-          {position === 'Khác' && <Field label="Chức danh khác" maxLength={200}
+          {position === 'Khác' && <Field label="Chức danh khác" required maxLength={200}
             value={sender.chuc_vu} onChange={e => updateSender('chuc_vu', e.target.value)} />}
         </section>}
         {stage !== 'info' && stage !== 'preview' && unit && draft && <ReportForm
-          mode="public" stage={stage} draft={draft} onDraftChange={saveDraft} unit={unit} period={period} catalog={catalog} />}
+          mode="public" stage={stage} validateNumbers={validateNumbers} draft={draft} onDraftChange={saveDraft} unit={unit} period={period} catalog={catalog} />}
         {stage === 'preview' && unit && <section>
           <h2>Xem lại, nộp</h2>
           <dl className="facts">
@@ -269,12 +296,13 @@ export default function PublicSubmission() {
             {notice && <p className="alert err" role="alert">{notice}</p>}
           </form>
         </section>}
-        <div className="public-actions"><div>
+        <div className="public-actions">
+          {validateNumbers && numbersMissing && <p className="number-error" role="alert">Chưa nhập đủ số liệu.</p>}<div>
           {step > 0 && <button disabled={busy} onClick={() => go(step - 1)}><Icon name="back" />Quay lại</button>}
           {stage === 'preview'
             ? <button key="submit" className="primary" disabled={busy} type="submit" form="submit-report"><Icon name="check" />Nộp báo cáo</button>
             : <button key="next" type="button" className="primary" disabled={!unit || sender.ho_ten.trim().length < 2 || sender.chuc_vu.trim().length < 2}
-              onClick={() => go(step + 1)}><Icon name="next" />Tiếp theo</button>}
+              onClick={nextStep}><Icon name="next" />Tiếp theo</button>}
         </div></div>
       </>}
     </main>

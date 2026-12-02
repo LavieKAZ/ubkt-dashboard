@@ -60,6 +60,7 @@ create table if not exists public.tdk_reports (
   trang_thai text not null default 'nhap' check (trang_thai in ('nhap','da_nop','tra_lai','dat')),
   tong_dv int, dv_chinh_thuc int, dv_du_bi int, dv_mien_sh int,
   so_cap_uy_vien int, co_chi_uy boolean,
+  ten_chuong_trinh text,
   kh_so text, kh_ngay date, kh_so_kt int, kh_so_gs int,
   co_ubkt boolean not null default false,
   so_to_cao int not null default 0,
@@ -99,6 +100,7 @@ create table if not exists public.tdk_activities (
   kq_han_che int not null default 0,
   kq_vi_pham int not null default 0,
   so_xem_xet_kl int not null default 0,
+  qd_ten text, qd_so text, qd_ngay_ky date, tb_ten text,
   tb_so text, tb_ngay date,
   so_dau_hieu int not null default 0,
   so_chuyen_kt int not null default 0,
@@ -288,14 +290,21 @@ begin
     from public.tdk_activities t left join public.tdk_catalog c on c.ma = t.noi_dung_ma
     where t.report_id = p_report order by t.stt nulls last, t.created_at
   loop
-    -- R00: thieu thong tin bat buoc
-    if a.chu_the in ('cap_uy','ubkt','tham_muu') and (a.noi_dung_ma is null or a.doi_tuong_loai is null or a.hinh_thuc is null) then
+    -- R15: ngay khong hop le
+    if (a.den_ngay is not null and a.tu_ngay is not null and a.den_ngay < a.tu_ngay)
+       or (a.tu_ngay is not null and a.tu_ngay > per.den_ngay)
+       or (a.den_ngay is not null and a.den_ngay < per.tu_ngay) then
       insert into public.tdk_findings(report_id, activity_id, rule_ma, muc, noi_dung)
-      values (p_report, a.id, 'R00', 'loi', 'Cuộc chưa chọn đủ hình thức, nội dung, đối tượng.');
+      values (p_report, a.id, 'R15', 'loi', 'Thời gian của cuộc không hợp lệ hoặc nằm ngoài kỳ báo cáo.');
     end if;
-    if a.tu_ngay is null then
+
+    if u.bieu in ('D','E') or a.chu_the in ('hdnd','mttq') then continue; end if;
+
+    -- R00: thieu thong tin bat buoc
+    if a.chu_the in ('cap_uy','ubkt','tham_muu') and (a.noi_dung_ma is null or a.doi_tuong_loai is null or a.hinh_thuc is null
+        or (a.chu_the = 'tham_muu' and coalesce(a.vai_tro, '') not in ('chu_tri','tham_gia'))) then
       insert into public.tdk_findings(report_id, activity_id, rule_ma, muc, noi_dung)
-      values (p_report, a.id, 'R00', 'loi', 'Cuộc chưa ghi thời gian bắt đầu.');
+      values (p_report, a.id, 'R00', 'loi', 'Cuộc chưa chọn đủ hình thức, nội dung, đối tượng hoặc vai trò (nếu áp dụng).');
     end if;
 
     -- R04: ghi la giam sat nhung co ket luan vi pham / xem xet ky luat
@@ -357,14 +366,6 @@ begin
     if a.loai_hd = 'kiem_tra' and a.kq_vi_pham > 0 and (coalesce(trim(a.tb_so),'') = '' or a.so_xem_xet_kl = 0) then
       insert into public.tdk_findings(report_id, activity_id, rule_ma, muc, noi_dung)
       values (p_report, a.id, 'R13', 'canh_bao', 'Kết luận có vi phạm nhưng chưa ghi thông báo kết luận hoặc chưa xem xét kỷ luật.');
-    end if;
-
-    -- R15: ngay khong hop le
-    if (a.den_ngay is not null and a.tu_ngay is not null and a.den_ngay < a.tu_ngay)
-       or (a.tu_ngay is not null and a.tu_ngay > per.den_ngay)
-       or (a.den_ngay is not null and a.den_ngay < per.tu_ngay) then
-      insert into public.tdk_findings(report_id, activity_id, rule_ma, muc, noi_dung)
-      values (p_report, a.id, 'R15', 'loi', 'Thời gian của cuộc không hợp lệ hoặc nằm ngoài kỳ báo cáo.');
     end if;
 
     -- R17: UBKT dang uy truc thuoc lam kiem soat tai san, thu nhap
@@ -635,7 +636,9 @@ declare
   u record;
   per record;
   rid uuid;
-  cu text;
+  activity record;
+  report_numbers text[];
+  activity_numbers text[];
   ma text;
   so int;
   chu_the_hop_le text[];
@@ -659,8 +662,45 @@ begin
   chu_the_hop_le := case u.bieu
     when 'A' then array['cap_uy'] when 'B' then array['cap_uy','ubkt'] when 'C' then array['tham_muu']
     when 'D' then array['hdnd'] when 'E' then array['mttq'] end;
-  for cu in select x->>'chu_the' from jsonb_array_elements(coalesce(p->'cuoc','[]'::jsonb)) x loop
-    if cu is null or not (cu = any(chu_the_hop_le)) then raise exception 'Cuộc không đúng biểu của đơn vị.'; end if;
+  report_numbers := case u.bieu
+    when 'A' then array['tong_dv','dv_chinh_thuc','dv_du_bi','dv_mien_sh','so_cap_uy_vien','kh_so_kt','kh_so_gs','so_to_cao','so_ky_luat']
+    when 'B' then array['tong_dv','dv_chinh_thuc','dv_du_bi','dv_mien_sh','so_cap_uy_vien','kh_so_kt','kh_so_gs','so_to_cao','so_ky_luat']
+    when 'C' then array['kh_so_kt','kh_so_gs']
+    else array[]::text[]
+  end;
+  if exists (select 1 from unnest(report_numbers) as key(field) where h->>key.field is null) then
+    raise exception 'Chưa nhập đủ số liệu.';
+  end if;
+  if exists (
+    select 1 from unnest(array['tong_dv','dv_chinh_thuc','dv_du_bi','dv_mien_sh','so_cap_uy_vien','kh_so_kt','kh_so_gs','so_to_cao','so_ky_luat']) as v(field)
+    where (h->>v.field)::int < 0
+  ) then raise exception 'Số liệu không được âm.'; end if;
+
+  for activity in select * from jsonb_populate_recordset(null::public.tdk_activities, coalesce(p->'cuoc','[]'::jsonb)) loop
+    if activity.chu_the is null or not (activity.chu_the = any(chu_the_hop_le))
+       or coalesce(activity.loai_hd, '') not in ('kiem_tra','giam_sat')
+       or (activity.chu_the = 'ubkt' and not coalesce((h->>'co_ubkt')::boolean, false))
+       or (activity.chu_the in ('hdnd','mttq') and activity.loai_hd <> 'giam_sat') then
+      raise exception 'Cuộc không đúng biểu của đơn vị.';
+    end if;
+    if activity.chu_the = 'hdnd' and coalesce(activity.chu_the_cu_the, '') not in ('Thường trực HĐND','Ban Kinh tế - Ngân sách','Ban Văn hóa - Xã hội') then
+      raise exception 'Chủ thể giám sát của HĐND không hợp lệ.';
+    end if;
+
+    activity_numbers := case when activity.chu_the in ('hdnd','mttq')
+      then array['so_kien_nghi','so_kn_da_th','so_tt_to_chuc_dang']
+      else array['so_dv','so_cap_uy_vien','so_to_chuc','kq_tot','kq_han_che'] ||
+        case when activity.loai_hd = 'giam_sat' then array['so_dau_hieu','so_chuyen_kt']
+             when coalesce(activity.kq_vi_pham, 0) > 0 then array['kq_vi_pham','so_xem_xet_kl']
+             else array['kq_vi_pham'] end
+    end;
+    if exists (select 1 from unnest(activity_numbers) as key(field) where to_jsonb(activity)->>key.field is null) then
+      raise exception 'Chưa nhập đủ số liệu.';
+    end if;
+    if least(activity.so_dv,activity.so_cap_uy_vien,activity.so_to_chuc,activity.kq_tot,activity.kq_han_che,activity.kq_vi_pham,activity.so_xem_xet_kl,
+        activity.so_dau_hieu,activity.so_chuyen_kt,activity.so_kien_nghi,activity.so_kn_da_th,activity.so_tt_to_chuc_dang) < 0 then
+      raise exception 'Số liệu không được âm.';
+    end if;
   end loop;
 
   select id into rid from public.tdk_reports where unit_id = v_unit and period_id = v_period;
@@ -676,11 +716,12 @@ begin
   perform set_config('tdk.cho_nop', '1', true);
   insert into public.tdk_reports as r (unit_id, period_id, trang_thai,
       tong_dv, dv_chinh_thuc, dv_du_bi, dv_mien_sh, so_cap_uy_vien, co_chi_uy,
-      kh_so, kh_ngay, kh_so_kt, kh_so_gs, co_ubkt, so_to_cao, so_ky_luat, ky_luat_chi_tiet,
+      ten_chuong_trinh, kh_so, kh_ngay, kh_so_kt, kh_so_gs, co_ubkt, so_to_cao, so_ky_luat, ky_luat_chi_tiet,
       nguoi_lap, nguoi_nop, chuc_vu_nguoi_nop, dien_thoai_nguoi_nop, ngay_nop)
   values (v_unit, v_period, 'da_nop',
       (h->>'tong_dv')::int, (h->>'dv_chinh_thuc')::int, (h->>'dv_du_bi')::int, (h->>'dv_mien_sh')::int,
       (h->>'so_cap_uy_vien')::int, (h->>'co_chi_uy')::boolean,
+      case when u.bieu in ('A','B','C') then left(h->>'ten_chuong_trinh', 500) end,
       left(h->>'kh_so', 100), (h->>'kh_ngay')::date, (h->>'kh_so_kt')::int, (h->>'kh_so_gs')::int,
       coalesce((h->>'co_ubkt')::boolean, false), coalesce((h->>'so_to_cao')::int, 0), coalesce((h->>'so_ky_luat')::int, 0),
       left(h->>'ky_luat_chi_tiet', 500),
@@ -689,7 +730,7 @@ begin
       trang_thai = 'da_nop',
       tong_dv = excluded.tong_dv, dv_chinh_thuc = excluded.dv_chinh_thuc, dv_du_bi = excluded.dv_du_bi,
       dv_mien_sh = excluded.dv_mien_sh, so_cap_uy_vien = excluded.so_cap_uy_vien, co_chi_uy = excluded.co_chi_uy,
-      kh_so = excluded.kh_so, kh_ngay = excluded.kh_ngay, kh_so_kt = excluded.kh_so_kt, kh_so_gs = excluded.kh_so_gs,
+      ten_chuong_trinh = excluded.ten_chuong_trinh, kh_so = excluded.kh_so, kh_ngay = excluded.kh_ngay, kh_so_kt = excluded.kh_so_kt, kh_so_gs = excluded.kh_so_gs,
       co_ubkt = excluded.co_ubkt, so_to_cao = excluded.so_to_cao, so_ky_luat = excluded.so_ky_luat,
       ky_luat_chi_tiet = excluded.ky_luat_chi_tiet, nguoi_lap = excluded.nguoi_lap, nguoi_nop = excluded.nguoi_nop,
       chuc_vu_nguoi_nop = excluded.chuc_vu_nguoi_nop, dien_thoai_nguoi_nop = excluded.dien_thoai_nguoi_nop,
@@ -700,15 +741,21 @@ begin
   delete from public.tdk_activities where report_id = rid;
   insert into public.tdk_activities (report_id, chu_the, loai_hd, hinh_thuc, vai_tro, chu_the_cu_the, so_vb, ngay_vb,
       van_ban_giao, noi_dung_ma, noi_dung_mo_ta, doi_tuong_loai, doi_tuong_mo_ta, so_dv, so_cap_uy_vien, so_to_chuc,
-      tu_ngay, den_ngay, kq_tot, kq_han_che, kq_vi_pham, so_xem_xet_kl, tb_so, tb_ngay, so_dau_hieu, so_chuyen_kt,
+      tu_ngay, den_ngay, kq_tot, kq_han_che, kq_vi_pham, so_xem_xet_kl, qd_ten, qd_so, qd_ngay_ky, tb_ten, tb_so, tb_ngay, so_dau_hieu, so_chuyen_kt,
       so_kien_nghi, so_kn_da_th, so_tt_to_chuc_dang, stt)
   select rid, a.chu_the, a.loai_hd, a.hinh_thuc, a.vai_tro, left(a.chu_the_cu_the, 200), left(a.so_vb, 100), a.ngay_vb,
       left(a.van_ban_giao, 200), (select c.ma from public.tdk_catalog c where c.ma = a.noi_dung_ma), left(a.noi_dung_mo_ta, 1000),
       a.doi_tuong_loai, left(a.doi_tuong_mo_ta, 300), coalesce(a.so_dv, 0), coalesce(a.so_cap_uy_vien, 0), coalesce(a.so_to_chuc, 0),
       a.tu_ngay, a.den_ngay, coalesce(a.kq_tot, 0), coalesce(a.kq_han_che, 0), coalesce(a.kq_vi_pham, 0), coalesce(a.so_xem_xet_kl, 0),
+      case when doc.allowed then left(a.qd_ten, 500) end,
+      case when doc.allowed then left(a.qd_so, 100) end,
+      case when doc.allowed then a.qd_ngay_ky end,
+      case when doc.allowed then left(a.tb_ten, 500) end,
       left(a.tb_so, 100), a.tb_ngay, coalesce(a.so_dau_hieu, 0), coalesce(a.so_chuyen_kt, 0),
       coalesce(a.so_kien_nghi, 0), coalesce(a.so_kn_da_th, 0), coalesce(a.so_tt_to_chuc_dang, 0), a.ordinality::int
-  from jsonb_populate_recordset(null::public.tdk_activities, coalesce(p->'cuoc', '[]'::jsonb)) with ordinality as a;
+  from jsonb_populate_recordset(null::public.tdk_activities, coalesce(p->'cuoc', '[]'::jsonb)) with ordinality as a
+  cross join lateral (select u.bieu in ('A','B','C') and (a.loai_hd = 'kiem_tra' or a.hinh_thuc = 'chuyen_de')
+    and (a.chu_the <> 'tham_muu' or a.vai_tro = 'chu_tri') as allowed) doc;
 
   insert into public.tdk_submissions(report_id, nguoi_nop, chuc_vu, dien_thoai, so_cuoc)
   values (rid, left(trim(n->>'ho_ten'), 200), left(trim(n->>'chuc_vu'), 200), left(n->>'dien_thoai', 30), so);
