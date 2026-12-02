@@ -1,3 +1,39 @@
+# PHIẾU NỘP KẾT QUẢ – PHIẾU 12 – BẮT BUỘC SỐ LIỆU VÀ TÁCH GIÁM SÁT HĐND
+
+Người thực hiện: ChatGPT
+
+## 1. Đã làm
+
+- Ô số mới để trống và chấp nhận số 0. Bấm **Tiếp theo** khi thiếu số liệu sẽ giữ nguyên bước, viền đỏ đúng ô, mở thẻ cuộc đang thu gọn và cuộn đến ô đầu tiên. Hiện **Số phải xem xét kỷ luật** khi **Có vi phạm** lớn hơn 0. Ô văn bản và ngày để trống vẫn qua bước.
+- Bỏ chữ tự lưu và placeholder hướng dẫn trên trang nộp. Dùng dấu sao đỏ cho trường bắt buộc. Biểu D tách D1–D3 ở trang nộp và màn UBKT. Nháp mang chủ thể ngoài danh mục được đưa về D1, giữ nội dung cuộc.
+- Bổ sung tên chương trình, thông tin quyết định và tên thông báo, giữ cặp trường văn bản cũ. Biểu C chỉ hiện khối mới khi chọn **Chủ trì**. Ghi quyết định vào `docs/SPEC.md`.
+- Sửa migration trực tiếp theo phiếu. Luồng nộp từ chối số null ở các ô bắt buộc, số âm và chủ thể HĐND ngoài danh mục. R00 chỉ xét các ô chọn. Biểu D và E chỉ xét R15 và R16.
+
+## 2. Kết quả
+
+- PGlite cục bộ đạt các ca số null, âm, số 0, yêu cầu số theo điều kiện, vai trò trong R00, trường văn bản, chủ thể HĐND và phạm vi R15/R16.
+- `npm run typecheck` và `npm run build` đạt. Bản tĩnh được cập nhật ở `bao-cao-ktgs/`. Vite vẫn báo kích thước gói chính và giữ `/config.js` dưới dạng script ngoài bundle.
+- Demo đạt thao tác chặn bước, trỏ đến ô thiếu, tự mở thẻ cuộc, đi tiếp khi văn bản trống, giữ cuộc nháp cũ và hiển thị ba nhóm D1–D3 ở cả trang nộp và màn UBKT.
+- Commit triển khai, kiểm thử, bản dựng và ảnh **`4dde173`** trên nhánh `feat/bao-cao-tham-dinh-qd225`.
+
+| Ảnh | Nội dung |
+| --- | --- |
+| [p12-1.png](anh/p12-1.png) | Ô số trống bị chặn, viền đỏ và thông báo. |
+| [p12-2.png](anh/p12-2.png) | Bước kế hoạch có ô văn bản trống ở trái, đã chuyển sang bước kiểm tra ở phải. |
+| [p12-3.png](anh/p12-3.png) | Ba mục giám sát D1–D3. |
+| [p12-4.png](anh/p12-4.png) | Biểu C, vai trò Chủ trì, hiện các trường quyết định. |
+
+## 3. Chỗ chưa chắc chắn
+
+- Không có. Các giá trị số 0 đã lưu trong nháp từ trước được giữ như dữ liệu hiện có.
+
+## 4. Chưa làm được và lý do
+
+- Không có hạng mục nghiệm thu cục bộ còn thiếu. Chưa đẩy nhánh, chưa merge và chưa chạy SQL lên Supabase theo phạm vi phiếu.
+
+---
+
+
 # PHIẾU NỘP KẾT QUẢ – PHIẾU 10 – RÀ TRƯỜNG DỮ LIỆU UBKTTW
 
 Người thực hiện: ChatGPT
@@ -202,6 +238,7 @@ Người thực hiện: ChatGPT
 ## 4. Chưa làm được và lý do
 
 - Không có hạng mục nghiệm thu nào còn thiếu. Đề nghị Claude xác nhận tiêu chí thu gọn nêu tại mục 3 khi nghiệm thu.
+
 
 
 
