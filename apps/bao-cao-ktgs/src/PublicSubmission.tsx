@@ -1,0 +1,311 @@
+import { useEffect, useRef, useState } from 'react'
+import { activityStage, CHU_THE_D, invalidNumber, requiredActivityNumbers, requiredReportNumbers } from './numbers'
+import { hasPlanDocument, normalizeDraftReport } from './planDocuments'
+import type { FormEvent } from 'react'
+import ReportForm from './ReportForm'
+import { emptyReport, fmtDateTime, supabase } from './lib'
+import type { CatalogItem, Period, ReportDraft, ReportStage, Unit } from './lib'
+import { Field, Skeleton } from './ui'
+import { Icon, Identity } from './Identity'
+
+const positions = ['Bí thư', 'Phó Bí thư', 'Chi ủy viên/Cấp ủy viên', 'Đảng viên được phân công',
+  'Lãnh đạo cơ quan', 'Chuyên viên', 'Khác']
+const stageLabels = {
+  info: 'Thông tin', plan: 'Đảng viên, kế hoạch', inspection: 'Kiểm tra', supervision: 'Giám sát',
+  commission: 'Ủy ban kiểm tra', discipline: 'Tố cáo, kỷ luật', preview: 'Xem lại, nộp',
+}
+const codeError = 'Mã nộp không đúng.'
+const emptySender = { ho_ten: '', chuc_vu: '', dien_thoai: '' }
+const draftKey = (unit: Unit, period: Period) => 'tdk-draft:' + unit.id + ':' + period.id
+const normalize = (s: string) => s.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').replaceAll('đ', 'd')
+
+function readDraft(unit: Unit, period: Period): ReportDraft {
+  const blank = { report: emptyReport(unit.id, period.id), activities: [] }
+  try {
+    const stored = localStorage.getItem(draftKey(unit, period))
+    if (stored) {
+      const parsed = JSON.parse(stored) as ReportDraft
+      if (parsed.report?.unit_id === unit.id && parsed.report.period_id === period.id && Array.isArray(parsed.activities)) return {
+        ...parsed,
+        report: normalizeDraftReport(parsed.report),
+        activities: parsed.activities.map(a => a.chu_the === 'hdnd' && !CHU_THE_D.includes(a.chu_the_cu_the ?? '')
+          ? { ...a, chu_the_cu_the: CHU_THE_D[0] } : a),
+      }
+    }
+  } catch { /* Tiếp tục bằng nháp trong bộ nhớ. */ }
+  return blank
+}
+
+export default function PublicSubmission() {
+  const [units, setUnits] = useState<Unit[]>([])
+  const [catalog, setCatalog] = useState<CatalogItem[]>([])
+  const [periods, setPeriods] = useState<Period[]>([])
+  const [periodId, setPeriodId] = useState('')
+  const [step, setStep] = useState(0)
+  const [validateNumbers, setValidateNumbers] = useState(false)
+  const [pickerOpen, setPickerOpen] = useState(false)
+  const [position, setPosition] = useState('')
+  const [search, setSearch] = useState('')
+  const [unit, setUnit] = useState<Unit | null>(null)
+  const [draft, setDraft] = useState<ReportDraft | null>(null)
+  const [sender, setSender] = useState(emptySender)
+  const [code, setCode] = useState('')
+  const [askCode, setAskCode] = useState(false)
+  const [notice, setNotice] = useState('')
+  const [loadError, setLoadError] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [busy, setBusy] = useState(false)
+  const [receipt, setReceipt] = useState<{ unit: string; period: string; at: string; sender: string; kt: number; gs: number } | null>(null)
+  const drafts = useRef(new Map<string, ReportDraft>())
+  const period = periods.find(p => p.id === periodId)
+  const unitName = (u: Unit) => {
+    const upper = u.cap_tren && units.find(p => p.id === u.cap_tren)
+    return upper ? u.ten + ' – ' + upper.ten : u.ten
+  }
+
+  useEffect(() => {
+    let active = true
+    async function load() {
+      try {
+        const [un, pe, ca] = await Promise.all([
+          supabase.from('tdk_units').select('id,ten,nhom,bieu,cap_tren,linh_vuc,stt').order('stt'),
+          supabase.from('tdk_periods').select('*').eq('mo', true).order('tu_ngay', { ascending: false }),
+          supabase.from('tdk_catalog').select('*').order('stt'),
+        ])
+        const error = un.error || pe.error || ca.error
+        if (error) throw error
+        if (!active) return
+        setUnits((un.data ?? []) as Unit[])
+        setPeriods((pe.data ?? []) as Period[])
+        setPeriodId(pe.data?.[0]?.id ?? '')
+        setCatalog((ca.data ?? []) as CatalogItem[])
+      } catch {
+        if (active) setLoadError('Chưa tải được danh mục. Vui lòng tải lại trang.')
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+    void load()
+    return () => { active = false }
+  }, [])
+
+  function go(next: number) {
+    setStep(next)
+    setValidateNumbers(false)
+    setNotice('')
+    window.scrollTo(0, 0)
+  }
+
+  function choose(u: Unit) {
+    if (!period) return
+    setCode('')
+    setAskCode(false)
+    setUnit(u)
+    setDraft(drafts.current.get(draftKey(u, period)) ?? readDraft(u, period))
+    setSearch(unitName(u))
+    setPickerOpen(false)
+  }
+
+  function saveDraft(next: ReportDraft) {
+    setDraft(next)
+    if (!unit || !period) return
+    drafts.current.set(draftKey(unit, period), next)
+    try { localStorage.setItem(draftKey(unit, period), JSON.stringify(next)) }
+    catch { /* Tiếp tục bằng nháp trong bộ nhớ. */ }
+  }
+
+  function updateSender(field: keyof typeof emptySender, value: string) {
+    setSender(current => ({ ...current, [field]: value }))
+    setNotice('')
+  }
+
+  async function submit(event: FormEvent) {
+    event.preventDefault()
+    if (!unit || !period || !draft || busy) return
+    setBusy(true)
+    setNotice('')
+    try {
+      const h = draft.report
+      const bao_cao = {
+        van_ban_kh: h.van_ban_kh.filter(hasPlanDocument),
+        tong_dv: h.tong_dv, dv_chinh_thuc: h.dv_chinh_thuc, dv_du_bi: h.dv_du_bi, dv_mien_sh: h.dv_mien_sh,
+        so_cap_uy_vien: h.so_cap_uy_vien, co_chi_uy: h.co_chi_uy, co_ubkt: h.co_ubkt, so_to_cao: h.so_to_cao,
+        so_ky_luat: h.so_ky_luat, ky_luat_chi_tiet: h.ky_luat_chi_tiet,
+      }
+      const cuoc = draft.activities
+        .filter(a => h.co_ubkt || a.chu_the !== 'ubkt')
+        .map(({ id, report_id, _key, ...a }) => {
+          void id; void report_id; void _key
+          return a
+        })
+      const { data, error } = await supabase.rpc('tdk_nop_cong_khai', {
+        p: { period_id: period.id, unit_id: unit.id, ...(askCode ? { ma_nop: code } : {}),
+          nguoi_nop: sender, bao_cao, cuoc },
+      })
+      if (error) {
+        if (error.message === codeError) setAskCode(true)
+        setNotice(error.message)
+        return
+      }
+      if (data !== 'ok') throw new Error()
+      drafts.current.delete(draftKey(unit, period))
+      try { localStorage.removeItem(draftKey(unit, period)) } catch { /* Nháp trong bộ nhớ sẽ được xóa. */ }
+      const kt = cuoc.filter(a => a.loai_hd === 'kiem_tra').length
+      setReceipt({ unit: unitName(unit), period: period.ten, at: new Date().toISOString(),
+        sender: sender.ho_ten.trim(), kt, gs: cuoc.length - kt })
+      setDraft(null)
+      setSender(emptySender)
+      setPosition('')
+      setCode('')
+      setAskCode(false)
+      window.scrollTo(0, 0)
+    } catch {
+      setNotice('Chưa nộp được báo cáo. Vui lòng thử lại.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const selectedForm = unit?.bieu ?? 'A'
+  const stages: ('info' | 'preview' | ReportStage)[] = ['info']
+  if (['A', 'B', 'C'].includes(selectedForm)) stages.push('plan', 'inspection')
+  stages.push('supervision')
+  if (selectedForm === 'B' && draft?.report.co_ubkt) stages.push('commission')
+  if (selectedForm === 'A' || selectedForm === 'B') stages.push('discipline')
+  stages.push('preview')
+  const stage = stages[step]
+  const stageLabel = (key: typeof stage) => key === 'plan' && selectedForm === 'C' ? 'Kế hoạch'
+    : key === 'supervision' && ['D', 'E'].includes(selectedForm) ? 'Các cuộc giám sát' : stageLabels[key]
+  const matches = (u: Unit) => normalize(unitName(u)).includes(normalize(search.trim()))
+  const children = (parent: Unit) => units.filter(u => u.bieu === 'A' && u.cap_tren === parent.id && matches(u))
+  const groups = [
+    { name: 'Chi bộ trực thuộc Đảng ủy phường', items: units.filter(u => u.bieu === 'A' && !u.cap_tren && matches(u)) },
+    { name: 'Đảng bộ trực thuộc', items: units.filter(u => u.bieu === 'B' && (matches(u) || children(u).length))
+      .flatMap(u => [u, ...children(u)]) },
+    { name: 'Cơ quan tham mưu, giúp việc Đảng ủy', items: units.filter(u => u.bieu === 'C' && matches(u)) },
+    { name: 'Hội đồng nhân dân phường', items: units.filter(u => u.bieu === 'D' && matches(u)) },
+    { name: 'Mặt trận Tổ quốc và các đoàn thể', items: units.filter(u => u.bieu === 'E' && matches(u)) },
+  ].filter(group => group.items.length)
+  const activities = draft?.activities.filter(a => draft.report.co_ubkt || a.chu_the !== 'ubkt') ?? []
+  const entryStage = stage !== 'info' && stage !== 'preview' ? stage : undefined
+  const numbersMissing = Boolean(draft && unit && entryStage && (
+    requiredReportNumbers(unit.bieu, entryStage).some(key => invalidNumber(draft.report[key]))
+    || activities.some(a => activityStage(a) === entryStage && requiredActivityNumbers(a).some(key => invalidNumber(a[key])))
+  ))
+
+  function nextStep() {
+    if (numbersMissing) {
+      setValidateNumbers(true)
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const first = document.querySelector<HTMLInputElement>('.public-main input[aria-invalid="true"]')
+        first?.focus({ preventScroll: true })
+        first?.scrollIntoView({ block: 'center' })
+      }))
+      return
+    }
+    go(step + 1)
+  }
+
+  const inspections = activities.filter(a => a.loai_hd === 'kiem_tra').length
+
+  return <div className="app public-app">
+    <main className="public-main">
+      <div className="public-hero">
+        <Identity />
+        <div className="identity-divider" />
+        <h1>Báo cáo công tác kiểm tra, giám sát</h1>
+        {period && <p>Kỳ báo cáo: {period.ten}</p>}
+      </div>
+      {loading && <Skeleton />}
+      {loadError && <p className="alert err" role="alert">{loadError}</p>}
+      {!loading && !loadError && !period && <p className="empty">Kỳ báo cáo không mở.</p>}
+      {receipt && <section className="public-receipt">
+        <span className="receipt-check" aria-hidden="true"><Icon name="check" /></span>
+        <h2>Đã nộp báo cáo</h2>
+        <dl className="facts">
+          <div><dt>Đơn vị</dt><dd>{receipt.unit}</dd></div>
+          <div><dt>Kỳ báo cáo</dt><dd>{receipt.period}</dd></div>
+          <div><dt>Giờ nộp</dt><dd>{fmtDateTime(receipt.at)}</dd></div>
+          <div><dt>Người nộp</dt><dd>{receipt.sender}</dd></div>
+          <div><dt>Số cuộc kiểm tra</dt><dd>{receipt.kt}</dd></div>
+          <div><dt>Số cuộc giám sát</dt><dd>{receipt.gs}</dd></div>
+        </dl>
+        <button className="primary" onClick={() => { setReceipt(null); setUnit(null); setSearch(''); go(0) }}><Icon name="next" />Nộp báo cáo cho đơn vị khác</button>
+      </section>}
+      {period && !receipt && <>
+        <div className="progress-card">
+          <div className="progress-title"><strong>Bước {step + 1} — {stage === 'info' ? 'Thông tin báo cáo' : stageLabel(stage)}</strong>
+            <span>{step + 1} / {stages.length}</span></div>
+          <div className="progress-track" role="progressbar" aria-label="Tiến độ nhập báo cáo"
+            aria-valuemin={0} aria-valuemax={stages.length} aria-valuenow={step + 1}>
+            <div style={{ width: ((step + 1) / stages.length * 100) + '%' }} />
+          </div>
+          <ol className="public-steps" aria-label="Các bước nộp báo cáo">
+            {stages.map((key, i) => <li key={key} className={i < step ? 'done' : undefined} aria-current={i === step ? 'step' : undefined}>
+              <span aria-hidden="true">{i < step ? <Icon name="check" /> : i + 1}</span>{stageLabel(key)}
+            </li>)}
+          </ol>
+        </div>
+        {stage === 'info' && <section className="info-section">
+          <h2>Thông tin báo cáo</h2>
+          {periods.length > 1 && <Field label="Kỳ báo cáo"><select value={periodId} onChange={e => {
+            const next = periods.find(p => p.id === e.target.value)
+            if (!next) return
+            setPeriodId(next.id)
+            if (unit) setDraft(drafts.current.get(draftKey(unit, next)) ?? readDraft(unit, next))
+          }}>{periods.map(p => <option key={p.id} value={p.id}>{p.ten}</option>)}</select></Field>}
+          <div className="unit-picker" onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setPickerOpen(false) }}
+            onKeyDown={e => { if (e.key === 'Escape') setPickerOpen(false) }}>
+            <Field label="Đơn vị" type="search" value={search} autoComplete="off"
+              aria-expanded={pickerOpen} aria-controls="unit-options" onFocus={() => setPickerOpen(true)}
+              onChange={e => { setSearch(e.target.value); setUnit(null); setDraft(null); setPickerOpen(true); setNotice('') }} />
+            {pickerOpen && <div className="unit-options" id="unit-options">
+              {groups.map(group => <div key={group.name} role="group" aria-label={group.name}>
+                <div className="unit-group-label">{group.name}</div>
+                {group.items.map(u => <button type="button" key={u.id} className={u.cap_tren ? 'child-option' : ''}
+                  onClick={() => choose(u)}>{unitName(u)}</button>)}
+              </div>)}
+              {!groups.length && <p className="empty">Không có đơn vị phù hợp.</p>}
+            </div>}
+          </div>
+          {unit && <div className="unit-selected"><strong>{unitName(unit)}</strong><span className="bieu">Biểu {unit.bieu}</span></div>}
+          <Field label="Họ và tên người lập báo cáo" required autoComplete="name" maxLength={200}
+            value={sender.ho_ten} onChange={e => updateSender('ho_ten', e.target.value)} />
+          <div className="sender-grid">
+            <Field label="Chức danh" required><select required value={position} onChange={e => {
+              setPosition(e.target.value); updateSender('chuc_vu', e.target.value === 'Khác' ? '' : e.target.value)
+            }}><option value="">-- chọn --</option>{positions.map(p => <option key={p}>{p}</option>)}</select></Field>
+            <Field label="Số điện thoại" type="tel" autoComplete="tel" maxLength={30}
+              value={sender.dien_thoai} onChange={e => updateSender('dien_thoai', e.target.value)} />
+          </div>
+          {position === 'Khác' && <Field label="Chức danh khác" required maxLength={200}
+            value={sender.chuc_vu} onChange={e => updateSender('chuc_vu', e.target.value)} />}
+        </section>}
+        {stage !== 'info' && stage !== 'preview' && unit && draft && <ReportForm
+          mode="public" stage={stage} validateNumbers={validateNumbers} draft={draft} onDraftChange={saveDraft} unit={unit} period={period} catalog={catalog} />}
+        {stage === 'preview' && unit && <section>
+          <h2>Xem lại, nộp</h2>
+          <dl className="facts">
+            <div><dt>Đơn vị</dt><dd>{unitName(unit)}</dd></div>
+            <div><dt>Người lập báo cáo</dt><dd>{sender.ho_ten.trim()}</dd></div>
+            <div><dt>Số cuộc kiểm tra</dt><dd>{inspections}</dd></div>
+            <div><dt>Số cuộc giám sát</dt><dd>{activities.length - inspections}</dd></div>
+          </dl>
+          <form id="submit-report" onSubmit={submit}>
+            {askCode && <Field label="Mã nộp" type="password" autoComplete="off" disabled={busy}
+              value={code} onChange={e => { setCode(e.target.value); setNotice('') }} />}
+            {notice && <p className="alert err" role="alert">{notice}</p>}
+          </form>
+        </section>}
+        <div className="public-actions">
+          {validateNumbers && numbersMissing && <p className="number-error" role="alert">Chưa nhập đủ số liệu.</p>}<div>
+          {step > 0 && <button disabled={busy} onClick={() => go(step - 1)}><Icon name="back" />Quay lại</button>}
+          {stage === 'preview'
+            ? <button key="submit" className="primary" disabled={busy} type="submit" form="submit-report"><Icon name="check" />Nộp báo cáo</button>
+            : <button key="next" type="button" className="primary" disabled={!unit || sender.ho_ten.trim().length < 2 || sender.chuc_vu.trim().length < 2}
+              onClick={nextStep}><Icon name="next" />Tiếp theo</button>}
+        </div></div>
+      </>}
+    </main>
+  </div>
+}

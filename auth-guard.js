@@ -18,13 +18,14 @@
 
   function showLockedScreen(title, message) {
     root.style.visibility = "visible";
+    const loginHref = root.hasAttribute("data-auth-home-only") ? "/" : "index.html?next=" + safeNextUrl();
     document.body.innerHTML = [
       '<main style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f4f7fb;font-family:system-ui,-apple-system,Segoe UI,sans-serif;padding:20px">',
       '<section style="width:min(420px,100%);background:white;border:1px solid #dce4ef;border-radius:18px;padding:28px;text-align:center;box-shadow:0 18px 50px rgba(20,38,66,.14)">',
       '<div style="font-size:38px;margin-bottom:10px" aria-hidden="true">🔒</div>',
       '<h1 style="font-size:20px;margin:0 0 8px;color:#10203a">' + title + '</h1>',
       '<p style="font-size:14px;line-height:1.6;color:#607089;margin:0 0 18px">' + message + '</p>',
-      '<a href="index.html?next=' + safeNextUrl() + '" style="display:inline-flex;align-items:center;justify-content:center;border-radius:10px;background:#0055da;color:white;padding:11px 17px;font-weight:800;text-decoration:none">Về trang đăng nhập</a>',
+      '<a href="' + loginHref + '" style="display:inline-flex;align-items:center;justify-content:center;border-radius:10px;background:#0055da;color:white;padding:11px 17px;font-weight:800;text-decoration:none">Về trang đăng nhập</a>',
       '</section></main>'
     ].join("");
   }
