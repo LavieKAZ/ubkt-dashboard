@@ -1,3 +1,32 @@
+# PHIẾU NỘP KẾT QUẢ – PHIẾU 14 – PHẦN ỦY BAN KIỂM TRA TRONG BÁO CÁO CỦA ĐẢNG BỘ TRỰC THUỘC
+
+Người thực hiện: ChatGPT
+
+## 1. Đã làm
+
+- Biểu B luôn có bước Ủy ban kiểm tra. Nháp cũ có `co_ubkt = false` vẫn mở B6. Máy chủ luôn ghi `co_ubkt = true` đối với Biểu B.
+- B6.1 có bốn hình thức kiểm tra, tự đặt và khóa loại đối tượng. B6.2 có hai hình thức giám sát và ba đối tượng. Danh mục nội dung lọc theo loại cuộc và hình thức.
+- B6.3 có năm ô số nguyên bắt buộc, chấp nhận 0. Bảng điều hành hiển thị B6.1–B6.3 chỉ đọc. Bảng Excel tổng hợp của UBKT có thêm năm cột số liệu B6.3.
+- Migration mới thêm kiểm tra đầu vào và R18 mức Lỗi, chép căn cứ R02, R17, R18 từ mục E của phiếu. Giữ các nhãn dùng cho chủ thể khác ở UB01, UB02 để duy trì R09. Cập nhật hai bản skill `nghiep-vu-ktgs` và dữ liệu demo.
+
+## 2. Kết quả
+
+- PGlite chạy migration đã áp dụng và migration mới theo thứ tự, sau đó chạy lại migration mới. Đạt các ca lưu `co_ubkt = true` khi gửi `false`, chấp nhận số 0, từ chối số thiếu hoặc âm, từ chối `chap_hanh` và đối tượng sai, báo R18 cho CB01 và khi nội dung lệch hình thức, chấp nhận UBK11 và UBG31 đúng danh mục, giữ R17. R16 không báo trễ lúc 17:00:00 ngày 08/12/2026 và báo trễ lúc 17:00:01 giờ Việt Nam. Bộ kiểm thử Phiếu 12–13 cũng đạt.
+- Chrome demo kiểm tra nháp cũ, danh sách hình thức, đối tượng tự đồng bộ, lọc danh mục, bắt buộc nhập số, nộp công khai và xem B6 chỉ đọc sau khi nộp.
+- `npm run typecheck` và `npm run build` đạt. Vite dựng trực tiếp vào `bao-cao-ktgs/` ở gốc kho. Bản dựng có cảnh báo về thẻ `/config.js` và kích thước gói JavaScript.
+- Commit triển khai `88493cc` trên nhánh `feat/ubkt-dieu-32`. Migration `20261203090000_tham_dinh_ktgs_qd225.sql` giữ nguyên.
+- Ảnh nghiệm thu [B6.1–B6.3](anh/p14-1.png) và [Bốn giá trị của ô Hình thức B6.1](anh/p14-2.png). Ảnh thứ hai mở rộng ô chọn ngay trên trang demo để Chromium headless ghi được cả bốn lựa chọn. Kiểm tra chọn từng giá trị dùng ô chọn nguyên trạng.
+
+## 3. Chỗ chưa chắc chắn
+
+- Không có.
+
+## 4. Chưa làm được và lý do
+
+- Không có hạng mục nghiệm thu cục bộ còn thiếu. SQL chỉ chạy trong PGlite cục bộ. Chưa chạy SQL lên Supabase, chưa merge và chưa đẩy nhánh.
+
+---
+
 # PHIẾU NỘP KẾT QUẢ – PHIẾU 13 – CHƯƠNG TRÌNH, KẾ HOẠCH KIỂM TRA, GIÁM SÁT
 
 Người thực hiện: ChatGPT
