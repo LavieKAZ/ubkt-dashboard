@@ -24,6 +24,9 @@ description: Kiến thức nghiệp vụ kiểm tra, giám sát của Đảng d�
 
 ## Thuật ngữ
 
+- Điều 30 Điều lệ Đảng áp dụng cho phần cấp ủy. Thuật ngữ “kiểm tra chấp hành” chỉ dùng cho cấp ủy.
+- Biểu B luôn có phần ủy ban kiểm tra. B6.1–B6.3 chỉ ghi nhiệm vụ, đối tượng và nội dung thuộc Điều 32 Điều lệ Đảng theo Phiếu 14.
+
 - "Kiểm tra chấp hành, chuyên đề" chỉ dùng cho cấp ủy (chi bộ, phần cấp ủy của đảng ủy).
 - Phần ủy ban kiểm tra: "kiểm tra khi có dấu hiệu vi phạm", "kiểm tra việc thực hiện nhiệm vụ kiểm tra, giám sát và thi hành kỷ luật đảng", "kiểm tra tài chính đảng", "giám sát chuyên đề", "giám sát thường xuyên".
 - Kiểm tra và giám sát là hai việc khác nhau, nhập thành hai danh sách, không tính một cuộc cho cả hai.

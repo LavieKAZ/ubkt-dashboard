@@ -248,8 +248,8 @@ button.add { width:100%; border-style:dashed; color:var(--info); }
 
 .required-mark,.number-error { color:var(--err); }
 .number-error { max-width:760px; margin:0 auto 6px; font-size:14px; font-weight:600; }
-.public-main input[aria-invalid="true"] { border-color:var(--err); }
-.public-main input[aria-invalid="true"]:focus { box-shadow:0 0 0 3px var(--err-soft); }
+.public-main input[aria-invalid="true"], .public-main select[aria-invalid="true"] { border-color:var(--err); }
+.public-main input[aria-invalid="true"]:focus, .public-main select[aria-invalid="true"]:focus { box-shadow:0 0 0 3px var(--err-soft); }
 
 .public-main .plan-document { grid-template-columns:repeat(3,minmax(0,1fr)); }
 @media (max-width:640px) { .public-main .plan-document { grid-template-columns:minmax(0,1fr); } }

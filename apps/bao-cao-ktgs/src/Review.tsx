@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import * as XLSX from 'xlsx'
 import type { CatalogItem, Period, Rule, Unit } from './lib'
 import { supabase, TRANG_THAI, MUC, HINH_THUC, DOI_TUONG, fmtDate } from './lib'
+import { ubktNumberFields } from './numbers'
 import ReportForm from './ReportForm'
 import Reminders from './Reminders'
 import { Icon, Identity } from './Identity'
@@ -103,6 +104,9 @@ export default function Review({ units, period, periods, catalog, rules, account
     const ids = rows.filter(r => r.report_id).map(r => r.report_id!)
     const acts = ids.length ? (await supabase.from('tdk_activities').select('*').in('report_id', ids).order('stt')).data ?? [] : []
     const fs = ids.length ? (await supabase.from('tdk_findings').select('*').in('report_id', ids).order('id')).data ?? [] : []
+    const bIds = rows.filter(r => r.unit.bieu === 'B' && r.report_id).map(r => r.report_id!)
+    const bReports = bIds.length ? (await supabase.from('tdk_reports').select('*').in('id', bIds)).data ?? [] : []
+    const bById = Object.fromEntries(bReports.map(r => [r.id, r]))
     const unitByRep = Object.fromEntries(rows.filter(r => r.report_id).map(r => [r.report_id!, r]))
     const cat = Object.fromEntries(catalog.map(c => [c.ma, c.ten]))
     const wb = XLSX.utils.book_new()
@@ -110,6 +114,7 @@ export default function Review({ units, period, periods, catalog, rules, account
       'STT': i + 1, 'Đơn vị': r.unit.ten, 'Cấp trên trực tiếp': r.parent ?? 'Đảng ủy phường', 'Biểu': r.unit.bieu,
       'Trạng thái': TRANG_THAI[r.trang_thai] ?? 'Chưa lập', 'Số cuộc kiểm tra': r.kt, 'Số cuộc giám sát': r.gs,
       'Số lỗi': r.loi, 'Số cảnh báo': r.cb,
+      ...Object.fromEntries(ubktNumberFields.map(([key, label]) => [label, bById[r.report_id ?? '']?.[key] ?? null])),
     }))), 'Tổng hợp')
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(acts.map((a, i) => {
       const r = unitByRep[a.report_id]

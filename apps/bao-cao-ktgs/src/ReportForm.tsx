@@ -1,5 +1,6 @@
 import { CHU_THE_D, invalidNumber } from './numbers'
 import { blankPlanDocument, planDocumentTypes } from './planDocuments'
+import { ubktNumberFields } from './numbers'
 import type { PlanDocument } from './lib'
 import { Field, Section, Skeleton, StatusPill } from './ui'
 import { useEffect, useMemo, useState } from 'react'
@@ -112,7 +113,7 @@ export default function ReportForm(props: Props) {
       g.push({ chu_the: 'cap_uy', loai: 'kiem_tra', title: (unit.bieu === 'A' ? 'A3' : 'B3') + '. Kiểm tra của ' + (unit.bieu === 'A' ? 'chi bộ' : 'cấp ủy') })
       g.push({ chu_the: 'cap_uy', loai: 'giam_sat', title: (unit.bieu === 'A' ? 'A4' : 'B4') + '. Giám sát của ' + (unit.bieu === 'A' ? 'chi bộ' : 'cấp ủy') })
     }
-    if (unit.bieu === 'B' && rep.co_ubkt) {
+    if (unit.bieu === 'B' && rep.co_ubkt === true) {
       g.push({ chu_the: 'ubkt', loai: 'kiem_tra', title: 'B6.1. Kiểm tra của ủy ban kiểm tra' })
       g.push({ chu_the: 'ubkt', loai: 'giam_sat', title: 'B6.2. Giám sát của ủy ban kiểm tra' })
     }
@@ -176,6 +177,15 @@ export default function ReportForm(props: Props) {
                 {num("dv_du_bi", "Dự bị")}
                 {num("dv_mien_sh", "Miễn sinh hoạt")}
                 {num("so_cap_uy_vien", "Số cấp ủy viên")}
+                {unit.bieu === 'B' && (
+                  <Field label="Đảng ủy đã có ủy ban kiểm tra" required={!ro}>
+                    <select disabled={ro} aria-invalid={validateNumbers && rep.co_ubkt == null ? true : undefined}
+                      value={rep.co_ubkt == null ? '' : rep.co_ubkt ? '1' : '0'}
+                      onChange={e => setR('co_ubkt', e.target.value === '' ? null : e.target.value === '1')}>
+                      <option value="">-- chọn --</option><option value="1">Đã có</option><option value="0">Chưa có (mới thành lập)</option>
+                    </select>
+                  </Field>
+                )}
                 {unit.bieu === 'A' && (
                   <Field label="Có chi ủy">
                     <select disabled={ro} value={rep.co_chi_uy == null ? '' : rep.co_chi_uy ? '1' : '0'}
@@ -233,10 +243,15 @@ export default function ReportForm(props: Props) {
             )
           })}
 
-          {show('plan') && unit.bieu === 'B' && (
-            <Section title={<> B6. Ủy ban kiểm tra của đảng ủy</>}>
-              <label className="check"><input type="checkbox" disabled={ro} checked={rep.co_ubkt}
-                onChange={e => setR('co_ubkt', e.target.checked)} /> Đảng ủy có ủy ban kiểm tra</label>
+          {ro && unit.bieu === 'B' && rep.co_ubkt === false && (
+            <Section title="B6. Ủy ban kiểm tra"><p className="empty">Đảng ủy chưa có ủy ban kiểm tra.</p></Section>
+          )}
+
+          {show('commission') && unit.bieu === 'B' && rep.co_ubkt === true && (
+            <Section title="B6.3. Thi hành kỷ luật, giải quyết tố cáo, khiếu nại của ủy ban kiểm tra">
+              <div className="grid">
+                {ubktNumberFields.map(([key, label]) => <div key={key}>{num(key, label)}</div>)}
+              </div>
             </Section>
           )}
 
