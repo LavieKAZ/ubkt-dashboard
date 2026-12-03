@@ -27,11 +27,12 @@ export type CatalogItem = {
   linh_vuc: string | null; thuoc_ubkt: boolean; cap_tren_giao: boolean; chi_ubkt_cap_tren: boolean; stt: number
 }
 export type Rule = { ma: string; mo_ta: string; muc: string; ap_dung: string; can_cu: string; can_cu_nguyen_van: string | null; bat: boolean }
+export type PlanDocument = { loai: 'chuong_trinh' | 'ke_hoach' | null; so: string | null; ngay: string | null; trich_yeu: string | null }
 export type Report = {
   id?: string; unit_id: string; period_id: string; trang_thai: string
   tong_dv: number | null; dv_chinh_thuc: number | null; dv_du_bi: number | null; dv_mien_sh: number | null
   so_cap_uy_vien: number | null; co_chi_uy: boolean | null
-  ten_chuong_trinh: string | null; kh_so: string | null; kh_ngay: string | null; kh_so_kt: number | null; kh_so_gs: number | null
+  van_ban_kh: PlanDocument[]
   co_ubkt: boolean; so_to_cao: number | null; so_ky_luat: number | null; ky_luat_chi_tiet: string | null
   nguoi_lap: string | null; ngay_nop: string | null; nhan_dinh: string | null
   nguoi_duyet: string | null; ngay_duyet: string | null
@@ -115,7 +116,7 @@ export function emptyActivity(chu_the: string, loai_hd: 'kiem_tra' | 'giam_sat')
 export function emptyReport(unit_id: string, period_id: string): Report {
   return {
     unit_id, period_id, trang_thai: 'nhap', tong_dv: null, dv_chinh_thuc: null, dv_du_bi: null, dv_mien_sh: null,
-    so_cap_uy_vien: null, co_chi_uy: null, ten_chuong_trinh: null, kh_so: null, kh_ngay: null, kh_so_kt: null, kh_so_gs: null,
+    so_cap_uy_vien: null, co_chi_uy: null, van_ban_kh: [],
     co_ubkt: false, so_to_cao: null, so_ky_luat: null, ky_luat_chi_tiet: null, nguoi_lap: null, ngay_nop: null,
     nhan_dinh: null, nguoi_duyet: null, ngay_duyet: null,
   }

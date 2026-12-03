@@ -1,7 +1,6 @@
 import type { Activity, ReportStage } from './lib'
 
 export const memberNumbers = ['tong_dv','dv_chinh_thuc','dv_du_bi','dv_mien_sh','so_cap_uy_vien'] as const
-export const planNumbers = ['kh_so_kt','kh_so_gs'] as const
 export const disciplineNumbers = ['so_to_cao','so_ky_luat'] as const
 export const commonActivityNumbers = ['so_dv','so_cap_uy_vien','so_to_chuc','kq_tot','kq_han_che'] as const
 export const inspectionNumbers = ['kq_vi_pham','so_xem_xet_kl'] as const
@@ -22,7 +21,7 @@ export function requiredActivityNumbers(a: Pick<Activity, 'chu_the' | 'loai_hd' 
 export function requiredReportNumbers(form: string, stage?: ReportStage) {
   const party = form === 'A' || form === 'B'
   return [
-    ...(!stage || stage === 'plan' ? [...(party ? memberNumbers : []), ...(party || form === 'C' ? planNumbers : [])] : []),
+    ...(!stage || stage === 'plan' ? party ? memberNumbers : [] : []),
     ...((!stage || stage === 'discipline') && party ? disciplineNumbers : []),
   ]
 }

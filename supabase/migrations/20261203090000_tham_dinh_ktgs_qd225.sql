@@ -60,8 +60,7 @@ create table if not exists public.tdk_reports (
   trang_thai text not null default 'nhap' check (trang_thai in ('nhap','da_nop','tra_lai','dat')),
   tong_dv int, dv_chinh_thuc int, dv_du_bi int, dv_mien_sh int,
   so_cap_uy_vien int, co_chi_uy boolean,
-  ten_chuong_trinh text,
-  kh_so text, kh_ngay date, kh_so_kt int, kh_so_gs int,
+  van_ban_kh jsonb not null default '[]'::jsonb,
   co_ubkt boolean not null default false,
   so_to_cao int not null default 0,
   so_ky_luat int not null default 0,
@@ -250,9 +249,11 @@ begin
   delete from public.tdk_findings where report_id = p_report;
 
   -- R01: chua co ke hoach KT-GS
-  if u.bieu in ('A','B','C') and coalesce(trim(r.kh_so),'') = '' then
+  if u.bieu in ('A','B','C') and not exists (
+    select 1 from jsonb_array_elements(r.van_ban_kh) as doc where nullif(btrim(doc->>'so'), '') is not null
+  ) then
     insert into public.tdk_findings(report_id, rule_ma, muc, noi_dung)
-    values (p_report, 'R01', 'loi', 'Chưa ghi số, ngày kế hoạch kiểm tra, giám sát năm.');
+    values (p_report, 'R01', 'loi', 'Chưa ghi số văn bản chương trình, kế hoạch kiểm tra, giám sát năm.');
   end if;
 
   -- R02, R03, R11: chi xet o ky bao cao nam, phan cap uy
@@ -637,6 +638,13 @@ declare
   per record;
   rid uuid;
   activity record;
+  documents jsonb := coalesce(nullif(h->'van_ban_kh', 'null'::jsonb), '[]'::jsonb);
+  clean_documents jsonb := '[]'::jsonb;
+  doc jsonb;
+  doc_type text;
+  doc_number text;
+  doc_summary text;
+  doc_date text;
   report_numbers text[];
   activity_numbers text[];
   ma text;
@@ -662,17 +670,36 @@ begin
   chu_the_hop_le := case u.bieu
     when 'A' then array['cap_uy'] when 'B' then array['cap_uy','ubkt'] when 'C' then array['tham_muu']
     when 'D' then array['hdnd'] when 'E' then array['mttq'] end;
+  if jsonb_typeof(documents) <> 'array' or jsonb_array_length(documents) > 20 then
+    raise exception 'Danh sách văn bản không hợp lệ hoặc vượt quá 20 dòng.';
+  end if;
+  for doc in select value from jsonb_array_elements(documents) loop
+    if jsonb_typeof(doc) <> 'object' then raise exception 'Dòng văn bản không hợp lệ.'; end if;
+    doc_type := nullif(btrim(doc->>'loai'), '');
+    doc_number := left(nullif(btrim(doc->>'so'), ''), 100);
+    doc_summary := left(nullif(btrim(doc->>'trich_yeu'), ''), 500);
+    doc_date := doc->>'ngay';
+    if doc_type is null and doc_number is null and doc_summary is null and doc_date is null then continue; end if;
+    if doc_type is not null and doc_type not in ('chuong_trinh','ke_hoach') then
+      raise exception 'Loại văn bản không hợp lệ.';
+    end if;
+    if doc_date is not null and (doc_date !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' or not pg_input_is_valid(doc_date, 'date')) then
+      raise exception 'Ngày ban hành văn bản không hợp lệ.';
+    end if;
+    clean_documents := clean_documents || jsonb_build_array(jsonb_build_object(
+      'loai', coalesce(doc_type, 'ke_hoach'), 'so', doc_number, 'ngay', doc_date, 'trich_yeu', doc_summary));
+  end loop;
+
   report_numbers := case u.bieu
-    when 'A' then array['tong_dv','dv_chinh_thuc','dv_du_bi','dv_mien_sh','so_cap_uy_vien','kh_so_kt','kh_so_gs','so_to_cao','so_ky_luat']
-    when 'B' then array['tong_dv','dv_chinh_thuc','dv_du_bi','dv_mien_sh','so_cap_uy_vien','kh_so_kt','kh_so_gs','so_to_cao','so_ky_luat']
-    when 'C' then array['kh_so_kt','kh_so_gs']
+    when 'A' then array['tong_dv','dv_chinh_thuc','dv_du_bi','dv_mien_sh','so_cap_uy_vien','so_to_cao','so_ky_luat']
+    when 'B' then array['tong_dv','dv_chinh_thuc','dv_du_bi','dv_mien_sh','so_cap_uy_vien','so_to_cao','so_ky_luat']
     else array[]::text[]
   end;
   if exists (select 1 from unnest(report_numbers) as key(field) where h->>key.field is null) then
     raise exception 'Chưa nhập đủ số liệu.';
   end if;
   if exists (
-    select 1 from unnest(array['tong_dv','dv_chinh_thuc','dv_du_bi','dv_mien_sh','so_cap_uy_vien','kh_so_kt','kh_so_gs','so_to_cao','so_ky_luat']) as v(field)
+    select 1 from unnest(array['tong_dv','dv_chinh_thuc','dv_du_bi','dv_mien_sh','so_cap_uy_vien','so_to_cao','so_ky_luat']) as v(field)
     where (h->>v.field)::int < 0
   ) then raise exception 'Số liệu không được âm.'; end if;
 
@@ -716,21 +743,20 @@ begin
   perform set_config('tdk.cho_nop', '1', true);
   insert into public.tdk_reports as r (unit_id, period_id, trang_thai,
       tong_dv, dv_chinh_thuc, dv_du_bi, dv_mien_sh, so_cap_uy_vien, co_chi_uy,
-      ten_chuong_trinh, kh_so, kh_ngay, kh_so_kt, kh_so_gs, co_ubkt, so_to_cao, so_ky_luat, ky_luat_chi_tiet,
+      van_ban_kh, co_ubkt, so_to_cao, so_ky_luat, ky_luat_chi_tiet,
       nguoi_lap, nguoi_nop, chuc_vu_nguoi_nop, dien_thoai_nguoi_nop, ngay_nop)
   values (v_unit, v_period, 'da_nop',
       (h->>'tong_dv')::int, (h->>'dv_chinh_thuc')::int, (h->>'dv_du_bi')::int, (h->>'dv_mien_sh')::int,
       (h->>'so_cap_uy_vien')::int, (h->>'co_chi_uy')::boolean,
-      case when u.bieu in ('A','B','C') then left(h->>'ten_chuong_trinh', 500) end,
-      left(h->>'kh_so', 100), (h->>'kh_ngay')::date, (h->>'kh_so_kt')::int, (h->>'kh_so_gs')::int,
+      case when u.bieu in ('A','B','C') then clean_documents else '[]'::jsonb end,
       coalesce((h->>'co_ubkt')::boolean, false), coalesce((h->>'so_to_cao')::int, 0), coalesce((h->>'so_ky_luat')::int, 0),
       left(h->>'ky_luat_chi_tiet', 500),
-      left(h->>'nguoi_lap', 200), left(trim(n->>'ho_ten'), 200), left(trim(n->>'chuc_vu'), 200), left(n->>'dien_thoai', 30), now())
+      left(trim(n->>'chuc_vu'), 200), left(trim(n->>'ho_ten'), 200), left(trim(n->>'chuc_vu'), 200), left(n->>'dien_thoai', 30), now())
   on conflict (unit_id, period_id) do update set
       trang_thai = 'da_nop',
       tong_dv = excluded.tong_dv, dv_chinh_thuc = excluded.dv_chinh_thuc, dv_du_bi = excluded.dv_du_bi,
       dv_mien_sh = excluded.dv_mien_sh, so_cap_uy_vien = excluded.so_cap_uy_vien, co_chi_uy = excluded.co_chi_uy,
-      ten_chuong_trinh = excluded.ten_chuong_trinh, kh_so = excluded.kh_so, kh_ngay = excluded.kh_ngay, kh_so_kt = excluded.kh_so_kt, kh_so_gs = excluded.kh_so_gs,
+      van_ban_kh = excluded.van_ban_kh,
       co_ubkt = excluded.co_ubkt, so_to_cao = excluded.so_to_cao, so_ky_luat = excluded.so_ky_luat,
       ky_luat_chi_tiet = excluded.ky_luat_chi_tiet, nguoi_lap = excluded.nguoi_lap, nguoi_nop = excluded.nguoi_nop,
       chuc_vu_nguoi_nop = excluded.chuc_vu_nguoi_nop, dien_thoai_nguoi_nop = excluded.dien_thoai_nguoi_nop,
@@ -747,15 +773,15 @@ begin
       left(a.van_ban_giao, 200), (select c.ma from public.tdk_catalog c where c.ma = a.noi_dung_ma), left(a.noi_dung_mo_ta, 1000),
       a.doi_tuong_loai, left(a.doi_tuong_mo_ta, 300), coalesce(a.so_dv, 0), coalesce(a.so_cap_uy_vien, 0), coalesce(a.so_to_chuc, 0),
       a.tu_ngay, a.den_ngay, coalesce(a.kq_tot, 0), coalesce(a.kq_han_che, 0), coalesce(a.kq_vi_pham, 0), coalesce(a.so_xem_xet_kl, 0),
-      case when doc.allowed then left(a.qd_ten, 500) end,
-      case when doc.allowed then left(a.qd_so, 100) end,
-      case when doc.allowed then a.qd_ngay_ky end,
-      case when doc.allowed then left(a.tb_ten, 500) end,
+      case when scope.allowed then left(a.qd_ten, 500) end,
+      case when scope.allowed then left(a.qd_so, 100) end,
+      case when scope.allowed then a.qd_ngay_ky end,
+      case when scope.allowed then left(a.tb_ten, 500) end,
       left(a.tb_so, 100), a.tb_ngay, coalesce(a.so_dau_hieu, 0), coalesce(a.so_chuyen_kt, 0),
       coalesce(a.so_kien_nghi, 0), coalesce(a.so_kn_da_th, 0), coalesce(a.so_tt_to_chuc_dang, 0), a.ordinality::int
   from jsonb_populate_recordset(null::public.tdk_activities, coalesce(p->'cuoc', '[]'::jsonb)) with ordinality as a
   cross join lateral (select u.bieu in ('A','B','C') and (a.loai_hd = 'kiem_tra' or a.hinh_thuc = 'chuyen_de')
-    and (a.chu_the <> 'tham_muu' or a.vai_tro = 'chu_tri') as allowed) doc;
+    and (a.chu_the <> 'tham_muu' or a.vai_tro = 'chu_tri') as allowed) scope;
 
   insert into public.tdk_submissions(report_id, nguoi_nop, chuc_vu, dien_thoai, so_cuoc)
   values (rid, left(trim(n->>'ho_ten'), 200), left(trim(n->>'chuc_vu'), 200), left(n->>'dien_thoai', 30), so);

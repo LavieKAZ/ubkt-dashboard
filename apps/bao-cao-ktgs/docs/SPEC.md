@@ -22,6 +22,8 @@ Bản đầy đủ: Đề án Hệ thống thu thập, thẩm định báo cáo 
 - Bổ sung Tên chương trình và dữ kiện quyết định, thông báo theo Phiếu 10. Biểu C chỉ hiện khối quyết định, thông báo cho vai trò Chủ trì. Giữ nguyên cặp Số quyết định / kế hoạch, Ngày ban hành và dữ liệu cũ. Dùng danh mục mã địa phương.
 - Giám sát thường xuyên tiếp tục thu số phát hiện và số đã chuyển. Chưa tạo liên kết hồ sơ.
 
+- Theo Phiếu 13, A–C thu danh sách chương trình, kế hoạch gồm loại, số, ngày ban hành và trích yếu. Không thu số cuộc dự kiến. Các ô văn bản đều không bắt buộc. Dòng có dữ liệu nhưng bỏ trống loại được ghi là Kế hoạch. R01 xét có ít nhất một số văn bản. Chức danh người lập lấy từ chức vụ người nộp.
+
 ## Quy trình
 
 Đơn vị vào trang chung → chọn loại hình, đơn vị → nhập → thông tin người nộp → "Nộp báo cáo" (`tdk_nop_cong_khai`, không chặn; hệ thống thẩm định ngầm) → cán bộ UBKT mở, ghi nhận định → "Xác nhận đạt" hoặc "Trả lại đơn vị" → đơn vị sửa, nộp lại.
@@ -34,3 +36,5 @@ Danh sách, mức, căn cứ: bảng `tdk_rules` (khai trong `supabase/03_seed_d
 
 - Trích nguyên văn Điều 4, 5, 6, 7 và điều khoản kiểm soát tài sản, thu nhập của Quy định 225; Điều 30, 32 Điều lệ Đảng, dán vào màn hình "Quy tắc và căn cứ".
 - Kỳ 6 tháng: thêm dòng `tdk_periods` khi bắt đầu thu.
+
+- Khi cập nhật theo tháng hoặc nộp bổ sung, cần có phương án cho đơn vị thấy số liệu đã nộp. Người nộp hiện chưa có quyền đọc báo cáo. Việc này thực hiện theo phiếu riêng.

@@ -8,8 +8,7 @@ const { PGlite } = require('@electric-sql/pglite')
 const { pgcrypto } = require('@electric-sql/pglite/contrib/pgcrypto')
 const db = new PGlite({ extensions: { pgcrypto } })
 const migration = new URL('../migrations/20261203090000_tham_dinh_ktgs_qd225.sql', import.meta.url)
-const baseCounts = { kh_so_kt: 0, kh_so_gs: 0 }
-const partyCounts = { ...baseCounts, tong_dv: 0, dv_chinh_thuc: 0, dv_du_bi: 0, dv_mien_sh: 0,
+const partyCounts = { tong_dv: 0, dv_chinh_thuc: 0, dv_du_bi: 0, dv_mien_sh: 0,
   so_cap_uy_vien: 0, so_to_cao: 0, so_ky_luat: 0 }
 const civilCounts = { so_kien_nghi: 0, so_kn_da_th: 0, so_tt_to_chuc_dang: 0 }
 const inspection = { loai_hd: 'kiem_tra', hinh_thuc: 'chap_hanh', noi_dung_ma: 'CB01', doi_tuong_loai: 'dang_vien',
@@ -55,18 +54,34 @@ try {
   assert(!(await findings('CB014')).includes('R00'), 'Ngày và văn bản trống không sinh R00')
   await submit('CB015', partyCounts, [{ ...a, kq_vi_pham: 1, so_xem_xet_kl: 0 }])
 
+  assert((await findings('CB014')).includes('R01'), 'Danh sách trống phải sinh R01')
+  await assert.rejects(submit('CB016', { ...partyCounts, van_ban_kh: [{ loai: 'sai' }] }), /Loại văn bản không hợp lệ/)
+  await assert.rejects(submit('CB016', { ...partyCounts, van_ban_kh: [{ loai: 'ke_hoach', ngay: '2026-02-30' }] }), /Ngày ban hành văn bản không hợp lệ/)
+  await assert.rejects(submit('CB016', { ...partyCounts, van_ban_kh: Array(21).fill({}) }), /vượt quá 20 dòng/)
+  await submit('CB016', { ...partyCounts, nguoi_lap: 'Giá trị cũ', van_ban_kh: [
+    { loai: 'chuong_trinh', so: 'X'.repeat(101), ngay: period.tu_ngay, trich_yeu: 'Y'.repeat(501) },
+    { ngay: period.tu_ngay }, {},
+  ] })
+  const { rows: [plan] } = await db.query("select van_ban_kh, nguoi_lap from public.tdk_reports where unit_id='CB016'")
+  assert.equal(plan.van_ban_kh.length, 2)
+  assert.equal(plan.van_ban_kh[0].so.length, 100)
+  assert.equal(plan.van_ban_kh[0].trich_yeu.length, 500)
+  assert.equal(plan.van_ban_kh[1].loai, 'ke_hoach')
+  assert.equal(plan.nguoi_lap, 'Bí thư')
+  assert(!(await findings('CB016')).includes('R01'), 'Có Số thì đạt R01')
+
   const c = { ...inspection, chu_the: 'tham_muu', hinh_thuc: 'theo_chuc_nang', noi_dung_ma: 'TM01' }
-  await submit('TM-BXD', { ...baseCounts, ten_chuong_trinh: 'Chương trình thử' }, [
+  await submit('TM-BXD', { van_ban_kh: [{ loai: 'chuong_trinh', trich_yeu: 'Chương trình thử' }] }, [
     { ...c, qd_so: 'Ẩn khi thiếu vai trò' },
     { ...c, vai_tro: 'chu_tri', qd_ten: 'Quyết định thử', qd_so: '01-QĐ', qd_ngay_ky: period.tu_ngay, tb_ten: 'Thông báo thử' },
     { ...c, vai_tro: 'tham_gia', qd_so: 'Ẩn khi tham gia' },
   ])
   assert((await findings('TM-BXD')).includes('R00'), 'Thiếu Vai trò sinh R00')
   const { rows: fields } = await db.query(`
-    select r.ten_chuong_trinh, a.qd_ten, a.qd_so, a.qd_ngay_ky::text, a.tb_ten
+    select a.qd_ten, a.qd_so, a.qd_ngay_ky::text, a.tb_ten
     from public.tdk_reports r join public.tdk_activities a on a.report_id=r.id where r.unit_id='TM-BXD' order by a.stt`)
   assert.equal(fields[0].qd_so, null)
-  assert.deepEqual(fields[1], { ten_chuong_trinh: 'Chương trình thử', qd_ten: 'Quyết định thử', qd_so: '01-QĐ',
+  assert.deepEqual(fields[1], { qd_ten: 'Quyết định thử', qd_so: '01-QĐ',
     qd_ngay_ky: period.tu_ngay, tb_ten: 'Thông báo thử' })
   assert.equal(fields[2].qd_so, null)
 
@@ -82,7 +97,7 @@ try {
   await submit('MTTQ', {}, [{ ...civil, chu_the: 'mttq', tu_ngay: '2100-01-01' }])
   assert.deepEqual(await findings('HDND'), ['R15', 'R16'])
   assert.deepEqual(await findings('MTTQ'), ['R15', 'R16'])
-  console.log('Phiếu 12: số null/âm, số 0, số theo điều kiện, R00, văn bản, ba chủ thể HĐND, R15/R16 đều đạt.')
+  console.log('Phiếu 12–13: kiểm thử số liệu, R00/R15/R16, HĐND, danh sách văn bản và R01 đều đạt.')
 } finally {
   await db.close()
 }

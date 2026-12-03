@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { activityStage, CHU_THE_D, invalidNumber, requiredActivityNumbers, requiredReportNumbers } from './numbers'
+import { hasPlanDocument, normalizeDraftReport } from './planDocuments'
 import type { FormEvent } from 'react'
 import ReportForm from './ReportForm'
 import { emptyReport, fmtDateTime, supabase } from './lib'
@@ -26,6 +27,7 @@ function readDraft(unit: Unit, period: Period): ReportDraft {
       const parsed = JSON.parse(stored) as ReportDraft
       if (parsed.report?.unit_id === unit.id && parsed.report.period_id === period.id && Array.isArray(parsed.activities)) return {
         ...parsed,
+        report: normalizeDraftReport(parsed.report),
         activities: parsed.activities.map(a => a.chu_the === 'hdnd' && !CHU_THE_D.includes(a.chu_the_cu_the ?? '')
           ? { ...a, chu_the_cu_the: CHU_THE_D[0] } : a),
       }
@@ -125,11 +127,10 @@ export default function PublicSubmission() {
     try {
       const h = draft.report
       const bao_cao = {
-        ten_chuong_trinh: h.ten_chuong_trinh,
+        van_ban_kh: h.van_ban_kh.filter(hasPlanDocument),
         tong_dv: h.tong_dv, dv_chinh_thuc: h.dv_chinh_thuc, dv_du_bi: h.dv_du_bi, dv_mien_sh: h.dv_mien_sh,
-        so_cap_uy_vien: h.so_cap_uy_vien, co_chi_uy: h.co_chi_uy, kh_so: h.kh_so, kh_ngay: h.kh_ngay,
-        kh_so_kt: h.kh_so_kt, kh_so_gs: h.kh_so_gs, co_ubkt: h.co_ubkt, so_to_cao: h.so_to_cao,
-        so_ky_luat: h.so_ky_luat, ky_luat_chi_tiet: h.ky_luat_chi_tiet, nguoi_lap: h.nguoi_lap,
+        so_cap_uy_vien: h.so_cap_uy_vien, co_chi_uy: h.co_chi_uy, co_ubkt: h.co_ubkt, so_to_cao: h.so_to_cao,
+        so_ky_luat: h.so_ky_luat, ky_luat_chi_tiet: h.ky_luat_chi_tiet,
       }
       const cuoc = draft.activities
         .filter(a => h.co_ubkt || a.chu_the !== 'ubkt')

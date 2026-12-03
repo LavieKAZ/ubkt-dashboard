@@ -23,8 +23,8 @@ export default function ActivityCard({ a, index, catalog, catCode, findingLevel,
     <Field label={label} className={className} type="number" min={0} disabled={readOnly} required={!readOnly} aria-invalid={validateNumbers && invalidNumber(a[k]) ? true : undefined} value={(a[k] as number | null) ?? ''}
       onChange={e => set(k, e.target.value === '' ? null : Number(e.target.value))} />
   )
-  const txt = (k: keyof Activity, label: string, className?: string, placeholder?: string) => (
-    <Field label={label} className={className} type="text" disabled={readOnly} placeholder={readOnly ? placeholder : undefined} value={(a[k] as string) ?? ''}
+  const txt = (k: keyof Activity, label: string, className?: string) => (
+    <Field label={label} className={className} type="text" disabled={readOnly} value={(a[k] as string) ?? ''}
       onChange={e => set(k, e.target.value || null)} />
   )
   const date = (k: keyof Activity, label: string) => (
@@ -96,7 +96,7 @@ export default function ActivityCard({ a, index, catalog, catCode, findingLevel,
             </select>
           </Field>
         )}
-        {txt("so_vb", "Số quyết định / kế hoạch", undefined, "vd: 05-QĐ/CB")}
+        {txt("so_vb", "Số quyết định / kế hoạch")}
         {date("ngay_vb", "Ngày ban hành")}
         {showDocuments && <>
           {txt("qd_ten", "Tên văn bản, tài liệu", "span2")}
@@ -113,7 +113,7 @@ export default function ActivityCard({ a, index, catalog, catCode, findingLevel,
         )}
         {txt('noi_dung_mo_ta', laHdndMttq ? 'Nội dung giám sát' : 'Mô tả cụ thể', 'span2')}
         {a.chu_the === 'tham_muu' && (
-          txt("van_ban_giao", "Văn bản Đảng ủy giao", "span2", "số, ngày văn bản")
+          txt("van_ban_giao", "Văn bản Đảng ủy giao", "span2")
         )}
         {!laHdndMttq && (
           <Field label="Loại đối tượng">

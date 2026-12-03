@@ -37,7 +37,7 @@ function thamDinh(reportId: string) {
   }
   const acts = db.tdk_activities.filter(a => a.report_id === reportId).sort((a, b) => (a.stt ?? 0) - (b.stt ?? 0))
   const laNam = per.loai === 'nam'
-  if (['A', 'B', 'C'].includes(u.bieu) && !(r.kh_so ?? '').trim()) add('R01', 'loi', 'Chưa ghi số, ngày kế hoạch kiểm tra, giám sát năm.')
+  if (['A', 'B', 'C'].includes(u.bieu) && !r.van_ban_kh?.some((row: Row) => row.so?.trim())) add('R01', 'loi', 'Chưa ghi số văn bản chương trình, kế hoạch kiểm tra, giám sát năm.')
   if (laNam && ['A', 'B'].includes(u.bieu)) {
     if (!acts.some(a => a.chu_the === 'cap_uy' && a.loai_hd === 'kiem_tra' && a.hinh_thuc === 'chap_hanh'))
       add('R02', 'canh_bao', 'Trong năm không có cuộc kiểm tra chấp hành, chuyên đề nào. Cần bổ sung vào kế hoạch.')
@@ -104,6 +104,24 @@ function submitPublic(p: Row) {
   if (activities.length > 100) return error('Quá nhiều cuộc trong một báo cáo.')
   if (activities.some(a => !allowedSubjects[unit.bieu]?.includes(a.chu_the))) return error('Cuộc không đúng biểu của đơn vị.')
   const h = p.bao_cao ?? {}
+  const inputDocuments = h.van_ban_kh ?? []
+  if (!Array.isArray(inputDocuments) || inputDocuments.length > 20) return error('Danh sách văn bản không hợp lệ hoặc vượt quá 20 dòng.')
+  const documents = []
+  for (const row of inputDocuments) {
+    if (!row || typeof row !== 'object' || Array.isArray(row)) return error('Dòng văn bản không hợp lệ.')
+    const loai = String(row.loai ?? '').trim()
+    const so = String(row.so ?? '').trim().slice(0, 100) || null
+    const trich_yeu = String(row.trich_yeu ?? '').trim().slice(0, 500) || null
+    const ngay = row.ngay ?? null
+    if (!loai && !so && !trich_yeu && ngay === null) continue
+    if (loai && loai !== 'ke_hoach' && loai !== 'chuong_trinh') return error('Loại văn bản không hợp lệ.')
+    if (ngay !== null) {
+      const date = new Date(ngay + 'T00:00:00Z')
+      if (!/^(?!0000)[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(ngay) || Number.isNaN(+date) || date.toISOString().slice(0, 10) !== ngay)
+        return error('Ngày ban hành văn bản không hợp lệ.')
+    }
+    documents.push({ loai: loai || 'ke_hoach', so, ngay, trich_yeu })
+  }
   if (activities.some(a => !['kiem_tra', 'giam_sat'].includes(a.loai_hd)
     || (a.chu_the === 'ubkt' && !h.co_ubkt)
     || (['hdnd','mttq'].includes(a.chu_the) && a.loai_hd !== 'giam_sat'))) return error('Cuộc không đúng biểu của đơn vị.')
@@ -132,10 +150,8 @@ function submitPublic(p: Row) {
     id, unit_id: unit.id, period_id: p.period_id, trang_thai: 'da_nop',
     tong_dv: h.tong_dv ?? null, dv_chinh_thuc: h.dv_chinh_thuc ?? null, dv_du_bi: h.dv_du_bi ?? null,
     dv_mien_sh: h.dv_mien_sh ?? null, so_cap_uy_vien: h.so_cap_uy_vien ?? null, co_chi_uy: h.co_chi_uy ?? null,
-    ten_chuong_trinh: ['A','B','C'].includes(unit.bieu) ? h.ten_chuong_trinh?.slice(0, 500) ?? null : null,
-    kh_so: h.kh_so?.slice(0, 100) ?? null, kh_ngay: h.kh_ngay ?? null, kh_so_kt: h.kh_so_kt ?? null,
-    kh_so_gs: h.kh_so_gs ?? null, co_ubkt: h.co_ubkt ?? false, so_to_cao: h.so_to_cao ?? 0, so_ky_luat: h.so_ky_luat ?? 0,
-    ky_luat_chi_tiet: h.ky_luat_chi_tiet?.slice(0, 500) ?? null, nguoi_lap: h.nguoi_lap?.slice(0, 200) ?? null,
+    van_ban_kh: ['A','B','C'].includes(unit.bieu) ? documents : [], co_ubkt: h.co_ubkt ?? false, so_to_cao: h.so_to_cao ?? 0, so_ky_luat: h.so_ky_luat ?? 0,
+    ky_luat_chi_tiet: h.ky_luat_chi_tiet?.slice(0, 500) ?? null, nguoi_lap: chuc_vu,
     nguoi_nop, chuc_vu_nguoi_nop: chuc_vu, dien_thoai_nguoi_nop: dien_thoai, ngay_nop, nhan_dinh: null,
     nguoi_duyet: null, ngay_duyet: null, updated_at: ngay_nop,
   }
@@ -279,7 +295,7 @@ function seed(unit_id: string, header: Row, acts: Row[], trang_thai = 'nhap', nh
   const id = uuid()
   db.tdk_reports.push({
     id, unit_id, period_id: '2026-N', trang_thai: 'nhap', tong_dv: null, dv_chinh_thuc: null, dv_du_bi: null, dv_mien_sh: null,
-    so_cap_uy_vien: null, co_chi_uy: null, ten_chuong_trinh: null, kh_so: null, kh_ngay: null, kh_so_kt: null, kh_so_gs: null, co_ubkt: false,
+    so_cap_uy_vien: null, co_chi_uy: null, van_ban_kh: (data.tdk_plan_demo as Record<string, Row[]>)[unit_id] ?? [], co_ubkt: false,
     so_to_cao: 0, so_ky_luat: 0, ky_luat_chi_tiet: null, nguoi_lap: 'Bí thư chi bộ', ngay_nop: null, nhan_dinh: null,
     nguoi_duyet: null, ngay_duyet: null, updated_at: now(), ...header,
   })
@@ -297,22 +313,22 @@ function seed(unit_id: string, header: Row, acts: Row[], trang_thai = 'nhap', nh
 }
 const KT = { chu_the: 'cap_uy', loai_hd: 'kiem_tra' }
 const GS = { chu_the: 'cap_uy', loai_hd: 'giam_sat' }
-seed('CB014', { tong_dv: 42, dv_chinh_thuc: 40, dv_du_bi: 2, so_cap_uy_vien: 3, co_chi_uy: true, kh_so: '01-KH/CB', kh_ngay: '2026-01-10', kh_so_kt: 1, kh_so_gs: 2 }, [
+seed('CB014', { tong_dv: 42, dv_chinh_thuc: 40, dv_du_bi: 2, so_cap_uy_vien: 3, co_chi_uy: true }, [
   { ...GS, hinh_thuc: 'thuong_xuyen', noi_dung_ma: 'CB06', noi_dung_mo_ta: 'Sinh hoạt đảng, đóng đảng phí', doi_tuong_mo_ta: 'Đảng viên trong chi bộ', so_dv: 40, tu_ngay: '2026-01-15', kq_tot: 38, kq_han_che: 2 },
   { ...KT, hinh_thuc: 'dau_hieu', noi_dung_ma: 'DH06', noi_dung_mo_ta: 'Thực hiện nhiệm vụ Đảng ủy phường giao', doi_tuong_mo_ta: 'Đảng viên', so_dv: 1, tu_ngay: '2026-06-02', den_ngay: '2026-06-20', kq_han_che: 1 },
 ])
-seed('CB015', { tong_dv: 35, so_cap_uy_vien: 3, kh_so: '01-KH/CB', kh_ngay: '2026-01-12' }, [
+seed('CB015', { tong_dv: 35, so_cap_uy_vien: 3 }, [
   { ...KT, hinh_thuc: 'chap_hanh', so_vb: '03-QĐ/CB', noi_dung_ma: 'CB04', doi_tuong_mo_ta: 'Bí thư chi bộ, 01 đảng viên', so_dv: 2, so_cap_uy_vien: 1, tu_ngay: '2026-05-04', den_ngay: '2026-05-25', kq_tot: 2, tb_so: '04-TB/CB' },
   { ...GS, hinh_thuc: 'chuyen_de', so_vb: '05-KH/CB', noi_dung_ma: 'CB07', doi_tuong_mo_ta: 'Đảng viên đang công tác sinh hoạt nơi cư trú', so_dv: 4, tu_ngay: '2026-08-03', den_ngay: '2026-08-28', kq_tot: 3, kq_han_che: 1 },
 ], 'da_nop')
-seed('CB016', { tong_dv: 28, kh_so: '01-KH/CB' }, [
+seed('CB016', { tong_dv: 28 }, [
   { ...GS, hinh_thuc: 'thuong_xuyen', noi_dung_ma: 'CB01', so_dv: 28, tu_ngay: '2026-01-05', kq_tot: 28 },
 ], 'da_nop')
-seed('CB017', { tong_dv: 31, kh_so: '02-KH/CB' }, [
+seed('CB017', { tong_dv: 31 }, [
   { ...KT, hinh_thuc: 'chap_hanh', noi_dung_ma: 'CB02', so_dv: 3, tu_ngay: '2026-04-01', den_ngay: '2026-04-20', kq_tot: 3, tb_so: '02-TB/CB' },
   { ...GS, hinh_thuc: 'chuyen_de', noi_dung_ma: 'CB05', so_dv: 5, tu_ngay: '2026-09-01', kq_tot: 5 },
 ], 'dat', 'Báo cáo đầy đủ, nội dung và đối tượng đúng thẩm quyền chi bộ.')
-seed('TT008', { tong_dv: 64, so_cap_uy_vien: 7, kh_so: '01-KH/ĐU', co_ubkt: true }, [
+seed('TT008', { tong_dv: 64, so_cap_uy_vien: 7, co_ubkt: true }, [
   { ...KT, hinh_thuc: 'chap_hanh', noi_dung_ma: 'CU02', doi_tuong_loai: 'dang_vien', so_dv: 3, tu_ngay: '2026-03-10', den_ngay: '2026-03-30', kq_tot: 3 },
   { ...GS, hinh_thuc: 'chuyen_de', noi_dung_ma: 'CU04', doi_tuong_loai: 'dang_vien', so_dv: 2, tu_ngay: '2026-07-01', kq_tot: 2 },
   { chu_the: 'ubkt', loai_hd: 'kiem_tra', hinh_thuc: 'kiem_soat_ts', noi_dung_ma: 'UB03', so_dv: 2, tu_ngay: '2026-10-01' },

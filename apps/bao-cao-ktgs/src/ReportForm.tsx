@@ -1,4 +1,6 @@
 import { CHU_THE_D, invalidNumber } from './numbers'
+import { blankPlanDocument, planDocumentTypes } from './planDocuments'
+import type { PlanDocument } from './lib'
 import { Field, Section, Skeleton, StatusPill } from './ui'
 import { useEffect, useMemo, useState } from 'react'
 import ActivityCard from './ActivityCard'
@@ -63,12 +65,16 @@ export default function ReportForm(props: Props) {
   function setActs(activities: Activity[]) {
     if (props.mode === 'public') props.onDraftChange({ report: rep, activities })
   }
+  const documents = rep.van_ban_kh ?? []
+  function updateDocument(index: number, field: keyof PlanDocument, value: string) {
+    setR('van_ban_kh', documents.map((row, i) => i === index ? { ...row, [field]: value || null } : row))
+  }
   const num = (k: keyof Report, label: string) => (
     <Field label={label} type="number" min={0} disabled={ro} required={!ro} aria-invalid={validateNumbers && invalidNumber(rep[k]) ? true : undefined} value={(rep[k] as number | null) ?? ''}
       onChange={e => setR(k, e.target.value === '' ? null : Number(e.target.value))} />
   )
-  const txt = (k: keyof Report, label: string, className?: string, placeholder?: string) => (
-    <Field label={label} type="text" className={className} disabled={ro} placeholder={ro ? placeholder : undefined}
+  const txt = (k: keyof Report, label: string, className?: string) => (
+    <Field label={label} type="text" className={className} disabled={ro}
       value={(rep[k] as string | null) ?? ''} onChange={e => setR(k, e.target.value || null)} />
   )
 
@@ -182,14 +188,27 @@ export default function ReportForm(props: Props) {
             </Section>
           )}
           {show('plan') && (ab || unit.bieu === 'C') && (
-            <Section title={<> {unit.bieu === 'C' ? 'C1' : unit.bieu + '2'}. Kế hoạch kiểm tra, giám sát năm</>}>
-              <div className="grid">
-                {txt("ten_chuong_trinh", "Tên chương trình", "span2")}
-                {txt("kh_so", "Số kế hoạch", undefined, "vd: 01-KH/CB")}
-                <Field label="Ngày kế hoạch" type="date" disabled={ro} value={rep.kh_ngay ?? ''} onChange={e => setR('kh_ngay', e.target.value || null)} />
-                {num("kh_so_kt", "Số cuộc kiểm tra dự kiến")}
-                {num("kh_so_gs", "Số cuộc giám sát dự kiến")}
-              </div>
+            <Section title={(unit.bieu === 'C' ? 'C1' : unit.bieu + '2') + '. Chương trình, kế hoạch kiểm tra, giám sát'}>
+              {ro ? <div className="table-scroll"><table className="tbl">
+                <thead><tr><th>Loại</th><th>Số</th><th>Ngày ban hành</th><th>Trích yếu</th></tr></thead>
+                <tbody>{documents.map((row, i) => <tr key={i}>
+                  <td>{planDocumentTypes[row.loai ?? 'ke_hoach']}</td><td>{row.so}</td>
+                  <td>{fmtDate(row.ngay)}</td><td>{row.trich_yeu}</td>
+                </tr>)}</tbody>
+              </table></div> : <>
+                {documents.map((row, i) => <div className="card grid plan-document" key={i}>
+                  <Field label="Loại văn bản"><select value={row.loai ?? ''} onChange={e => updateDocument(i, 'loai', e.target.value)}>
+                    <option value="">-- chọn --</option>
+                    {Object.entries(planDocumentTypes).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
+                  </select></Field>
+                  <Field label="Số" maxLength={100} value={row.so ?? ''} onChange={e => updateDocument(i, 'so', e.target.value)} />
+                  <Field label="Ngày ban hành" type="date" value={row.ngay ?? ''} onChange={e => updateDocument(i, 'ngay', e.target.value)} />
+                  <Field label="Trích yếu" className="span2" maxLength={500} value={row.trich_yeu ?? ''} onChange={e => updateDocument(i, 'trich_yeu', e.target.value)} />
+                  <button className="link danger" onClick={() => setR('van_ban_kh', documents.filter((_row, j) => j !== i))}>Xóa văn bản</button>
+                </div>)}
+                <button className="add" disabled={documents.length >= 20}
+                  onClick={() => setR('van_ban_kh', [...documents, { ...blankPlanDocument }])}>+ Thêm văn bản</button>
+              </>}
             </Section>
           )}
 
@@ -230,9 +249,6 @@ export default function ReportForm(props: Props) {
               </div>
             </Section>
           )}
-          {show(ab || unit.bieu === 'C' ? 'plan' : 'supervision') && <Section>
-            <div className="grid">{txt("nguoi_lap", "Người lập báo cáo (chức danh)", "span2")}</div>
-          </Section>}
 
           {msg && <div className={'alert ' + msg.t}>{msg.s}</div>}
 
