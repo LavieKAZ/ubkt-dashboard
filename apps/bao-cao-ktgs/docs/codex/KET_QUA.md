@@ -1,3 +1,31 @@
+# PHIẾU NỘP KẾT QUẢ – PHIẾU 13 – CHƯƠNG TRÌNH, KẾ HOẠCH KIỂM TRA, GIÁM SÁT
+
+Người thực hiện: ChatGPT
+
+## 1. Đã làm
+
+- Biểu A–C dùng danh sách tối đa 20 văn bản với bốn ô tùy chọn. Bỏ số cuộc dự kiến và ô chức danh người lập ở bước nhập biểu. Máy chủ lấy chức danh người lập từ chức vụ người nộp.
+- Chuyển số, ngày kế hoạch của nháp cũ thành một dòng Kế hoạch. Khi nộp, bỏ dòng trống và kiểm tra loại, ngày, độ dài dữ liệu. Bảng UBKT hiển thị danh sách ở chế độ chỉ đọc.
+- R01 xét có ít nhất một văn bản có Số, giữ mức và căn cứ hiện có. Đã ghi việc cập nhật theo tháng và xem lại số liệu đã nộp vào phần việc sau của SPEC.
+
+## 2. Kết quả
+
+- PGlite đạt các ca không có văn bản, có hai văn bản, bỏ dòng trống, từ chối loại và ngày sai, giới hạn 20 dòng, cắt chuỗi, ghi chức danh người lập và kết quả R01.
+- Kiểm tra kiểu và bản dựng tĩnh đạt. Demo xác nhận chuyển nháp cũ, nộp và xem được hai văn bản tại UBKT.
+- Commit triển khai **`64a8d3b`** trên nhánh `feat/bao-cao-tham-dinh-qd225`.
+- Ảnh nghiệm thu [Hai dòng văn bản](anh/p13-1.png) và [Bước xem lại trước khi nộp](anh/p13-2.png).
+
+## 3. Chỗ chưa chắc chắn
+
+- Không có. Để đáp ứng yêu cầu ô Loại văn bản tùy chọn và dữ liệu lưu chỉ có hai loại hợp lệ, dòng có dữ liệu nhưng bỏ trống loại được ghi là Kế hoạch.
+
+## 4. Chưa làm được và lý do
+
+- Không có hạng mục nghiệm thu cục bộ còn thiếu. Chưa chạy SQL lên Supabase và chưa merge.
+
+---
+
+
 # PHIẾU NỘP KẾT QUẢ – PHIẾU 12 – BẮT BUỘC SỐ LIỆU VÀ TÁCH GIÁM SÁT HĐND
 
 Người thực hiện: ChatGPT
@@ -238,6 +266,7 @@ Người thực hiện: ChatGPT
 ## 4. Chưa làm được và lý do
 
 - Không có hạng mục nghiệm thu nào còn thiếu. Đề nghị Claude xác nhận tiêu chí thu gọn nêu tại mục 3 khi nghiệm thu.
+
 
 
 
