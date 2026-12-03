@@ -730,6 +730,8 @@ begin
     end if;
   end loop;
 
+  -- Hai người cùng nộp cho một đơn vị, một kỳ: xếp hàng lần lượt, không chạy chồng.
+  perform pg_advisory_xact_lock(hashtextextended(v_unit || '|' || v_period, 0));
   select id into rid from public.tdk_reports where unit_id = v_unit and period_id = v_period;
   if rid is not null then
     if exists (select 1 from public.tdk_reports where id = rid and trang_thai = 'dat') then
