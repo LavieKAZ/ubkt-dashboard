@@ -1,5 +1,6 @@
 import { CHU_THE_D, invalidNumber } from './numbers'
 import { blankPlanDocument, planDocumentTypes } from './planDocuments'
+import { ubktNumberFields } from './numbers'
 import type { PlanDocument } from './lib'
 import { Field, Section, Skeleton, StatusPill } from './ui'
 import { useEffect, useMemo, useState } from 'react'
@@ -112,7 +113,7 @@ export default function ReportForm(props: Props) {
       g.push({ chu_the: 'cap_uy', loai: 'kiem_tra', title: (unit.bieu === 'A' ? 'A3' : 'B3') + '. Kiểm tra của ' + (unit.bieu === 'A' ? 'chi bộ' : 'cấp ủy') })
       g.push({ chu_the: 'cap_uy', loai: 'giam_sat', title: (unit.bieu === 'A' ? 'A4' : 'B4') + '. Giám sát của ' + (unit.bieu === 'A' ? 'chi bộ' : 'cấp ủy') })
     }
-    if (unit.bieu === 'B' && rep.co_ubkt) {
+    if (unit.bieu === 'B') {
       g.push({ chu_the: 'ubkt', loai: 'kiem_tra', title: 'B6.1. Kiểm tra của ủy ban kiểm tra' })
       g.push({ chu_the: 'ubkt', loai: 'giam_sat', title: 'B6.2. Giám sát của ủy ban kiểm tra' })
     }
@@ -125,7 +126,7 @@ export default function ReportForm(props: Props) {
     })
     if (unit.bieu === 'E') g.push({ chu_the: 'mttq', loai: 'giam_sat', title: 'Các cuộc giám sát của MTTQ và các đoàn thể' })
     return g
-  }, [unit.bieu, rep.co_ubkt])
+  }, [unit.bieu])
 
   if (ro && loading) return <Skeleton />
   const soLoi = findings.filter(f => f.muc === 'loi').length
@@ -233,10 +234,11 @@ export default function ReportForm(props: Props) {
             )
           })}
 
-          {show('plan') && unit.bieu === 'B' && (
-            <Section title={<> B6. Ủy ban kiểm tra của đảng ủy</>}>
-              <label className="check"><input type="checkbox" disabled={ro} checked={rep.co_ubkt}
-                onChange={e => setR('co_ubkt', e.target.checked)} /> Đảng ủy có ủy ban kiểm tra</label>
+          {show('commission') && unit.bieu === 'B' && (
+            <Section title="B6.3. Thi hành kỷ luật, giải quyết tố cáo, khiếu nại của ủy ban kiểm tra">
+              <div className="grid">
+                {ubktNumberFields.map(([key, label]) => <div key={key}>{num(key, label)}</div>)}
+              </div>
             </Section>
           )}
 

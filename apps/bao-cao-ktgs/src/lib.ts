@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { demoClient } from './demo'
-export { CHU_THE_D } from './numbers'
+export { CHU_THE_D, DOI_TUONG_GIAM_SAT_UBKT } from './numbers'
 
 // VITE_DEMO=1: chay bang du lieu mau trong trinh duyet, khong can Supabase.
 export const DEMO = import.meta.env.VITE_DEMO === '1'
@@ -21,7 +21,7 @@ export type Unit = {
   id: string; ten: string; nhom: string; bieu: 'A' | 'B' | 'C' | 'D' | 'E' | 'X'
   cap_tren: string | null; linh_vuc: string[]; tai_khoan: string | null; stt: number | null
 }
-export type Period = { id: string; ten: string; loai: 'nam' | '6_thang'; tu_ngay: string; den_ngay: string; han_nop: string | null; mo: boolean }
+export type Period = { id: string; ten: string; loai: 'nam' | '6_thang'; tu_ngay: string; den_ngay: string; han_nop: string | null; han_nop_luc?: string | null; mo: boolean }
 export type CatalogItem = {
   ma: string; ten: string; loai_hd: string; hinh_thuc: string | null; dung_cho: string[]
   linh_vuc: string | null; thuoc_ubkt: boolean; cap_tren_giao: boolean; chi_ubkt_cap_tren: boolean; stt: number
@@ -33,6 +33,11 @@ export type Report = {
   tong_dv: number | null; dv_chinh_thuc: number | null; dv_du_bi: number | null; dv_mien_sh: number | null
   so_cap_uy_vien: number | null; co_chi_uy: boolean | null
   van_ban_kh: PlanDocument[]
+  ubkt_xem_xet_kl: number | null
+  ubkt_kl_quyet_dinh: number | null
+  ubkt_kl_de_nghi: number | null
+  ubkt_to_cao: number | null
+  ubkt_khieu_nai: number | null
   co_ubkt: boolean; so_to_cao: number | null; so_ky_luat: number | null; ky_luat_chi_tiet: string | null
   nguoi_lap: string | null; ngay_nop: string | null; nhan_dinh: string | null
   nguoi_duyet: string | null; ngay_duyet: string | null
@@ -72,9 +77,10 @@ export const HINH_THUC: Record<string, Record<string, Record<string, string>>> =
   },
   ubkt: {
     kiem_tra: {
-      dau_hieu: 'Kiểm tra khi có dấu hiệu vi phạm',
-      nhiem_vu_ktgs: 'Kiểm tra việc thực hiện nhiệm vụ kiểm tra, giám sát và thi hành kỷ luật đảng',
-      tai_chinh: 'Kiểm tra tài chính đảng',
+      dau_hieu: 'Kiểm tra đảng viên, kể cả cấp ủy viên cùng cấp khi có dấu hiệu vi phạm',
+      dau_hieu_tc: 'Kiểm tra tổ chức đảng cấp dưới khi có dấu hiệu vi phạm',
+      nhiem_vu_ktgs: 'Kiểm tra việc thực hiện nhiệm vụ kiểm tra, giám sát và thi hành kỷ luật trong Đảng',
+      tai_chinh: 'Kiểm tra tài chính của cấp ủy cấp dưới và của cơ quan tài chính cấp ủy cùng cấp',
     },
     giam_sat: { chuyen_de: 'Giám sát chuyên đề', thuong_xuyen: 'Giám sát thường xuyên' },
   },
@@ -106,7 +112,7 @@ export function emptyActivity(chu_the: string, loai_hd: 'kiem_tra' | 'giam_sat')
   return {
     _key: crypto.randomUUID(), chu_the, loai_hd, hinh_thuc: null, vai_tro: null, chu_the_cu_the: null,
     qd_ten: null, qd_so: null, qd_ngay_ky: null, tb_ten: null, so_vb: null, ngay_vb: null, van_ban_giao: null, noi_dung_ma: null, noi_dung_mo_ta: null,
-    doi_tuong_loai: chu_the === 'hdnd' || chu_the === 'mttq' ? null : 'dang_vien', doi_tuong_mo_ta: null,
+    doi_tuong_loai: ['hdnd', 'mttq', 'ubkt'].includes(chu_the) ? null : 'dang_vien', doi_tuong_mo_ta: null,
     so_dv: null, so_cap_uy_vien: null, so_to_chuc: null, tu_ngay: null, den_ngay: null,
     kq_tot: null, kq_han_che: null, kq_vi_pham: null, so_xem_xet_kl: null, tb_so: null, tb_ngay: null,
     so_dau_hieu: null, so_chuyen_kt: null, so_kien_nghi: null, so_kn_da_th: null, so_tt_to_chuc_dang: null, stt: null,
@@ -117,6 +123,11 @@ export function emptyReport(unit_id: string, period_id: string): Report {
   return {
     unit_id, period_id, trang_thai: 'nhap', tong_dv: null, dv_chinh_thuc: null, dv_du_bi: null, dv_mien_sh: null,
     so_cap_uy_vien: null, co_chi_uy: null, van_ban_kh: [],
+    ubkt_xem_xet_kl: null,
+    ubkt_kl_quyet_dinh: null,
+    ubkt_kl_de_nghi: null,
+    ubkt_to_cao: null,
+    ubkt_khieu_nai: null,
     co_ubkt: false, so_to_cao: null, so_ky_luat: null, ky_luat_chi_tiet: null, nguoi_lap: null, ngay_nop: null,
     nhan_dinh: null, nguoi_duyet: null, ngay_duyet: null,
   }

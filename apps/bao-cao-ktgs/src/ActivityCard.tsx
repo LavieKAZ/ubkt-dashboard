@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { invalidNumber, requiredActivityNumbers } from './numbers'
+import { invalidNumber, requiredActivityNumbers, UBKT_INSPECTION_TARGET } from './numbers'
 import { Field } from './ui'
 import type { Activity, CatalogItem } from './lib'
-import { HINH_THUC, DOI_TUONG, CHU_THE_E, fmtDate } from './lib'
+import { HINH_THUC, DOI_TUONG, DOI_TUONG_GIAM_SAT_UBKT, CHU_THE_E, fmtDate } from './lib'
 
 type Props = {
   a: Activity
@@ -32,6 +32,12 @@ export default function ActivityCard({ a, index, catalog, catCode, findingLevel,
       onChange={e => set(k, e.target.value || null)} />
   )
   const hinhThuc = HINH_THUC[a.chu_the]?.[a.loai_hd] ?? {}
+  const ubkt = a.chu_the === 'ubkt'
+  const ubktSupervision = ubkt && a.loai_hd === 'giam_sat'
+  const changeForm = (value: string) => onChange({
+    ...a, hinh_thuc: value || null, noi_dung_ma: null,
+    doi_tuong_loai: ubkt && !ubktSupervision ? UBKT_INSPECTION_TARGET[value] ?? null : a.doi_tuong_loai,
+  })
   const laHdndMttq = a.chu_the === 'hdnd' || a.chu_the === 'mttq'
 
   const specialized = !laHdndMttq && (a.loai_hd === 'kiem_tra' || a.hinh_thuc === 'chuyen_de')
@@ -40,6 +46,8 @@ export default function ActivityCard({ a, index, catalog, catCode, findingLevel,
   const numbersMissing = validateNumbers && requiredActivityNumbers(a).some(key => invalidNumber(a[key]))
   const options = catalog.filter(c => {
     if (!c.dung_cho.includes(catCode)) return false
+    if (ubkt) return Boolean(hinhThuc[a.hinh_thuc ?? '']) && c.loai_hd === a.loai_hd
+      && (a.loai_hd === 'giam_sat' ? c.hinh_thuc === null : c.hinh_thuc === a.hinh_thuc)
     if (a.hinh_thuc === 'dau_hieu') return c.hinh_thuc === 'dau_hieu'
     if (c.hinh_thuc === 'dau_hieu') return false
     if (a.loai_hd === 'giam_sat' && c.loai_hd === 'kiem_tra') return false
@@ -80,10 +88,11 @@ export default function ActivityCard({ a, index, catalog, catCode, findingLevel,
             </select>
           </Field>
         )}
-        <Field label={a.loai_hd === 'kiem_tra' ? 'Loại kiểm tra' : 'Hình thức'}>
+        <Field label={!ubkt && a.loai_hd === 'kiem_tra' ? 'Loại kiểm tra' : 'Hình thức'}>
           <select disabled={readOnly} value={a.hinh_thuc ?? ''}
-            onChange={e => onChange({ ...a, hinh_thuc: e.target.value || null, noi_dung_ma: null })}>
+            onChange={e => changeForm(e.target.value)}>
             <option value="">-- chọn --</option>
+            {readOnly && a.hinh_thuc && !hinhThuc[a.hinh_thuc] && <option>{a.hinh_thuc}</option>}
             {Object.entries(hinhThuc).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
         </Field>
@@ -107,6 +116,8 @@ export default function ActivityCard({ a, index, catalog, catCode, findingLevel,
           <Field className="span2" label="Nội dung">
             <select disabled={readOnly} value={a.noi_dung_ma ?? ''} onChange={e => set('noi_dung_ma', e.target.value || null)}>
               <option value="">-- chọn --</option>
+              {ubkt && a.noi_dung_ma && !options.some(c => c.ma === a.noi_dung_ma) &&
+                <option value={a.noi_dung_ma} disabled>{a.noi_dung_ma} – {content}</option>}
               {options.map(c => <option key={c.ma} value={c.ma}>{c.ma} – {c.ten}</option>)}
             </select>
           </Field>
@@ -115,15 +126,25 @@ export default function ActivityCard({ a, index, catalog, catCode, findingLevel,
         {a.chu_the === 'tham_muu' && (
           txt("van_ban_giao", "Văn bản Đảng ủy giao", "span2")
         )}
-        {!laHdndMttq && (
+        {ubktSupervision ? (
+          <Field label="Đối tượng">
+            <select disabled={readOnly} value={a.doi_tuong_mo_ta ?? ''} onChange={e => onChange({
+              ...a, doi_tuong_mo_ta: e.target.value || null, doi_tuong_loai: DOI_TUONG_GIAM_SAT_UBKT[e.target.value] ?? null,
+            })}>
+              <option value="">-- chọn --</option>
+              {readOnly && a.doi_tuong_mo_ta && !DOI_TUONG_GIAM_SAT_UBKT[a.doi_tuong_mo_ta] && <option>{a.doi_tuong_mo_ta}</option>}
+              {Object.keys(DOI_TUONG_GIAM_SAT_UBKT).map(label => <option key={label}>{label}</option>)}
+            </select>
+          </Field>
+        ) : !laHdndMttq && (
           <Field label="Loại đối tượng">
-            <select disabled={readOnly} value={a.doi_tuong_loai ?? ''} onChange={e => set('doi_tuong_loai', e.target.value || null)}>
+            <select disabled={readOnly || ubkt} value={a.doi_tuong_loai ?? ''} onChange={e => set('doi_tuong_loai', e.target.value || null)}>
               <option value="">-- chọn --</option>
               {Object.entries(DOI_TUONG).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
           </Field>
         )}
-        {txt('doi_tuong_mo_ta', 'Đối tượng (chức danh)', laHdndMttq ? 'span2' : undefined)}
+        {!ubktSupervision && txt('doi_tuong_mo_ta', 'Đối tượng (chức danh)', laHdndMttq ? 'span2' : undefined)}
         {!laHdndMttq && <>
           {num("so_dv", "Số đảng viên")}
           {num("so_cap_uy_vien", "Trong đó cấp ủy viên")}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { activityStage, CHU_THE_D, invalidNumber, requiredActivityNumbers, requiredReportNumbers } from './numbers'
+import { activityStage, CHU_THE_D, invalidNumber, requiredActivityNumbers, requiredReportNumbers, ubktNumbers, UBKT_INSPECTION_TARGET, DOI_TUONG_GIAM_SAT_UBKT } from './numbers'
 import { hasPlanDocument, normalizeDraftReport } from './planDocuments'
 import type { FormEvent } from 'react'
 import ReportForm from './ReportForm'
@@ -20,16 +20,20 @@ const draftKey = (unit: Unit, period: Period) => 'tdk-draft:' + unit.id + ':' + 
 const normalize = (s: string) => s.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').replaceAll('đ', 'd')
 
 function readDraft(unit: Unit, period: Period): ReportDraft {
-  const blank = { report: emptyReport(unit.id, period.id), activities: [] }
+  const blank = { report: { ...emptyReport(unit.id, period.id), co_ubkt: unit.bieu === 'B' }, activities: [] }
   try {
     const stored = localStorage.getItem(draftKey(unit, period))
     if (stored) {
       const parsed = JSON.parse(stored) as ReportDraft
       if (parsed.report?.unit_id === unit.id && parsed.report.period_id === period.id && Array.isArray(parsed.activities)) return {
         ...parsed,
-        report: normalizeDraftReport(parsed.report),
+        report: { ...blank.report, ...normalizeDraftReport(parsed.report), co_ubkt: unit.bieu === 'B' },
         activities: parsed.activities.map(a => a.chu_the === 'hdnd' && !CHU_THE_D.includes(a.chu_the_cu_the ?? '')
-          ? { ...a, chu_the_cu_the: CHU_THE_D[0] } : a),
+          ? { ...a, chu_the_cu_the: CHU_THE_D[0] } : a.chu_the === 'ubkt' && a.loai_hd === 'kiem_tra'
+            ? { ...a, doi_tuong_loai: UBKT_INSPECTION_TARGET[a.hinh_thuc ?? ''] ?? null }
+            : a.chu_the === 'ubkt' && a.loai_hd === 'giam_sat'
+              ? { ...a, doi_tuong_loai: DOI_TUONG_GIAM_SAT_UBKT[a.doi_tuong_mo_ta ?? ''] ?? null }
+              : a),
       }
     }
   } catch { /* Tiếp tục bằng nháp trong bộ nhớ. */ }
@@ -129,11 +133,11 @@ export default function PublicSubmission() {
       const bao_cao = {
         van_ban_kh: h.van_ban_kh.filter(hasPlanDocument),
         tong_dv: h.tong_dv, dv_chinh_thuc: h.dv_chinh_thuc, dv_du_bi: h.dv_du_bi, dv_mien_sh: h.dv_mien_sh,
+        ...Object.fromEntries(ubktNumbers.map(key => [key, h[key]])),
         so_cap_uy_vien: h.so_cap_uy_vien, co_chi_uy: h.co_chi_uy, co_ubkt: h.co_ubkt, so_to_cao: h.so_to_cao,
         so_ky_luat: h.so_ky_luat, ky_luat_chi_tiet: h.ky_luat_chi_tiet,
       }
       const cuoc = draft.activities
-        .filter(a => h.co_ubkt || a.chu_the !== 'ubkt')
         .map(({ id, report_id, _key, ...a }) => {
           void id; void report_id; void _key
           return a
@@ -170,7 +174,7 @@ export default function PublicSubmission() {
   const stages: ('info' | 'preview' | ReportStage)[] = ['info']
   if (['A', 'B', 'C'].includes(selectedForm)) stages.push('plan', 'inspection')
   stages.push('supervision')
-  if (selectedForm === 'B' && draft?.report.co_ubkt) stages.push('commission')
+  if (selectedForm === 'B') stages.push('commission')
   if (selectedForm === 'A' || selectedForm === 'B') stages.push('discipline')
   stages.push('preview')
   const stage = stages[step]
@@ -186,7 +190,7 @@ export default function PublicSubmission() {
     { name: 'Hội đồng nhân dân phường', items: units.filter(u => u.bieu === 'D' && matches(u)) },
     { name: 'Mặt trận Tổ quốc và các đoàn thể', items: units.filter(u => u.bieu === 'E' && matches(u)) },
   ].filter(group => group.items.length)
-  const activities = draft?.activities.filter(a => draft.report.co_ubkt || a.chu_the !== 'ubkt') ?? []
+  const activities = draft?.activities ?? []
   const entryStage = stage !== 'info' && stage !== 'preview' ? stage : undefined
   const numbersMissing = Boolean(draft && unit && entryStage && (
     requiredReportNumbers(unit.bieu, entryStage).some(key => invalidNumber(draft.report[key]))
