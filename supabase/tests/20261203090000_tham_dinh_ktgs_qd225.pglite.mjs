@@ -88,7 +88,7 @@ try {
   const civil = { ...civilCounts, loai_hd: 'giam_sat', so_dau_hieu: 2, so_chuyen_kt: 0 }
   await assert.rejects(submit('HDND', {}, [{ ...civil, chu_the: 'hdnd', chu_the_cu_the: 'Ban Pháp chế' }]), /Chủ thể giám sát của HĐND không hợp lệ/)
   await assert.rejects(submit('HDND', {}, [{ ...civil, chu_the: 'hdnd', chu_the_cu_the: 'Thường trực HĐND', so_kn_da_th: null }]), /Chưa nhập đủ số liệu/)
-  await db.query('update public.tdk_periods set han_nop=current_date-1 where id=$1', [period.id])
+  await db.query("update public.tdk_periods set han_nop=current_date-1, han_nop_luc=now()-interval '1 hour' where id=$1", [period.id])
   await submit('HDND', {}, [
     { ...civil, chu_the: 'hdnd', chu_the_cu_the: 'Thường trực HĐND' },
     { ...civil, chu_the: 'hdnd', chu_the_cu_the: 'Ban Kinh tế - Ngân sách', tu_ngay: '2100-01-01' },

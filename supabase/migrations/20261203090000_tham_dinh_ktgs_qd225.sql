@@ -28,6 +28,7 @@ create table if not exists public.tdk_periods (
   han_nop date,
   mo boolean not null default true
 );
+alter table public.tdk_periods add column if not exists han_nop_luc timestamptz;
 
 create table if not exists public.tdk_catalog (
   ma text primary key,
@@ -236,6 +237,7 @@ declare
   u record;
   n int;
   la_nam boolean;
+  v_han timestamptz;
 begin
   select * into r from public.tdk_reports where id = p_report;
   if not found then raise exception 'Không tìm thấy báo cáo'; end if;
@@ -279,10 +281,12 @@ begin
     end if;
   end if;
 
-  -- R16: nop sau han
-  if per.han_nop is not null and r.ngay_nop is not null and r.ngay_nop::date > per.han_nop then
+  -- R16: nop sau han (han_nop_luc co gio; neu chi co ngay thi han la het ngay, gio Viet Nam)
+  v_han := coalesce(per.han_nop_luc, ((per.han_nop + 1)::timestamp at time zone 'Asia/Ho_Chi_Minh'));
+  if v_han is not null and r.ngay_nop is not null and r.ngay_nop > v_han then
     insert into public.tdk_findings(report_id, rule_ma, muc, noi_dung)
-    values (p_report, 'R16', 'canh_bao', 'Báo cáo nộp sau hạn ' || to_char(per.han_nop, 'DD/MM/YYYY') || '.');
+    values (p_report, 'R16', 'canh_bao', 'Báo cáo nộp sau hạn ' ||
+      to_char(v_han at time zone 'Asia/Ho_Chi_Minh', 'HH24 "giờ" MI "ngày" DD/MM/YYYY') || '.');
   end if;
 
   -- Quy tac theo tung cuoc
@@ -457,8 +461,9 @@ on conflict (ma) do update set ten=excluded.ten, loai_hd=excluded.loai_hd, hinh_
 
 -- Ky bao cao
 insert into public.tdk_periods(id, ten, loai, tu_ngay, den_ngay, han_nop, mo) values
-('2026-N','Năm 2026','nam','2026-01-01','2026-12-31','2026-12-15',true)
+('2026-N','Năm 2026','nam','2026-01-01','2026-12-31','2026-12-08',true)
 on conflict (id) do nothing;
+update public.tdk_periods set han_nop = '2026-12-08', han_nop_luc = '2026-12-08 17:00:00+07' where id = '2026-N' and han_nop_luc is null;
 
 insert into public.tdk_units(id, ten, nhom, bieu, cap_tren, ma_dang, linh_vuc, stt) values
 ('CB001','Chi bộ Ban Xây dựng Đảng Đảng ủy phường','chi_bo','A',null,'79.CS030.CB001','{}',1),
