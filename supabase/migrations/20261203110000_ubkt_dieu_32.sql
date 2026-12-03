@@ -240,6 +240,8 @@ declare
   ma text;
   so int;
   chu_the_hop_le text[];
+  v_co_ubkt boolean;
+  cuoc jsonb;
 begin
   select * into per from public.tdk_periods where id = v_period;
   if not found or not per.mo then raise exception 'Kỳ báo cáo không mở.'; end if;
@@ -254,7 +256,15 @@ begin
   if length(coalesce(trim(n->>'ho_ten'), '')) < 2 then raise exception 'Chưa nhập họ tên người nộp.'; end if;
   if length(coalesce(trim(n->>'chuc_vu'), '')) < 2 then raise exception 'Chưa nhập chức vụ người nộp.'; end if;
 
-  so := coalesce(jsonb_array_length(p->'cuoc'), 0);
+  -- Bieu B: bat buoc tra loi da co / chua co uy ban kiem tra (dang bo moi thanh lap co the chua co).
+  v_co_ubkt := case when u.bieu = 'B' then (h->>'co_ubkt')::boolean else false end;
+  if u.bieu = 'B' and v_co_ubkt is null then raise exception 'Chưa nhập đủ số liệu.'; end if;
+  -- Chua co uy ban kiem tra: bo qua cac cuoc cua uy ban kiem tra con trong nhap.
+  if jsonb_typeof(coalesce(p->'cuoc', '[]'::jsonb)) <> 'array' then raise exception 'Danh sách cuộc không hợp lệ.'; end if;
+  select coalesce(jsonb_agg(e.value order by e.ordinality), '[]'::jsonb) into cuoc
+    from jsonb_array_elements(coalesce(p->'cuoc', '[]'::jsonb)) with ordinality as e
+    where v_co_ubkt or e.value->>'chu_the' is distinct from 'ubkt';
+  so := jsonb_array_length(cuoc);
   if so > 100 then raise exception 'Quá nhiều cuộc trong một báo cáo.'; end if;
 
   chu_the_hop_le := case u.bieu
@@ -282,7 +292,8 @@ begin
 
   report_numbers := case u.bieu
     when 'A' then array['tong_dv','dv_chinh_thuc','dv_du_bi','dv_mien_sh','so_cap_uy_vien','so_to_cao','so_ky_luat']
-    when 'B' then array['tong_dv','dv_chinh_thuc','dv_du_bi','dv_mien_sh','so_cap_uy_vien','so_to_cao','so_ky_luat', 'ubkt_xem_xet_kl', 'ubkt_kl_quyet_dinh', 'ubkt_kl_de_nghi', 'ubkt_to_cao', 'ubkt_khieu_nai']
+    when 'B' then array['tong_dv','dv_chinh_thuc','dv_du_bi','dv_mien_sh','so_cap_uy_vien','so_to_cao','so_ky_luat'] ||
+      case when v_co_ubkt then array['ubkt_xem_xet_kl', 'ubkt_kl_quyet_dinh', 'ubkt_kl_de_nghi', 'ubkt_to_cao', 'ubkt_khieu_nai'] else array[]::text[] end
     else array[]::text[]
   end;
   if exists (select 1 from unnest(report_numbers) as key(field) where h->>key.field is null) then
@@ -293,7 +304,7 @@ begin
     where (h->>v.field)::int < 0
   ) then raise exception 'Số liệu không được âm.'; end if;
 
-  for activity in select * from jsonb_populate_recordset(null::public.tdk_activities, coalesce(p->'cuoc','[]'::jsonb)) loop
+  for activity in select * from jsonb_populate_recordset(null::public.tdk_activities, cuoc) loop
     if activity.chu_the is null or not (activity.chu_the = any(chu_the_hop_le))
        or coalesce(activity.loai_hd, '') not in ('kiem_tra','giam_sat')
        or (activity.chu_the in ('hdnd','mttq') and activity.loai_hd <> 'giam_sat') then
@@ -358,13 +369,13 @@ begin
       (h->>'tong_dv')::int, (h->>'dv_chinh_thuc')::int, (h->>'dv_du_bi')::int, (h->>'dv_mien_sh')::int,
       (h->>'so_cap_uy_vien')::int, (h->>'co_chi_uy')::boolean,
       case when u.bieu in ('A','B','C') then clean_documents else '[]'::jsonb end,
-      case when u.bieu = 'B' then true else coalesce((h->>'co_ubkt')::boolean, false) end, coalesce((h->>'so_to_cao')::int, 0), coalesce((h->>'so_ky_luat')::int, 0),
+      v_co_ubkt, coalesce((h->>'so_to_cao')::int, 0), coalesce((h->>'so_ky_luat')::int, 0),
       left(h->>'ky_luat_chi_tiet', 500),
-      case when u.bieu = 'B' then (h->>'ubkt_xem_xet_kl')::int end,
-      case when u.bieu = 'B' then (h->>'ubkt_kl_quyet_dinh')::int end,
-      case when u.bieu = 'B' then (h->>'ubkt_kl_de_nghi')::int end,
-      case when u.bieu = 'B' then (h->>'ubkt_to_cao')::int end,
-      case when u.bieu = 'B' then (h->>'ubkt_khieu_nai')::int end,
+      case when v_co_ubkt then (h->>'ubkt_xem_xet_kl')::int end,
+      case when v_co_ubkt then (h->>'ubkt_kl_quyet_dinh')::int end,
+      case when v_co_ubkt then (h->>'ubkt_kl_de_nghi')::int end,
+      case when v_co_ubkt then (h->>'ubkt_to_cao')::int end,
+      case when v_co_ubkt then (h->>'ubkt_khieu_nai')::int end,
       left(trim(n->>'chuc_vu'), 200), left(trim(n->>'ho_ten'), 200), left(trim(n->>'chuc_vu'), 200), left(n->>'dien_thoai', 30), now())
   on conflict (unit_id, period_id) do update set
       trang_thai = 'da_nop',
@@ -398,7 +409,7 @@ begin
       case when scope.allowed then left(a.tb_ten, 500) end,
       left(a.tb_so, 100), a.tb_ngay, coalesce(a.so_dau_hieu, 0), coalesce(a.so_chuyen_kt, 0),
       coalesce(a.so_kien_nghi, 0), coalesce(a.so_kn_da_th, 0), coalesce(a.so_tt_to_chuc_dang, 0), a.ordinality::int
-  from jsonb_populate_recordset(null::public.tdk_activities, coalesce(p->'cuoc', '[]'::jsonb)) with ordinality as a
+  from jsonb_populate_recordset(null::public.tdk_activities, cuoc) with ordinality as a
   cross join lateral (select u.bieu in ('A','B','C') and (a.loai_hd = 'kiem_tra' or a.hinh_thuc = 'chuyen_de')
     and (a.chu_the <> 'tham_muu' or a.vai_tro = 'chu_tri') as allowed) scope;
 

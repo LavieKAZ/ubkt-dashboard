@@ -38,7 +38,7 @@ export type Report = {
   ubkt_kl_de_nghi: number | null
   ubkt_to_cao: number | null
   ubkt_khieu_nai: number | null
-  co_ubkt: boolean; so_to_cao: number | null; so_ky_luat: number | null; ky_luat_chi_tiet: string | null
+  co_ubkt: boolean | null; so_to_cao: number | null; so_ky_luat: number | null; ky_luat_chi_tiet: string | null
   nguoi_lap: string | null; ngay_nop: string | null; nhan_dinh: string | null
   nguoi_duyet: string | null; ngay_duyet: string | null
   nguoi_nop?: string | null; chuc_vu_nguoi_nop?: string | null; dien_thoai_nguoi_nop?: string | null
@@ -62,7 +62,7 @@ export type Activity = {
   stt: number | null
 }
 export type ReportStage = 'plan' | 'inspection' | 'supervision' | 'commission' | 'discipline'
-export type ReportDraft = { report: Report; activities: Activity[] }
+export type ReportDraft = { report: Report; activities: Activity[]; v?: number }
 export type Finding = { id: number; report_id: string; activity_id: string | null; rule_ma: string; muc: string; noi_dung: string }
 
 export const TRANG_THAI: Record<string, string> = {
@@ -128,7 +128,7 @@ export function emptyReport(unit_id: string, period_id: string): Report {
     ubkt_kl_de_nghi: null,
     ubkt_to_cao: null,
     ubkt_khieu_nai: null,
-    co_ubkt: false, so_to_cao: null, so_ky_luat: null, ky_luat_chi_tiet: null, nguoi_lap: null, ngay_nop: null,
+    co_ubkt: null, so_to_cao: null, so_ky_luat: null, ky_luat_chi_tiet: null, nguoi_lap: null, ngay_nop: null,
     nhan_dinh: null, nguoi_duyet: null, ngay_duyet: null,
   }
 }

@@ -106,7 +106,7 @@ function submitPublic(p: Row) {
   if (name.length < 2) return error('Chưa nhập họ tên người nộp.')
   if (role.length < 2) return error('Chưa nhập chức vụ người nộp.')
 
-  const activities: Row[] = p.cuoc ?? []
+  const activities: Row[] = (p.cuoc ?? []).filter((a: Row) => a.chu_the !== 'ubkt' || p.bao_cao?.co_ubkt === true)
   if (activities.length > 100) return error('Quá nhiều cuộc trong một báo cáo.')
   if (activities.some(a => !allowedSubjects[unit.bieu]?.includes(a.chu_the))) return error('Cuộc không đúng biểu của đơn vị.')
   const h = p.bao_cao ?? {}
@@ -142,9 +142,11 @@ function submitPublic(p: Row) {
     if (!target || target !== activity.doi_tuong_loai) return error('Đối tượng của ủy ban kiểm tra không đúng Điều 32 Điều lệ Đảng.')
   }
   const allActivity = [...commonActivityNumbers, ...civicNumbers, ...inspectionNumbers, ...supervisionNumbers]
-  if ([...requiredReportNumbers('A'), ...(unit.bieu === 'B' ? ubktNumbers : [])].some(k => h[k] < 0)
+  if (unit.bieu === 'B' && h.co_ubkt == null) return error('Chưa nhập đủ số liệu.')
+  const coUbkt = unit.bieu === 'B' && h.co_ubkt === true
+  if ([...requiredReportNumbers('A'), ...(coUbkt ? ubktNumbers : [])].some(k => h[k] < 0)
     || activities.some(a => allActivity.some(k => a[k] < 0))) return error('Số liệu không được âm.')
-  if (requiredReportNumbers(unit.bieu).some(k => invalidNumber(h[k]))
+  if (requiredReportNumbers(unit.bieu, undefined, coUbkt).some(k => invalidNumber(h[k]))
     || activities.some(a => requiredActivityNumbers({ chu_the: a.chu_the, loai_hd: a.loai_hd, kq_vi_pham: a.kq_vi_pham })
       .some(k => invalidNumber(a[k])))) return error('Chưa nhập đủ số liệu.')
 
@@ -163,8 +165,8 @@ function submitPublic(p: Row) {
     id, unit_id: unit.id, period_id: p.period_id, trang_thai: 'da_nop',
     tong_dv: h.tong_dv ?? null, dv_chinh_thuc: h.dv_chinh_thuc ?? null, dv_du_bi: h.dv_du_bi ?? null,
     dv_mien_sh: h.dv_mien_sh ?? null, so_cap_uy_vien: h.so_cap_uy_vien ?? null, co_chi_uy: h.co_chi_uy ?? null,
-    van_ban_kh: ['A','B','C'].includes(unit.bieu) ? documents : [], co_ubkt: unit.bieu === 'B' || (h.co_ubkt ?? false), so_to_cao: h.so_to_cao ?? 0, so_ky_luat: h.so_ky_luat ?? 0,
-    ...Object.fromEntries(ubktNumbers.map(key => [key, unit.bieu === 'B' ? h[key] : null])),
+    van_ban_kh: ['A','B','C'].includes(unit.bieu) ? documents : [], co_ubkt: coUbkt, so_to_cao: h.so_to_cao ?? 0, so_ky_luat: h.so_ky_luat ?? 0,
+    ...Object.fromEntries(ubktNumbers.map(key => [key, coUbkt ? h[key] : null])),
     ky_luat_chi_tiet: h.ky_luat_chi_tiet?.slice(0, 500) ?? null, nguoi_lap: chuc_vu,
     nguoi_nop, chuc_vu_nguoi_nop: chuc_vu, dien_thoai_nguoi_nop: dien_thoai, ngay_nop, nhan_dinh: null,
     nguoi_duyet: null, ngay_duyet: null, updated_at: ngay_nop,

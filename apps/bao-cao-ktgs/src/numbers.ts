@@ -39,11 +39,11 @@ export function requiredActivityNumbers(a: Pick<Activity, 'chu_the' | 'loai_hd' 
   return [...commonActivityNumbers, 'kq_vi_pham' as const, ...((a.kq_vi_pham ?? 0) > 0 ? ['so_xem_xet_kl' as const] : [])]
 }
 
-export function requiredReportNumbers(form: string, stage?: ReportStage) {
+export function requiredReportNumbers(form: string, stage?: ReportStage, coUbkt?: boolean | null) {
   const party = form === 'A' || form === 'B'
   return [
     ...(!stage || stage === 'plan' ? party ? memberNumbers : [] : []),
-    ...((!stage || stage === 'commission') && form === 'B' ? ubktNumbers : []),
+    ...((!stage || stage === 'commission') && form === 'B' && coUbkt === true ? ubktNumbers : []),
     ...((!stage || stage === 'discipline') && party ? disciplineNumbers : []),
   ]
 }

@@ -47,11 +47,21 @@ try {
   const update = await readFile(new URL('../migrations/20261203110000_ubkt_dieu_32.sql', import.meta.url), 'utf8')
   await db.exec(update)
   await db.exec(update)
-  const b = { ...partyCounts, co_ubkt: false, ubkt_xem_xet_kl: 0, ubkt_kl_quyet_dinh: 0,
+  const b = { ...partyCounts, co_ubkt: true, ubkt_xem_xet_kl: 0, ubkt_kl_quyet_dinh: 0,
     ubkt_kl_de_nghi: 0, ubkt_to_cao: 0, ubkt_khieu_nai: 0 }
   const kt = { ...inspection, chu_the: 'ubkt', hinh_thuc: 'dau_hieu', noi_dung_ma: 'UBK11', tu_ngay: period.tu_ngay }
   const gs = { ...kt, loai_hd: 'giam_sat', hinh_thuc: 'thuong_xuyen', noi_dung_ma: 'UBG31',
     doi_tuong_loai: 'to_chuc_dang', doi_tuong_mo_ta: 'Tổ chức đảng cấp dưới', so_dau_hieu: 0, so_chuyen_kt: 0 }
+  await assert.rejects(submit('TT001', { ...b, co_ubkt: undefined }), /Chưa nhập đủ số liệu/)
+  // Đảng bộ mới thành lập chưa có ủy ban kiểm tra: nộp được, không đòi B6, bỏ cuộc B6 còn trong nháp.
+  await submit('TT005', { ...partyCounts, co_ubkt: false }, [{ ...kt, noi_dung_ma: 'CB01' }])
+  const { rows: [moi] } = await db.query(`select r.co_ubkt, r.ubkt_khieu_nai,
+      (select count(*)::int from public.tdk_activities a where a.report_id = r.id) as so_cuoc
+    from public.tdk_reports r where r.unit_id='TT005'`)
+  assert.equal(moi.co_ubkt, false)
+  assert.equal(moi.ubkt_khieu_nai, null)
+  assert.equal(moi.so_cuoc, 0)
+  assert(!(await findings('TT005')).some(ma => ['R17', 'R18'].includes(ma)))
   await assert.rejects(submit('TT001', { ...b, ubkt_khieu_nai: undefined }), /Chưa nhập đủ số liệu/)
   await assert.rejects(submit('TT001', { ...b, ubkt_to_cao: -1 }), /Số liệu không được âm/)
   await assert.rejects(submit('TT001', b, [{ ...kt, hinh_thuc: 'chap_hanh' }]), /Hình thức của ủy ban kiểm tra không đúng Điều 32 Điều lệ Đảng/)

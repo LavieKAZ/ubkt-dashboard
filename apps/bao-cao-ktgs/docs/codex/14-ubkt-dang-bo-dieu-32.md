@@ -19,15 +19,24 @@ git checkout -B feat/ubkt-dieu-32 origin/production-2026-10-03-1506
 
 ## Quyết định của người dùng (03/12/2026)
 
-1. Đảng bộ trực thuộc (Biểu B) **đều có Ủy ban kiểm tra**. Báo cáo Biểu B **bắt buộc có phần Ủy ban kiểm tra**.
+1. Đảng bộ trực thuộc (Biểu B) đã có Ủy ban kiểm tra thì **bắt buộc báo cáo phần Ủy ban kiểm tra**. Riêng các **đảng bộ trường học mới thành lập có thể chưa có Ủy ban kiểm tra**: các đơn vị này phải nhập và nộp bình thường, không bị kẹt ở bước nào.
 2. Phần **cấp ủy** kiểm tra theo **Điều 30** Điều lệ Đảng. Thuật ngữ "kiểm tra chấp hành" **chỉ dùng cho cấp ủy**.
 3. Phần **Ủy ban kiểm tra** chỉ kê **đúng các nhiệm vụ tại Điều 32** Điều lệ Đảng và **không dùng** từ "kiểm tra chấp hành".
 
-## A. Bỏ ô đánh dấu "Đảng ủy có ủy ban kiểm tra"
+## A. Câu hỏi "Đảng ủy đã có ủy ban kiểm tra chưa?"
 
-- Biểu B luôn có bước "Ủy ban kiểm tra" và các mục B6.1–B6.3.
-- Máy chủ ghi `co_ubkt = true` cho mọi báo cáo Biểu B, bỏ qua giá trị gửi lên.
-- Nháp cũ có `co_ubkt = false` thì coi như `true`.
+- Bỏ ô đánh dấu hiện tại (mặc định "không" nên dễ bỏ sót).
+- Thay bằng ô chọn **bắt buộc trả lời**, đặt ở bước "Đảng viên, kế hoạch" của Biểu B. Nhãn: "Đảng ủy đã có ủy ban kiểm tra". Giá trị: "-- chọn --" / "Đã có" / "Chưa có (mới thành lập)". Lưu vào `co_ubkt` (`true` / `false`); chưa chọn là `null`.
+- Chưa chọn thì không qua được bước này, cách báo giống ô số còn trống: viền đỏ, cuộn tới, "Chưa nhập đủ số liệu."
+- **"Đã có"**: thêm bước "Ủy ban kiểm tra" với B6.1–B6.3. 5 ô số B6.3 bắt buộc. B6.1, B6.2 không bắt buộc có cuộc nào.
+- **"Chưa có (mới thành lập)"**:
+  - không hiện bước "Ủy ban kiểm tra";
+  - không bắt buộc ô số nào của B6;
+  - đi thẳng tới bước "Tố cáo, kỷ luật" rồi "Xem lại, nộp";
+  - các cuộc B6 đã nhập trong nháp không bị xóa, nhưng không gửi lên khi nộp.
+- **Không được kẹt bước.** Danh sách bước tính lại ngay khi đổi câu trả lời. Nếu đang đứng ở bước bị ẩn đi, đưa về bước "Đảng viên, kế hoạch". Thanh tiến độ hiện đúng tổng số bước.
+- Nháp cũ có `co_ubkt = false` từ ô đánh dấu cũ: đặt lại thành `null` để người nhập chọn lại.
+- Bảng điều hành UBKT ghi rõ "Đảng ủy chưa có ủy ban kiểm tra" khi `co_ubkt = false`; bảng tổng hợp theo biểu đếm được số đảng bộ chưa có ủy ban kiểm tra.
 
 ## B. Mục B6 theo Điều 32 – nhãn chép đúng nguyên văn
 
@@ -91,7 +100,10 @@ Thêm vào `tdk_catalog`, `dung_cho = '{ubkt}'`, đặt `hinh_thuc` để giao d
 
 1. Thêm 5 cột ở mục B6.3 và các mục catalog trên. Chỉnh `dung_cho` của mục cũ.
 2. Viết lại `tdk_private.nop_cong_khai`, giữ mọi kiểm tra hiện có, thêm các điểm sau:
-   - Biểu B: `co_ubkt = true`; 5 ô B6.3 là số bắt buộc, không âm.
+   - Biểu B: `co_ubkt` bắt buộc là `true` hoặc `false` (null thì từ chối "Chưa nhập đủ số liệu.").
+     - Khi `true`: 5 ô B6.3 là số bắt buộc, không âm.
+     - Khi `false`: bỏ qua cuộc `chu_the = 'ubkt'` gửi lên, ghi 5 ô B6.3 là null.
+     - Biểu A, C, D, E: `co_ubkt = false`.
    - Cuộc `chu_the = 'ubkt'`:
      - `hinh_thuc` phải thuộc đúng bộ giá trị của từng loại: kiểm tra 4 mã ở B6.1, giám sát 2 mã ở B6.2. Sai thì từ chối với thông báo "Hình thức của ủy ban kiểm tra không đúng Điều 32 Điều lệ Đảng."
      - `doi_tuong_loai` phải khớp bảng B6.1; giám sát: `doi_tuong_mo_ta` thuộc 3 giá trị ở B6.2.
@@ -133,8 +145,9 @@ Thêm vào `tdk_catalog`, `dung_cho = '{ubkt}'`, đặt `hinh_thuc` để giao d
 ## Nghiệm thu
 
 1. Kiểm thử PGlite chạy cả hai migration theo thứ tự, gồm các ca:
-   - Biểu B gửi `co_ubkt = false` vẫn lưu `true`;
-   - thiếu số B6.3 bị từ chối;
+   - Biểu B gửi `co_ubkt = null` bị từ chối;
+   - Biểu B gửi `co_ubkt = false`, không có số B6.3, kèm 1 cuộc ủy ban kiểm tra: nộp được, cuộc đó không được lưu, không có lỗi thẩm định nào về B6;
+   - `co_ubkt = true` mà thiếu số B6.3 bị từ chối;
    - ủy ban kiểm tra dùng `chap_hanh` bị từ chối;
    - đối tượng không khớp hình thức bị từ chối;
    - nội dung CB01 cho ủy ban kiểm tra ra R18;
@@ -142,7 +155,10 @@ Thêm vào `tdk_catalog`, `dung_cho = '{ubkt}'`, đặt `hinh_thuc` để giao d
    - R16 theo giờ vẫn đạt.
 2. Chạy lại migration mới hai lần liên tiếp không lỗi.
 3. `npm run typecheck`, `npm run build` đạt. Chép bản dựng vào `bao-cao-ktgs/` ở gốc kho.
-4. Ảnh `p14-1.png` (bước Ủy ban kiểm tra với B6.1–B6.3) và `p14-2.png` (ô hình thức B6.1 mở danh sách 4 giá trị).
+4. Ảnh:
+   - `p14-1.png`: bước Ủy ban kiểm tra với B6.1–B6.3;
+   - `p14-2.png`: ô hình thức B6.1 mở danh sách 4 giá trị;
+   - `p14-3.png`: đảng bộ chọn "Chưa có (mới thành lập)", thanh bước không còn bước Ủy ban kiểm tra và đi tới "Xem lại, nộp" được.
 5. Commit trên nhánh `feat/ubkt-dieu-32`, ghi kết quả vào `apps/bao-cao-ktgs/docs/codex/KET_QUA.md`.
 
 **Lệnh dán vào Codex** (mở thư mục `ubkt-dashboard`):
