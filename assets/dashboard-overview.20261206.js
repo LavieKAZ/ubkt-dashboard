@@ -370,10 +370,10 @@
     const css=getComputedStyle(page);
     const v=(name,fallback)=>(css.getPropertyValue(name)||"").trim()||fallback;
     return {ink:v("--dov-ink","#172033"),text:v("--dov-text","#334155"),muted:v("--dov-muted","#5b6b80"),line:v("--dov-line","#dbe3ee"),soft:v("--dov-soft","#f6f8fb"),
-      done:v("--dov-done","#16a34a"),processing:v("--dov-processing","#2563eb"),unappraised:v("--dov-unappraised","#d99a06"),late:v("--dov-late","#dc2626"),paused:v("--dov-paused","#94a3b8"),track:"#e9eef5"};
+      done:v("--dov-done","#16a34a"),processing:v("--dov-processing","#2563eb"),unappraised:v("--dov-unappraised","#d97706"),late:v("--dov-late","#dc2626"),paused:v("--dov-paused","#94a3b8"),track:v("--ui-border","#e2e8f0")};
   }
   function exportFont(weight,size){
-    return `${weight} ${size}px "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`;
+    return `${weight} ${size}px "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`;
   }
   function roundRect(ctx,x,y,w,h,r){
     const radius=Math.min(r,h/2,w/2);

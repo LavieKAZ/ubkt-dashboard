@@ -1,22 +1,22 @@
 <!DOCTYPE html>
-<!-- UBKT Tân Mỹ production static build v21 - dossier input modal + procedure categories -->
 <html lang="vi">
 <head>
+  <link rel="stylesheet" href="./assets/dashboard-theme.20261206.css">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ủy ban Kiểm tra Đảng ủy phường Tân Mỹ — Hệ thống giám sát dữ liệu</title>
   <script defer src="./assets/vendor/supabase.2.117.2.js"></script>
   <script src="./config.js?v=20260806save1"></script>
-  <link rel="stylesheet" href="./assets/app-core.20261204.css">
-  <link rel="stylesheet" href="./assets/antd-command-center.20260728pm5.css">
-  <link rel="stylesheet" href="./assets/tailwind-compiled.20260725.css">
-  <link rel="stylesheet" href="./assets/project-manager-v3.20260806save1.css">
-  <link rel="stylesheet" href="./assets/resolution-tracker.20261001.css">
-  <link rel="stylesheet" href="./assets/task-grid-final.20261007perf1.css">
-  <link rel="stylesheet" href="./assets/task-approvals.20261005tap1.css">
-  <link rel="stylesheet" href="./assets/dashboard-overview.20261007perf1.css">
-  <link rel="stylesheet" href="./assets/auth-experience.20261005auth1.css">
-  <link rel="stylesheet" href="./assets/auth-register.20261006rg2.css">
+  <link rel="stylesheet" href="./assets/app-core.20261206.css">
+  <link rel="stylesheet" href="./assets/antd-command-center.20261206.css">
+  <link rel="stylesheet" href="./assets/tailwind-compiled.20261206.css">
+  <link rel="stylesheet" href="./assets/project-manager-v3.20261206.css">
+  <link rel="stylesheet" href="./assets/resolution-tracker.20261206.css">
+  <link rel="stylesheet" href="./assets/task-grid-final.20261206.css">
+  <link rel="stylesheet" href="./assets/task-approvals.20261206.css">
+  <link rel="stylesheet" href="./assets/dashboard-overview.20261206.css">
+  <link rel="stylesheet" href="./assets/auth-experience.20261206.css">
+  <link rel="stylesheet" href="./assets/auth-register.20261206.css">
 </head>
 <body class="sidebar-collapsed">
   <!-- LANDING -->
@@ -163,7 +163,7 @@
             <div class="pm-brand-mark w-11 h-11 rounded-2xl bg-white p-0.5 border border-slate-200 shrink-0"><img src="./assets/ubkt-logo.20261205.png" alt="Logo Ủy ban Kiểm tra" class="w-full h-full object-contain rounded-2xl"></div>
             <div class="sidebar-text min-w-0">
               <p class="pm-brand-name font-extrabold truncate">UBKT TÂN MỸ</p>
-              <p class="pm-brand-sub text-xs text-slate-500">Project Management</p>
+              <p class="pm-brand-sub text-xs text-slate-500">Kiểm tra, giám sát trên dữ liệu</p>
             </div>
           </div>
           <button onclick="toggleCollapseSidebar()" class="pm-collapse hidden lg:inline-flex w-9 h-9 rounded-xl border border-slate-200 items-center justify-center soft bg-white" title="Mở rộng thanh điều hướng" aria-label="Mở rộng thanh điều hướng">
@@ -175,7 +175,6 @@
           <button class="nav-item active" data-page="dashboard" data-admin-only onclick="switchPage('dashboard')" title="Dashboard"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="m2.25 12 8.954-8.955a1.125 1.125 0 0 1 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75"/></svg></span><span class="nav-label">Dashboard</span></button>
 
           <div class="pm-nav-section"><span class="pm-nav-label">QUẢN LÝ CÔNG VIỆC</span></div>
-          <button class="nav-item" data-page="projects" data-admin-only onclick="switchPage('projects')" title="Dự án / Chương trình"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M20.25 7.5v9.75a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6.75A2.25 2.25 0 0 1 6 4.5h4.5l2.25 3h5.25a2.25 2.25 0 0 1 2.25 2.25Z"/></svg></span><span class="nav-label">Dự án / Chương trình</span></button>
           <button class="nav-item" data-page="tasks" onclick="switchPage('tasks')" title="Nhiệm vụ"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M16.5 4.478V6.75A2.25 2.25 0 0 1 14.25 9h-4.5A2.25 2.25 0 0 1 7.5 6.75V4.478m9 0A2.25 2.25 0 0 0 14.25 2.25h-4.5A2.25 2.25 0 0 0 7.5 4.478m9 0c.86.074 1.72.167 2.575.279A2.25 2.25 0 0 1 21 6.987v12.263A2.25 2.25 0 0 1 18.75 21H5.25A2.25 2.25 0 0 1 3 18.75V6.987a2.25 2.25 0 0 1 1.925-2.23A48.54 48.54 0 0 1 7.5 4.478M9 12.75h6m-6 3h6"/></svg></span><span class="nav-label">Nhiệm vụ</span></button>
 
           <div class="pm-nav-section"><span class="pm-nav-label">THEO DÕI NGHỊ QUYẾT</span></div>
@@ -184,7 +183,6 @@
           <div class="pm-nav-section" data-admin-only><span class="pm-nav-label">NGHIỆP VỤ UBKT</span></div>
           <button class="nav-item" data-page="opinion" data-admin-only onclick="switchPage('opinion')" title="Tổ Công tác 1374"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.142-4.03 7.5-9 7.5a10.4 10.4 0 0 1-4.097-.81L3 20.25l1.658-3.316A6.744 6.744 0 0 1 3 12c0-4.142 4.03-7.5 9-7.5s9 3.358 9 7.5Z"/></svg></span><span class="nav-label">Tổ Công tác 1374</span></button>
           <button class="nav-item" data-page="conclusions" data-admin-only onclick="switchPage('conclusions')" title="Kết luận Thanh tra, Kiểm tra"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M10.125 2.25h-3.75A2.625 2.625 0 0 0 3.75 4.875v14.25a2.625 2.625 0 0 0 2.625 2.625h11.25a2.625 2.625 0 0 0 2.625-2.625V11.25M10.125 2.25h.375a2.625 2.625 0 0 1 2.625 2.625v.375m-3-3a2.625 2.625 0 0 1 2.625 2.625v.375m0 0h2.625A2.625 2.625 0 0 1 18 7.875v.375m-5.25-3h.375A2.625 2.625 0 0 1 15.75 7.875v.375m0 0h1.875a2.625 2.625 0 0 1 2.625 2.625v.375M9 14.25l2.25 2.25L15 12"/></svg></span><span class="nav-label">KL Thanh tra, Kiểm tra</span></button>
-          <button class="nav-item" data-page="dossiers" data-admin-only onclick="switchPage('dossiers')" title="Hồ sơ KTGS"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5A3.375 3.375 0 0 0 10.125 2.25H6.75A2.25 2.25 0 0 0 4.5 4.5v15A2.25 2.25 0 0 0 6.75 21h10.5a2.25 2.25 0 0 0 2.25-2.25v-4.5ZM13.5 2.25V6a2.25 2.25 0 0 0 2.25 2.25h3.75"/></svg></span><span class="nav-label">Hồ sơ KTGS</span></button>
           <button class="nav-item" data-admin-only onclick="window.location.href='ban-do-ktgs.html'" title="Bản đồ KTGS"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M9 6.75V15m6-6v8.25m.503 3.498 4.875-2.437a.375.375 0 0 0 .207-.335V5.38a.375.375 0 0 0-.543-.335l-4.539 2.269a1.875 1.875 0 0 1-1.677 0l-3.653-1.827a1.875 1.875 0 0 0-1.677 0L3.622 7.923a.375.375 0 0 0-.207.335v12.597a.375.375 0 0 0 .543.335l4.539-2.269a1.875 1.875 0 0 1 1.677 0l3.652 1.827a1.875 1.875 0 0 0 1.677 0Z"/></svg></span><span class="nav-label">Bản đồ KTGS</span></button>
           <button class="nav-item" data-admin-only data-page="ktgs-report-review" hidden onclick="if(isAdminUser() &amp;&amp; (!window.canAccessPage || window.canAccessPage('ktgs-report-review'))) window.location.href='/bao-cao-ktgs/#ubkt'" title="Báo cáo, thẩm định KT-GS"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2.75H6.75a2 2 0 0 0-2 2v14.5a2 2 0 0 0 2 2h10.5a2 2 0 0 0 2-2V8m-5.25-5.25V8h5.25m-5.25-5.25L19.25 8M8.25 14l2.25 2.25 4.75-5"/></svg></span><span class="nav-label">Báo cáo, thẩm định KT-GS</span></button>
 
@@ -318,35 +316,6 @@
 
           <!-- TASKS PAGE -->
 
-          <!-- PROJECTS / PROGRAMS PAGE -->
-<section id="page-projects" class="page hidden space-y-5 pm-management-page">
-  <div class="pm-page-hero">
-    <div>
-      <span class="pm-page-kicker">QUẢN LÝ DANH MỤC</span>
-      <h3>Dự án và chương trình công việc</h3>
-      <p>Mỗi Epic hoặc nhóm văn bản được xem như một dự án; toàn bộ số liệu được tổng hợp từ các nhiệm vụ đang có.</p>
-    </div>
-    <button type="button" class="btn btn-primary" onclick="openTaskModal()" data-task-creator>+ Tạo từ văn bản chỉ đạo</button>
-  </div>
-
-  <div class="pm-summary-grid">
-    <article><i class="is-blue"><svg viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v10H3z"/></svg></i><span><small>Tổng dự án / nhóm</small><b id="pmProjectTotal">0</b></span></article>
-    <article><i class="is-violet"><svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg></i><span><small>Đã hoàn thành</small><b id="pmProjectDone">0</b></span></article>
-    <article><i class="is-amber"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg></i><span><small>Đang triển khai</small><b id="pmProjectDoing">0</b></span></article>
-    <article><i class="is-red"><svg viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 9v4M12 17h.01"/></svg></i><span><small>Có nhiệm vụ quá hạn</small><b id="pmProjectRisk">0</b></span></article>
-  </div>
-
-  <div class="pm-panel">
-    <div class="pm-panel-header">
-      <div><h4>Danh mục dự án</h4><p>Theo dõi chủ trì, tiến độ, rủi ro và lần cập nhật gần nhất.</p></div>
-      <div class="pm-table-tools">
-        <label class="pm-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="pmProjectSearch" oninput="projectManagementSearch=this.value;renderProjectDirectory()" placeholder="Tìm dự án, đơn vị, văn bản..."></label>
-        <button type="button" class="btn btn-ghost" onclick="switchPage('roadmap')">Mở Roadmap</button>
-      </div>
-    </div>
-    <div id="pmProjectDirectory" class="pm-project-directory"></div>
-  </div>
-</section>
 
           <!-- ROADMAP PAGE -->
 <section id="page-roadmap" class="page hidden space-y-5 pm-management-page">
@@ -373,7 +342,7 @@
     <div class="pm-panel-header pm-roadmap-toolbar">
       <div>
         <h4>Kế hoạch tổng thể</h4>
-        <p>Bấm tên dự án để mở nhiệm vụ; bấm biểu tượng bút để chỉnh sửa dự án.</p>
+        <p>Bấm tên dự án để mở nhiệm vụ.</p>
       </div>
       <div class="pm-roadmap-controls">
         <select id="pmRoadmapProjectFilter" class="field" onchange="setManagementRoadmapProject(this.value)" aria-label="Chọn dự án">
@@ -522,27 +491,27 @@
 
       <div class="period-kpi">
         <p class="text-xs font-extrabold text-slate-500 uppercase">Mới tiếp nhận</p>
-        <b id="opPositive" class="text-[#4D96FF]">0</b>
+        <b id="opPositive" class="ui-text-primary">0</b>
       </div>
 
       <div class="period-kpi">
         <p class="text-xs font-extrabold text-slate-500 uppercase">Đang rà soát</p>
-        <b id="opNeutral" class="text-[#B89400]">0</b>
+        <b id="opNeutral" class="ui-text-warning">0</b>
       </div>
 
       <div class="period-kpi">
         <p class="text-xs font-extrabold text-slate-500 uppercase">Có dấu hiệu vi phạm</p>
-        <b id="opNegative" class="text-[#FF6B6B]">0</b>
+        <b id="opNegative" class="ui-text-error">0</b>
       </div>
 
       <div class="period-kpi">
         <p class="text-xs font-extrabold text-slate-500 uppercase">Phức tạp</p>
-        <b id="opVerify" class="text-[#FF6B6B]">0</b>
+        <b id="opVerify" class="ui-text-error">0</b>
       </div>
 
       <div class="period-kpi">
         <p class="text-xs font-extrabold text-slate-500 uppercase">Đã có kết quả</p>
-        <b id="opResultDone" class="text-[#6BCB77]">0</b>
+        <b id="opResultDone" class="ui-text-done">0</b>
       </div>
     </div>
   </div>
@@ -656,9 +625,9 @@
               <div class="period-kpi"><p class="text-xs font-extrabold text-slate-500 uppercase">Tổng nội dung</p><b id="clTotal">0</b></div>
               <div class="period-kpi"><p class="text-xs font-extrabold text-slate-500 uppercase">Kết luận thanh tra</p><b id="clInspect">0</b></div>
               <div class="period-kpi"><p class="text-xs font-extrabold text-slate-500 uppercase">Văn bản chỉ đạo</p><b id="clDirective">0</b></div>
-              <div class="period-kpi"><p class="text-xs font-extrabold text-slate-500 uppercase">Đã hoàn thành</p><b id="clDone" class="text-[#6BCB77]">0</b></div>
-              <div class="period-kpi"><p class="text-xs font-extrabold text-slate-500 uppercase">Đang thực hiện</p><b id="clDoing" class="text-[#4D96FF]">0</b></div>
-              <div class="period-kpi"><p class="text-xs font-extrabold text-slate-500 uppercase">Phức tạp/Cần đôn đốc</p><b id="clRisk" class="text-[#FF6B6B]">0</b></div>
+              <div class="period-kpi"><p class="text-xs font-extrabold text-slate-500 uppercase">Đã hoàn thành</p><b id="clDone" class="ui-text-done">0</b></div>
+              <div class="period-kpi"><p class="text-xs font-extrabold text-slate-500 uppercase">Đang thực hiện</p><b id="clDoing" class="ui-text-primary">0</b></div>
+              <div class="period-kpi"><p class="text-xs font-extrabold text-slate-500 uppercase">Phức tạp/Cần đôn đốc</p><b id="clRisk" class="ui-text-error">0</b></div>
             </div>
             <div class="card rounded-3xl p-4 pm-resource-list-panel">
               <div class="grid md:grid-cols-2 xl:grid-cols-5 gap-3 mb-4">
@@ -705,24 +674,24 @@
             <div class="grid grid-cols-2 xl:grid-cols-5 gap-3">
               <div class="period-kpi kpi-bento reveal" style="padding:14px 16px;cursor:default">
                 <div class="kb-label">Tổng cơ sở Đảng</div>
-                <div id="boTotal" class="kb-val" style="color:#1f2a44;font-size:32px">69</div>
+                <div id="boTotal" class="kb-val" style="color:var(--ui-heading);font-size:32px">69</div>
               </div>
               <div class="period-kpi kpi-bento reveal" onclick="document.getElementById('boFilterStatus').value='done';baseOrgFilters.status='done';renderBaseOrgs()" style="padding:14px 16px;cursor:pointer">
                 <div class="kb-label">Đủ BC bắt buộc</div>
-                <div id="boMonthly" class="kb-val" style="color:#6BCB77;font-size:32px">0</div>
+                <div id="boMonthly" class="kb-val" style="color:var(--ui-done);font-size:32px">0</div>
               </div>
               <div class="period-kpi kpi-bento reveal" style="padding:14px 16px;cursor:default">
                 <div class="kb-label">Đã nộp chuyên đề</div>
-                <div id="boTopic" class="kb-val" style="color:#4D96FF;font-size:32px">0</div>
+                <div id="boTopic" class="kb-val" style="color:var(--ui-primary);font-size:32px">0</div>
               </div>
               <div class="period-kpi kpi-bento reveal" onclick="document.getElementById('boFilterStatus').value='missing';baseOrgFilters.status='missing';renderBaseOrgs()" style="padding:14px 16px;cursor:pointer">
                 <div class="kb-label">Còn thiếu BC</div>
-                <div id="boMissing" class="kb-val" style="color:#FF6B6B;font-size:32px">0</div>
+                <div id="boMissing" class="kb-val" style="color:var(--ui-error);font-size:32px">0</div>
               </div>
               <div class="period-kpi kpi-bento reveal" style="padding:14px 16px;cursor:default">
                 <div class="kb-label">Tỉ lệ hoàn thành</div>
-                <div id="boRate" class="kb-val" style="color:#B89400;font-size:32px">0<span style="font-size:16px">%</span></div>
-                <div class="kb-bar"><div class="kb-bar-fill" id="boRateFill" style="background:linear-gradient(90deg,#FFD93D,#6BCB77)"></div></div>
+                <div id="boRate" class="kb-val" style="color:var(--ui-warning);font-size:32px">0<span style="font-size:16px">%</span></div>
+                <div class="kb-bar"><div class="kb-bar-fill" id="boRateFill" style="background:var(--ui-done)"></div></div>
               </div>
             </div>
 
@@ -734,9 +703,9 @@
                   <div class="bento-sub">Mỗi hàng = 1 cơ sở · Xanh = đã nộp · Đỏ = thiếu · Xám = không bắt buộc tháng đó</div>
                 </div>
                 <div class="flex gap-3 items-center flex-wrap text-xs font-semibold text-slate-500">
-                  <span class="flex items-center gap-1.5"><span style="width:11px;height:11px;border-radius:3px;background:#6BCB77;display:inline-block"></span>Đã nộp</span>
-                  <span class="flex items-center gap-1.5"><span style="width:11px;height:11px;border-radius:3px;background:#FF6B6B;display:inline-block"></span>Chưa nộp</span>
-                  <span class="flex items-center gap-1.5"><span style="width:11px;height:11px;border-radius:3px;background:#f1f5f9;display:inline-block"></span>Không bắt buộc</span>
+                  <span class="flex items-center gap-1.5"><span style="width:11px;height:11px;border-radius:3px;background:var(--ui-done);display:inline-block"></span>Đã nộp</span>
+                  <span class="flex items-center gap-1.5"><span style="width:11px;height:11px;border-radius:3px;background:var(--ui-error);display:inline-block"></span>Chưa nộp</span>
+                  <span class="flex items-center gap-1.5"><span style="width:11px;height:11px;border-radius:3px;background:var(--ui-page);display:inline-block"></span>Không bắt buộc</span>
                 </div>
               </div>
               <div id="boHeatmapWrap" class="bo-heatmap-scroll"></div>
@@ -771,28 +740,6 @@
 
           </section>
 
-          <!-- DOSSIERS PAGE -->
-          <section id="page-dossiers" class="page hidden space-y-4 pm-resource-page">
-            <div class="card rounded-3xl p-5 pm-resource-hero">
-              <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                <div>
-                  <h3 class="text-xl font-extrabold">Quản lý hồ sơ sau kiểm tra, giám sát</h3>
-                  <p class="text-sm text-slate-500 mt-1">Thư ký nhập tiêu đề hoặc Đoàn/Tổ KT-GS, chọn chủ trì UBKT/Đảng uỷ, tick danh mục hồ sơ và gắn link scan số hoá theo mã A29.129.03.</p>
-                </div>
-                <button onclick="openDossierModal()" class="btn btn-primary">+ Nhập hồ sơ KTGS</button>
-              </div>
-            </div>
-            <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 pm-resource-kpis">
-              <div class="period-kpi"><p class="text-xs font-extrabold text-slate-500 uppercase">Tổng hồ sơ</p><b id="dsTotal">0</b></div>
-              <div class="period-kpi"><p class="text-xs font-extrabold text-slate-500 uppercase">Đủ danh mục</p><b id="dsComplete">0</b></div>
-              <div class="period-kpi"><p class="text-xs font-extrabold text-slate-500 uppercase">Cần bổ sung</p><b id="dsMissing" class="text-[#FF6B6B]">0</b></div>
-              <div class="period-kpi"><p class="text-xs font-extrabold text-slate-500 uppercase">Chờ duyệt</p><b id="dsPending">0</b></div>
-            </div>
-            <div class="card rounded-3xl p-4 pm-resource-list-panel">
-              <div class="pm-resource-list-title"><div><h3>Danh sách hồ sơ KTGS</h3><p>Mở từng hồ sơ để kiểm tra checklist và cập nhật đường dẫn bản scan.</p></div></div>
-              <div id="dossierList" class="pm-resource-table-list"></div>
-            </div>
-          </section>
 
           <section id="page-accounts" class="page hidden pm-admin-workspace" data-admin-only>
             <header class="pm-admin-hero">
@@ -1002,64 +949,6 @@
           </button>
         </footer>
       </form>
-    </div>
-  </div>
-  <!-- DOSSIER INPUT MODAL -->
-  <div id="dossierModal" class="modal">
-    <div class="modal-card card w-full max-w-5xl pm-filament-modal pm-resource-modal">
-      <div class="p-5 border-b border-slate-200 flex items-start justify-between gap-3">
-        <div>
-          <div class="antd-modal-kicker">HỒ SƠ SỐ KTGS</div>
-          <h3 class="text-xl font-extrabold">Nhập hồ sơ sau kiểm tra, giám sát</h3>
-          <p class="text-sm text-slate-500">Nhập thông tin Đoàn/Tổ, chọn loại quy trình, sau đó chỉnh danh mục hồ sơ theo thực tế đoàn.</p>
-        </div>
-        <button onclick="closeDossierModal()" class="btn btn-ghost px-3">✕</button>
-      </div>
-      <div class="p-5 grid md:grid-cols-2 gap-4">
-        <label class="text-sm font-bold md:col-span-2">Tiêu đề hoặc tên Đoàn/Tổ KT-GS
-          <input id="dsInTitle" class="field mt-1" placeholder="VD: Đoàn kiểm tra tài chính Đảng tại Chi bộ...">
-        </label>
-        <label class="text-sm font-bold">Chủ trì
-          <select id="dsInOwnerUnit" class="field mt-1">
-            <option>UBKT</option>
-            <option>Đảng uỷ</option>
-          </select>
-        </label>
-        <label class="text-sm font-bold">Loại quy trình/hồ sơ
-          <select id="dsInKind" class="field mt-1" onchange="fillDossierTemplate()">
-            <option value="khieu_nai_ky_luat">Giải quyết khiếu nại kỷ luật Đảng đối với đảng viên</option>
-            <option value="thi_hanh_ky_luat">Xem xét, thi hành kỷ luật đối với tổ chức Đảng, đảng viên vi phạm</option>
-            <option value="giai_quyet_to_cao">Giải quyết tố cáo tổ chức Đảng, đảng viên</option>
-            <option value="kiem_tra_tai_chinh">Kiểm tra tài chính Đảng</option>
-            <option value="kt_to_chuc_dang">Kiểm tra tổ chức Đảng cấp dưới thực hiện nhiệm vụ KT, GS và thi hành kỷ luật Đảng</option>
-            <option value="dau_hieu_vi_pham">Kiểm tra tổ chức Đảng, đảng viên khi có dấu hiệu vi phạm</option>
-            <option value="gs">Giám sát chuyên đề đối với tổ chức Đảng, đảng viên</option>
-          </select>
-        </label>
-        <label class="text-sm font-bold">Đơn vị/tổ chức/cá nhân được KT-GS
-          <input id="dsInUnit" class="field mt-1" placeholder="VD: Chi bộ khu phố 1">
-        </label>
-        <label class="text-sm font-bold">Mã số hoá hồ sơ
-          <input id="dsInCode" class="field mt-1" placeholder="A29.129.03-001">
-        </label>
-        <label class="text-sm font-bold">Thư ký phụ trách
-          <input id="dsInSecretary" class="field mt-1" placeholder="Tự lấy theo tài khoản, có thể sửa">
-        </label>
-        <label class="text-sm font-bold">Người/nhóm duyệt
-          <input id="dsInApprover" class="field mt-1" value="Chủ nhiệm/Phó Chủ nhiệm UBKT">
-        </label>
-        <label class="text-sm font-bold md:col-span-2">Ghi chú/nội dung cụ thể của Đoàn/Tổ
-          <textarea id="dsInNote" class="field mt-1" rows="3" placeholder="VD: nội dung kiểm tra, mốc thời gian, yêu cầu riêng..."></textarea>
-        </label>
-        <label class="text-sm font-bold md:col-span-2">Danh mục hồ sơ cần nộp/lưu scan
-          <textarea id="dsInItems" class="field mt-1 font-mono text-sm" rows="10" placeholder="Mỗi dòng là một đầu mục hồ sơ. Có thể chỉnh theo từng Đoàn/Tổ."></textarea>
-          <span class="text-xs text-slate-500 font-normal">Hệ thống sẽ tạo checklist theo từng dòng. Khi kiểm tra, mỗi dòng cần tick hoàn thành và nhập link scan.</span>
-        </label>
-      </div>
-      <div class="p-5 border-t border-slate-200 flex justify-end gap-2">
-        <button onclick="closeDossierModal()" class="btn btn-ghost">Hủy</button>
-        <button onclick="saveDossierFromModal(this)" class="btn btn-primary">Tạo hồ sơ</button>
-      </div>
     </div>
   </div>
 
@@ -1291,7 +1180,7 @@
         onclick="chooseSingleTaskInput()"
         class="tool-card text-left soft hover:border-blue-300"
       >
-        <div class="w-12 h-12 rounded-2xl bg-blue-50 text-[#4D96FF] flex items-center justify-center font-black text-xl mb-4">
+        <div class="w-12 h-12 rounded-2xl bg-blue-50 ui-text-primary flex items-center justify-center font-black text-xl mb-4">
           1
         </div>
         <h4 class="font-extrabold text-lg">Nhập một nhiệm vụ</h4>
@@ -1306,7 +1195,7 @@
         onclick="chooseBulkTaskInput()"
         class="tool-card text-left soft hover:border-green-300"
       >
-        <div class="w-12 h-12 rounded-2xl bg-green-50 text-[#23883a] flex items-center justify-center font-black text-xl mb-4">
+        <div class="w-12 h-12 rounded-2xl bg-green-50 ui-text-done flex items-center justify-center font-black text-xl mb-4">
           2
         </div>
         <h4 class="font-extrabold text-lg">Nhập hàng loạt</h4>
@@ -1517,90 +1406,6 @@
     </div>
   </div>
 
-  <!-- EDIT PROJECT -->
-  <div id="projectEditModal" class="modal">
-    <div class="modal-card card w-full max-w-4xl pm-filament-modal">
-      <div class="pm-modal-heading">
-        <div class="pm-modal-heading-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M16.862 4.487 18.55 2.8a1.875 1.875 0 1 1 2.652 2.652L10.582 16.073a4.5 4.5 0 0 1-1.897 1.13L6 18l.797-2.685a4.5 4.5 0 0 1 1.13-1.897L16.862 4.487Zm0 0L19.5 7.125"/></svg>
-        </div>
-        <div>
-          <div class="antd-modal-kicker">PROJECT MANAGEMENT</div>
-          <h3>Chỉnh sửa dự án</h3>
-          <p>Các thay đổi được áp dụng cho toàn bộ nhiệm vụ thuộc Epic/dự án này.</p>
-        </div>
-        <button type="button" class="pm-modal-close" onclick="closeProjectEditModal()" aria-label="Đóng">✕</button>
-      </div>
-      <input id="projectEditOriginalKey" type="hidden">
-      <input id="projectEditKind" type="hidden">
-      <div class="pm-filament-form">
-        <div id="projectEditSummary" class="pm-edit-summary"></div>
-        <div class="pm-project-edit-tabs" role="tablist" aria-label="Nội dung quản trị dự án">
-          <button id="projectEditTabGeneral" type="button" role="tab" aria-selected="true" onclick="setProjectEditTab('general')">Thông tin chung</button>
-          <button id="projectEditTabMembers" type="button" role="tab" aria-selected="false" onclick="setProjectEditTab('members')">Thành viên</button>
-          <button id="projectEditTabWorkflow" type="button" role="tab" aria-selected="false" onclick="setProjectEditTab('workflow')">Quy trình</button>
-          <button id="projectEditTabSprints" type="button" role="tab" aria-selected="false" onclick="setProjectEditTab('sprints')">Sprint</button>
-        </div>
-        <div id="projectEditPanelGeneral" class="pm-project-edit-panel">
-          <div class="pm-form-grid">
-            <label class="pm-form-field pm-span-2">Tên dự án / Epic <span>*</span>
-              <input id="projectEditName" class="field" placeholder="Tên dự án">
-            </label>
-            <label class="pm-form-field">Mã tiền tố
-              <input id="projectEditPrefix" class="field" maxlength="12" placeholder="Ví dụ: KTGS">
-            </label>
-            <label class="pm-form-field">Loại dự án
-              <select id="projectEditType" class="field" onchange="renderProjectSprintEditor()">
-                <option value="kanban">Kanban</option>
-                <option value="scrum">Scrum</option>
-              </select>
-            </label>
-            <label class="pm-form-field">Chủ trì dự án
-              <input id="projectEditOwner" class="field" placeholder="Cá nhân hoặc đơn vị phụ trách">
-            </label>
-            <label class="pm-form-field">Trạng thái dự án
-              <select id="projectEditStatus" class="field">
-                <option value="active">Đang triển khai</option>
-                <option value="on-hold">Tạm dừng</option>
-                <option value="completed">Đã hoàn thành</option>
-              </select>
-            </label>
-            <label class="pm-form-field pm-span-2">Mô tả
-              <textarea id="projectEditDescription" class="field" rows="5" placeholder="Mục tiêu, phạm vi hoặc lưu ý điều hành của dự án"></textarea>
-            </label>
-          </div>
-        </div>
-        <div id="projectEditPanelMembers" class="pm-project-edit-panel" hidden>
-          <div class="pm-section-heading">
-            <div><h4>Thành viên dự án</h4><p>Phân vai trò dựa trên các đơn vị đang được giao nhiệm vụ trong dự án.</p></div>
-          </div>
-          <div id="projectMemberEditor" class="pm-project-editor-list"></div>
-        </div>
-        <div id="projectEditPanelWorkflow" class="pm-project-edit-panel" hidden>
-          <div class="pm-section-heading">
-            <div><h4>Quy trình trạng thái</h4><p>Tên cột có thể tùy chỉnh nhưng luôn liên kết với trạng thái lõi để số liệu Dashboard không sai lệch.</p></div>
-            <select id="projectEditStatusType" class="field" onchange="renderProjectStatusEditor()">
-              <option value="default">Quy trình mặc định</option>
-              <option value="custom">Quy trình tùy chỉnh</option>
-            </select>
-          </div>
-          <div id="projectStatusEditor" class="pm-project-editor-list"></div>
-          <button id="projectStatusAddButton" type="button" class="pm-editor-add" onclick="addProjectWorkflowStatus()">＋ Thêm bước xử lý</button>
-        </div>
-        <div id="projectEditPanelSprints" class="pm-project-edit-panel" hidden>
-          <div class="pm-section-heading">
-            <div><h4>Vòng đời Sprint</h4><p>Mỗi dự án Scrum chỉ có một Sprint đang hoạt động; Sprint kết thúc vẫn được giữ lại để tra cứu.</p></div>
-            <button type="button" class="pm-editor-add is-inline" onclick="addProjectSprint()">＋ Tạo Sprint</button>
-          </div>
-          <div id="projectSprintEditor" class="pm-project-editor-list"></div>
-        </div>
-      </div>
-      <div class="pm-modal-footer">
-        <button type="button" class="btn btn-ghost" onclick="closeProjectEditModal()">Hủy</button>
-        <button type="button" class="btn btn-primary" onclick="saveManagementProject(this)">Lưu thay đổi</button>
-      </div>
-    </div>
-  </div>
 
   <!-- EDIT USER -->
   <div id="userEditModal" class="modal">
@@ -1721,11 +1526,11 @@
     </div>
   </div>
 
-  <script src="./assets/app-core.20261204.js"></script>
+  <script src="./assets/app-core.20261206.js"></script>
   <script src="./assets/resolution-tracker.20261001.js"></script>
-  <script src="./assets/task-grid-final.20261007perf1.js"></script>
+  <script src="./assets/task-grid-final.20261206.js"></script>
   <script src="./assets/task-approvals.20261005tap1.js"></script>
-  <script src="./assets/dashboard-overview.20261007perf1.js"></script>
+  <script src="./assets/dashboard-overview.20261206.js"></script>
   <script src="./assets/auth-experience.20261007perf1.js"></script>
   <script src="./assets/auth-register.20261006rg2.js"></script>
   <div id="moduleToast" class="module-toast" role="status" aria-live="polite" aria-atomic="true" data-tone="info">

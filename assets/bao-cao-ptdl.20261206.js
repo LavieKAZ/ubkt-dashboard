@@ -181,7 +181,7 @@ ${pb}
         value="${esc(fd.contactPhone)}" oninput="syncFd('contactPhone',this.value)">
     </label>
   </div>
-  <div style="background:var(--c-danger-bg);border:1.5px solid var(--c-danger-bd);border-radius:14px;padding:12px 14px;margin-top:4px;font-size:12.5px;font-weight:700;color:#7A001F;line-height:1.6">
+  <div style="background:var(--c-danger-bg);border:1.5px solid var(--c-danger-bd);border-radius:14px;padding:12px 14px;margin-top:4px;font-size:12.5px;font-weight:700;color:var(--ui-heading);line-height:1.6">
     ⚠️ Số liệu được lưu kèm <b>mã xác nhận, thời gian gửi và số điện thoại</b> người lập. UBKT phường có thể tra cứu, đối chiếu bất kỳ lúc nào.
   </div>
 </div>`;
@@ -326,13 +326,13 @@ function renderNhanSu(){
 // ── NHÂN SỰ ──────────────────────────────────────
 '<div class="num-section">'+
 '<div class="num-sec-head red">'+
-'<span class="num-sec-letter" style="background:#FF0052">NS</span>'+
+'<span class="num-sec-letter" style="background:var(--ui-primary)">NS</span>'+
 '<span class="num-sec-title">Nhân sự Ủy ban Kiểm tra Đảng bộ</span>'+
 '</div>'+
 
 // CN
 '<div class="num-row" style="flex-direction:column;align-items:flex-start;gap:10px;padding:14px">'+
-'<div style="font-size:12px;font-weight:900;color:#FF0052;text-transform:uppercase;letter-spacing:.05em">Chủ nhiệm UBKT <span class="req">*</span></div>'+
+'<div style="font-size:12px;font-weight:900;color:var(--ui-primary);text-transform:uppercase;letter-spacing:.05em">Chủ nhiệm UBKT <span class="req">*</span></div>'+
 '<div class="row2" style="width:100%">'+
 '<label class="field"><span class="fl">Họ và tên <span class="req">*</span></span>'+
 '<input class="inp" type="text" placeholder="Nhập đầy đủ họ tên" value="'+esc(fd.ns_cn_hoten)+'" oninput="syncFd(\'ns_cn_hoten\',this.value)"></label>'+
@@ -351,7 +351,7 @@ function renderNhanSu(){
 
 // PCT toggle
 '<div class="num-row" style="flex-direction:column;align-items:flex-start;gap:10px;padding:14px">'+
-'<label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;font-weight:800;color:#0055DA">'+
+'<label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;font-weight:800;color:var(--ui-primary)">'+
 '<input type="checkbox" '+(fd.ns_pct_co?'checked':'')+' onchange="syncFd(\'ns_pct_co\',this.checked);renderNoScroll()" style="width:18px;height:18px;accent-color:var(--blue)">'+
 'Có Phó Chủ nhiệm UBKT</label>'+
 (fd.ns_pct_co?
@@ -374,26 +374,26 @@ function renderNhanSu(){
 
 // UV
 '<div class="num-row" style="flex-direction:column;align-items:flex-start;gap:10px;padding:14px">'+
-'<div style="font-size:12px;font-weight:900;color:#00C68D;text-transform:uppercase;letter-spacing:.05em">Ủy viên UBKT</div>'+
+'<div style="font-size:12px;font-weight:900;color:var(--ui-done);text-transform:uppercase;letter-spacing:.05em">Ủy viên UBKT</div>'+
 nRow('ns_uv_tong','Tổng số Ủy viên UBKT','Không tính Chủ nhiệm và Phó Chủ nhiệm')+
 nRow('ns_uv_ct','Trong đó: Ủy viên chuyên trách','Làm việc toàn thời gian cho UBKT')+
 '<div style="padding:8px 12px;background:var(--n-50);border-radius:var(--r-md);font-size:12.5px;font-weight:700;width:100%">'+
-'Ủy viên kiêm nhiệm (kiêm chức): <b style="color:#0055DA">'+uvKN+'</b> người'+
+'Ủy viên kiêm nhiệm (kiêm chức): <b style="color:var(--ui-primary)">'+uvKN+'</b> người'+
 '</div>'+
 '</div>'+
 
 '</div>'+ // end .num-section nhân sự
 
 // ── CHƯƠNG TRÌNH KTGS CỦA UBKT ──────────────────
-'<div class="num-section" style="border-color:#7C3AED20;margin-top:12px">'+
-'<div class="num-sec-head" style="background:linear-gradient(to right,rgba(124,58,237,.08),#fff);border-bottom-color:#7C3AED30">'+
-'<span class="num-sec-letter" style="background:#7C3AED">KT</span>'+
+'<div class="num-section" style="border-color:var(--ui-border);margin-top:12px">'+
+'<div class="num-sec-head" style="background:var(--ui-surface);border-bottom-color:var(--ui-border)">'+
+'<span class="num-sec-letter" style="background:var(--ui-primary)">KT</span>'+
 '<span class="num-sec-title">Chương trình KTGS của UBKT Đảng ủy</span>'+
 '<div class="num-sec-ref">Mục B — Biểu PTDL · UBKT thực hiện theo Điều 32 Điều lệ Đảng</div>'+
 '</div>'+
 '<div class="num-row" style="padding:13px 14px">'+
 '<label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;font-weight:700">'+
-'<input type="checkbox" '+(fd.ct_ubkt_co?'checked':'')+' onchange="syncFd(\'ct_ubkt_co\',this.checked);renderNoScroll()" style="width:18px;height:18px;accent-color:#7C3AED">'+
+'<input type="checkbox" '+(fd.ct_ubkt_co?'checked':'')+' onchange="syncFd(\'ct_ubkt_co\',this.checked);renderNoScroll()" style="width:18px;height:18px;accent-color:var(--ui-primary)">'+
 'UBKT đã xây dựng chương trình KTGS trong kỳ</label>'+
 '</div>'+
 (fd.ct_ubkt_co?
@@ -408,15 +408,15 @@ nRow('ct_ubkt_thuc_hien','Đã thực hiện','Số cuộc đã tiến hành tro
 '</div>'+
 
 // ── CHƯƠNG TRÌNH GS CỦA BTV ĐẢNG ỦY ─────────────
-'<div class="num-section" style="border-color:#0055DA20;margin-top:12px">'+
-'<div class="num-sec-head" style="background:linear-gradient(to right,rgba(0,85,218,.08),#fff);border-bottom-color:#0055DA30">'+
-'<span class="num-sec-letter" style="background:#0055DA">GS</span>'+
+'<div class="num-section" style="border-color:var(--ui-border);margin-top:12px">'+
+'<div class="num-sec-head" style="background:var(--ui-surface);border-bottom-color:var(--ui-border)">'+
+'<span class="num-sec-letter" style="background:var(--ui-primary)">GS</span>'+
 '<span class="num-sec-title">Chương trình giám sát của Ban Thường vụ Đảng ủy</span>'+
 '<div class="num-sec-ref">Mục A — Biểu PTDL · BTV Đảng ủy cơ sở thực hiện</div>'+
 '</div>'+
 '<div class="num-row" style="padding:13px 14px">'+
 '<label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;font-weight:700">'+
-'<input type="checkbox" '+(fd.ct_btv_co?'checked':'')+' onchange="syncFd(\'ct_btv_co\',this.checked);renderNoScroll()" style="width:18px;height:18px;accent-color:#0055DA">'+
+'<input type="checkbox" '+(fd.ct_btv_co?'checked':'')+' onchange="syncFd(\'ct_btv_co\',this.checked);renderNoScroll()" style="width:18px;height:18px;accent-color:var(--ui-primary)">'+
 'BTV Đảng ủy đã xây dựng chương trình giám sát trong kỳ</label>'+
 '</div>'+
 (fd.ct_btv_co?
@@ -492,7 +492,7 @@ function renderS7(){
 
   return `<div class="sh">Xác nhận và gửi báo cáo</div>
 <div class="sd">Kiểm tra lại số liệu bên dưới. Sau khi gửi, dữ liệu lưu vĩnh viễn và không thể sửa.</div>
-<div style="background:var(--n-50);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin-bottom:14px">
+<div style="background:var(--ui-page);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin-bottom:14px">
   <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">Đơn vị báo cáo</div>
   <div style="font-weight:900;font-size:15px">${esc(fd.orgName||'—')}</div>
   <div style="color:var(--blue);font-weight:800;font-size:13px">${esc(fd.periodText||'—')}</div>
@@ -504,7 +504,7 @@ ${table}
     style="width:20px;height:20px;margin-top:1px;accent-color:var(--pink);flex-shrink:0"
     onchange="syncFd('confirmed',this.checked);renderNav()"
     ${fd.confirmed?'checked':''}>
-  <span style="font-size:13px;color:#7A001F;font-weight:700;line-height:1.55">Tôi xác nhận đã kiểm tra thông tin và chịu trách nhiệm về nội dung báo cáo này.</span>
+  <span style="font-size:13px;color:var(--ui-heading);font-weight:700;line-height:1.55">Tôi xác nhận đã kiểm tra thông tin và chịu trách nhiệm về nội dung báo cáo này.</span>
 </label>`;
 }
 

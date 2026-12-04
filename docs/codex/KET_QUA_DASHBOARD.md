@@ -1,3 +1,39 @@
+# Phiếu 16 — Giao diện Dashboard
+
+## Đã làm
+
+- Tạo nhánh ui/giao-dien-moi từ origin/perf/tang-toc-dashboard tại 4c95067 theo mục 0, gồm commit thu nhỏ logo.
+- Bỏ Dự án / Chương trình và Hồ sơ KTGS khỏi thanh bên, vùng nội dung, hộp thoại, thẻ chỉ số và luồng tải dữ liệu. Loại hai trang khỏi phân quyền. #projects, #dossiers, các biến thể #page- và lời gọi switchPage cũ chuyển về Tổng quan trước khi áp dụng quyền truy cập hiện hành.
+- Giữ Epic, Sprint và trạng thái tùy chỉnh đã nằm trong bản ghi nhiệm vụ vì Roadmap và phương thức hiển thị nhiệm vụ vẫn dùng chúng. Bỏ trình chỉnh sửa dự án và nút bút trên Roadmap. Trường tên hồ sơ trong luồng Kết luận vẫn thuộc luồng nghiệp vụ Kết luận.
+- Tự lưu Inter Variable 5.3.0 với ba bộ latin, latin-ext và vietnamese cùng giấy phép OFL. Cột Số văn bản dùng độ đậm 600 ở cả ô hiển thị và ô chỉnh sửa.
+- Áp dụng bảng màu và phông chung cho Dashboard, Tổng hợp KTGS, Bản đồ KTGS và Báo cáo PTĐL. Dùng nền phẳng, cập nhật trạng thái biểu đồ và dòng phụ dưới logo. Đổi mã phiên bản của tài nguyên thay đổi, thêm cache cho woff2 và giữ các header bảo mật.
+- Không chạy SQL, sửa dữ liệu Supabase, push hoặc merge. Không thay đổi các thư mục module báo cáo và Supabase.
+
+## Kết quả kiểm tra
+
+- Chrome Windows với dữ liệu mẫu cục bộ kiểm tra đăng nhập, mở đăng ký, Tổng quan, Nhiệm vụ, Roadmap, Tổ 1374, Kết luận, Tài khoản, Duyệt và ba trang nghiệp vụ. Không ghi nhận lỗi Console trong phiên kiểm tra. Dịch vụ xác thực và dữ liệu là giả lập, ngoài hệ thống thật.
+- Kiểm tra với vai trò admin mẫu cho thấy hai trang cũ bị từ chối bởi phân quyền, liên kết cũ trở về Tổng quan và không phát sinh yêu cầu đọc ubkt_programs hoặc ubkt_dossiers.
+- Chrome ở 1.440 px và 390 px dùng Inter SemiBold tự lưu cho chuỗi kiểm tra tiếng Việt. Kiểu tính toán của ô Số văn bản là 600. Ảnh phóng to gồm “số”, “về”, “Đảng”, “Thông báo” và “Kế hoạch”.
+- Bốn màn hình có ảnh trước–sau ở hai độ rộng. Ảnh dùng dữ liệu mẫu hoặc biểu mẫu trống.
+
+| Màn hình | Trước 1.440 | Sau 1.440 | Trước 390 | Sau 390 |
+| --- | --- | --- | --- | --- |
+| Đăng nhập | [Ảnh](../giao-dien/sau/truoc-dang-nhap-1440.png) | [Ảnh](../giao-dien/sau/sau-dang-nhap-1440.png) | [Ảnh](../giao-dien/sau/truoc-dang-nhap-390.png) | [Ảnh](../giao-dien/sau/sau-dang-nhap-390.png) |
+| Tổng quan | [Ảnh](../giao-dien/sau/truoc-tong-quan-1440.png) | [Ảnh](../giao-dien/sau/sau-tong-quan-1440.png) | [Ảnh](../giao-dien/sau/truoc-tong-quan-390.png) | [Ảnh](../giao-dien/sau/sau-tong-quan-390.png) |
+| Nhiệm vụ | [Ảnh](../giao-dien/sau/truoc-nhiem-vu-1440.png) | [Ảnh](../giao-dien/sau/sau-nhiem-vu-1440.png) | [Ảnh](../giao-dien/sau/truoc-nhiem-vu-390.png) | [Ảnh](../giao-dien/sau/sau-nhiem-vu-390.png) |
+| Tổng hợp KTGS | [Ảnh](../giao-dien/sau/truoc-tong-hop-ktgs-1440.png) | [Ảnh](../giao-dien/sau/sau-tong-hop-ktgs-1440.png) | [Ảnh](../giao-dien/sau/truoc-tong-hop-ktgs-390.png) | [Ảnh](../giao-dien/sau/sau-tong-hop-ktgs-390.png) |
+
+[Ảnh phóng to cột Số văn bản](../giao-dien/sau/sau-so-van-ban-phong-to-1440.png).
+
+## Chỗ chưa kiểm tra trên hệ thống thật
+
+- Chưa có phiên admin thật để đối chiếu giao diện với dữ liệu thực tế và xác minh Vercel trả header cache như cấu hình. Trong phiên Chrome cục bộ, các yêu cầu đến Supabase thật và lớp nền bản đồ bên ngoài được chặn.
+- Bảng Nhiệm vụ tiếp tục cuộn ngang trong khung ở 390 px. Trang không tràn ngang trong phiên mẫu.
+
+[Tham khảo cách phối xanh và trắng trên Color Hunt](https://colorhunt.co/palettes/blue-white). [Nguồn Inter Variable và giấy phép](https://fontsource.org/fonts/inter/about).
+
+---
+
 # Kết quả Phiếu 15
 
 ## Đã làm

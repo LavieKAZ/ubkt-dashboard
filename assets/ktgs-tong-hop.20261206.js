@@ -213,8 +213,8 @@ function renderNS(byOrg){
     var ctHtml='';
     if(r.ct_ubkt_co||r.ct_btv_co){
       ctHtml='<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;font-size:12px">';
-      if(r.ct_ubkt_co) ctHtml+='<div style="background:rgba(124,58,237,.06);border:1px solid rgba(124,58,237,.15);border-radius:8px;padding:7px 10px"><div style="font-weight:800;color:#7C3AED">UBKT: Chương trình KTGS</div><div>KH: <b>'+r.ct_ubkt_so_cuoc+'</b> cuộc · Đã TH: <b>'+r.ct_ubkt_thuc_hien+'</b></div>'+(r.ct_ubkt_ghi_chu?'<div style="color:var(--sub);font-size:11px">'+esc(r.ct_ubkt_ghi_chu)+'</div>':'')+'</div>';
-      if(r.ct_btv_co)  ctHtml+='<div style="background:rgba(0,85,218,.06);border:1px solid rgba(0,85,218,.15);border-radius:8px;padding:7px 10px"><div style="font-weight:800;color:#0055DA">BTV: Chương trình GS</div><div>KH: <b>'+r.ct_btv_so_cuoc+'</b> cuộc · Đã TH: <b>'+r.ct_btv_thuc_hien+'</b></div>'+(r.ct_btv_ghi_chu?'<div style="color:var(--sub);font-size:11px">'+esc(r.ct_btv_ghi_chu)+'</div>':'')+'</div>';
+      if(r.ct_ubkt_co) ctHtml+='<div style="background:var(--ui-page);border:1px solid var(--ui-border);border-radius:8px;padding:7px 10px"><div style="font-weight:800;color:var(--ui-primary)">UBKT: Chương trình KTGS</div><div>KH: <b>'+r.ct_ubkt_so_cuoc+'</b> cuộc · Đã TH: <b>'+r.ct_ubkt_thuc_hien+'</b></div>'+(r.ct_ubkt_ghi_chu?'<div style="color:var(--sub);font-size:11px">'+esc(r.ct_ubkt_ghi_chu)+'</div>':'')+'</div>';
+      if(r.ct_btv_co)  ctHtml+='<div style="background:rgba(0,85,218,.06);border:1px solid rgba(0,85,218,.15);border-radius:8px;padding:7px 10px"><div style="font-weight:800;color:var(--ui-primary)">BTV: Chương trình GS</div><div>KH: <b>'+r.ct_btv_so_cuoc+'</b> cuộc · Đã TH: <b>'+r.ct_btv_thuc_hien+'</b></div>'+(r.ct_btv_ghi_chu?'<div style="color:var(--sub);font-size:11px">'+esc(r.ct_btv_ghi_chu)+'</div>':'')+'</div>';
       ctHtml+='</div>';
     }
     return '<div style="margin-bottom:20px"><div style="font-size:13px;font-weight:900;margin-bottom:8px">'+esc(r.org_name)+' <span style="font-size:11px;font-weight:600;color:var(--sub)">· '+esc(r.period_text||'—')+'</span></div>'+
@@ -287,11 +287,11 @@ function openDetail(id){
         </tbody>
       </table>
       ${(r.ct_ubkt_co||r.ct_btv_co)?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;font-size:12px">
-        ${r.ct_ubkt_co?`<div style="background:rgba(124,58,237,.06);border:1px solid rgba(124,58,237,.15);border-radius:8px;padding:7px 10px">
-          <div style="font-weight:800;color:#7C3AED">UBKT: Chương trình KTGS</div>
+        ${r.ct_ubkt_co?`<div style="background:var(--ui-page);border:1px solid var(--ui-border);border-radius:8px;padding:7px 10px">
+          <div style="font-weight:800;color:var(--ui-primary)">UBKT: Chương trình KTGS</div>
           <div>Kế hoạch: <b>${r.ct_ubkt_so_cuoc}</b> · Đã TH: <b>${r.ct_ubkt_thuc_hien}</b></div></div>`:''}
         ${r.ct_btv_co?`<div style="background:rgba(0,85,218,.06);border:1px solid rgba(0,85,218,.15);border-radius:8px;padding:7px 10px">
-          <div style="font-weight:800;color:#0055DA">BTV: Chương trình GS</div>
+          <div style="font-weight:800;color:var(--ui-primary)">BTV: Chương trình GS</div>
           <div>Kế hoạch: <b>${r.ct_btv_so_cuoc}</b> · Đã TH: <b>${r.ct_btv_thuc_hien}</b></div></div>`:''}
       </div>`:''}
     </div>`:''}`;

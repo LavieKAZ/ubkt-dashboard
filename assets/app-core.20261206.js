@@ -13,134 +13,6 @@
     let baseOrgs = [];
     let baseReports = [];
     let baseSpecialTopics = [];
-    const DOSSIER_KINDS = {
-      khieu_nai_ky_luat: "Giải quyết khiếu nại kỷ luật Đảng đối với đảng viên",
-      thi_hanh_ky_luat: "Xem xét, thi hành kỷ luật đối với tổ chức Đảng, đảng viên vi phạm",
-      giai_quyet_to_cao: "Giải quyết tố cáo tổ chức Đảng, đảng viên",
-      kiem_tra_tai_chinh: "Kiểm tra tài chính Đảng",
-      kt_to_chuc_dang: "Kiểm tra tổ chức Đảng cấp dưới thực hiện nhiệm vụ KT, GS và thi hành kỷ luật Đảng",
-      dau_hieu_vi_pham: "Kiểm tra tổ chức Đảng, đảng viên khi có dấu hiệu vi phạm",
-      gs: "Giám sát chuyên đề đối với tổ chức Đảng, đảng viên"
-    };
-    const DOSSIER_TEMPLATES = {
-      khieu_nai_ky_luat: [
-        "Đơn khiếu nại kỷ luật Đảng",
-        "Đề xuất, báo cáo của cán bộ theo dõi địa bàn",
-        "Quyết định, Kế hoạch giải quyết khiếu nại kỷ luật Đảng",
-        "Lịch thẩm tra, Nội quy và phân công nhiệm vụ thành viên Đoàn",
-        "Biên bản triển khai Quyết định, Kế hoạch",
-        "Hồ sơ, tài liệu thi hành kỷ luật hoặc hồ sơ giải quyết khiếu nại",
-        "Biên bản thẩm tra, xác minh; biên bản làm việc với đối tượng khiếu nại và tổ chức/cá nhân liên quan",
-        "Dự thảo báo cáo kết quả thẩm tra, xác minh",
-        "Biên bản họp Đoàn kiểm tra",
-        "Biên bản họp UBKT/Cấp ủy xem xét",
-        "Quyết định giải quyết khiếu nại kỷ luật",
-        "Biên bản thông báo quyết định giải quyết khiếu nại kỷ luật"
-      ],
-      thi_hanh_ky_luat: [
-        "Quyết định, Kế hoạch xem xét, thi hành kỷ luật",
-        "Đề cương gợi ý tổ chức Đảng, đảng viên vi phạm kiểm điểm",
-        "Lịch làm việc, Nội quy và phân công nhiệm vụ thành viên Đoàn kiểm tra",
-        "Biên bản triển khai Quyết định, Kế hoạch",
-        "Bản kiểm điểm của tổ chức Đảng, đảng viên vi phạm",
-        "Hồ sơ, tài liệu có liên quan đến nội dung xem xét, thi hành kỷ luật",
-        "Các biên bản làm việc, thẩm tra, xác minh nội dung chưa rõ",
-        "Biên bản hội nghị chi bộ hoặc tổ chức Đảng có liên quan",
-        "Báo cáo đề nghị thi hành kỷ luật",
-        "Phiếu biểu quyết, Biên bản kiểm phiếu",
-        "Biên bản họp UBKT/Cấp ủy xem xét, quyết định",
-        "Quyết định thi hành kỷ luật hoặc báo cáo, tờ trình đề nghị cấp có thẩm quyền"
-      ],
-      giai_quyet_to_cao: [
-        "Đơn tố cáo hoặc văn bản phản ánh, chuyển đơn tố cáo",
-        "Đề xuất, báo cáo xác định nội dung, đối tượng tố cáo",
-        "Quyết định, Kế hoạch giải quyết tố cáo",
-        "Đề cương gợi ý báo cáo, giải trình",
-        "Lịch làm việc, Nội quy và phân công nhiệm vụ thành viên Đoàn",
-        "Biên bản triển khai Quyết định, Kế hoạch",
-        "Báo cáo giải trình của tổ chức Đảng, đảng viên bị tố cáo",
-        "Hồ sơ, tài liệu, chứng cứ liên quan",
-        "Biên bản làm việc, thẩm tra, xác minh",
-        "Dự thảo báo cáo kết quả giải quyết tố cáo",
-        "Báo cáo kết quả giải quyết tố cáo",
-        "Biên bản họp UBKT/Cấp ủy xem xét, kết luận",
-        "Thông báo kết luận giải quyết tố cáo",
-        "Biên bản công bố thông báo kết luận"
-      ],
-      kiem_tra_tai_chinh: [
-        "Quyết định, Kế hoạch kiểm tra tài chính Đảng",
-        "Đề cương gợi ý báo cáo",
-        "Lịch làm việc, Nội quy và phân công nhiệm vụ thành viên Đoàn kiểm tra",
-        "Biên bản triển khai Quyết định, Kế hoạch",
-        "Báo cáo tự kiểm tra về tài chính Đảng",
-        "Sổ sách, chứng từ, hồ sơ kế toán, tài liệu thu chi đảng phí và tài chính liên quan",
-        "Biên bản làm việc, đối chiếu, xác minh số liệu",
-        "Dự thảo báo cáo kết quả kiểm tra",
-        "Biên bản thông qua dự thảo báo cáo kết quả kiểm tra",
-        "Báo cáo kết quả kiểm tra tài chính Đảng",
-        "Biên bản họp UBKT/Cấp ủy xem xét, kết luận",
-        "Thông báo kết luận kiểm tra",
-        "Biên bản công bố thông báo kết luận"
-      ],
-      kt_to_chuc_dang: [
-        "Quyết định, Kế hoạch kiểm tra",
-        "Đề cương gợi ý báo cáo",
-        "Lịch làm việc, Nội quy và phân công nhiệm vụ thành viên Đoàn kiểm tra",
-        "Biên bản triển khai Quyết định, Kế hoạch kiểm tra",
-        "Báo cáo tự kiểm tra của tổ chức Đảng được kiểm tra",
-        "Hồ sơ, tài liệu của tổ chức Đảng được kiểm tra gửi UBKT qua Đoàn kiểm tra",
-        "Biên bản làm việc với tổ chức Đảng được kiểm tra về những nội dung cần giải trình, bổ sung, làm rõ",
-        "Dự thảo báo cáo kết quả kiểm tra",
-        "Biên bản Hội nghị thông qua dự thảo báo cáo kết quả kiểm tra",
-        "Văn bản thẩm tra, xác minh những nội dung chưa rõ của Đoàn kiểm tra nếu có",
-        "Biên bản họp của Đoàn kiểm tra tham gia ý kiến vào dự thảo báo cáo kết quả kiểm tra",
-        "Báo cáo kết quả kiểm tra của Đoàn kiểm tra",
-        "Biên bản họp UBKT Đảng ủy xem xét, kết luận",
-        "Thông báo kết luận kiểm tra của UBKT Đảng ủy",
-        "Biên bản công bố thông báo kết luận kiểm tra"
-      ],
-      dau_hieu_vi_pham: [
-        "Đề xuất, báo cáo dấu hiệu vi phạm",
-        "Quyết định, Kế hoạch kiểm tra khi có dấu hiệu vi phạm",
-        "Đề cương gợi ý báo cáo, giải trình",
-        "Lịch làm việc, Nội quy và phân công nhiệm vụ thành viên Đoàn kiểm tra",
-        "Biên bản triển khai Quyết định, Kế hoạch",
-        "Báo cáo giải trình hoặc tự kiểm tra của đối tượng được kiểm tra",
-        "Hồ sơ, tài liệu, chứng cứ liên quan đến dấu hiệu vi phạm",
-        "Biên bản làm việc, thẩm tra, xác minh nội dung vi phạm",
-        "Dự thảo báo cáo kết quả kiểm tra",
-        "Biên bản thông qua dự thảo báo cáo",
-        "Báo cáo kết quả kiểm tra",
-        "Biên bản họp UBKT/Cấp ủy xem xét, kết luận",
-        "Thông báo kết luận kiểm tra",
-        "Biên bản công bố thông báo kết luận"
-      ],
-      gs: [
-        "Quyết định, Kế hoạch giám sát",
-        "Đề cương gợi ý báo cáo",
-        "Lịch làm việc, Nội quy và phân công nhiệm vụ thành viên Đoàn giám sát",
-        "Biên bản triển khai Quyết định, Kế hoạch kiểm tra giám sát",
-        "Báo cáo của tổ chức Đảng, đảng viên được giám sát",
-        "Hồ sơ, tài liệu của tổ chức Đảng, đảng viên gửi UBKT qua Đoàn giám sát",
-        "Biên bản làm việc của Đoàn giám sát với tổ chức, cá nhân có liên quan để thẩm tra, xác minh nội dung cần làm rõ",
-        "Dự thảo báo cáo kết quả giám sát",
-        "Văn bản của Đoàn giám sát trao đổi với đối tượng giám sát những nội dung cần bổ sung, làm rõ",
-        "Biên bản Hội nghị thông qua dự thảo báo cáo kết quả giám sát",
-        "Biên bản họp của Đoàn giám sát tham gia ý kiến vào dự thảo báo cáo kết quả giám sát",
-        "Báo cáo kết quả giám sát của Đoàn giám sát",
-        "Biên bản họp UBKT Đảng ủy xem xét, kết luận",
-        "Thông báo kết luận giám sát của UBKT Đảng ủy",
-        "Biên bản công bố thông báo kết luận giám sát"
-      ]
-    };
-    function buildDossierItems(kind, filled=false){
-      const names = DOSSIER_TEMPLATES[kind] || DOSSIER_TEMPLATES.gs;
-      return names.map((name,idx)=>({name, link: filled ? `https://example.com/A29.129.03-demo-${String(idx+1).padStart(2,"0")}.pdf` : "", done: !!filled}));
-    }
-    let dossiers = [];
-
-
-
     const DB_TABLES = {
       tasks: "ubkt_tasks",
       periods: "ubkt_periods",
@@ -148,9 +20,9 @@
       conclusions: "ubkt_conclusions",
       baseOrgs: "ubkt_base_orgs",
       baseReports: "ubkt_base_reports",
-      dossiers: "ubkt_dossiers",
+
       audit: "ubkt_audit_logs",
-      programs: "ubkt_programs",
+
       updateRequests: "task_update_requests",
     };
 
@@ -388,8 +260,7 @@
       ["opinions",()=>opinions,value=>{opinions=value;}],
       ["conclusions",()=>conclusions,value=>{conclusions=value;}],
       ["baseOrgs",()=>baseOrgs,value=>{baseOrgs=value;}],
-      ["baseReports",()=>baseReports,value=>{baseReports=value;}],
-      ["dossiers",()=>dossiers,value=>{dossiers=value;}]
+      ["baseReports",()=>baseReports,value=>{baseReports=value;}]
     ]);
     let secondaryCollectionsPromise=null;
     /* Pha 2: dữ liệu các phân hệ khác (Dư luận, Kết luận, Cơ sở, Hồ sơ, Kỳ báo cáo) tải nền SAU khi Dashboard đã dùng được. */
@@ -470,7 +341,7 @@
       try{
         const collections=[
           ["tasks",tasks],["periods",periods],["opinions",opinions],["conclusions",conclusions],
-          ["baseOrgs",baseOrgs],["baseReports",baseReports],["dossiers",dossiers]
+          ["baseOrgs",baseOrgs],["baseReports",baseReports]
         ].filter(([key])=>loadedCollections.has(key));
         // Nhật ký: chỉ ghi các dòng phát sinh trong phiên (dòng cũ đã có trên máy chủ, không gửi lại).
         const newAudit=auditLogs.filter(item=>pendingAuditIds.has(String(item.id)));
@@ -1237,18 +1108,18 @@
     let draggedTaskId = null;
     let kanbanSprintScope = "active";
     let detailWorkspaceTab = "activity";
-    let projectManagementSearch = "";
+
     let managementRoadmapMode = "timeline";
     let managementRoadmapScale = "week";
     let managementRoadmapProject = "";
     let managementRoadmapSearch = "";
     const roadmapExpandedProjects = new Set();
-    let projectEditTab = "general";
-    let projectEditorMembers = [];
-    let projectEditorStatuses = [];
-    let projectEditorSprints = [];
-    let projectEditorTaskScope = [];
-    let projectEditorSprintAssignments = {};
+
+
+
+
+
+
     let charts = {};
 
     let opinionFilters = {
@@ -1398,7 +1269,12 @@
     }
 
 
+    function isRetiredDashboardPage(page){
+      return page==="projects"||page==="dossiers";
+    }
+
     function switchPage(page){
+      if(isRetiredDashboardPage(page))page="dashboard";
       // Khi đã nạp bảng phân quyền (task-grid-final.js), quyền trang do canAccessPage quyết định; đoạn dưới chỉ là dự phòng.
       if(typeof window.canAccessPage==="function"&&currentProfile){
         if(!window.canAccessPage(page))page=(window.taskRoleAccess?.().pages||["tasks"])[0]||"tasks";
@@ -1406,7 +1282,7 @@
         showModuleToast("Chỉ truy cập nhiệm vụ của đơn vị","Tài khoản đơn vị không được mở các khu vực quản trị hoặc dữ liệu khác.");
         page="tasks";
       }
-      const adminPages=["opinion","conclusions","baseorgs","dossiers","accounts","approvals"];
+      const adminPages=["opinion","conclusions","baseorgs","accounts","approvals"];
       if(typeof window.canAccessPage!=="function" && adminPages.includes(page) && !isAdminUser()){
         showModuleToast("Không có quyền truy cập","Tài khoản đơn vị chỉ được xem các nhiệm vụ thuộc đơn vị mình.");
         page="tasks";
@@ -1416,26 +1292,26 @@
       document.querySelectorAll(".nav-item").forEach(n=>n.classList.toggle("active",n.dataset.page===page));
       const titles={
   dashboard:"Tổng quan nhiệm vụ",
-  projects:"Dự án và chương trình",
+
   tasks:"Quản lý nhiệm vụ",
   roadmap:"Roadmap",
   resolutions:"Theo dõi 11 Nghị quyết",
   opinion:"Tổ Công tác 1374",
   conclusions:"Giám sát KL Thanh tra, Kiểm tra",
-  dossiers:"Hồ sơ sau kiểm tra, giám sát",
+
   accounts:"Tài khoản đơn vị",
   approvals:"Duyệt cập nhật tiến độ"
 };
       document.getElementById("pageTitle").textContent=titles[page];
       const sections={
         dashboard:"Tổng quan",
-        projects:"Quản lý / Dự án",
+
         tasks:"Quản lý / Nhiệm vụ",
         roadmap:"Quản lý / Roadmap",
         resolutions:"Theo dõi / Nghị quyết",
         opinion:"Nghiệp vụ / Tổ 1374",
         conclusions:"Nghiệp vụ / Kết luận",
-        dossiers:"Nghiệp vụ / Hồ sơ",
+
         accounts:"Quản trị / Tài khoản",
         approvals:"Quản trị / Phê duyệt"
       };
@@ -1446,7 +1322,7 @@
 if(taskBtn){
   // Tab Nhiệm vụ đã có nút "Thêm nhiệm vụ" ngay trên bảng nên không hiện thêm nút này ở đầu trang
   // Tổng quan và Tab Nhiệm vụ đã có nút "Thêm nhiệm vụ" riêng nên không hiện thêm nút này ở đầu trang
-  taskBtn.style.display = isAdminUser() && ["projects","roadmap"].includes(page) ? "" : "none";
+  taskBtn.style.display = isAdminUser() && page==="roadmap" ? "" : "none";
 }
       if(page==="resolutions" && typeof loadResolutionSnapshot==="function"){
         if(!window.__ubktResolutionSnapshotRequested){
@@ -2522,7 +2398,7 @@ function renderOpinionCharts(){
       datasets:[{
         label:"Số thông tin",
         data:sources.map(s=>activeOpinions.filter(o=>o.sourceGroup===s).length),
-        backgroundColor:"#4D96FF",
+        backgroundColor:chartTheme("primary"),
         borderRadius:10
       }]
     },
@@ -2544,8 +2420,8 @@ function renderOpinionCharts(){
       labels,
       datasets:[{
         data:labels.map(s=>activeOpinions.filter(o=>o.level===s).length),
-        backgroundColor:["#cbd5e1","#FFD93D","#FF6B6B","#b91c1c"],
-        borderColor:"#fff",
+        backgroundColor:[chartTheme("subtle"),chartTheme("warning"),chartTheme("primary"),chartTheme("error")],
+        borderColor:chartTheme("surface"),
         borderWidth:3
       }]
     },
@@ -3170,11 +3046,11 @@ function deleteOpinion(id){
         const animDelay=Math.min(idx*22,500);
 
         return `<tr class="${complete?'lg-row-done':''}" style="animation-delay:${animDelay}ms">
-          <td class="lg-sticky-num text-center" style="font-size:11px;font-weight:800;color:#b0bcc8">${o.order}</td>
+          <td class="lg-sticky-num text-center" style="font-size:11px;font-weight:800;color:var(--ui-subtle)">${o.order}</td>
           <td class="lg-sticky-name" style="padding:8px 12px">
-            <div style="font-weight:${isDB?'950':'800'};color:#1f2a44;font-size:12.5px;line-height:1.3">${escapeHtml(o.name)}</div>
+            <div style="font-weight:${isDB?'950':'800'};color:var(--ui-heading);font-size:12.5px;line-height:1.3">${escapeHtml(o.name)}</div>
             <div style="display:flex;align-items:center;gap:5px;margin-top:3px">
-              <span style="font-size:10px;color:#94a3b8;font-weight:600">${escapeHtml(o.type||"")}</span>
+              <span style="font-size:10px;color:var(--ui-subtle);font-weight:600">${escapeHtml(o.type||"")}</span>
               ${complete
                 ?`<span class="lg-status-pill lg-status-done">✓ Đủ BC</span>`
                 :`<span class="lg-status-pill lg-status-miss">Thiếu T${missingMonths.join(",")}</span>`
@@ -3185,7 +3061,7 @@ function deleteOpinion(id){
             <span class="lg-member-badge">${o.members||0}</span>
           </td>
           ${requiredCells}
-          ${topicCells||`<td class="text-center bo-topic-col" style="color:#b0bcc8;font-size:11px">—</td>`}
+          ${topicCells||`<td class="text-center bo-topic-col" style="color:var(--ui-subtle);font-size:11px">—</td>`}
           <td class="bo-note-col" style="padding:8px 10px">
             <input class="lg-note-input" value="${escapeHtml(noteReport.note||"")}"
               onchange="updateBaseNote('${o.id}',this.value)"
@@ -3209,11 +3085,11 @@ function deleteOpinion(id){
             <th class="lg-sticky-name"></th>
             <th class="bo-member-col"></th>
             ${monthHeaders}
-            ${topicHeaders||`<th class="text-center bo-topic-col" style="color:#b0bcc8">Chưa có</th>`}
+            ${topicHeaders||`<th class="text-center bo-topic-col" style="color:var(--ui-subtle)">Chưa có</th>`}
             <th class="bo-note-col"></th>
           </tr>
         </thead>
-        <tbody>${rows||`<tr><td colspan="20" style="text-align:center;padding:40px 20px;color:#94a3b8">Không tìm thấy cơ sở Đảng phù hợp</td></tr>`}</tbody>
+        <tbody>${rows||`<tr><td colspan="20" style="text-align:center;padding:40px 20px;color:var(--ui-subtle)">Không tìm thấy cơ sở Đảng phù hợp</td></tr>`}</tbody>
       </table>`;
     }
     function updateBaseMonthly(orgId,monthNo,value){const r=reportFor(orgId,yearMonth(baseOrgFilters.year,monthNo));r.monthly=value;persistLocal();renderBaseOrgs();}
@@ -3234,103 +3110,6 @@ function deleteOpinion(id){
       showModuleToast("Đã thêm báo cáo chuyên đề",`Chuyên đề “${name}” đã được thêm thành một cột cho toàn bộ cơ sở Đảng.`);
     }
     function saveBaseOrgCompliance(){persistLocal();showModuleToast("Đã lưu theo dõi Cơ sở Đảng","Dữ liệu tick báo cáo tháng/quý/năm và chuyên đề đã được lưu cục bộ; nếu đã nối Supabase thì hệ thống sẽ đồng bộ.");}
-
-    function dossierComplete(d){return d.items?.length && d.items.every(i=>i.done && i.link);}
-    function dossierKindLabel(kind){return DOSSIER_KINDS[kind] || kind || "Hồ sơ KTGS";}
-    function renderDossiers(){
-      if(!document.getElementById("dossierList")) return;
-      dsTotal.textContent=dossiers.length;
-      dsComplete.textContent=dossiers.filter(dossierComplete).length;
-      dsMissing.textContent=dossiers.filter(d=>!dossierComplete(d)).length;
-      dsPending.textContent=dossiers.filter(d=>d.status==="chờ duyệt").length;
-      dossierList.innerHTML=dossiers.map(d=>{
-        const total=(d.items||[]).length;
-        const done=(d.items||[]).filter(it=>it.done&&it.link).length;
-        const percent=total?Math.round(done/total*100):0;
-        return `<details class="pm-dossier-row">
-          <summary>
-            <div class="pm-resource-row-main">
-              <div class="pm-resource-row-code">${escapeHtml(d.code)} · ${escapeHtml(d.ownerUnit||"UBKT")}</div>
-              <h4>${escapeHtml(d.title)}</h4>
-              <p>${escapeHtml(dossierKindLabel(d.kind))} · ${escapeHtml(d.unit)}</p>
-              <div class="pm-progress-line"><i style="width:${percent}%"></i></div>
-              <div class="pm-resource-row-meta"><span>${done}/${total} đầu mục hoàn chỉnh</span><span>Thư ký: ${escapeHtml(d.secretary||"Chưa ghi nhận")}</span></div>
-            </div>
-            <div class="pm-resource-row-state"><span class="badge ${dossierComplete(d)?'b-green':'b-coral'}">${dossierComplete(d)?'Đủ danh mục':'Cần bổ sung'}</span><small>${escapeHtml(d.status||"cần bổ sung")}</small></div>
-            <span class="pm-dossier-chevron">⌄</span>
-          </summary>
-          <div class="pm-dossier-body">
-            ${d.note?`<div class="pm-dossier-note"><b>Ghi chú hồ sơ</b><span>${escapeHtml(d.note)}</span></div>`:""}
-            <div class="pm-dossier-checklist">${(d.items||[]).map((it,idx)=>`
-              <label class="pm-dossier-item">
-                <input type="checkbox" ${it.done?"checked":""} onchange="toggleDossierItem('${d.id}',${idx},this.checked)">
-                <span><b>${idx+1}. ${escapeHtml(it.name)}</b><small>${it.link?"Đã có liên kết bản scan":"Chưa gắn bản scan"}</small></span>
-                <input class="field" value="${escapeHtml(it.link||"")}" onchange="setDossierLink('${d.id}',${idx},this.value)" placeholder="Dán liên kết bản scan...">
-              </label>`).join("")}</div>
-            <div class="pm-dossier-actions">
-              <button class="btn btn-ghost" onclick="submitDossier('${d.id}')">Gửi duyệt</button>
-              <button class="btn btn-primary" onclick="approveDossier('${d.id}')">Duyệt hồ sơ</button>
-              <button class="btn btn-danger" onclick="deleteDossier('${d.id}')">Xóa</button>
-            </div>
-          </div>
-        </details>`;
-      }).join("")||`<div class="pm-resource-empty">Chưa có hồ sơ.</div>`;
-    }
-    function openDossierModal(){
-      if(!hasPermission("dossiers")){alert("Tài khoản hiện tại chưa có quyền nhập hồ sơ KTGS.");return;}
-      dsInTitle.value="";
-      dsInOwnerUnit.value="UBKT";
-      dsInKind.value="gs";
-      dsInUnit.value="";
-      dsInCode.value=`A29.129.03-${String(dossiers.length+1).padStart(3,"0")}`;
-      dsInSecretary.value=currentUser?.name||"";
-      dsInApprover.value="Chủ nhiệm/Phó Chủ nhiệm UBKT";
-      dsInNote.value="";
-      fillDossierTemplate();
-      dossierModal.classList.add("open");
-      lockScroll();
-      setTimeout(()=>dsInTitle.focus(),80);
-    }
-    function closeDossierModal(){dossierModal.classList.remove("open");unlockScroll();}
-    function fillDossierTemplate(){
-      const kind=dsInKind.value||"gs";
-      dsInItems.value=(DOSSIER_TEMPLATES[kind]||DOSSIER_TEMPLATES.gs).join("\n");
-    }
-    async function saveDossierFromModal(triggerButton){
-      const title=dsInTitle.value.trim();
-      if(!title){alert("Vui lòng nhập tiêu đề hoặc tên Đoàn/Tổ KT-GS.");dsInTitle.focus();return;}
-      const kind=dsInKind.value||"gs";
-      const rawItems=dsInItems.value.split(/\n+/).map(x=>x.replace(/^\s*\d+[\).\-]*\s*/,"").trim()).filter(Boolean);
-      if(!rawItems.length){alert("Vui lòng nhập ít nhất một đầu mục hồ sơ.");dsInItems.focus();return;}
-      const dossier={
-        id:"HS-"+Date.now(),
-        code:dsInCode.value.trim()||`A29.129.03-${Date.now()}`,
-        title,
-        kind,
-        ownerUnit:dsInOwnerUnit.value||"UBKT",
-        unit:dsInUnit.value.trim()||"Chưa xác định",
-        secretary:dsInSecretary.value.trim()||currentUser?.name||"",
-        approver:dsInApprover.value.trim()||"Chủ nhiệm/Phó Chủ nhiệm UBKT",
-        note:dsInNote.value.trim(),
-        status:"cần bổ sung",
-        items:rawItems.map(name=>({name,link:"",done:false}))
-      };
-      const saveResult=await saveRecordsImmediately([
-        {table:DB_TABLES.dossiers,items:[dossier]}
-      ],triggerButton,"Đang tạo hồ sơ...");
-      if(!saveResult.saved)return;
-      dossiers.unshift(dossier);
-      persistLocal(false);
-      renderDossiers();
-      closeDossierModal();
-      showModuleToast("Đã tạo hồ sơ KTGS", "Hồ sơ mới đã được tạo theo danh mục anh/chị vừa nhập. Có thể tick từng đầu mục và gắn link scan.");
-    }
-    function addDossier(){openDossierModal();}
-    function toggleDossierItem(id,idx,checked){const d=dossiers.find(x=>x.id===id);if(d?.items?.[idx])d.items[idx].done=checked;persistLocal();renderDossiers();}
-    function setDossierLink(id,idx,value){const d=dossiers.find(x=>x.id===id);if(d?.items?.[idx])d.items[idx].link=value;persistLocal();}
-    function submitDossier(id){const d=dossiers.find(x=>x.id===id);if(!d)return;d.status=dossierComplete(d)?"chờ duyệt":"cần bổ sung";persistLocal();renderDossiers();}
-    function approveDossier(id){if(!hasPermission("dossier_approve")){alert("Tài khoản hiện tại chưa có quyền duyệt hồ sơ.");return;}const d=dossiers.find(x=>x.id===id);if(!d)return;if(!dossierComplete(d)){alert("Danh mục hồ sơ chưa hoàn thành, chưa thể duyệt.");return;}d.status="đã duyệt";d.approvedAt=todayISO();persistLocal();renderDossiers();}
-    function deleteDossier(id){if(!confirm("Xóa hồ sơ này?"))return;dossiers=dossiers.filter(d=>d.id!==id);persistLocal();deleteFromDatabase(DB_TABLES.dossiers,id);renderDossiers();}
 
     function getDashboardPeriodRange(){
   const now = new Date();
@@ -3501,8 +3280,6 @@ function render(){
     renderCharts();
     renderDeadlines();
     renderProfessionalTools();
-  }else if(page==="projects"){
-    renderProjectDirectory();
   }else if(page==="tasks"){
     renderTaskListFull();
   }else if(page==="roadmap"){
@@ -3515,8 +3292,6 @@ function render(){
     renderConclusions();
   }else if(page==="baseorgs"){
     renderBaseOrgs();
-  }else if(page==="dossiers"){
-    renderDossiers();
   }else if(page==="accounts"){
     renderAdminAccounts();
   }else if(page==="approvals"){
@@ -3588,6 +3363,10 @@ function render(){
   if(document.getElementById("taskCenterEpic")) taskCenterEpic.innerHTML=epicHtml;
 }
 
+    function chartTheme(role){
+      return getComputedStyle(document.documentElement).getPropertyValue("--ui-"+role).trim();
+    }
+
     function chartOpts(){
       return {
         responsive:true,
@@ -3596,8 +3375,8 @@ function render(){
         transitions:{active:{animation:{duration:420}}},
         interaction:{mode:"nearest",intersect:false},
         plugins:{
-          legend:{position:"bottom",labels:{boxWidth:10,usePointStyle:true,pointStyle:"roundRect",font:{family:"Inter",weight:"700"}}},
-          tooltip:{backgroundColor:"rgba(31,42,68,.94)",titleFont:{family:"Inter",weight:"800"},bodyFont:{family:"Inter"},padding:12,cornerRadius:12,displayColors:true}
+          legend:{position:"bottom",labels:{boxWidth:10,usePointStyle:true,pointStyle:"roundRect",font:{family:"Inter Variable",weight:"700"}}},
+          tooltip:{backgroundColor:"rgba(31,42,68,.94)",titleFont:{family:"Inter Variable",weight:"800"},bodyFont:{family:"Inter Variable"},padding:12,cornerRadius:12,displayColors:true}
         },
         elements:{bar:{borderSkipped:false},line:{borderWidth:3},point:{hoverRadius:6}}
       }
@@ -3669,9 +3448,9 @@ function render(){
         let dlColor='#94a3b8';
         if(dl){
           dlText=fmt(dl);
-          if(t._late){dlText+=' ⚠️';dlColor='#FF6B6B';}
+          if(t._late){dlText+=' ⚠️';dlColor='#DC2626';}
           else if(t._soon){dlColor='#B89400';}
-          else if(days!==null){dlText+=` (${days}n)`;dlColor='#4D96FF';}
+          else if(days!==null){dlText+=` (${days}n)`;dlColor='#2563EB';}
         }
         const statusBadge=t._late
           ?`<span class="badge b-coral">Quá hạn</span>`
@@ -3841,7 +3620,7 @@ function filterDashboardByDeadline(deadline){
         if(!chartScriptPromise)loadChartLibrary().then(()=>{if(window.Chart)renderCharts();});
         return;
       }
-      charts.group=new Chart(groupChart,{type:"bar",data:{labels:groups,datasets:[{label:"Số nhiệm vụ",data:groups.map(g=>activeChartTasks.filter(t=>taskGroup(t)===g).length),backgroundColor:["#1677ff","#ff4d4f","#52c41a","#faad14","#8c8c8c","#13c2c2"],borderRadius:6}]},options:{...chartOpts(),plugins:{legend:{display:false}},scales:{y:{ticks:{precision:0}}},onClick:(_,els)=>{if(els.length)filterDashboardByGroup(groups[els[0].index])}}});
+      charts.group=new Chart(groupChart,{type:"bar",data:{labels:groups,datasets:[{label:"Số nhiệm vụ",data:groups.map(g=>activeChartTasks.filter(t=>taskGroup(t)===g).length),backgroundColor:[chartTheme("primary"),chartTheme("error"),chartTheme("done"),chartTheme("warning"),chartTheme("subtle"),chartTheme("primary")],borderRadius:6}]},options:{...chartOpts(),plugins:{legend:{display:false}},scales:{y:{ticks:{precision:0}}},onClick:(_,els)=>{if(els.length)filterDashboardByGroup(groups[els[0].index])}}});
     }
 
     function renderDeadlines(){
@@ -4278,7 +4057,7 @@ function filterDashboardByDeadline(deadline){
               <span class="badge b-blue" title="${escapeHtml(taskDoc(t) || taskValue(t,"docFull","") || "")}">${escapeHtml(taskDoc(t) || taskValue(t,"docFull","") || "")}</span>
             </div>
             <div class="task-card-actions">
-              <button onclick="openDetailModal(this.dataset.id)" data-id="${escapeHtml(t.id)}" class="icon-btn text-[#4D96FF]" title="Xem chi tiết">Xem</button>
+              <button onclick="openDetailModal(this.dataset.id)" data-id="${escapeHtml(t.id)}" class="icon-btn ui-text-primary" title="Xem chi tiết">Xem</button>
               <button onclick="openEditTask(this.dataset.id)" data-id="${escapeHtml(t.id)}" class="icon-btn icon-edit" title="Chỉnh sửa">Sửa</button>
               <button onclick="deleteTask(this.dataset.id)" data-id="${escapeHtml(t.id)}" class="icon-btn icon-delete" title="Xóa">Xóa</button>
             </div>
@@ -4374,10 +4153,6 @@ function filterDashboardByDeadline(deadline){
       });
     }
 
-    function projectLastUpdated(rows){
-      return rows.map(t=>String(taskValue(t,"updatedAt","")||taskValue(t,"date","")||"")).filter(Boolean).sort().at(-1)||"";
-    }
-
     function projectMetadata(project,key,fallback=""){
       const row=project?.tasks?.find(task=>String(taskValue(task,key,"")||"").trim());
       return row?String(taskValue(row,key,fallback)||fallback):fallback;
@@ -4391,11 +4166,6 @@ function filterDashboardByDeadline(deadline){
       if(!row)return fallback;
       const value=row[key]!==undefined&&row[key]!==null?row[key]:row.data?.[key];
       return value===undefined||value===null?fallback:value;
-    }
-
-    function cloneProjectMetadata(value,fallback=[]){
-      try{return JSON.parse(JSON.stringify(value))}
-      catch(_error){return JSON.parse(JSON.stringify(fallback))}
     }
 
     function defaultProjectWorkflowStatuses(){
@@ -4426,93 +4196,6 @@ function filterDashboardByDeadline(deadline){
       return normalizeProjectWorkflowStatuses(projectMetadataRaw(project,"projectStatuses",[]));
     }
 
-    function setProjectEditTab(tab){
-      projectEditTab=["general","members","workflow","sprints"].includes(tab)?tab:"general";
-      ["general","members","workflow","sprints"].forEach(key=>{
-        const suffix=key.charAt(0).toUpperCase()+key.slice(1);
-        document.getElementById(`projectEditTab${suffix}`)?.setAttribute("aria-selected",String(key===projectEditTab));
-        const panel=document.getElementById(`projectEditPanel${suffix}`);
-        if(panel)panel.hidden=key!==projectEditTab;
-      });
-    }
-
-    function renderProjectMemberEditor(){
-      const editor=document.getElementById("projectMemberEditor");
-      if(!editor)return;
-      editor.innerHTML=projectEditorMembers.length?projectEditorMembers.map((item,index)=>`
-        <div class="pm-member-editor-row">
-          <span class="pm-member-avatar">${escapeHtml(String(item.unit||"Đ").charAt(0).toUpperCase())}</span>
-          <div><b>${escapeHtml(item.unit||"Chưa xác định đơn vị")}</b><small>Thành viên được suy ra từ nhiệm vụ đã phân công</small></div>
-          <select class="field" onchange="updateProjectMemberRole(${index},this.value)">
-            <option value="member" ${item.role==="member"?"selected":""}>Thành viên</option>
-            <option value="manager" ${item.role==="manager"?"selected":""}>Có thể quản lý</option>
-            <option value="administrator" ${item.role==="administrator"?"selected":""}>Quản trị dự án</option>
-          </select>
-        </div>
-      `).join(""):`<div class="pm-editor-empty">Dự án chưa có đơn vị nào được phân công nhiệm vụ.</div>`;
-    }
-
-    function updateProjectMemberRole(index,role){
-      if(!projectEditorMembers[index])return;
-      projectEditorMembers[index].role=["member","manager","administrator"].includes(role)?role:"member";
-    }
-
-    function renderProjectStatusEditor(){
-      const editor=document.getElementById("projectStatusEditor");
-      if(!editor)return;
-      const isCustom=document.getElementById("projectEditStatusType")?.value==="custom";
-      const statuses=isCustom?projectEditorStatuses:defaultProjectWorkflowStatuses();
-      editor.innerHTML=statuses.map((item,index)=>`
-        <div class="pm-status-editor-row">
-          <span class="pm-status-order">${index+1}</span>
-          <input class="pm-status-color" type="color" value="${escapeHtml(item.color)}" ${isCustom?"":"disabled"} aria-label="Màu trạng thái" onchange="updateProjectStatusField(${index},'color',this.value)">
-          <input class="field" value="${escapeHtml(item.name)}" ${isCustom?"":"disabled"} aria-label="Tên trạng thái" onchange="updateProjectStatusField(${index},'name',this.value)">
-          <select class="field" ${isCustom?"":"disabled"} aria-label="Nhóm số liệu cốt lõi" onchange="updateProjectStatusField(${index},'coreStatus',this.value)">
-            <option value="chưa thực hiện" ${item.coreStatus==="chưa thực hiện"?"selected":""}>Chưa thực hiện</option>
-            <option value="đang thực hiện" ${item.coreStatus==="đang thực hiện"?"selected":""}>Đang thực hiện</option>
-            <option value="quá hạn" ${item.coreStatus==="quá hạn"?"selected":""}>Quá hạn</option>
-            <option value="hoàn thành" ${item.coreStatus==="hoàn thành"?"selected":""}>Hoàn thành</option>
-          </select>
-          ${isCustom?`<button type="button" class="pm-editor-delete" onclick="removeProjectWorkflowStatus(${index})" aria-label="Xóa bước">×</button>`:""}
-        </div>
-      `).join("");
-      const addButton=document.getElementById("projectStatusAddButton");
-      if(addButton)addButton.hidden=!isCustom;
-    }
-
-    function updateProjectStatusField(index,key,value){
-      const item=projectEditorStatuses[index];
-      if(!item)return;
-      if(key==="color"&&/^#[0-9a-f]{6}$/i.test(value))item.color=value;
-      if(key==="name")item.name=String(value||"").trim()||`Bước ${index+1}`;
-      if(key==="coreStatus"&&["chưa thực hiện","đang thực hiện","quá hạn","hoàn thành"].includes(value))item.coreStatus=value;
-    }
-
-    function addProjectWorkflowStatus(){
-      if(projectEditorStatuses.length>=8){
-        showModuleToast("Đã đạt giới hạn","Mỗi quy trình nên có tối đa 8 bước để bảng Kanban dễ sử dụng.");
-        return;
-      }
-      projectEditorStatuses.push({
-        id:`stage-${Date.now()}`,
-        name:`Bước xử lý ${projectEditorStatuses.length+1}`,
-        color:"#8b5cf6",
-        coreStatus:"đang thực hiện",
-        order:projectEditorStatuses.length+1
-      });
-      renderProjectStatusEditor();
-    }
-
-    function removeProjectWorkflowStatus(index){
-      if(projectEditorStatuses.length<=2){
-        showModuleToast("Không thể xóa","Quy trình cần ít nhất hai bước xử lý.");
-        return;
-      }
-      projectEditorStatuses.splice(index,1);
-      projectEditorStatuses.forEach((item,itemIndex)=>item.order=itemIndex+1);
-      renderProjectStatusEditor();
-    }
-
     function normalizeProjectSprints(value){
       return (Array.isArray(value)?value:[]).map((item,index)=>({
         id:String(item?.id||`sprint-${index+1}`),
@@ -4524,325 +4207,6 @@ function filterDashboardByDeadline(deadline){
         startedAt:item?.startedAt||"",
         endedAt:item?.endedAt||""
       }));
-    }
-
-    function renderProjectSprintEditor(){
-      const editor=document.getElementById("projectSprintEditor");
-      if(!editor)return;
-      const isScrum=document.getElementById("projectEditType")?.value==="scrum";
-      if(!isScrum){
-        editor.innerHTML=`<div class="pm-editor-empty"><b>Sprint chỉ áp dụng cho dự án Scrum.</b><span>Chuyển “Loại dự án” sang Scrum để lập kế hoạch Sprint.</span></div>`;
-        return;
-      }
-      editor.innerHTML=projectEditorSprints.length?projectEditorSprints.map((item,index)=>{
-        const statusLabel={planned:"Kế hoạch",active:"Đang chạy",closed:"Đã kết thúc"}[item.status];
-        return `<article class="pm-sprint-editor-row is-${item.status}">
-          <div class="pm-sprint-editor-head">
-            <span class="pm-sprint-status">${statusLabel}</span>
-            <input class="field" value="${escapeHtml(item.name)}" aria-label="Tên Sprint" onchange="updateProjectSprintField(${index},'name',this.value)">
-            <div class="pm-sprint-actions">
-              ${item.status==="planned"?`<button type="button" onclick="setProjectSprintStatus(${index},'active')">Bắt đầu</button>`:""}
-              ${item.status==="active"?`<button type="button" onclick="setProjectSprintStatus(${index},'closed')">Kết thúc</button>`:""}
-              ${item.status==="planned"?`<button type="button" class="is-delete" onclick="removeProjectSprint(${index})">Xóa</button>`:""}
-            </div>
-          </div>
-          <div class="pm-sprint-editor-grid">
-            <label>Bắt đầu<input class="field date-input-vi" inputmode="numeric" placeholder="dd/mm/yyyy" value="${escapeHtml(formatDateInputValue(item.startDate))}" onchange="updateProjectSprintField(${index},'startDate',this.value)"></label>
-            <label>Kết thúc<input class="field date-input-vi" inputmode="numeric" placeholder="dd/mm/yyyy" value="${escapeHtml(formatDateInputValue(item.endDate))}" onchange="updateProjectSprintField(${index},'endDate',this.value)"></label>
-            <label class="is-wide">Mục tiêu Sprint<input class="field" value="${escapeHtml(item.description)}" placeholder="Kết quả cần đạt trong Sprint" onchange="updateProjectSprintField(${index},'description',this.value)"></label>
-          </div>
-          <details class="pm-sprint-task-picker">
-            <summary><span>Nhiệm vụ trong Sprint</span><b>${projectEditorTaskScope.filter(task=>projectEditorSprintAssignments[String(task.id)]===item.id).length}/${projectEditorTaskScope.length}</b></summary>
-            <div>${projectEditorTaskScope.map(task=>`
-              <label>
-                <input type="checkbox" data-task="${escapeHtml(task.id)}" data-sprint="${escapeHtml(item.id)}" ${projectEditorSprintAssignments[String(task.id)]===item.id?"checked":""} onchange="toggleProjectSprintTask(this.dataset.task,this.dataset.sprint,this.checked)">
-                <span><b>${escapeHtml(taskValue(task,"task","")||"Chưa có nội dung")}</b><small>${escapeHtml(taskUnit(task)||"Chưa phân công")} · ${escapeHtml(taskDoc(task)||"Chưa có số văn bản")}</small></span>
-              </label>
-            `).join("")}</div>
-          </details>
-        </article>`;
-      }).join(""):`<div class="pm-editor-empty"><b>Chưa có Sprint.</b><span>Tạo Sprint đầu tiên để gom nhiệm vụ theo một đợt xử lý có thời hạn.</span></div>`;
-    }
-
-    function addProjectSprint(){
-      if(document.getElementById("projectEditType")?.value!=="scrum"){
-        showModuleToast("Dự án chưa dùng Scrum","Hãy chọn loại dự án Scrum ở tab Thông tin chung.");
-        return;
-      }
-      const start=todayISO();
-      const end=new Date(`${start}T00:00:00`);
-      end.setDate(end.getDate()+13);
-      projectEditorSprints.push({
-        id:`sprint-${Date.now()}`,
-        name:`Sprint ${projectEditorSprints.length+1}`,
-        startDate:start,
-        endDate:`${end.getFullYear()}-${String(end.getMonth()+1).padStart(2,"0")}-${String(end.getDate()).padStart(2,"0")}`,
-        description:"",
-        status:"planned",
-        startedAt:"",
-        endedAt:""
-      });
-      renderProjectSprintEditor();
-    }
-
-    function updateProjectSprintField(index,key,value){
-      const item=projectEditorSprints[index];
-      if(!item)return;
-      if(["startDate","endDate"].includes(key)){
-        item[key]=dateInputToISO(value)||String(value||"").trim();
-        return;
-      }
-      item[key]=String(value||"").trim();
-    }
-
-    function setProjectSprintStatus(index,status){
-      const item=projectEditorSprints[index];
-      if(!item)return;
-      if(status==="active"){
-        const start=dateInputToISO(item.startDate);
-        const end=dateInputToISO(item.endDate);
-        if(!start||!end||parseDate(end)<parseDate(start)){
-          showModuleToast("Thời gian Sprint chưa hợp lệ","Ngày bắt đầu và kết thúc phải theo dd/mm/yyyy; ngày kết thúc không được trước ngày bắt đầu.");
-          return;
-        }
-        projectEditorSprints.forEach(sprint=>{
-          if(sprint.status==="active"){
-            sprint.status="closed";
-            sprint.endedAt=new Date().toISOString();
-          }
-        });
-        item.status="active";
-        item.startedAt=new Date().toISOString();
-        item.endedAt="";
-      }else if(status==="closed"){
-        item.status="closed";
-        item.endedAt=new Date().toISOString();
-      }
-      renderProjectSprintEditor();
-    }
-
-    function removeProjectSprint(index){
-      const sprint=projectEditorSprints[index];
-      if(sprint?.status!=="planned")return;
-      Object.keys(projectEditorSprintAssignments).forEach(taskId=>{
-        if(projectEditorSprintAssignments[taskId]===sprint.id)delete projectEditorSprintAssignments[taskId];
-      });
-      projectEditorSprints.splice(index,1);
-      renderProjectSprintEditor();
-    }
-
-    function toggleProjectSprintTask(taskId,sprintId,checked){
-      if(checked)projectEditorSprintAssignments[String(taskId)]=sprintId;
-      else if(projectEditorSprintAssignments[String(taskId)]===sprintId)delete projectEditorSprintAssignments[String(taskId)];
-      renderProjectSprintEditor();
-    }
-
-    function projectFavoriteStorageKey(){
-      return `ubkt_project_favorites_${currentProfile?.id||currentProfile?.email||currentUser?.username||"local"}`;
-    }
-
-    function favoriteProjectTokens(){
-      try{
-        const value=JSON.parse(localStorage.getItem(projectFavoriteStorageKey())||"[]");
-        return new Set(Array.isArray(value)?value.map(String):[]);
-      }catch(_error){
-        return new Set();
-      }
-    }
-
-    function isFavoriteProject(projectKey,kind){
-      return favoriteProjectTokens().has(`${kind}:${projectKey}`);
-    }
-
-    function toggleProjectFavorite(projectKey,kind){
-      const favorites=favoriteProjectTokens();
-      const token=`${kind}:${projectKey}`;
-      if(favorites.has(token))favorites.delete(token);else favorites.add(token);
-      try{localStorage.setItem(projectFavoriteStorageKey(),JSON.stringify([...favorites]))}catch(_error){}
-      renderProjectDirectory();
-      if(managementRoadmapMode==="epics")renderManagementRoadmap();
-    }
-
-    function renderProjectDirectory(){
-      const container=document.getElementById("pmProjectDirectory");
-      if(!container)return;
-      const projects=managementProjects();
-      const query=norm(projectManagementSearch);
-      const visible=projects.filter(project=>{
-        if(!query)return true;
-        return norm([project.key,...project.tasks.flatMap(t=>[taskUnit(t),taskDoc(t),taskValue(t,"task","")])].join(" ")).includes(query);
-      }).sort((a,b)=>Number(isFavoriteProject(b.key,b.kind))-Number(isFavoriteProject(a.key,a.kind)));
-      const doneProjects=projects.filter(project=>project.tasks.every(taskIsDone)).length;
-      const riskProjects=projects.filter(project=>project.tasks.some(taskIsLateUnified)).length;
-      const doingProjects=projects.length-doneProjects;
-      [["pmProjectTotal",projects.length],["pmProjectDone",doneProjects],["pmProjectDoing",doingProjects],["pmProjectRisk",riskProjects]].forEach(([id,value])=>{
-        const el=document.getElementById(id);if(el)el.textContent=value;
-      });
-
-      container.innerHTML=visible.length?`<div class="pm-project-table">
-        <div class="pm-project-head"><span>Dự án / Chương trình</span><span>Đơn vị tham gia</span><span>Nhiệm vụ</span><span>Tiến độ</span><span>Cập nhật</span><span>Thao tác</span></div>
-        ${visible.map((project,index)=>{
-          const rows=project.tasks;
-          const done=rows.filter(taskIsDone).length;
-          const late=rows.filter(taskIsLateUnified).length;
-          const progress=Math.round(rows.reduce((sum,t)=>sum+taskProgressPercent(t),0)/Math.max(rows.length,1));
-          const units=[...new Set(rows.map(taskUnit).filter(Boolean))];
-          const initials=project.key.split(/\s+/).filter(Boolean).slice(0,2).map(part=>part.charAt(0)).join("").toUpperCase()||"DA";
-          const projectOwner=projectMetadata(project,"projectOwner",units[0]||"");
-          const prefix=projectMetadata(project,"projectPrefix","");
-          return `<article class="pm-project-row">
-            <div class="pm-project-name"><i class="tone-${index%5}">${escapeHtml(initials)}</i><span><b>${escapeHtml(project.key)}</b><small>${project.kind==="epic"?"Epic / chương trình":"Nhóm văn bản"}${late?` · ${late} quá hạn`:""}${prefix?` · ${escapeHtml(prefix)}`:""}</small></span></div>
-            <div class="pm-project-members">${units.slice(0,3).map(unit=>`<span title="${escapeHtml(unit)}">${escapeHtml(unit.charAt(0).toUpperCase())}</span>`).join("")}${units.length>3?`<em>+${units.length-3}</em>`:""}<small>${escapeHtml(projectOwner||"Chưa phân công")}</small></div>
-            <div class="pm-project-count"><b>${rows.length}</b><small>${done} hoàn thành</small></div>
-            <div class="pm-project-progress"><span><i style="width:${progress}%"></i></span><b>${progress}%</b></div>
-            <div class="pm-project-updated">${escapeHtml(fmt(projectLastUpdated(rows))||"Chưa cập nhật")}</div>
-            <div class="pm-project-actions">
-              <button type="button" class="pm-icon-action pm-favorite-action ${isFavoriteProject(project.key,project.kind)?"is-favorite":""}" data-project="${escapeHtml(project.key)}" data-kind="${project.kind}" onclick="toggleProjectFavorite(this.dataset.project,this.dataset.kind)" title="${isFavoriteProject(project.key,project.kind)?"Bỏ yêu thích":"Đánh dấu yêu thích"}" aria-label="${isFavoriteProject(project.key,project.kind)?"Bỏ yêu thích":"Đánh dấu yêu thích"}"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></button>
-              <button type="button" class="pm-icon-action" data-project="${escapeHtml(project.key)}" data-kind="${project.kind}" onclick="openProjectEditModal(this.dataset.project,this.dataset.kind)" title="Chỉnh sửa dự án" aria-label="Chỉnh sửa dự án"><svg viewBox="0 0 24 24"><path d="M16.862 4.487 18.55 2.8a1.875 1.875 0 1 1 2.652 2.652L10.582 16.073a4.5 4.5 0 0 1-1.897 1.13L6 18l.797-2.685a4.5 4.5 0 0 1 1.13-1.897L16.862 4.487Z"/></svg></button>
-              <button type="button" class="pm-row-link" data-project="${escapeHtml(project.key)}" data-kind="${project.kind}" onclick="openManagementProject(this.dataset.project,this.dataset.kind)">Mở</button>
-            </div>
-          </article>`;
-        }).join("")}
-      </div>`:`<div class="pm-empty-state"><b>Không tìm thấy dự án phù hợp</b><span>Thử thay đổi từ khóa hoặc tạo nhiệm vụ đầu tiên cho một Epic mới.</span></div>`;
-    }
-
-    function openManagementProject(project,kind){
-      resetTaskFilters("");
-      if(kind==="epic")filters.epic=project;else filters.group=project;
-      kanbanSprintScope="active";
-      switchPage("tasks");
-      setTaskViewMode("board");
-    }
-
-    function openProjectEditModal(projectKey,kind){
-      if(!isAdminUser()){
-        showModuleToast("Không có quyền chỉnh sửa dự án","Tài khoản đơn vị chỉ được cập nhật nhiệm vụ được phân công.");
-        return;
-      }
-      const project=managementProjects().find(item=>item.key===projectKey&&item.kind===kind);
-      if(!project){
-        showModuleToast("Không tìm thấy dự án","Dữ liệu dự án có thể vừa được cập nhật.");
-        return;
-      }
-      const units=[...new Set(project.tasks.map(taskUnit).filter(Boolean))];
-      projectEditOriginalKey.value=project.key;
-      projectEditKind.value=project.kind;
-      projectEditName.value=project.key;
-      projectEditPrefix.value=projectMetadata(project,"projectPrefix","");
-      projectEditOwner.value=projectMetadata(project,"projectOwner",units[0]||"");
-      projectEditStatus.value=projectMetadata(project,"projectStatus",project.tasks.every(taskIsDone)?"completed":"active");
-      projectEditType.value=projectMetadata(project,"projectType","kanban");
-      projectEditDescription.value=projectMetadata(project,"projectDescription","");
-      projectEditStatusType.value=projectMetadata(project,"projectStatusType","default")==="custom"?"custom":"default";
-      const savedMembers=cloneProjectMetadata(projectMetadataRaw(project,"projectMembers",[]),[]);
-      projectEditorMembers=units.map(unit=>{
-        const saved=savedMembers.find(item=>norm(item?.unit)===norm(unit));
-        return {unit,role:["member","manager","administrator"].includes(saved?.role)?saved.role:"member"};
-      });
-      projectEditorStatuses=normalizeProjectWorkflowStatuses(projectMetadataRaw(project,"projectStatuses",defaultProjectWorkflowStatuses()));
-      projectEditorSprints=normalizeProjectSprints(projectMetadataRaw(project,"projectSprints",[]));
-      projectEditorTaskScope=[...project.tasks];
-      projectEditorSprintAssignments={};
-      project.tasks.forEach(task=>{
-        const sprintName=String(taskValue(task,"sprint","")||"").trim();
-        const sprint=projectEditorSprints.find(item=>norm(item.name)===norm(sprintName));
-        if(sprint)projectEditorSprintAssignments[String(task.id)]=sprint.id;
-      });
-      const done=project.tasks.filter(taskIsDone).length;
-      projectEditSummary.innerHTML=`<span><b>${project.tasks.length}</b> nhiệm vụ</span><span><b>${done}</b> hoàn thành</span><span><b>${units.length}</b> đơn vị tham gia</span>`;
-      setProjectEditTab("general");
-      renderProjectMemberEditor();
-      renderProjectStatusEditor();
-      renderProjectSprintEditor();
-      projectEditModal.classList.add("open");
-      lockScroll();
-    }
-
-    function closeProjectEditModal(){
-      projectEditModal.classList.remove("open");
-      unlockScroll();
-    }
-
-    async function saveManagementProject(triggerButton){
-      if(!isAdminUser())return;
-      const oldKey=projectEditOriginalKey.value;
-      const kind=projectEditKind.value;
-      const name=projectEditName.value.trim();
-      if(!name){
-        showModuleToast("Thiếu tên dự án","Vui lòng nhập tên dự án hoặc Epic.");
-        projectEditName.focus();
-        return;
-      }
-      const matching=tasks.filter(task=>{
-        const identity=projectIdentity(task);
-        return identity.key===oldKey&&identity.kind===kind;
-      });
-      if(!matching.length){
-        showModuleToast("Không tìm thấy nhiệm vụ","Dự án không còn nhiệm vụ để cập nhật.");
-        return;
-      }
-      const statusType=projectEditStatusType.value==="custom"?"custom":"default";
-      const statuses=normalizeProjectWorkflowStatuses(projectEditorStatuses);
-      if(statusType==="custom"){
-        if(statuses.some(item=>!item.name.trim())){
-          showModuleToast("Tên bước xử lý chưa hợp lệ","Mỗi bước trong quy trình cần có tên.");
-          setProjectEditTab("workflow");
-          return;
-        }
-        if(!statuses.some(item=>item.coreStatus==="hoàn thành")){
-          showModuleToast("Quy trình thiếu bước hoàn thành","Cần ít nhất một bước liên kết với trạng thái “Hoàn thành”.");
-          setProjectEditTab("workflow");
-          return;
-        }
-      }
-      for(const sprint of projectEditorSprints){
-        const start=dateInputToISO(sprint.startDate);
-        const end=dateInputToISO(sprint.endDate);
-        if((sprint.startDate&&!start)||(sprint.endDate&&!end)||(start&&end&&parseDate(end)<parseDate(start))){
-          showModuleToast("Thời gian Sprint chưa hợp lệ",`Kiểm tra Sprint “${sprint.name}” và nhập ngày theo dd/mm/yyyy.`);
-          setProjectEditTab("sprints");
-          return;
-        }
-        sprint.startDate=start;
-        sprint.endDate=end;
-      }
-      const updatedTasks=matching.map(original=>{
-        const task={...original,activities:[...(Array.isArray(original.activities)?original.activities:[])]};
-        task.epic=name;
-        task.projectPrefix=projectEditPrefix.value.trim().toUpperCase();
-        task.projectOwner=projectEditOwner.value.trim();
-        task.projectStatus=projectEditStatus.value;
-        task.projectType=projectEditType.value;
-        task.projectDescription=projectEditDescription.value.trim();
-        task.projectStatusType=statusType;
-        task.projectStatuses=cloneProjectMetadata(statuses,defaultProjectWorkflowStatuses());
-        task.projectMembers=cloneProjectMetadata(projectEditorMembers,[]);
-        task.projectSprints=cloneProjectMetadata(projectEditorSprints,[]);
-        const assignedSprint=projectEditorSprints.find(item=>item.id===projectEditorSprintAssignments[String(task.id)]);
-        if(assignedSprint)task.sprint=assignedSprint.name;
-        else if(projectEditorSprints.some(item=>norm(item.name)===norm(task.sprint)))task.sprint="";
-        if(statusType==="custom"&&!statuses.some(item=>item.id===task.projectStageId)){
-          const matchingStatus=statuses.find(item=>item.coreStatus===task.status)||statuses[0];
-          task.projectStageId=matchingStatus?.id||"";
-        }
-        task.updatedAt=todayISO();
-        recordTaskActivity(task,"project",`Dự án được cập nhật thành “${name}”.`);
-        return task;
-      });
-      const auditItem=createAuditEntry("Chỉnh sửa dự án",updatedTasks[0],`${oldKey} → ${name} · ${updatedTasks.length} nhiệm vụ`);
-      const saveResult=await saveRecordsImmediately([
-        {table:DB_TABLES.tasks,items:updatedTasks},
-        {table:DB_TABLES.audit,items:[auditItem]}
-      ],triggerButton,"Đang lưu dự án...");
-      if(!saveResult.saved)return;
-      const updatedById=new Map(updatedTasks.map(task=>[String(task.id),task]));
-      tasks=tasks.map(task=>updatedById.get(String(task.id))||task);
-      appendAuditEntry(auditItem);
-      persistLocal(false);
-      closeProjectEditModal();
-      managementRoadmapProject=`epic:${name}`;
-      render();
-      showModuleToast("Đã lưu dự án",`Đã cập nhật ${updatedTasks.length} nhiệm vụ thuộc “${name}”.`);
     }
 
     function setManagementRoadmapMode(mode){
@@ -4905,26 +4269,6 @@ function filterDashboardByDeadline(deadline){
         </div>
       </div>
       <div class="pm-gantt-note">Hiển thị ${prioritized.length}/${scheduled.length} nhiệm vụ đã có thời hạn · Ưu tiên nhiệm vụ quá hạn và đang thực hiện.</div>`;
-    }
-
-    function renderManagementEpics(data){
-      const container=document.getElementById("pmManagementEpics");
-      if(!container)return;
-      const projects=managementProjects();
-      container.innerHTML=`<div class="pm-epic-grid">${projects.map((project,index)=>{
-        const rows=project.tasks;
-        const done=rows.filter(taskIsDone).length;
-        const late=rows.filter(taskIsLateUnified).length;
-        const progress=Math.round(rows.reduce((sum,t)=>sum+taskProgressPercent(t),0)/Math.max(rows.length,1));
-        const sprints=[...new Set(rows.map(t=>String(taskValue(t,"sprint","")||"").trim()).filter(Boolean))];
-        return `<article class="pm-epic-card">
-          <header><i class="tone-${index%5}">E</i><span><small>${project.kind==="epic"?"EPIC":"NHÓM CÔNG VIỆC"}</small><b>${escapeHtml(project.key)}</b></span><button type="button" data-project="${escapeHtml(project.key)}" data-kind="${project.kind}" onclick="openManagementProject(this.dataset.project,this.dataset.kind)">Mở</button></header>
-          <div class="pm-epic-progress"><span><i style="width:${progress}%"></i></span><b>${progress}%</b></div>
-          <div class="pm-epic-stats"><span><b>${rows.length}</b> nhiệm vụ</span><span><b>${done}</b> hoàn thành</span><span class="${late?"is-risk":""}"><b>${late}</b> quá hạn</span></div>
-          <div class="pm-epic-sprints">${sprints.length?sprints.slice(0,4).map(s=>`<em>${escapeHtml(s)}</em>`).join(""):"<em>Chưa gán Sprint</em>"}</div>
-          <div class="pm-epic-tasks">${rows.filter(t=>!taskIsDone(t)).slice(0,3).map(t=>`<button type="button" data-id="${escapeHtml(t.id)}" onclick="openDetailModal(this.dataset.id)"><span class="is-${kanbanStatusKey(t)}"></span><b>${escapeHtml(taskValue(t,"task","")||"Chưa có nội dung")}</b><small>${taskProgressPercent(t)}%</small></button>`).join("")||"<p>Tất cả nhiệm vụ đã hoàn thành.</p>"}</div>
-        </article>`;
-      }).join("")}</div>`;
     }
 
     function setManagementRoadmapScale(scale){
@@ -5018,7 +4362,6 @@ function filterDashboardByDeadline(deadline){
             <button type="button" class="pm-gantt-expand" data-project="${escapeHtml(project.key)}" data-kind="${project.kind}" onclick="toggleRoadmapProject(this.dataset.project,this.dataset.kind)" aria-label="${expanded?"Thu gọn":"Mở rộng"} dự án">${expanded?"⌄":"›"}</button>
             <i class="tone-${index%5}">E</i>
             <button type="button" class="pm-gantt-project-name" data-project="${escapeHtml(project.key)}" data-kind="${project.kind}" onclick="toggleRoadmapProject(this.dataset.project,this.dataset.kind)"><b>${escapeHtml(project.key)}</b><small>${project.tasks.length} nhiệm vụ</small></button>
-            <button type="button" class="pm-icon-action" data-project="${escapeHtml(project.key)}" data-kind="${project.kind}" onclick="openProjectEditModal(this.dataset.project,this.dataset.kind)" title="Chỉnh sửa dự án" aria-label="Chỉnh sửa dự án"><svg viewBox="0 0 24 24"><path d="M16.862 4.487 18.55 2.8a1.875 1.875 0 1 1 2.652 2.652L10.582 16.073a4.5 4.5 0 0 1-1.897 1.13L6 18l.797-2.685a4.5 4.5 0 0 1 1.13-1.897L16.862 4.487Z"/></svg></button>
           </div>
           <b class="pm-gantt-percent">${progress}%</b>
           <time>${projectSchedule?roadmapDateLabel(projectSchedule.start):"—"}</time>
@@ -6342,7 +5685,7 @@ async function saveBulkTasks(triggerButton){
           if(!chartScriptPromise)loadChartLibrary().then(()=>{if(window.Chart)renderDelta();});
           return;
         }
-        charts.delta=new Chart(deltaChart,{type:"bar",data:{labels:["HT trong kỳ","Phát sinh","Nợ/quá hạn","Tồn cuối kỳ"],datasets:[{data:[m.completed,m.added,m.debt,m.open],backgroundColor:["#6BCB77","#4D96FF","#FF6B6B","#FFD93D"],borderRadius:12}]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:800},plugins:{legend:{display:false}},scales:{y:{ticks:{precision:0}}}}});
+        charts.delta=new Chart(deltaChart,{type:"bar",data:{labels:["HT trong kỳ","Phát sinh","Nợ/quá hạn","Tồn cuối kỳ"],datasets:[{data:[m.completed,m.added,m.debt,m.open],backgroundColor:[chartTheme("done"),chartTheme("primary"),chartTheme("error"),chartTheme("warning")],borderRadius:12}]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:800},plugins:{legend:{display:false}},scales:{y:{ticks:{precision:0}}}}});
       }
     }
 
@@ -6403,9 +5746,9 @@ async function saveBulkTasks(triggerButton){
           </div>
         </div>
         <div class="unit-mini-grid mt-3">
-          <div class="unit-mini"><b class="text-[#6BCB77]">${x.completed}</b><span class="text-xs text-slate-500">giải quyết</span></div>
-          <div class="unit-mini"><b class="text-[#4D96FF]">${x.added}</b><span class="text-xs text-slate-500">phát sinh</span></div>
-          <div class="unit-mini"><b class="text-[#FF6B6B]">${x.debt}</b><span class="text-xs text-slate-500">nợ</span></div>
+          <div class="unit-mini"><b class="ui-text-done">${x.completed}</b><span class="text-xs text-slate-500">giải quyết</span></div>
+          <div class="unit-mini"><b class="ui-text-primary">${x.added}</b><span class="text-xs text-slate-500">phát sinh</span></div>
+          <div class="unit-mini"><b class="ui-text-error">${x.debt}</b><span class="text-xs text-slate-500">nợ</span></div>
           <div class="unit-mini"><b>${x.open}</b><span class="text-xs text-slate-500">tồn</span></div>
         </div>
         <div class="mt-3 text-sm text-slate-600">
@@ -6420,10 +5763,10 @@ async function saveBulkTasks(triggerButton){
         return;
       }
       charts.unitDelta=new Chart(unitDeltaChart,{type:"bar",data:{labels:data.map(x=>x.unit),datasets:[
-        {label:"Hoàn thành trong kỳ",data:data.map(x=>x.completed),backgroundColor:"#6BCB77",borderRadius:8,stack:"movement"},
-        {label:"Phát sinh trong kỳ",data:data.map(x=>x.added),backgroundColor:"#4D96FF",borderRadius:8,stack:"movement"},
-        {label:"Nợ/quá hạn cuối kỳ",data:data.map(x=>x.debt),backgroundColor:"#FF6B6B",borderRadius:8,stack:"movement"},
-        {type:"line",label:"Tồn cuối kỳ",data:data.map(x=>x.open),borderColor:"#1f2a44",backgroundColor:"#1f2a44",tension:.35,pointRadius:3,order:0}
+        {label:"Hoàn thành trong kỳ",data:data.map(x=>x.completed),backgroundColor:chartTheme("done"),borderRadius:8,stack:"movement"},
+        {label:"Phát sinh trong kỳ",data:data.map(x=>x.added),backgroundColor:chartTheme("primary"),borderRadius:8,stack:"movement"},
+        {label:"Nợ/quá hạn cuối kỳ",data:data.map(x=>x.debt),backgroundColor:chartTheme("error"),borderRadius:8,stack:"movement"},
+        {type:"line",label:"Tồn cuối kỳ",data:data.map(x=>x.open),borderColor:chartTheme("heading"),backgroundColor:chartTheme("heading"),tension:.35,pointRadius:3,order:0}
       ]},options:{responsive:true,maintainAspectRatio:false,indexAxis:"y",animation:{duration:900,easing:"easeOutQuart"},plugins:{legend:{position:"bottom"}},scales:{x:{stacked:true,ticks:{precision:0}},y:{stacked:true}}}});
     }
 
@@ -6433,9 +5776,9 @@ async function saveBulkTasks(triggerButton){
       periodList.innerHTML=periods.slice().reverse().map(p=>`<div class="rounded-2xl bg-white border border-slate-200 p-4">
         <div class="flex justify-between gap-3"><b>${escapeHtml(p.name)}</b><span class="badge b-gray">${fmt(p.from)} - ${fmt(p.to)}</span></div>
         <div class="grid grid-cols-4 gap-2 mt-3 text-center text-sm">
-          <div class="bg-green-50 rounded-xl p-2"><b class="text-[#6BCB77]">${p.completedInPeriod || 0}</b><p class="text-xs text-slate-500">HT kỳ</p></div>
-          <div class="bg-blue-50 rounded-xl p-2"><b class="text-[#4D96FF]">${p.added || 0}</b><p class="text-xs text-slate-500">Mới</p></div>
-          <div class="bg-red-50 rounded-xl p-2"><b class="text-[#FF6B6B]">${p.debtAdded || 0}</b><p class="text-xs text-slate-500">Nợ</p></div>
+          <div class="bg-green-50 rounded-xl p-2"><b class="ui-text-done">${p.completedInPeriod || 0}</b><p class="text-xs text-slate-500">HT kỳ</p></div>
+          <div class="bg-blue-50 rounded-xl p-2"><b class="ui-text-primary">${p.added || 0}</b><p class="text-xs text-slate-500">Mới</p></div>
+          <div class="bg-red-50 rounded-xl p-2"><b class="ui-text-error">${p.debtAdded || 0}</b><p class="text-xs text-slate-500">Nợ</p></div>
           <div class="bg-yellow-50 rounded-xl p-2"><b>${p.open || 0}</b><p class="text-xs text-slate-500">Tồn</p></div>
         </div>
       </div>`).join("");
@@ -6446,10 +5789,10 @@ async function saveBulkTasks(triggerButton){
         return;
       }
       charts.period=new Chart(periodChart,{type:"bar",data:{labels:periods.map(p=>p.name),datasets:[
-        {type:"bar",label:"Hoàn thành trong kỳ",data:periods.map(p=>p.completedInPeriod||0),backgroundColor:"#6BCB77",borderRadius:10,order:2},
-        {type:"bar",label:"Phát sinh mới",data:periods.map(p=>p.added||0),backgroundColor:"#4D96FF",borderRadius:10,order:2},
-        {type:"bar",label:"Nợ/quá hạn",data:periods.map(p=>p.debtAdded||0),backgroundColor:"#FF6B6B",borderRadius:10,order:2},
-        {type:"line",label:"Tồn cuối kỳ",data:periods.map(p=>p.open||0),borderColor:"#1f2a44",backgroundColor:"#1f2a44",tension:.35,pointRadius:4,order:1}
+        {type:"bar",label:"Hoàn thành trong kỳ",data:periods.map(p=>p.completedInPeriod||0),backgroundColor:chartTheme("done"),borderRadius:10,order:2},
+        {type:"bar",label:"Phát sinh mới",data:periods.map(p=>p.added||0),backgroundColor:chartTheme("primary"),borderRadius:10,order:2},
+        {type:"bar",label:"Nợ/quá hạn",data:periods.map(p=>p.debtAdded||0),backgroundColor:chartTheme("error"),borderRadius:10,order:2},
+        {type:"line",label:"Tồn cuối kỳ",data:periods.map(p=>p.open||0),borderColor:chartTheme("heading"),backgroundColor:chartTheme("heading"),tension:.35,pointRadius:4,order:1}
       ]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:900,easing:"easeOutQuart"},plugins:{legend:{position:"bottom"}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
     }
 
@@ -6712,22 +6055,22 @@ function normalizeConclusion(raw){
 
       <div class="period-kpi">
         <p class="text-xs font-extrabold text-slate-500 uppercase">Hoàn thành</p>
-        <b class="text-[#6BCB77]">${completedTasks.length}</b>
+        <b class="ui-text-done">${completedTasks.length}</b>
       </div>
 
       <div class="period-kpi">
         <p class="text-xs font-extrabold text-slate-500 uppercase">Tổng nợ</p>
-        <b class="text-[#B89400]">${totalDebtOverview}</b>
+        <b class="ui-text-warning">${totalDebtOverview}</b>
       </div>
 
       <div class="period-kpi">
         <p class="text-xs font-extrabold text-slate-500 uppercase">Quá hạn</p>
-        <b class="text-[#FF6B6B]">${overdueTotal}</b>
+        <b class="ui-text-error">${overdueTotal}</b>
       </div>
 
       <div class="period-kpi">
         <p class="text-xs font-extrabold text-slate-500 uppercase">Đang xử lý</p>
-        <b class="text-[#4D96FF]">${doingTotal}</b>
+        <b class="ui-text-primary">${doingTotal}</b>
       </div>
     </div>
 

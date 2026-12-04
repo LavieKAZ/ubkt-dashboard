@@ -77,7 +77,7 @@
     return ROLE_ACCESS[profile.role]||NO_ACCESS;
   };
   window.canEditTaskField=function(field){return window.taskRoleAccess().edit.includes(field);};
-  window.canAccessPage=function(page){const pages=window.taskRoleAccess().pages;return pages===null||pages.includes(page);};
+  window.canAccessPage=function(page){if(isRetiredDashboardPage(page))return false;const pages=window.taskRoleAccess().pages;return pages===null||pages.includes(page);};
   window.canFlagTask=function(){return window.taskRoleAccess().flag;};
   window.canAddTasks=function(){return window.taskRoleAccess().addTask;};
   window.canReviewTaskUpdates=function(){return window.taskRoleAccess().review;};
@@ -1282,7 +1282,7 @@
     if(current&&!canAccessPage(current))switchPage(current);
     if(window.location.hash)routeFromHash();
   };
-  const PAGE_IDS=["dashboard","projects","roadmap","tasks","resolutions","opinion","conclusions","baseorgs","dossiers","accounts","approvals"];
+  const PAGE_IDS=["dashboard","roadmap","tasks","resolutions","opinion","conclusions","baseorgs","accounts","approvals"];
   function pageScopeMessage(){
     if(isUnitUser())return ["Chỉ truy cập Tab Nhiệm vụ","Tài khoản đơn vị chỉ được xem và cập nhật nhiệm vụ thuộc đơn vị mình."];
     if(isVpduUser())return ["Không thuộc phạm vi tài khoản","Tài khoản Văn phòng Đảng ủy dùng Dashboard tổng quan, Tab Nhiệm vụ và Duyệt cập nhật tiến độ."];
@@ -1290,6 +1290,7 @@
   }
   const legacySwitchPage=switchPage;
   switchPage=function(page){
+    if(isRetiredDashboardPage(page))page="dashboard";
     const access=taskRoleAccess();
     if(!PAGE_IDS.includes(page))page=access.pages?.[0]||"dashboard";
     if(currentProfile&&!canAccessPage(page)){
@@ -1309,9 +1310,13 @@
   render=function(...args){enforceVisiblePageScope();return legacyRenderForScope.apply(this,args);};
   function routeFromHash(){
     const page=String(window.location.hash||"").replace(/^#(page-)?/,"").trim();
-    if(page&&PAGE_IDS.includes(page)&&currentProfile)switchPage(page);
+    if(isRetiredDashboardPage(page)){
+      history.replaceState(null,"","#dashboard");
+      if(currentProfile)switchPage("dashboard");
+    }else if(page&&PAGE_IDS.includes(page)&&currentProfile)switchPage(page);
   }
   window.addEventListener("hashchange",routeFromHash);
+  routeFromHash();
 
   const legacyBuildWorkflowNotifications=buildWorkflowNotifications;
   buildWorkflowNotifications=function(){
