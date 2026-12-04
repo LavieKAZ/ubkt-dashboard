@@ -1,0 +1,31 @@
+
+    :root{--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--glass:#fff;--shadow:none;--soft:none;font-family:Inter,"Be Vietnam Pro",system-ui,-apple-system,sans-serif}
+    html,body{background:#f5f7fb}
+    .app{padding:22px 24px 78px}
+    .shell{max-width:1680px}
+    .topbar{margin-bottom:14px;padding:0 2px}
+    .brand{gap:11px}.app-icon{width:42px;height:42px;border-radius:9px;background:#2563eb;box-shadow:0 7px 16px rgba(37,99,235,.18)}
+    .app-icon svg{width:20px}.eyebrow{margin-bottom:4px;color:#2563eb;font-size:9px;font-weight:800;letter-spacing:.09em}
+    .brand h1{font-size:22px;font-weight:740;letter-spacing:-.025em}.brand p{margin-top:3px;font-size:11px}
+    .btn{min-height:36px;padding:7px 11px;border-color:#d1d5db;border-radius:7px;background:#fff;font-size:11px;font-weight:650;backdrop-filter:none}
+    .btn:hover{transform:none;border-color:#93c5fd;background:#eff6ff;box-shadow:none}.btn-primary{border-color:#2563eb;background:#2563eb}.btn-primary:hover{background:#1d4ed8;color:#fff}
+    .sync-badge{display:inline-flex;align-items:center;min-height:28px;padding:5px 9px;border:1px solid #bfdbfe;border-radius:999px;background:#eff6ff;color:#2563eb;font-size:9px;font-weight:700}
+    .sync-badge::before{content:"";width:6px;height:6px;margin-right:6px;border-radius:50%;background:#3b82f6}.sync-badge.is-local{border-color:#fde68a;background:#fffbeb;color:#a16207}.sync-badge.is-local::before{background:#f59e0b}
+    .stats{gap:9px;margin-bottom:12px}.stat{min-height:86px;padding:13px;border-color:#e5e7eb;border-radius:9px;background:#fff;box-shadow:none;backdrop-filter:none}
+    .stat::before{content:"";display:block;width:24px;height:3px;margin-bottom:9px;border-radius:4px;background:#bfdbfe}.stat:nth-child(2)::before{background:#bbf7d0}.stat:nth-child(3)::before{background:#ddd6fe}.stat:nth-child(4)::before{background:#fecaca}
+    .stat span{color:#6b7280;font-size:8px;letter-spacing:.06em}.stat strong{margin-top:4px;font-size:23px}.stat small{display:block;margin-top:3px;color:#9ca3af;font-size:8px}
+    .workspace{grid-template-columns:minmax(0,1fr) 410px;gap:12px}
+    .window{border-color:#e5e7eb;border-radius:10px;background:#fff;box-shadow:none;backdrop-filter:none}
+    .windowbar{min-height:58px;padding:13px 15px;border-color:#e5e7eb;background:#fff}.window-title h2{font-size:13px}.window-title p{margin-top:3px;font-size:9px}
+    .traffic{display:none}.segmented{padding:3px;border-color:#e5e7eb;border-radius:7px;background:#f3f4f6}.segmented button{border-radius:5px;padding:6px 9px;font-size:9px}.segmented button.active{box-shadow:none}
+    .map-pad{padding:10px}.map-stage{border-color:#e5e7eb;border-radius:8px}.map-chip{left:12px;top:12px;border-color:#e5e7eb;border-radius:6px;padding:7px 9px;font-size:9px;box-shadow:none;backdrop-filter:none}
+    #gisMap{height:min(72vh,760px);min-height:610px}.leaflet-control-zoom a{border-radius:6px!important;box-shadow:none!important}
+    .side{top:12px}.form{gap:9px;padding:14px}.field{min-height:38px;padding:8px 10px;border-color:#d1d5db;border-radius:7px;background:#fff;font-size:11px}
+    .field:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.12)}textarea.field{min-height:82px}.coord{border-color:#e5e7eb;border-radius:6px;background:#f9fafb;font-size:9px}
+    .geojson-tools{margin:0 14px 10px;border:1px solid #e5e7eb;border-radius:7px;background:#f9fafb}.geojson-tools summary{padding:9px 10px;cursor:pointer;color:#6b7280;font-size:9px;font-weight:700}.sync-panel{padding:0 10px 10px}
+    .records{max-height:310px;gap:0;padding:0 14px 14px}.record{padding:10px 0;border-width:0 0 1px;border-radius:0;background:#fff}.record:last-child{border-bottom:0}.record.active{padding:10px;border:1px solid #bfdbfe;border-radius:7px;background:#eff6ff;box-shadow:none}
+    .record h3{font-size:10px}.record p{font-size:8px}.badge{border-radius:5px;padding:4px 6px;font-size:7px}.small{min-height:27px;padding:4px 7px;font-size:8px}
+    .source{padding:0 14px 14px;font-size:8px}.dock{bottom:14px;padding:5px;border:1px solid #e5e7eb;border-radius:9px;background:#fff;box-shadow:0 8px 24px rgba(15,23,42,.1);backdrop-filter:none}.dock .btn{width:36px;height:36px;min-height:36px;border-radius:6px}.dock .btn:hover{transform:none}
+    .toast{right:18px;bottom:70px;border-radius:8px;font-size:11px}
+    @media(max-width:1120px){.workspace{grid-template-columns:1fr}.side{position:static}}
+    @media(max-width:700px){.app{padding:12px 12px 70px}.topbar{gap:12px}.actions{width:100%}.sync-badge{width:100%;justify-content:center}.stats{grid-template-columns:1fr 1fr}#gisMap{height:520px;min-height:480px}.windowbar{align-items:stretch}.segmented{display:grid;grid-template-columns:repeat(3,1fr)}}
