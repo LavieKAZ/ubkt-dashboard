@@ -300,15 +300,32 @@
     if(status)status.textContent=`Cố định ${gridState.frozen} cột đầu`;
   }
 
-  window.renderTaskListFull=function(){
-    const wrap=document.getElementById("taskExcelGrid");
-    if(!wrap)return;
+  function taskGridPage(){
     const filtered=filteredGridRows();
-    const all=activeTasks();
     const pageCount=Math.max(1,Math.ceil(filtered.length/gridState.pageSize));
     gridState.page=Math.min(Math.max(1,gridState.page),pageCount);
     const offset=(gridState.page-1)*gridState.pageSize;
     const rows=filtered.slice(offset,offset+gridState.pageSize);
+    return {filtered,pageCount,offset,rows};
+  }
+
+  window.exportTaskGridCSV=function(){
+    if(!taskRoleAccess().tools||activePageName()!=="tasks")return;
+    const cols=["sourceTable","doc","group","summary","order","task","unit","deadline","deadlineText","status","result","recommendation","note","updatedAt"];
+    const quote=value=>{
+      const text=String(value??"");
+      const safe=/^\s*[=+@-]|^[\t\r\n]/.test(text)?"'"+text:text;
+      return '"'+safe.replaceAll('"','""')+'"';
+    };
+    const lines=[cols.join(","),...taskGridPage().rows.map(task=>cols.map(key=>quote(taskValue(task,key,""))).join(","))];
+    downloadText("ubkt_tanmy_tasks.csv","\uFEFF"+lines.join("\r\n"),"text/csv;charset=utf-8");
+  };
+
+  window.renderTaskListFull=function(){
+    const wrap=document.getElementById("taskExcelGrid");
+    if(!wrap)return;
+    const {filtered,pageCount,offset,rows}=taskGridPage();
+    const all=activeTasks();
     const hint=document.getElementById("taskCenterHint");
     if(hint)hint.textContent=`Trang ${gridState.page}/${pageCount} · ${filtered.length} nhiệm vụ phù hợp · Dashboard dùng Đánh giá của VPĐU.`;
     applyTaskGridViewClasses();
@@ -974,11 +991,19 @@
     ["taskCenterSearch","taskGridMonthFilter","taskGridAssessmentFilter"].forEach(id=>{const element=document.getElementById(id);if(element)element.value="";});
     renderTaskListFull();
   };
-  /** Mở Tab Nhiệm vụ với bộ lọc có sẵn. options: {assessment, sheet}. Các bộ lọc khác được xóa để kết quả khớp số liệu trên Dashboard. */
+  /** Mở Tab Nhiệm vụ với bộ lọc có sẵn. options: {assessment, sheet, taskId}. Các bộ lọc khác được xóa để kết quả khớp số liệu trên Dashboard. */
   window.openTaskGridView=function(options={}){
     Object.assign(gridState,{search:"",month:"",assessment:String(options.assessment||""),sheet:String(options.sheet||"all"),page:1,selection:null});
     Object.keys(gridState.columns).forEach(key=>gridState.columns[key]="");
     const search=document.getElementById("taskCenterSearch");if(search)search.value="";
+    if(options.taskId!=null){
+      const taskId=String(options.taskId);
+      const index=filteredGridRows().findIndex(task=>String(task.id)===taskId);
+      if(index>=0){
+        gridState.page=Math.floor(index/gridState.pageSize)+1;
+        gridState.selection={taskId,field:"doc",row:index+2,col:1};
+      }
+    }
     switchPage("tasks");
     window.scrollTo?.({top:0,behavior:"auto"});
   };

@@ -1120,10 +1120,6 @@
     const roadmapExpandedProjects = new Set();
 
 
-
-
-
-
     let charts = {};
 
     let opinionFilters = {
@@ -1142,7 +1138,6 @@
       {id:"DL-004",source:"Họp cử tri",date:"2026-05-10",sentiment:"tích cực",risk:"thấp",entity:"Tổ công tác khu phố",unit:"MTTQ",content:"Cử tri đánh giá tích cực việc vận động người dân tham gia vệ sinh môi trường và giữ gìn an ninh trật tự.",action:"Ghi nhận, đưa vào báo cáo dư luận tích cực.",status:"đã kết thúc"}
     ];
     conclusions=[];
-
 
 
     const CONCLUSION_DEMO_SEED=[];
@@ -1795,27 +1790,6 @@ function filtered(){
 }
 
 
-    function buildSmartAlerts(){
-      const alerts=[];
-      tasks.forEach(t=>{
-        const d=diffDays(t.deadline);
-        if(t.status!=="hoàn thành" && d!==null && d<0) alerts.push({type:"Quá hạn",level:"b-coral",task:t,msg:`Quá hạn ${Math.abs(d)} ngày`});
-        if(t.status!=="hoàn thành" && d!==null && d>=0 && d<=7) alerts.push({type:"Sắp đến hạn",level:"b-yellow",task:t,msg:`Còn ${d} ngày đến hạn`});
-        if(!t.result || !t.result.trim()) alerts.push({type:"Thiếu kết quả",level:"b-gray",task:t,msg:"Chưa ghi nhận kết quả thực hiện"});
-      });
-      return alerts;
-    }
-
-    function renderProfessionalTools(){
-      if(typeof smartAlertText!=="undefined"){
-        const alerts=buildSmartAlerts();
-        smartAlertText.textContent=alerts.length;
-      }
-      if(typeof auditCountText!=="undefined"){
-        auditCountText.textContent=auditLoaded?String(auditLogs.length):(pendingAuditIds.size?`+${pendingAuditIds.size}`:"Xem");
-      }
-    }
-
     function notificationStatusMeta(status){
       return {
         pending:{label:"Chờ duyệt",tone:"is-pending"},
@@ -2016,12 +1990,30 @@ function filtered(){
     }
     function closeAlertsModal(){alertsModal.classList.remove("open");unlockScroll()}
 
+    const avatarButton=document.getElementById("pmHeaderAvatar");
+    const avatarMenu=document.getElementById("pmAvatarMenu");
+    function setAvatarMenu(open){
+      const expanded=open&&isAdminUser();
+      avatarMenu.hidden=!expanded;
+      avatarButton.setAttribute("aria-expanded",String(expanded));
+    }
+    avatarButton.addEventListener("click",()=>setAvatarMenu(avatarMenu.hidden));
+    document.addEventListener("click",event=>{
+      if(!avatarMenu.hidden&&!event.target.closest(".pm-avatar-control"))setAvatarMenu(false);
+    });
+    document.addEventListener("keydown",event=>{
+      if(event.key==="Escape"&&!avatarMenu.hidden){setAvatarMenu(false);avatarButton.focus();}
+    });
+
     async function openAuditModal(){
+      if(!isAdminUser())return;
+      setAvatarMenu(false);
       if(!auditLoaded&&databaseReady&&getSupabaseClient()){
         auditList.innerHTML=`<div class="text-center text-slate-500 py-10">Đang tải nhật ký thao tác…</div>`;
         auditModal.classList.add("open");
         lockScroll();
-        try{if(!await loadRecentAuditLogs())return;renderProfessionalTools();}
+        auditModal.querySelector("button")?.focus();
+        try{if(!await loadRecentAuditLogs())return;}
         catch(error){
           console.warn("Không tải được nhật ký thao tác",error?.code||error?.name||"");
           auditList.innerHTML=`<div class="text-center text-slate-500 py-10">Chưa tải được nhật ký thao tác. Vui lòng thử lại.</div>`;
@@ -2033,15 +2025,15 @@ function filtered(){
       renderAuditList();
       auditModal.classList.add("open");
       lockScroll();
+      auditModal.querySelector("button")?.focus();
     }
     document.getElementById("auditList").addEventListener("scroll",async ({currentTarget:list})=>{
-      if(!auditLoaded||!auditHasMore||auditPagePromise||list.scrollHeight-list.scrollTop-list.clientHeight>40)return;
+      if(!isAdminUser()||!auditLoaded||!auditHasMore||auditPagePromise||list.scrollHeight-list.scrollTop-list.clientHeight>40)return;
       try{
         if(await loadRecentAuditLogs()){
           const scrollTop=list.scrollTop;
           renderAuditList();
           list.scrollTop=scrollTop;
-          renderProfessionalTools();
         }
       }catch(error){
         console.warn("Không tải được nhật ký thao tác",error?.code||error?.name||"");
@@ -2055,7 +2047,7 @@ function filtered(){
         <p class="text-xs text-slate-500 mt-1">${escapeHtml(a.unit||"")} ${a.details?`— ${escapeHtml(a.details)}`:""}</p>
       </div>`).join(""):`<div class="text-center text-slate-500 py-10">Chưa có thao tác nào được ghi nhận.</div>`;
     }
-    function closeAuditModal(){auditModal.classList.remove("open");unlockScroll()}
+    function closeAuditModal(){auditModal.classList.remove("open");unlockScroll();avatarButton.focus();}
 
     function downloadText(filename, content, type="text/plain"){
       const blob=new Blob([content],{type});
@@ -2067,28 +2059,6 @@ function filtered(){
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-    }
-
-    function exportJSON(){
-      downloadText("ubkt_tanmy_tasks.json", JSON.stringify(tasks,null,2), "application/json");
-    }
-
-    function exportCSV(){
-      const cols=["sourceTable","doc","group","summary","order","task","unit","deadline","deadlineText","status","result","recommendation","note","updatedAt"];
-      const rows=[cols.join(",")].concat(tasks.map(t=>cols.map(c=>`"${(t[c]??"").toString().replaceAll('"','""')}"`).join(",")));
-      downloadText("ubkt_tanmy_tasks.csv", rows.join("\n"), "text/csv;charset=utf-8");
-    }
-
-    function resetLocalEdits(){
-      if(!confirm("Khôi phục dữ liệu gốc sẽ xóa các chỉnh sửa lưu trên trình duyệt này. Tiếp tục?")) return;
-      localStorage.removeItem("ubkt_tanmy_tasks_v1");
-      localStorage.removeItem("ubkt_tanmy_periods_v1");
-      localStorage.removeItem("ubkt_tanmy_audit_v1");
-      localStorage.removeItem("ubkt_tanmy_opinions_v1");
-      localStorage.removeItem("ubkt_tanmy_conclusions_v1");
-      localStorage.removeItem("ubkt_tanmy_base_reports_v1");
-      localStorage.removeItem("ubkt_tanmy_base_topics_v1");
-      location.reload();
     }
 
 
@@ -2896,7 +2866,6 @@ function deleteOpinion(id){
     async function softDeleteConclusion(id){const list=getConclusionState();const idx=list.findIndex(x=>String(x.id)===String(id));if(idx<0||!confirm('Xóa mềm bản ghi này?'))return;list[idx]=Object.assign({},list[idx],{is_deleted:true,deletedAt:new Date().toISOString(),deletedBy:(currentUser?.username||currentUser?.email||'người dùng')});if(typeof addAudit==='function')addAudit('Xóa mềm KL Thanh tra, KT',{id});persistLocal();renderConclusions()}
 
 
-
     function hasPermission(permission){
       if(!currentUser) return true;
       return currentUser.permissions?.includes("all") || currentUser.permissions?.includes(permission);
@@ -3111,155 +3080,6 @@ function deleteOpinion(id){
     }
     function saveBaseOrgCompliance(){persistLocal();showModuleToast("Đã lưu theo dõi Cơ sở Đảng","Dữ liệu tick báo cáo tháng/quý/năm và chuyên đề đã được lưu cục bộ; nếu đã nối Supabase thì hệ thống sẽ đồng bộ.");}
 
-    function getDashboardPeriodRange(){
-  const now = new Date();
-  const first = new Date(now.getFullYear(), now.getMonth(), 1);
-  const last = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-
-  return {
-    from: `${first.getFullYear()}-${String(first.getMonth()+1).padStart(2,"0")}-${String(first.getDate()).padStart(2,"0")}`,
-    to: `${last.getFullYear()}-${String(last.getMonth()+1).padStart(2,"0")}-${String(last.getDate()).padStart(2,"0")}`,
-    label: `Tháng ${now.getMonth()+1}/${now.getFullYear()}`
-  };
-}
-
-function taskDateInRange(value, from, to){
-  const d = parseDate(value);
-  if(!d) return false;
-
-  const f = parseDate(from);
-  const t = parseDate(to);
-  if(!f || !t) return false;
-
-  return d >= f && d <= t;
-}
-
-function buildDashboardWarnings(activeTasks){
-  const warnings = [];
-
-  const lateNoResult = activeTasks.filter(t=>taskIsLateUnified(t) && taskHasNoResult(t));
-  const processingNoDeadline = activeTasks.filter(t=>!taskIsDone(t) && taskHasNoDeadline(t));
-  const doneNoResult = activeTasks.filter(t=>taskIsDone(t) && taskHasNoResult(t));
-  const noUnit = activeTasks.filter(t=>!taskUnit(t));
-  const tenure = activeTasks.filter(taskIsTenure);
-
-  if(lateNoResult.length){
-    warnings.push({
-      type:"Quá hạn chưa có kết quả",
-      count:lateNoResult.length
-    });
-  }
-
-  if(processingNoDeadline.length){
-    warnings.push({
-      type:"Đang thực hiện nhưng chưa có thời hạn",
-      count:processingNoDeadline.length
-    });
-  }
-
-  if(doneNoResult.length){
-    warnings.push({
-      type:"Hoàn thành nhưng thiếu kết quả",
-      count:doneNoResult.length
-    });
-  }
-
-  if(noUnit.length){
-    warnings.push({
-      type:"Chưa có đơn vị chủ trì",
-      count:noUnit.length
-    });
-  }
-
-  if(tenure.length){
-    warnings.push({
-      type:"Nhiệm vụ nhiệm kỳ/dài hạn cần rà soát",
-      count:tenure.length
-    });
-  }
-
-  return warnings;
-}
-
-function renderDashboardPeriodSummary(){
-  if(!document.getElementById("dashboardPeriodDelta")) return;
-
-  const range = getDashboardPeriodRange();
-
-  const activeTasks = tasks.filter(t=>{
-    const deleted = taskValue(t,"is_deleted",false);
-    return !(deleted===true || String(deleted).toLowerCase()==="true");
-  });
-
-  const addedInPeriod = activeTasks.filter(t=>{
-    return taskDateInRange(
-      taskValue(t,"createdAt","") || taskValue(t,"date",""),
-      range.from,
-      range.to
-    );
-  }).length;
-
-  const completedInPeriod = activeTasks.filter(t=>{
-    if(!taskIsDone(t)) return false;
-    return taskDateInRange(
-      taskValue(t,"updatedAt","") || taskValue(t,"completedAt","") || taskValue(t,"deadline",""),
-      range.from,
-      range.to
-    );
-  }).length;
-
-  const carryOver = activeTasks.filter(t=>!taskIsDone(t)).length;
-  const late = activeTasks.filter(taskIsLateUnified).length;
-  const warnings = buildDashboardWarnings(activeTasks);
-
-  const warningCount = warnings.reduce((sum,w)=>sum + w.count, 0);
-
-  if(typeof dashAddedInPeriod !== "undefined") dashAddedInPeriod.textContent = addedInPeriod;
-  if(typeof dashCompletedInPeriod !== "undefined") dashCompletedInPeriod.textContent = completedInPeriod;
-  if(typeof dashCarryOver !== "undefined") dashCarryOver.textContent = carryOver;
-  if(typeof dashLatePeriod !== "undefined") dashLatePeriod.textContent = late;
-  if(typeof dashWarningCount !== "undefined") dashWarningCount.textContent = warningCount;
-
-  dashboardPeriodDelta.innerHTML = `
-    <div class="flex items-center justify-between gap-3">
-      <span>Kỳ đang xem</span>
-      <b>${escapeHtml(range.label)}</b>
-    </div>
-    <div class="flex items-center justify-between gap-3">
-      <span>Nhiệm vụ phát sinh trong kỳ</span>
-      <b>${addedInPeriod}</b>
-    </div>
-    <div class="flex items-center justify-between gap-3">
-      <span>Nhiệm vụ hoàn thành trong kỳ</span>
-      <b>${completedInPeriod}</b>
-    </div>
-    <div class="flex items-center justify-between gap-3">
-      <span>Tồn chuyển kỳ sau</span>
-      <b>${carryOver}</b>
-    </div>
-    <div class="flex items-center justify-between gap-3">
-      <span>Nhiệm vụ quá hạn</span>
-      <b>${late}</b>
-    </div>
-  `;
-
-  dashboardPeriodWarnings.innerHTML = warnings.length
-    ? warnings.map(w=>`
-        <div class="flex items-center justify-between gap-3 rounded-2xl bg-white border border-slate-200 px-3 py-2">
-          <span>${escapeHtml(w.type)}</span>
-          <b>${w.count}</b>
-        </div>
-      `).join("")
-    : `<div class="rounded-2xl bg-white border border-slate-200 px-3 py-2 text-slate-500">
-        Chưa phát hiện cảnh báo lớn trước khi chốt kỳ.
-      </div>`;
-}
-
-function previewDashboardPeriod(){
-  renderDashboardPeriodSummary();
-  const el=document.getElementById("dashboardPeriodDelta");
-  if(el) el.scrollIntoView({behavior:window.uiMotion?.scrollBehavior()||"smooth",block:"center"});
-}
 
 /* DÁN TOÀN BỘ KHỐI GÓI 4B Ở ĐÂY */
 
@@ -3271,15 +3091,10 @@ function activePageName(){
 function render(){
   normalizeAllUnitNames();
   renderFilters();
-  renderMetrics();
   renderProjectManagerChrome();
   const page=activePageName();
   if(page==="dashboard"){
-    renderAntCommandCenter();
-    renderStatusCommand();
-    renderCharts();
-    renderDeadlines();
-    renderProfessionalTools();
+    window.renderDashboardOverview?.();
   }else if(page==="tasks"){
     renderTaskListFull();
   }else if(page==="roadmap"){
@@ -3299,36 +3114,6 @@ function render(){
   }
 }
 
-
-    function renderAntCommandCenter(){
-      const active=tasks.filter(t=>{
-        const deleted=taskValue(t,"is_deleted",false);
-        return !(deleted===true||String(deleted).toLowerCase()==="true");
-      });
-      const open=active.filter(t=>!taskIsDone(t));
-      const values={
-        antdActionLate:open.filter(taskIsLateUnified).length,
-        antdActionSoon:open.filter(t=>{const days=diffDays(taskDeadline(t));return days!==null&&days>=0&&days<=7}).length,
-        antdActionNoResult:open.filter(taskHasNoResult).length,
-        antdActionNoOwner:open.filter(taskHasNoOwner).length
-      };
-      Object.entries(values).forEach(([id,value])=>{const el=document.getElementById(id);if(el)el.textContent=value});
-      const updated=document.getElementById("antdCommandUpdated");
-      if(updated){
-        updated.textContent=`${active.length} nhiệm vụ · Cập nhật ${new Intl.DateTimeFormat("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit",year:"numeric"}).format(new Date())}`;
-      }
-    }
-
-
-    function renderMetrics(){
-      const s=calcStats();
-      mTotal.textContent=s.total;mDone.textContent=s.done;mDoing.textContent=s.doing;mLate.textContent=s.late;mSoon.textContent=s.soon;
-      mTenure.textContent=s.tenure;
-      // Update progress bars
-      const pct=(v)=>s.total?Math.round(v/s.total*100):0;
-      const setBar=(id,p)=>{const el=document.getElementById(id);if(el)setTimeout(()=>el.style.width=p+'%',80)};
-      setBar('kbDone',pct(s.done));setBar('kbDoing',pct(s.doing));setBar('kbLate',pct(s.late));
-    }
 
     function renderFilters(){
   const activeTasks = tasks.filter(t=>{
@@ -3408,70 +3193,6 @@ function render(){
       return total?Math.round(value/total*100):0;
     }
 
-    function renderStatusCommand(){
-      const activePending=filtered().filter(t=>!taskIsDone(t));
-
-      // ── Animated table ──
-      const tbody=document.getElementById('pendingTableBody');
-      const emptyEl=document.getElementById('pendingTableEmpty');
-      const wrapEl=document.getElementById('pendingTableWrap');
-      if(!tbody) return;
-
-      // Score & sort
-      const rows=activePending
-        .map(t=>{
-          const days=diffDays(taskDeadline(t));
-          const isLate=taskIsLateUnified(t);
-          const isSoon=days!==null&&days>=0&&days<=7;
-          const priority=norm(taskValue(t,"priority",""));
-          const priorityScore=priority.includes("khan cap")?400:priority.includes("cao")?200:priority.includes("trung binh")?50:0;
-          const score=(isLate?1000:0)+(isSoon?500:0)+priorityScore+(taskHasNoResult(t)?20:0)+(taskHasNoOwner(t)?15:0);
-          return{...t,_score:score,_days:days,_late:isLate,_soon:isSoon};
-        })
-        .sort((a,b)=>b._score-a._score||(a._days??9999)-(b._days??9999));
-
-      if(!rows.length){
-        tbody.innerHTML='';
-        if(emptyEl) emptyEl.style.display='block';
-        if(wrapEl) wrapEl.style.border='none';
-        return;
-      }
-      if(emptyEl) emptyEl.style.display='none';
-      if(wrapEl) wrapEl.style.border='';
-
-      const rowCls=r=>r._late?'ptr-late':r._soon?'ptr-soon':taskIsTenure&&taskIsTenure(r)?'ptr-tenure':'ptr-normal';
-
-      tbody.innerHTML=rows.map((t,i)=>{
-        const dl=taskDeadline(t);
-        const days=t._days;
-        let dlText='—';
-        let dlColor='#94a3b8';
-        if(dl){
-          dlText=fmt(dl);
-          if(t._late){dlText+=' ⚠️';dlColor='#DC2626';}
-          else if(t._soon){dlColor='#B89400';}
-          else if(days!==null){dlText+=` (${days}n)`;dlColor='#2563EB';}
-        }
-        const statusBadge=t._late
-          ?`<span class="badge b-coral">Quá hạn</span>`
-          :t._soon
-          ?`<span class="badge b-yellow">Sắp hạn</span>`
-          :taskHasNoResult(t)
-          ?`<span class="badge b-gray">Chưa có KQ</span>`
-          :`<span class="badge b-blue">Đang TH</span>`;
-
-        return `<tr class="${rowCls(t)}" style="animation-delay:${Math.min(i*28,400)}ms"
-          onclick="openEditTask('${escapeHtml(t.id)}')" title="Click để xem chi tiết / cập nhật">
-          <td class="pt-num">${i+1}</td>
-          <td><div class="pt-unit">${escapeHtml(taskUnit(t)||'Chưa phân công')}</div></td>
-          <td><div class="pt-task">${escapeHtml(taskValue(t,'task','')||taskValue(t,'summary','')||'—')}</div></td>
-          <td><div class="pt-doc" title="${escapeHtml(t.doc||t.docFull||'')}">${escapeHtml(t.doc||t.docFull||'—')}</div></td>
-          <td><div class="pt-deadline" style="color:${dlColor}">${dlText}</div></td>
-          <td>${statusBadge}</td>
-          <td><button class="pt-btn" onclick="event.stopPropagation();openEditTask('${escapeHtml(t.id)}')">Xem</button></td>
-        </tr>`;
-      }).join('');
-    }
 
     function resetTaskFilters(quick=""){
   filters.keyword="";
@@ -3509,128 +3230,6 @@ function taskHasNoDeadline(t){
   const deadlineText = String(taskValue(t,"deadlineText","") || "").trim();
   return !deadline && !deadlineText;
 }
-
-function showPendingResults(){
-  togglePendingDetails(true);
-  document.getElementById("pendingTableCard")?.scrollIntoView({behavior:window.uiMotion?.scrollBehavior()||"smooth",block:"start"});
-}
-
-function activeTaskViewElementId(){
-  return {
-    board:"taskProjectBoard",
-    kanban:"taskKanbanBoard",
-    roadmap:"taskRoadmapView",
-    cards:"taskListFull"
-  }[taskViewMode] || "taskProjectBoard";
-}
-
-function setActionFilter(filter){
-  resetTaskFilters("");
-
-  if(filter==="quá hạn" || filter==="late"){
-    filters.quick="late";
-    filters.status="late";
-  }
-
-  if(filter==="soon7"){
-    filters.quick="soon7";
-    filters.status="soon7";
-    filters.deadline="soon7";
-  }
-
-  if(filter==="noResult"){
-    filters.deadline="noResult";
-  }
-
-  if(filter==="noOwner"){
-    filters.quick="noOwner";
-  }
-
-  render();
-
-  const isTaskCenter=!document.getElementById("page-tasks")?.classList.contains("hidden");
-  if(isTaskCenter){
-    document.getElementById(activeTaskViewElementId())?.scrollIntoView({behavior:window.uiMotion?.scrollBehavior()||"smooth",block:"start"});
-  }else{
-    showPendingResults();
-  }
-}
-
-function filterDashboardByUnit(unit){
-  resetTaskFilters("");
-  filters.unit=unit||"";
-  render();
-  showPendingResults();
-}
-
-function filterDashboardByGroup(group){
-  resetTaskFilters("");
-  filters.group=group||"";
-  render();
-  showPendingResults();
-}
-
-function filterDashboardByDeadline(deadline){
-  resetTaskFilters("");
-  filters.keyword=String(deadline||"");
-  render();
-  showPendingResults();
-}
-
-
-    function renderCharts(){
-      const activeChartTasks=tasks.filter(t=>{
-        const deleted=taskValue(t,"is_deleted",false);
-        return !(deleted===true||String(deleted).toLowerCase()==="true");
-      });
-      const units=[...new Set(activeChartTasks.map(taskUnit).filter(Boolean))];
-
-      // ── Gantt by unit ──
-      const ganttEl=document.getElementById('ganttDash');
-      if(ganttEl){
-        const rows=units.map(u=>{
-          const all=activeChartTasks.filter(t=>taskUnit(t)===u);
-          const done=all.filter(taskIsDone).length;
-          const late=all.filter(t=>!taskIsDone(t)&&taskIsLateUnified(t)).length;
-          const doing=all.filter(t=>!taskIsDone(t)&&!taskIsLateUnified(t)).length;
-          const soon=all.filter(t=>{const days=diffDays(taskDeadline(t));return !taskIsDone(t)&&days!==null&&days>=0&&days<=7}).length;
-          const pct=all.length?Math.round(done/all.length*100):0;
-          const avgProgress=all.length?Math.round(all.reduce((sum,t)=>sum+taskProgressPercent(t),0)/all.length):0;
-          return {u,all:all.length,done,late,doing,soon,pct,avgProgress};
-        }).sort((a,b)=>b.late-a.late||b.all-a.all||a.u.localeCompare(b.u,"vi"));
-        ganttEl.innerHTML=`
-          <div class="antd-unit-table-head" aria-hidden="true">
-            <span>Đơn vị</span><span>Tổng</span><span>Đang làm</span><span>Quá hạn</span><span>Tiến độ</span>
-          </div>
-          ${rows.map(r=>`
-            <button type="button" class="antd-unit-row" data-unit="${escapeHtml(r.u)}" onclick="filterDashboardByUnit(this.dataset.unit)" title="Lọc nhiệm vụ của ${escapeHtml(r.u)}">
-              <span class="antd-unit-name"><b>${escapeHtml(r.u)}</b><small>${r.done} hoàn thành${r.soon?` · ${r.soon} sắp hạn`:''}</small></span>
-              <span class="antd-unit-number">${r.all}</span>
-              <span class="antd-unit-number is-doing">${r.doing}</span>
-              <span class="antd-unit-number ${r.late?'is-late':''}">${r.late}</span>
-              <span class="antd-unit-progress"><span><i style="width:${r.avgProgress}%"></i></span><b>${r.avgProgress}%</b></span>
-            </button>`).join('')}`;
-        // Trigger width transition
-        setTimeout(()=>ganttEl.querySelectorAll('.antd-unit-progress i').forEach(el=>{const w=el.style.width;el.style.width='0';requestAnimationFrame(()=>el.style.width=w)}),50);
-      }
-
-      const groups=[...new Set(activeChartTasks.map(taskGroup).filter(Boolean))];
-      if(charts.group)charts.group.destroy();
-      if(!window.Chart){
-        if(!chartScriptPromise)loadChartLibrary().then(()=>{if(window.Chart)renderCharts();});
-        return;
-      }
-      charts.group=new Chart(groupChart,{type:"bar",data:{labels:groups,datasets:[{label:"Số nhiệm vụ",data:groups.map(g=>activeChartTasks.filter(t=>taskGroup(t)===g).length),backgroundColor:[chartTheme("primary"),chartTheme("error"),chartTheme("done"),chartTheme("warning"),chartTheme("subtle"),chartTheme("primary")],borderRadius:6}]},options:{...chartOpts(),plugins:{legend:{display:false}},scales:{y:{ticks:{precision:0}}},onClick:(_,els)=>{if(els.length)filterDashboardByGroup(groups[els[0].index])}}});
-    }
-
-    function renderDeadlines(){
-      const items=tasks.filter(t=>!taskIsDone(t)).map(t=>({...t,d:diffDays(taskDeadline(t))})).filter(t=>t.d!==null && t.d<=30).sort((a,b)=>a.d-b.d);
-      deadlineList.innerHTML=items.map(t=>`<button onclick="filterDashboardByDeadline(${jsArg(taskDeadline(t))})" class="w-full text-left rounded-2xl border border-slate-200 bg-white p-3 soft hover:bg-blue-50">
-        <div class="flex items-center justify-between gap-3"><b>${fmt(taskDeadline(t))}</b>${deadlineBadge(taskDeadline(t), t)}</div>
-        <p class="text-sm text-slate-600 mt-1 line-clamp-2">${escapeHtml(taskValue(t,"task","")||"")}</p>
-        <p class="text-xs text-slate-400 mt-1">${escapeHtml(taskUnit(t)||"")}</p>
-      </button>`).join("")||`<p class="text-sm text-slate-500">Không có hạn xử lý trong 30 ngày tới.</p>`;
-    }
 
 
     function jsArg(value){
@@ -4101,6 +3700,8 @@ function filterDashboardByDeadline(deadline){
         const el=document.getElementById(id);
         if(el)el.textContent=value;
       });
+      avatarButton.disabled=!isAdminUser();
+      if(avatarButton.disabled)setAvatarMenu(false);
       const alertDot=document.getElementById("pmAlertDot");
       if(alertDot){
         const pendingAccountCount=isAdminUser()
@@ -4421,53 +4022,7 @@ function filterDashboardByDeadline(deadline){
       renderManagementTimeline(projects);
     }
 
-    function setQuick(q){
-  resetTaskFilters("");
-
-  if(q==="all"){
-    filters.quick="";
-  }else if(q==="processing"){
-    filters.quick="processing";
-    filters.status="processing";
-  }else if(q==="done"){
-    filters.quick="done";
-    filters.status="done";
-  }else if(q==="late"){
-    filters.quick="late";
-    filters.status="late";
-  }else if(q==="soon7"){
-    filters.quick="soon7";
-    filters.status="soon7";
-    filters.deadline="soon7";
-  }else if(q==="tenure"){
-    filters.quick="tenure";
-  }else if(q==="noDeadline"){
-    filters.deadline="noDeadline";
-  }else{
-    filters.quick=q || "";
-  }
-
-  render();
-
-  const isTaskCenter=!document.getElementById("page-tasks")?.classList.contains("hidden");
-  if(isTaskCenter){
-    document.getElementById(activeTaskViewElementId())?.scrollIntoView({behavior:window.uiMotion?.scrollBehavior()||"smooth",block:"start"});
-  }else{
-    showPendingResults();
-  }
-    }
     function resetFilters(){resetTaskFilters("");render()}
-    function togglePendingDetails(forceOpen){
-      const card=document.getElementById("pendingTableCard");
-      const button=document.getElementById("pendingDetailsToggle");
-      if(!card||!button)return;
-      const shouldOpen=typeof forceOpen==="boolean"
-        ? forceOpen
-        : card.classList.contains("ubkt-collapsed");
-      card.classList.toggle("ubkt-collapsed",!shouldOpen);
-      button.setAttribute("aria-expanded",String(shouldOpen));
-      button.textContent=shouldOpen?"Thu gọn":"Mở rộng";
-    }
     function toggleAdvanced(){advanced.classList.toggle("open")}
 
     function createAuditEntry(action, task, details=""){

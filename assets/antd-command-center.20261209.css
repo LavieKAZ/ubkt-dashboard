@@ -30,15 +30,11 @@ html.ubkt-db-booting #appScreen.active::after{content:"Đang tải dữ liệu t
 .ubkt-desktop-navbar .ubkt-top-nav-item{position:relative;display:inline-flex;width:auto;min-height:36px;flex:0 0 auto;align-items:center;justify-content:center;padding:8px 12px;line-height:1;white-space:nowrap}
 .ubkt-sf-icon{width:1.15em;height:1.15em;display:inline-block;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2.15;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.16em;pointer-events:none}
 .ubkt-sf-icon .fill{fill:currentColor;stroke:none}
-.nav-ico{display:inline-grid;min-width:24px;place-items:center}.nav-ico .ubkt-sf-icon{width:20px;height:20px}
-.tool-btn .ubkt-sf-icon{width:17px;height:17px}.btn .ubkt-sf-icon{width:16px;height:16px}.icon-btn .ubkt-sf-icon{width:18px;height:18px}
+.nav-ico{display:inline-grid;min-width:24px;place-items:center}.nav-ico .ubkt-sf-icon{width:20px;height:20px}.btn .ubkt-sf-icon{width:16px;height:16px}.icon-btn .ubkt-sf-icon{width:18px;height:18px}
 .ubkt-icon-tile .ubkt-sf-icon{width:24px;height:24px}
 
 .modal{z-index:5000!important;padding:1rem 1rem calc(1rem + env(safe-area-inset-bottom,0px))!important}.modal.open{display:flex!important}.modal-card{max-height:calc(100vh - 2rem - env(safe-area-inset-bottom,0px))!important}
 #taskModal.modal{align-items:flex-start!important;overflow-y:auto!important;padding-top:18px!important;padding-bottom:96px!important}#taskModal .modal-card{max-height:calc(100vh - 114px)!important;margin-bottom:72px!important}#taskModal .modal-card>.p-5.border-t{position:sticky;bottom:0;z-index:5;background:color-mix(in srgb, var(--ui-surface) 98%, transparent)}
-
-#pendingTableCard.ubkt-collapsed>:not(.bento-hd-row){display:none!important}
-#pendingTableCard .ubkt-pending-toggle{white-space:nowrap}
 #page-dashboard .ai-digest-icon{background:var(--ui-page)!important;color:var(--ui-primary)!important}.ai-badge{border-color:var(--ui-border)!important;background:var(--ui-page)!important;color:var(--ui-hover)!important}
 
 .date-input-vi{padding-right:34px!important;background-image:none;background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;font-variant-numeric:tabular-nums}
@@ -138,13 +134,9 @@ html.ubkt-db-booting #appScreen.active::after{content:"Đang tải dữ liệu t
 }
 
 .antd-command-hero{order:0}
-.antd-kpi-card{order:1}
-.antd-action-center{order:2}
 .antd-worklist-card{order:3}
-.antd-unit-progress-card,.antd-deadline-card{order:4}
 .antd-period-analysis-card,.antd-document-analysis-card{order:5}
 .antd-ai-card{order:6}
-.antd-tools-card{order:7}
 
 .antd-command-hero{
   display:flex;
@@ -161,69 +153,16 @@ html.ubkt-db-booting #appScreen.active::after{content:"Đang tải dữ liệu t
 .antd-command-hero p{margin-top:4px;color:var(--ant-text-secondary);font-size:13px;line-height:21px}
 .antd-command-hero-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
 .antd-eyebrow{color:var(--ant-text-tertiary);font-size:11px;font-weight:600;letter-spacing:.1em}
-
-.antd-dashboard-page .antd-kpi-card{
-  min-height:142px;
-  padding:18px!important;
-  overflow:hidden;
-  text-align:left;
-  transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease;
-}
-
-.antd-dashboard-page button.antd-kpi-card:hover{border-color:var(--ui-border)!important;box-shadow:var(--ui-shadow)!important;transform:translateY(-1px)}
 .antd-dashboard-page .kb-glow{display:none!important}
 .antd-dashboard-page .kb-label,.antd-dashboard-page .km-label{color:var(--ant-text-secondary)!important;font-size:13px!important;font-weight:500!important;letter-spacing:0!important;text-transform:none!important}
 .antd-dashboard-page .kb-val,.antd-dashboard-page .km-val{margin-top:8px;color:var(--ant-text)!important;font-size:32px!important;font-weight:600!important;line-height:38px!important}
-.antd-dashboard-page .antd-kpi-done .kb-val{color:var(--ant-success)!important}
-.antd-dashboard-page .antd-kpi-doing .kb-val{color:var(--ant-primary)!important}
-.antd-dashboard-page .antd-kpi-late .kb-val{color:var(--ant-error)!important}
 .antd-dashboard-page .kb-sub,.antd-dashboard-page .km-sub{color:var(--ant-text-tertiary)!important;font-size:12px!important;font-weight:400!important}
 .antd-dashboard-page .kb-bar{height:4px!important;background:var(--ant-border-soft)!important}
-.antd-dashboard-page .antd-kpi-done .kb-bar-fill{background:var(--ant-success)!important}
-.antd-dashboard-page .antd-kpi-doing .kb-bar-fill{background:var(--ant-primary)!important}
-.antd-dashboard-page .antd-kpi-late .kb-bar-fill{background:var(--ant-error)!important}
 .antd-dashboard-page .kpi-mini{padding:5px!important}
-.antd-dashboard-page .antd-kpi-total{padding:14px!important}
-.antd-dashboard-page .antd-kpi-total .kpi-mini{padding:2px!important}
-.antd-dashboard-page .antd-kpi-total .km-val{margin-top:2px!important;font-size:26px!important;line-height:30px!important}
-.antd-dashboard-page .antd-kpi-total .km-sub{font-size:11px!important}
-
-.antd-action-center{
-  padding:18px 20px;
-  border:1px solid var(--ant-border-soft);
-  border-radius:var(--ant-radius-lg);
-  background:var(--ui-surface);
-  box-shadow:var(--ant-shadow);
-}
 
 .antd-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:14px}
 .antd-section-heading h3{margin-top:2px;color:var(--ant-text);font-size:16px;font-weight:600;line-height:24px}
 .antd-updated-text{color:var(--ant-text-tertiary);font-size:12px}
-.antd-action-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-
-.antd-action-item{
-  display:grid;
-  grid-template-columns:38px minmax(0,1fr) auto;
-  align-items:center;
-  gap:10px;
-  min-height:78px;
-  padding:14px;
-  border:1px solid var(--ant-border-soft);
-  border-radius:var(--ant-radius);
-  background:var(--ui-surface);
-  text-align:left;
-  transition:border-color .18s ease,background .18s ease,box-shadow .18s ease;
-}
-
-.antd-action-item:hover{border-color:var(--ui-border);background:var(--ui-selected);box-shadow:var(--ui-shadow)}
-.antd-action-icon{display:grid;width:34px;height:34px;place-items:center;border-radius:50%;font-size:13px;font-weight:600}
-.antd-action-item b{display:block;color:var(--ant-text);font-size:22px;font-weight:600;line-height:26px}
-.antd-action-item small{display:block;margin-top:2px;color:var(--ant-text-secondary);font-size:12px;line-height:18px}
-.antd-action-arrow{color:var(--ant-text-tertiary);font-size:16px}
-.antd-action-item.is-error .antd-action-icon{background:var(--ui-page);color:var(--ant-error)}
-.antd-action-item.is-warning .antd-action-icon{background:var(--ui-page);color:var(--ui-warning)}
-.antd-action-item.is-info .antd-action-icon{background:var(--ui-page);color:var(--ant-primary)}
-.antd-action-item.is-neutral .antd-action-icon{background:var(--ui-page);color:var(--ant-text-secondary)}
 
 .antd-dashboard-page .bento-hd{color:var(--ant-text)!important;font-size:16px!important;font-weight:600!important;letter-spacing:0!important}
 .antd-dashboard-page .bento-sub{color:var(--ant-text-secondary)!important;font-size:12px!important;font-weight:400!important}
@@ -254,27 +193,6 @@ html.ubkt-db-booting #appScreen.active::after{content:"Đang tải dữ liệu t
 .antd-worklist-card .pending-animated-table th{padding:11px 12px!important;background:var(--ant-container)!important;color:var(--ant-text)!important;font-size:12px!important;font-weight:600!important;border-color:var(--ant-border-soft)!important}
 .antd-worklist-card .pending-animated-table td{padding:12px!important;border-color:var(--ant-border-soft)!important;color:var(--ant-text-secondary)!important;font-size:13px!important}
 .antd-worklist-card .pending-animated-table tbody tr:hover td{background:var(--ui-selected)!important}
-.antd-unit-progress-card{padding:20px!important}
-.antd-unit-progress-card #ganttDash{gap:0;margin-top:14px;overflow:hidden;border:1px solid var(--ant-border-soft);border-radius:var(--ant-radius)}
-.antd-unit-table-head,.antd-unit-row{display:grid;grid-template-columns:minmax(180px,1.5fr) 64px 82px 70px minmax(150px,1fr);align-items:center;gap:8px}
-.antd-unit-table-head{padding:10px 12px;background:var(--ant-container);color:var(--ant-text-secondary);font-size:11px;font-weight:600;text-align:center}
-.antd-unit-table-head span:first-child{text-align:left}
-.antd-unit-row{width:100%;min-height:60px;padding:10px 12px;border:0;border-top:1px solid var(--ant-border-soft);background:var(--ui-surface);color:var(--ant-text);text-align:center;transition:background .15s ease}
-.antd-unit-row:hover{background:var(--ui-selected)}
-.antd-unit-name{text-align:left;min-width:0}
-.antd-unit-name b{display:block;overflow:hidden;color:var(--ant-text);font-size:13px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
-.antd-unit-name small{display:block;margin-top:2px;color:var(--ant-text-tertiary);font-size:11px;font-weight:400}
-.antd-unit-number{font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
-.antd-unit-number.is-doing{color:var(--ant-primary)}
-.antd-unit-number.is-late{color:var(--ant-error);font-weight:600}
-.antd-unit-progress{display:flex;align-items:center;gap:8px}
-.antd-unit-progress>span{display:block;flex:1;height:7px;overflow:hidden;border-radius:99px;background:var(--ant-border-soft)}
-.antd-unit-progress i{display:block;height:100%;border-radius:inherit;background:var(--ant-primary);transition:width .6s ease}
-.antd-unit-progress b{width:36px;color:var(--ant-text-secondary);font-size:11px;font-weight:600;text-align:right}
-
-.antd-deadline-card{padding:20px!important}
-.antd-deadline-card #deadlineList>button{border-color:var(--ant-border-soft)!important;border-radius:var(--ant-radius)!important;background:var(--ui-surface)!important;box-shadow:none!important}
-.antd-deadline-card #deadlineList>button:hover{border-color:var(--ui-border)!important;background:var(--ui-selected)!important;transform:none!important}
 
 .antd-period-analysis-card,.antd-document-analysis-card,.antd-ai-card{padding:20px!important}
 .antd-period-analysis-card .delta-stat{border:1px solid var(--ant-border-soft);border-radius:var(--ant-radius)!important;background:var(--ui-surface)!important}
@@ -282,17 +200,6 @@ html.ubkt-db-booting #appScreen.active::after{content:"Đang tải dữ liệu t
 .antd-period-analysis-card #dAdded{color:var(--ant-primary)!important}
 .antd-period-analysis-card #dDebt{color:var(--ant-error)!important}
 .antd-period-analysis-card #dOpen{color:var(--ui-primary)!important}
-
-.antd-tools-card{padding:0!important;overflow:hidden}
-.antd-tools-disclosure>summary{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;cursor:pointer;list-style:none}
-.antd-tools-disclosure>summary::-webkit-details-marker{display:none}
-.antd-tools-disclosure>summary b{display:block;color:var(--ant-text);font-size:14px;font-weight:600}
-.antd-tools-disclosure>summary small{display:block;margin-top:2px;color:var(--ant-text-tertiary);font-size:12px}
-.antd-tools-chevron{color:var(--ant-text-tertiary);transition:transform .18s ease}
-.antd-tools-disclosure[open] .antd-tools-chevron{transform:rotate(180deg)}
-.antd-tools-disclosure .tool-strip{margin:0!important;padding:12px 20px 18px!important;border:0!important;border-top:1px solid var(--ant-border-soft)!important;border-radius:0!important;background:var(--ant-container)!important;box-shadow:none!important}
-.antd-tools-disclosure .tool-btn{border-color:var(--ant-border)!important;border-radius:6px!important;background:var(--ui-surface)!important;color:var(--ant-text-secondary)!important;font-weight:500!important;transform:none!important}
-.antd-tools-disclosure .tool-btn:last-child{margin-left:auto;border-color:var(--ui-border)!important;color:var(--ant-error)!important}
 
 .antd-ai-card{border-color:var(--ui-border)!important}
 .antd-ai-card .ai-digest-icon{border-radius:var(--ui-card-radius)!important;background:var(--ui-page)!important;color:var(--ant-primary)!important;box-shadow:none!important}
@@ -351,10 +258,6 @@ html.ubkt-db-booting #appScreen.active::after{content:"Đang tải dữ liệu t
 
 #detailModal .antd-progress-modal .rounded-3xl{border-color:var(--ant-border-soft)!important;border-radius:var(--ui-card-radius)!important;background:var(--ant-container)!important}
 
-@media(min-width:1200px){
-  .antd-dashboard-page .antd-kpi-card{grid-column:span 3!important;height:190px;min-height:190px}
-}
-
 @media(min-width:1024px) and (max-width:1450px){
   #appScreen .ubkt-navbar-row>div:first-child{display:none!important}
   #appScreen .ubkt-navbar-row{grid-template-columns:minmax(0,1fr) auto!important;justify-content:space-between!important}
@@ -366,7 +269,6 @@ html.ubkt-db-booting #appScreen.active::after{content:"Đang tải dữ liệu t
 }
 
 @media(max-width:1100px){
-  .antd-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .antd-table-toolbar{grid-template-columns:1fr 1fr}
   .antd-search-control{grid-column:1/-1}
 }
@@ -386,21 +288,10 @@ html.ubkt-db-booting #appScreen.active::after{content:"Đang tải dữ liệu t
   .antd-command-hero{align-items:flex-start;padding:16px;flex-direction:column}
   .antd-command-hero h3{font-size:19px;line-height:27px}
   .antd-command-hero-actions{width:100%;justify-content:flex-start}
-  .antd-action-center{padding:15px}
   .antd-section-heading{align-items:flex-start;flex-direction:column;gap:5px}
-  .antd-action-grid{grid-template-columns:1fr}
-  .antd-action-item{min-height:68px}
-  .antd-dashboard-page .antd-kpi-card{min-height:126px;padding:14px!important}
   .antd-dashboard-page .kb-val,.antd-dashboard-page .km-val{font-size:26px!important;line-height:32px!important}
   .antd-table-toolbar{display:flex;flex-direction:column}
   .antd-search-control{width:100%}
-  .antd-unit-table-head{display:none}
-  .antd-unit-row{grid-template-columns:minmax(0,1fr) repeat(3,42px);gap:4px;padding:12px}
-  .antd-unit-progress{grid-column:1/-1;margin-top:5px}
-  .antd-unit-name small{white-space:normal}
-  .antd-tools-disclosure .tool-strip{display:grid!important;grid-template-columns:1fr!important}
-  .antd-tools-disclosure .tool-btn{width:100%;justify-content:flex-start}
-  .antd-tools-disclosure .tool-btn:last-child{margin-left:0}
   .antd-task-steps{padding:12px;gap:6px}
   .antd-task-step{display:flex;align-items:center;justify-content:center;min-height:38px;padding:0}
   .antd-task-step:not(:last-child)::after{display:none}
@@ -415,7 +306,7 @@ html.ubkt-db-booting #appScreen.active::after{content:"Đang tải dữ liệu t
 }
 
 @media(prefers-reduced-motion:reduce){
-  .antd-task-step-panel,.antd-unit-progress i,.antd-action-item,.antd-kpi-card{animation:none!important;transition:none!important}
+  .antd-task-step-panel{animation:none!important;transition:none!important}
 }
 
 /* 2026 project-management refresh */
@@ -550,50 +441,12 @@ html.ubkt-db-booting #appScreen.active::after{content:"Đang tải dữ liệu t
 
 .antd-command-hero p{max-width:760px;font-size:13px}
 .antd-eyebrow{color:var(--ui-primary);font-weight:800;letter-spacing:.13em}
-
-.antd-dashboard-page .antd-kpi-card{
-  border-width:2px!important;
-  border-radius:var(--ui-card-radius)!important;
-}
-
-.antd-dashboard-page button.antd-kpi-card:hover{
-  border-color:var(--ui-border)!important;
-  box-shadow:var(--ui-shadow)!important;
-  transform:translateY(-3px);
-}
-
-.antd-dashboard-page .antd-kpi-done{border-color:color-mix(in srgb, var(--ui-primary) 42%, transparent)!important;background:var(--ui-surface)!important}
-.antd-dashboard-page .antd-kpi-doing{border-color:color-mix(in srgb, var(--ui-primary) 38%, transparent)!important;background:var(--ui-surface)!important}
-.antd-dashboard-page .antd-kpi-late{border-color:color-mix(in srgb, var(--ui-error) 42%, transparent)!important;background:var(--ui-surface)!important}
-.antd-dashboard-page .antd-kpi-total{border-color:color-mix(in srgb, var(--ui-primary) 62%, transparent)!important;background:var(--ui-surface)!important}
-.antd-dashboard-page .antd-kpi-done .kb-val{color:var(--ui-done)!important}
-.antd-dashboard-page .antd-kpi-doing .kb-val{color:var(--ui-primary)!important}
-.antd-dashboard-page .antd-kpi-late .kb-val{color:var(--ui-error)!important}
 .antd-dashboard-page .kb-val,.antd-dashboard-page .km-val{font-family:"Titan One","Poppins",sans-serif;font-weight:400!important}
 .antd-dashboard-page .kb-bar{height:7px!important;border-radius:999px!important}
 
-.antd-action-center,
 .period-section-wrap{
   border-radius:var(--ui-card-radius)!important;
 }
-
-.antd-action-item{
-  min-height:82px;
-  border:2px solid var(--ant-border-soft);
-  border-radius:18px;
-}
-
-.antd-action-item:hover{
-  border-color:var(--ui-border);
-  background:var(--ui-selected);
-  box-shadow:var(--ui-shadow);
-}
-
-.antd-action-icon{border-radius:13px}
-.antd-action-item.is-info .antd-action-icon{background:var(--ui-page);color:var(--ui-primary)}
-.antd-action-item.is-warning .antd-action-icon{background:var(--ui-page);color:var(--ui-warning)}
-.antd-action-item.is-error .antd-action-icon{background:var(--ui-page);color:var(--ui-error)}
-.antd-action-item.is-neutral .antd-action-icon{background:var(--ui-page);color:var(--ui-primary)}
 
 .antd-dashboard-page .badge,
 #page-tasks .badge{

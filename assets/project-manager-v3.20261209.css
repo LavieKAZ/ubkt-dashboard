@@ -531,7 +531,6 @@ body.ubkt-unit-mode [draggable="true"]{cursor:default!important}
 #appScreen .card,
 #appScreen .bento-card,
 #appScreen .period-kpi,
-#appScreen .antd-action-center,
 #appScreen .period-section-wrap,
 #appScreen .pm-panel{
   border:1px solid var(--pm3-line)!important;
@@ -613,25 +612,6 @@ body.ubkt-unit-mode [draggable="true"]{cursor:default!important}
 #appScreen .antd-command-hero h3{margin-top:5px;font-size:20px!important;font-weight:700!important;line-height:1.3!important}
 #appScreen .antd-command-hero p{max-width:720px;margin-top:5px;color:var(--ui-muted)!important;font-size:10px!important;line-height:1.6!important}
 
-#appScreen .antd-kpi-card{
-  min-height:112px!important;
-  padding:16px!important;
-  overflow:hidden;
-  border-color:var(--pm3-line)!important;
-  background:var(--ui-surface)!important;
-  box-shadow:none!important;
-}
-
-#appScreen .antd-kpi-card:hover{border-color:var(--ui-border)!important;box-shadow:var(--ui-shadow)!important;transform:none!important}
-#appScreen .antd-kpi-card .kb-label,
-#appScreen .antd-kpi-card .km-label{color:var(--ui-muted)!important;font-size:8px!important;font-weight:600!important;letter-spacing:.03em}
-#appScreen .antd-kpi-card .kb-val,
-#appScreen .antd-kpi-card .km-val{margin-top:6px;font-family:var(--ui-font)!important;font-size:25px!important;font-weight:700!important;letter-spacing:-.04em}
-#appScreen .antd-kpi-card .kb-sub,
-#appScreen .antd-kpi-card .km-sub{margin-top:2px;color:var(--ui-subtle)!important;font-size:8px!important}
-#appScreen .antd-kpi-card .kb-glow{opacity:.06!important}
-#appScreen .antd-kpi-card .kb-bar{height:4px!important;background:var(--ui-page)!important}
-
 #appScreen .pm-workspace-launcher{
   padding:17px;
   border:1px solid var(--pm3-line);
@@ -686,25 +666,9 @@ body.ubkt-unit-mode [draggable="true"]{cursor:default!important}
 #appScreen .pm-launch-grid b{display:block;overflow:hidden;color:var(--ui-heading);font-size:9px;font-weight:650;text-overflow:ellipsis;white-space:nowrap}
 #appScreen .pm-launch-grid small{display:block;overflow:hidden;margin-top:3px;color:var(--ui-subtle);font-size:8px;text-overflow:ellipsis;white-space:nowrap}
 #appScreen .pm-launch-grid em{color:var(--ui-subtle);font-size:14px;font-style:normal}
-
-#appScreen .antd-action-center{padding:17px!important}
 #appScreen .antd-section-heading h3{font-size:14px!important}
 #appScreen .antd-section-heading .antd-eyebrow{color:var(--ui-primary)!important;font-size:8px!important}
 #appScreen .antd-updated-text{color:var(--ui-subtle)!important;font-size:8px!important}
-#appScreen .antd-action-grid{gap:9px!important}
-#appScreen .antd-action-item{
-  min-height:66px!important;
-  padding:10px!important;
-  border:1px solid var(--pm3-line)!important;
-  border-radius:8px!important;
-  background:var(--ui-surface)!important;
-  box-shadow:none!important;
-}
-
-#appScreen .antd-action-item:hover{border-color:var(--ui-border)!important;background:var(--ui-selected)!important;box-shadow:none!important}
-#appScreen .antd-action-icon{width:30px!important;height:30px!important;border-radius:7px!important;font-size:10px!important}
-#appScreen .antd-action-item b{font-size:15px!important}
-#appScreen .antd-action-item small{font-size:8px!important}
 
 #appScreen .bento-card{padding:17px!important}
 #appScreen .bento-hd{font-size:12px!important;font-weight:650!important}
@@ -2282,4 +2246,13 @@ html,body{font-family:var(--ui-font)}
   #taskModal .pm-duplicate-actions .btn{width:100%}
   #taskModal .antd-task-step b{font-size:12px!important}
   #taskModal .antd-task-step small{display:none}
+}
+
+#appScreen .pm-avatar-control{position:relative}
+#appScreen button.pm-user-avatar{border:0}
+#appScreen button.pm-user-avatar:not(:disabled){cursor:pointer}
+#appScreen .pm-avatar-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:5;min-width:10rem;padding:6px;border:1px solid var(--ui-border);border-radius:var(--ui-card-radius);background:var(--ui-surface);box-shadow:var(--ui-shadow)}
+#appScreen .pm-avatar-menu .btn{width:100%;white-space:nowrap}
+@media(max-width:767px){
+  #appScreen .pm-header-user:has(#pmHeaderAvatar:not(:disabled)){display:flex!important;padding-left:0;border-left:0}
 }

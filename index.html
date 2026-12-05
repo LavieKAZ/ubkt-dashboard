@@ -7,15 +7,15 @@
   <title>Ủy ban Kiểm tra Đảng ủy phường Tân Mỹ — Hệ thống giám sát dữ liệu</title>
   <script defer src="./assets/vendor/supabase.2.117.2.js"></script>
   <script src="./config.js?v=20260806save1"></script>
-  <link rel="stylesheet" href="./assets/app-core.20261208.css">
-  <link rel="stylesheet" href="./assets/antd-command-center.20261206.css">
+  <link rel="stylesheet" href="./assets/app-core.20261209.css">
+  <link rel="stylesheet" href="./assets/antd-command-center.20261209.css">
   <link rel="stylesheet" href="./assets/tailwind-compiled.20261206.css">
-  <link rel="stylesheet" href="./assets/project-manager-v3.20261208.css">
+  <link rel="stylesheet" href="./assets/project-manager-v3.20261209.css">
   <link rel="stylesheet" href="./assets/resolution-tracker.20261206.css">
   <link rel="stylesheet" href="./assets/task-grid-final.20261208.css">
 <link rel="stylesheet" href="assets/task-workmode.20261207.css">
   <link rel="stylesheet" href="./assets/task-approvals.20261208.css">
-  <link rel="stylesheet" href="./assets/dashboard-overview.20261208.css">
+  <link rel="stylesheet" href="./assets/dashboard-overview.20261209.css">
   <link rel="stylesheet" href="./assets/auth-experience.20261208.css">
   <link rel="stylesheet" href="./assets/auth-register.20261208.css">
   <link rel="stylesheet" href="./assets/ui-motion.20261208.css">
@@ -219,7 +219,12 @@
               </button>
               <button id="headerTaskBtn" onclick="openTaskIntakeChooser()" class="btn btn-primary"><span class="header-task-label-full">+ Tạo nhiệm vụ</span><span class="header-task-label-short">+ Tạo</span></button>
               <div class="pm-header-user">
-                <div id="pmHeaderAvatar" class="pm-user-avatar">QT</div>
+                <div class="pm-avatar-control">
+                  <button id="pmHeaderAvatar" type="button" class="pm-user-avatar" aria-label="Menu tài khoản" aria-expanded="false" aria-controls="pmAvatarMenu" disabled>QT</button>
+                  <div id="pmAvatarMenu" class="pm-avatar-menu" role="group" aria-label="Menu tài khoản" hidden>
+                    <button type="button" class="btn btn-ghost" onclick="openAuditModal()">Nhật ký thao tác</button>
+                  </div>
+                </div>
                 <div class="hidden xl:block"><b id="pmHeaderUser">Quản trị</b><span id="pmHeaderRole">Hệ thống</span></div>
               </div>
               <button type="button" class="pm-header-icon" onclick="logout()" aria-label="Đăng xuất" title="Đăng xuất">
@@ -272,7 +277,7 @@
             <section class="dov-card dov-card-deadlines" aria-labelledby="dovDeadlineTitle">
               <div class="dov-card-head">
                 <div><h3 id="dovDeadlineTitle">Lịch xử lý sắp đến hạn</h3><p>Nhiệm vụ chưa hoàn thành, đến hạn trong 30 ngày tới hoặc đã quá hạn.</p></div>
-                <button id="dovDeadlineAll" type="button" class="dov-link-btn" onclick="openDashboardDeadlinePanel()" hidden>Xem tất cả</button>
+                <button id="dovDeadlineAll" type="button" class="dov-link-btn" onclick="toggleDashboardDeadlines()" aria-expanded="false" aria-controls="dovDeadlines" hidden>Xem tất cả</button>
               </div>
               <div id="dovDeadlines"></div>
             </section>
@@ -288,32 +293,6 @@
               </div>
             </section>
 
-            <!-- Công cụ quản trị (giữ nguyên chức năng cũ) -->
-            <details class="dov-card dov-tools antd-tools-card" data-full-access-only>
-              <summary>
-                <span><b>Công cụ quản trị và xuất dữ liệu</b><small>Lịch công việc, nhật ký, cảnh báo, CSV, JSON và khôi phục</small></span>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-              </summary>
-              <div class="tool-strip">
-                <button type="button" onclick="window.open(window.UBKT_TASK_SYSTEM_APP_URL||window.UBKT_TASK_SYSTEM_URL,'_blank','noopener')" class="tool-btn">Mở lịch công việc</button>
-                <button type="button" onclick="openTaskGridView({assessment:'group:late'})" class="tool-btn">Cảnh báo thông minh <span id="smartAlertText" class="badge b-coral ml-1">0</span></button>
-                <button type="button" onclick="openAuditModal()" class="tool-btn">Nhật ký thao tác <span id="auditCountText" class="badge b-blue ml-1">0</span></button>
-                <button type="button" onclick="exportCSV()" class="tool-btn">Xuất CSV</button>
-                <button type="button" onclick="exportJSON()" class="tool-btn">Xuất JSON</button>
-                <button type="button" onclick="resetLocalEdits()" class="tool-btn">Khôi phục dữ liệu gốc</button>
-              </div>
-            </details>
-
-            <!-- Danh sách đầy đủ "Lịch xử lý sắp đến hạn" (mở bằng nút Xem tất cả) -->
-            <div id="dovDeadlinePanel" class="modal dov-panel" role="dialog" aria-modal="true" aria-labelledby="dovPanelTitle" onclick="if(event.target===this)closeDashboardDeadlinePanel()">
-              <div class="dov-panel-card">
-                <div class="dov-panel-head">
-                  <div><h3 id="dovPanelTitle">Lịch xử lý sắp đến hạn</h3><p id="dovPanelSub"></p></div>
-                  <button type="button" class="dov-icon-btn" onclick="closeDashboardDeadlinePanel()" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-                </div>
-                <div id="dovPanelList" class="dov-panel-body"></div>
-              </div>
-            </div>
           </section>
 
           <!-- TASKS PAGE -->
@@ -425,6 +404,7 @@
                 <label><input type="radio" name="taskGridTextSize" value="large" onchange="setTaskGridView('largeText',true)"><span>Chữ lớn</span></label>
               </div>
             </fieldset>
+            <button type="button" class="btn btn-ghost task-view-export" data-full-access-only hidden onclick="exportTaskGridCSV()">Xuất CSV</button>
             <label class="task-view-switch"><input id="taskGridFocusToggle" type="checkbox" role="switch" onchange="setTaskGridView('focus',this.checked)"><span class="task-view-switch-track" aria-hidden="true"></span><span><b>Chế độ tập trung</b><small id="taskGridFocusHint">Ẩn cột Đơn vị, Thời gian, Tự đánh giá</small></span></label>
           </div>
         </div>
@@ -1531,12 +1511,12 @@
     </div>
   </div>
 
-  <script src="./assets/app-core.20261208.js"></script>
+  <script src="./assets/app-core.20261209.js"></script>
   <script src="./assets/resolution-tracker.20261001.js"></script>
-  <script src="./assets/task-grid-final.20261208.js"></script>
+  <script src="./assets/task-grid-final.20261209.js"></script>
 <script src="assets/task-workmode.20261207.js"></script>
   <script src="./assets/task-approvals.20261005tap1.js"></script>
-  <script src="./assets/dashboard-overview.20261206.js"></script>
+  <script src="./assets/dashboard-overview.20261209.js"></script>
   <script src="./assets/auth-experience.20261007perf1.js"></script>
   <script src="./assets/auth-register.20261006rg2.js"></script>
   <div id="moduleToast" class="module-toast" role="status" aria-live="polite" aria-atomic="true" data-tone="info">

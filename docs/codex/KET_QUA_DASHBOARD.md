@@ -1,3 +1,31 @@
+# Phiếu 18 — Làm gọn Tổng quan
+
+## Đã làm
+
+- Tạo nhánh ui/dashboard-gon từ origin/ui/giao-dien-moi tại d715935, đã có Phiếu 17.
+- Bỏ khối Công cụ quản trị, liên kết Lịch công việc, Cảnh báo thông minh, Xuất JSON và Khôi phục dữ liệu gốc khỏi Tổng quan. Lịch công việc trước đây là liên kết ra ứng dụng khác. Bản gốc không có hộp thoại hoặc mã vẽ lịch tại đó.
+- Chuyển Xuất CSV vào bảng Hiển thị của tab Nhiệm vụ. Giữ quyền admin/UBKT và dùng chung bộ lọc, thứ tự, phân trang với bảng. CSV xuất đúng các dòng của trang đang xem, giữ các cột xuất cũ và mã hóa UTF-8 để đọc tiếng Việt trong Excel.
+- Chuyển Nhật ký thao tác vào menu avatar, chỉ admin và UBKT được mở. Giữ tải khi mở, từng đợt tối đa 50 dòng. Avatar truy cập được ở 390 px.
+- Lịch xử lý hiển thị tối đa năm ngày khác nhau gần hiện tại, có mốc quá hạn nếu dữ liệu có. Các nhiệm vụ chung một ngày nằm chung một mốc. Nội dung giới hạn hai dòng. Bấm Xem nhiệm vụ để chuyển đến đúng trang bảng và mở chi tiết của nhiệm vụ. Bảng chưa có bộ lọc khớp toàn bộ phạm vi lịch nên Xem tất cả dựng thêm mốc tại chỗ. Thu gọn bỏ các mốc khỏi DOM.
+- Xóa các đường vẽ Tổng quan cũ và CSS chỉ dùng cho chúng. Giữ cách tính số liệu, bảng màu, phông và các khối còn lại. Chuông thông báo và hộp thoại của chuông vẫn dùng cho tài khoản, yêu cầu duyệt và thông báo nhiệm vụ. Giữ hàm tải tệp dùng chung vì xuất bảng chấm công còn gọi. Giữ Xuất ảnh của Tiến độ theo đơn vị và Xuất JSON riêng của Bản đồ KTGS.
+- Không chạy SQL, sửa dữ liệu trên Supabase, push hay merge. Không thay đổi các thư mục ngoài phạm vi.
+
+## Kiểm tra
+
+| app-core.js | Dung lượng tệp chưa nén trên ổ D |
+| --- | ---: |
+| Trước, app-core.20261208.js | 287.577 byte |
+| Sau, app-core.20261209.js | 269.764 byte |
+| Giảm | 17.813 byte, khoảng 6,2% |
+
+Chrome Windows dùng 65 nhiệm vụ mẫu và nhật ký giả lập. Xác nhận năm mốc mặc định, tám mốc khi mở rộng, quay lại năm khi thu gọn và mở chi tiết đúng nhiệm vụ. CSV trang hai khớp 15 dòng đang nhìn thấy sau khi lọc còn 45 nhiệm vụ. Nhật ký đọc các khoảng 0–49 và 50–99 sau khi mở, chưa được yêu cầu khi vào Tổng quan. VPĐU không thấy CSV hoặc menu Nhật ký; admin và UBKT giữ quyền cũ.
+
+Đã mở các tab Dashboard, ba trang nghiệp vụ, chuông thông báo, menu Xuất ảnh và khối tồn đọng. Không ghi nhận lỗi Console trong phiên dữ liệu mẫu. Chưa đối chiếu phiên admin hoặc dữ liệu thật.
+
+[Ảnh Tổng quan 1.440 px](../giao-dien/dashboard-gon/tong-quan-1440.png) · [Ảnh Tổng quan 390 px](../giao-dien/dashboard-gon/tong-quan-390.png).
+
+---
+
 # Phiếu 17 — Hiệu ứng tương tác Dashboard
 
 ## Đã làm

@@ -111,7 +111,7 @@
 .dov-due-item+.dov-due-item{margin-top:8px}
 .dov-due-main{min-width:0;flex:1}
 .dov-due-doc{display:flex;align-items:center;gap:6px;color:var(--ui-hover);font-size:14px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
-.dov-due-text{display:-webkit-box;margin:4px 0 0;overflow:hidden;color:var(--dov-text);font-size:14px;line-height:1.55;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.dov-due-text{display:-webkit-box;margin:4px 0 0;overflow:hidden;color:var(--dov-text);font-size:14px;line-height:1.55;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical}
 .dov-due-unit{display:block;margin-top:6px;color:var(--dov-muted);font-size:13px}
 #appScreen #page-dashboard .dov-view-btn{display:inline-flex;flex:0 0 auto;align-items:center;gap:6px;min-height:34px;padding:6px 10px;border:1px solid var(--ui-border);border-radius:9px;background:var(--ui-page);color:var(--ui-hover);font-size:13px!important;font-weight:600;white-space:nowrap;cursor:pointer;transition:background-color .15s,border-color .15s}
 #appScreen #page-dashboard .dov-view-btn:hover{border-color:var(--ui-border);background:var(--dov-blue-soft)}
@@ -175,26 +175,9 @@
 .dov-empty p{margin:2px 0 0;color:var(--dov-muted);font-size:14px}
 
 /* Công cụ quản trị */
-#page-dashboard .dov-tools{padding:0}
-#page-dashboard .dov-tools>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;list-style:none;cursor:pointer}
-#page-dashboard .dov-tools>summary::-webkit-details-marker{display:none}
-#page-dashboard .dov-tools>summary b{display:block;color:var(--dov-ink);font-size:16px}
-#page-dashboard .dov-tools>summary small{display:block;margin-top:2px;color:var(--dov-muted);font-size:14px}
-#page-dashboard .dov-tools>summary svg{width:20px;height:20px;color:var(--dov-muted);transition:transform .15s}
-#page-dashboard .dov-tools[open]>summary svg{transform:rotate(180deg)}
-#page-dashboard .dov-tools .tool-strip{display:flex;flex-wrap:wrap;gap:8px;padding:0 20px 18px}
 
 /* Khung "Xem tất cả" — trượt từ cạnh phải, cuộn nằm trong khung riêng (không lồng trong Dashboard) */
-#dovDeadlinePanel.dov-panel{align-items:stretch!important;justify-content:flex-end!important;padding:0!important}
-#dovDeadlinePanel .dov-panel-card{display:flex;width:min(560px,100vw);height:100dvh;flex-direction:column;background:var(--ui-surface);box-shadow:var(--ui-shadow);animation:dov-slide .18s ease-out}
 @keyframes dov-slide{from{transform:translateX(24px);opacity:.6}to{transform:none;opacity:1}}
-.dov-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 22px;border-bottom:1px solid var(--dov-line)}
-.dov-panel-head h3{margin:0;color:var(--dov-ink);font-size:18px;font-weight:700}
-.dov-panel-head p{margin:4px 0 0;color:var(--dov-muted);font-size:14px}
-.dov-panel-body{min-height:0;flex:1;overflow-y:auto;padding:18px 22px 28px;overscroll-behavior:contain}
-.dov-icon-btn{display:grid;flex:0 0 36px;width:36px;height:36px;place-items:center;border:1px solid var(--dov-line);border-radius:9px;background:var(--ui-surface);color:var(--ui-muted);cursor:pointer}
-.dov-icon-btn:hover{background:var(--dov-soft)}
-.dov-icon-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 
 /* ---------- Màn hình nhỏ ---------- */
 @media(max-width:1280px){.dov-kpis{grid-template-columns:repeat(6,minmax(0,1fr))}#appScreen #page-dashboard .dov-kpi{grid-column:span 2}#appScreen #page-dashboard .dov-kpi:nth-child(n+4){grid-column:span 3}}
@@ -234,9 +217,8 @@
   .dov-backlog-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"main main" "due due" "unit status" "view view"}
   #appScreen #page-dashboard .dov-backlog-row .dov-view-btn{justify-self:start}
   .dov-backlog-more{flex-direction:column;align-items:flex-start}
-  .dov-panel-head{padding:16px}.dov-panel-body{padding:14px 16px 24px}
 }
-@media(prefers-reduced-motion:reduce){#dovDeadlinePanel .dov-panel-card{animation:none}#page-dashboard *{transition:none!important}}
+@media(prefers-reduced-motion:reduce){#page-dashboard *{transition:none!important}}
 /* Tiêu đề "Tổng quan nhiệm vụ" đã hiện ở thanh đầu trang; giữ bản ẩn cho trình đọc màn hình */
 .dov-sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .dov-header{align-items:center}
