@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="./assets/project-manager-v3.20261206.css">
   <link rel="stylesheet" href="./assets/resolution-tracker.20261206.css">
   <link rel="stylesheet" href="./assets/task-grid-final.20261206.css">
+<link rel="stylesheet" href="assets/task-workmode.20261207.css">
   <link rel="stylesheet" href="./assets/task-approvals.20261206.css">
   <link rel="stylesheet" href="./assets/dashboard-overview.20261206.css">
   <link rel="stylesheet" href="./assets/auth-experience.20261206.css">
@@ -403,7 +404,10 @@
         <div><b>Danh sách nhiệm vụ</b><span id="taskGridSyncState" data-state="ready">Dữ liệu Dashboard được liên kết trực tiếp</span></div>
       </div>
       <div class="task-sheet-app-actions">
+        <span id="taskWmCount" class="task-wm-count" aria-live="polite"></span>
         <button type="button" onclick="refreshTaskGridData(this)" title="Tải lại dữ liệu mới nhất"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>Làm mới</button>
+        <button id="taskWmFilterBtn" type="button" class="task-wm-btn" onclick="toggleTaskGridToolbar()" aria-pressed="false" aria-controls="taskGridToolbar" title="Hiện, ẩn thanh tìm kiếm và bộ lọc (Ctrl F)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span class="task-wm-label">Tìm, lọc</span><i id="taskWmFilterDot" class="task-wm-dot" hidden></i></button>
+        <button id="taskWmFullBtn" type="button" class="task-wm-btn" onclick="toggleTaskGridWorkmode()" aria-pressed="false" title="Mở bảng toàn màn hình để làm việc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="task-wm-label">Toàn màn hình</span></button>
         <div class="task-view-menu">
           <button id="taskGridViewButton" type="button" onclick="toggleTaskGridViewPanel()" aria-haspopup="true" aria-expanded="false" aria-controls="taskGridViewPanel" title="Chiều cao dòng, cỡ chữ, chế độ tập trung"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Hiển thị<i id="taskGridViewSummary" class="task-view-dot" hidden></i></button>
           <div id="taskGridViewPanel" class="task-view-panel" role="group" aria-label="Tùy chọn hiển thị bảng" hidden>
@@ -430,7 +434,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 3 8.4 7 10 4-1.6 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>
       <p><b>Phạm vi: <strong id="unitScopeName">Đơn vị</strong>.</b> Chỉ hiển thị nhiệm vụ của đơn vị. Anh/chị cập nhật kết quả thực hiện, tự đánh giá và thời hạn; số văn bản và nội dung kết luận được khóa.</p>
     </div>
-    <div class="task-grid-toolbar">
+    <div id="taskGridToolbar" class="task-grid-toolbar">
       <div class="task-grid-search-shell">
         <label class="task-grid-search" for="taskCenterSearch">
           <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
@@ -1529,6 +1533,7 @@
   <script src="./assets/app-core.20261206.js"></script>
   <script src="./assets/resolution-tracker.20261001.js"></script>
   <script src="./assets/task-grid-final.20261206.js"></script>
+<script src="assets/task-workmode.20261207.js"></script>
   <script src="./assets/task-approvals.20261005tap1.js"></script>
   <script src="./assets/dashboard-overview.20261206.js"></script>
   <script src="./assets/auth-experience.20261007perf1.js"></script>
