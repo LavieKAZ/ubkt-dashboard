@@ -194,7 +194,7 @@
         <p class="dov-due-text" title="${esc(conclusion)}">${esc(conclusion)}</p>
         <span class="dov-due-unit">${esc(taskUnit(task)||"Chưa phân công")} · ${esc(entry.final)}</span>
       </div>
-      <button type="button" class="dov-view-btn" onclick="openTaskLogModal(${esc(JSON.stringify(String(task.id)))})">${icon("eye")}<span>Xem nhiệm vụ</span></button>
+      <button type="button" class="dov-view-btn" onclick="openDashboardDeadlineTask(${esc(JSON.stringify(String(task.id)))})">${icon("eye")}<span>Xem nhiệm vụ</span></button>
     </li>`;
   }
   function deadlineGroups(entries){
@@ -211,9 +211,16 @@
       </section>`;
     }).join("");
   }
-  function renderDeadlineList(s){
+  let deadlinesExpanded=false;
+  function renderDeadlineList(s, dates){
     if(!s.upcoming.length)return emptyState("Không có nhiệm vụ đến hạn trong 30 ngày tới","Nhiệm vụ chưa có thời hạn không được đưa vào lịch này.","compact");
-    return deadlineGroups(s.upcoming.slice(0,UPCOMING_PREVIEW));
+    if(deadlinesExpanded)return deadlineGroups(s.upcoming);
+    const ranked=[...dates].sort((a,b)=>Math.abs(a[1])-Math.abs(b[1])||a[1]-b[1]);
+    const nearest=ranked.slice(0,UPCOMING_PREVIEW);
+    const overdue=ranked.find(([,days])=>days<0);
+    if(overdue&&!nearest.some(([,days])=>days<0))nearest[nearest.length-1]=overdue;
+    const preview=new Set(nearest.map(([date])=>date));
+    return deadlineGroups(s.upcoming.filter(entry=>preview.has(entry.deadline)));
   }
 
   /* ---------------- D. Nhiệm vụ tồn đọng (ẩn mặc định) ---------------- */
@@ -270,13 +277,10 @@
     paint("dovKpis",renderKpis(s));
     paint("dovOverall",renderOverall(s));
     paint("dovUnits",renderUnits(s));
-    paint("dovDeadlines",renderDeadlineList(s));
-    const all=document.getElementById("dovDeadlineAll");
-    if(all){all.hidden=s.upcoming.length<=UPCOMING_PREVIEW;all.textContent=`Xem tất cả (${s.upcoming.length})`;}
+    paintDeadlines(s);
     const count=document.getElementById("dovBacklogCount");
     if(count)count.textContent=s.backlog.length?String(s.backlog.length):"";
     if(!document.getElementById("dovBacklogBody")?.hidden)paint("dovBacklogList",renderBacklog(s));
-    if(document.getElementById("dovDeadlinePanel")?.classList.contains("open"))paintDeadlinePanel(s);
   }
   window.renderDashboardOverview=renderDashboardOverview;
 
@@ -295,29 +299,25 @@
   };
   window.showMoreDashboardBacklog=function(){backlogLimit+=BACKLOG_PAGE;if(lastSummary)paint("dovBacklogList",renderBacklog(lastSummary));};
 
-  function paintDeadlinePanel(s){
-    const sub=document.getElementById("dovPanelSub");
-    if(sub)sub.textContent=`${s.upcoming.length} nhiệm vụ chưa hoàn thành, sắp xếp theo thời hạn gần nhất.`;
-    paint("dovPanelList",s.upcoming.length?deadlineGroups(s.upcoming):emptyState("Không có nhiệm vụ đến hạn","Danh sách trống.","compact"));
+  function paintDeadlines(s){
+    const all=document.getElementById("dovDeadlineAll");
+    const dates=new Map(s.upcoming.map(entry=>[entry.deadline,entry.days]));
+    const hasMore=dates.size>UPCOMING_PREVIEW;
+    if(!hasMore)deadlinesExpanded=false;
+    all.hidden=!hasMore;
+    all.setAttribute("aria-expanded",String(deadlinesExpanded));
+    all.textContent=deadlinesExpanded?"Thu gọn":"Xem tất cả ("+s.upcoming.length+")";
+    paint("dovDeadlines",renderDeadlineList(s,dates));
   }
-  window.openDashboardDeadlinePanel=function(){
-    const panel=document.getElementById("dovDeadlinePanel");if(!panel||!lastSummary)return;
-    paintDeadlinePanel(lastSummary);
-    panel.classList.add("open");if(typeof lockScroll==="function")lockScroll();
-    window.setTimeout(()=>panel.querySelector(".dov-icon-btn")?.focus(),50);
+  window.toggleDashboardDeadlines=function(){
+    if(!lastSummary)return;
+    deadlinesExpanded=!deadlinesExpanded;
+    paintDeadlines(lastSummary);
   };
-  window.closeDashboardDeadlinePanel=function(){
-    const panel=document.getElementById("dovDeadlinePanel");if(!panel||!panel.classList.contains("open"))return;
-    panel.classList.remove("open");if(typeof unlockScroll==="function")unlockScroll();
-    document.getElementById("dovDeadlineAll")?.focus();
+  window.openDashboardDeadlineTask=function(taskId){
+    openTaskGridView({taskId});
+    openTaskLogModal(taskId);
   };
-  document.addEventListener("keydown",event=>{if(event.key==="Escape")window.closeDashboardDeadlinePanel();});
-  // Mở chi tiết nhiệm vụ từ khung "Xem tất cả": đóng khung trước để popup chi tiết không bị đè
-  const legacyOpenTaskLogModal=window.openTaskLogModal;
-  if(typeof legacyOpenTaskLogModal==="function"){
-    window.openTaskLogModal=function(){window.closeDashboardDeadlinePanel();return legacyOpenTaskLogModal.apply(this,arguments);};
-  }
-
 
   /* ---------------- Xuất ảnh bảng "Tiến độ theo đơn vị" ----------------
      - Vẽ trực tiếp bằng Canvas 2D từ cùng số liệu summarizeDashboard()/sortedUnits() của bảng trên màn hình,
@@ -370,10 +370,10 @@
     const css=getComputedStyle(page);
     const v=(name,fallback)=>(css.getPropertyValue(name)||"").trim()||fallback;
     return {ink:v("--dov-ink","#172033"),text:v("--dov-text","#334155"),muted:v("--dov-muted","#5b6b80"),line:v("--dov-line","#dbe3ee"),soft:v("--dov-soft","#f6f8fb"),
-      done:v("--dov-done","#16a34a"),processing:v("--dov-processing","#2563eb"),unappraised:v("--dov-unappraised","#d99a06"),late:v("--dov-late","#dc2626"),paused:v("--dov-paused","#94a3b8"),track:"#e9eef5"};
+      done:v("--dov-done","#16a34a"),processing:v("--dov-processing","#2563eb"),unappraised:v("--dov-unappraised","#d97706"),late:v("--dov-late","#dc2626"),paused:v("--dov-paused","#94a3b8"),track:v("--ui-border","#e2e8f0")};
   }
   function exportFont(weight,size){
-    return `${weight} ${size}px "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`;
+    return `${weight} ${size}px "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`;
   }
   function roundRect(ctx,x,y,w,h,r){
     const radius=Math.min(r,h/2,w/2);
@@ -537,13 +537,5 @@
     return {dataUrl:canvas.toDataURL("image/png"),width:canvas.width,height:canvas.height,totals:canvas.__ubktTotals};
   };
 
-  /* ---------------- Nối vào vòng render hiện có ----------------
-     render() gọi renderMetrics() ở mọi trang, rồi (khi ở Dashboard) gọi các hàm vẽ cũ.
-     Các khối cũ đã được thay bằng bố cục mới nên các hàm vẽ cũ không còn việc gì để làm;
-     renderMetrics vẽ Dashboard đúng 1 lần khi trang đang mở. */
-  window.renderMetrics=function(){if(activePageName()==="dashboard")renderDashboardOverview();};
-  window.renderAntCommandCenter=function(){};
-  window.renderStatusCommand=function(){};
-  window.renderCharts=function(){};
-  window.renderDeadlines=function(){};
+
 })();

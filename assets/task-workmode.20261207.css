@@ -1,0 +1,21 @@
+/* Bảng nhiệm vụ: thu gọn thanh tìm kiếm, chế độ làm việc toàn màn hình (như mở một tệp Excel) */
+.task-grid-workspace.is-toolbar-collapsed .task-grid-toolbar{display:none}
+.task-sheet-app-actions .task-wm-btn{position:relative}
+.task-sheet-app-actions .task-wm-btn[aria-pressed="true"]{background:var(--ui-selected,#E8EFFB);color:var(--ui-primary,#2563EB);border-color:transparent}
+.task-wm-dot{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--ui-primary,#2563EB)}
+.task-wm-dot[hidden]{display:none}
+.task-wm-count{margin-left:.5rem;font-size:.8rem;font-weight:500;color:var(--ui-muted,#64748B);white-space:nowrap}
+
+body.task-workmode-on{overflow:hidden}
+body.task-workmode-on #sidebar,
+body.task-workmode-on .ubkt-navbar-shell{display:none!important}
+.task-grid-workspace.is-workmode{position:fixed;inset:0;z-index:40;margin:0!important;border-radius:0!important;border:0!important;
+  display:flex;flex-direction:column;height:100vh;height:100dvh;background:var(--ui-surface,#fff);box-shadow:none!important}
+.task-grid-workspace.is-workmode .task-sheet-appbar{flex:0 0 auto;padding-top:.55rem;padding-bottom:.55rem}
+.task-grid-workspace.is-workmode .task-grid-toolbar{flex:0 0 auto}
+.task-grid-workspace.is-workmode .task-scope-note{flex:0 0 auto}
+.task-grid-workspace.is-workmode .task-excel-wrap{flex:1 1 auto;min-height:0!important;max-height:none!important}
+.task-grid-workspace.is-workmode .task-grid-dock-spacer{display:none!important}
+.task-grid-workspace.is-workmode .task-grid-dock{flex:0 0 auto;position:static!important;left:auto!important;width:auto!important}
+.task-grid-workspace.is-workmode .task-grid-pagination{flex:0 0 auto}
+@media(max-width:640px){.task-wm-label{display:none}}

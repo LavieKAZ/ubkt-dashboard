@@ -35,7 +35,7 @@ Chỉ dùng `anon public key` ở frontend.
 - Biểu mẫu nhập từ văn bản chỉ đạo vẫn là luồng chính; ngoài ra có nhập hàng loạt, theo dõi hoạt động, bình luận, liên kết tệp và thời gian xử lý.
 - Khối “Nhiệm vụ tồn đọng” mặc định thu gọn, chỉ hiển thị khi người dùng bấm “Mở rộng”.
 - Toàn bộ trường nhập ngày dùng định dạng Việt Nam `dd/mm/yyyy`; dữ liệu vẫn lưu và gửi API theo chuẩn ISO `yyyy-mm-dd`.
-- Lớp giao diện mới nằm tại `assets/project-manager-v3.css`; màn hình đăng nhập không bị thay đổi bởi lớp này.
+- Bảng màu và phông chữ dùng chung được khai báo trong `assets/dashboard-theme.20261206.css`.
 
 ## Tài khoản đơn vị và phê duyệt tiến độ
 

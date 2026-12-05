@@ -77,7 +77,7 @@
     return ROLE_ACCESS[profile.role]||NO_ACCESS;
   };
   window.canEditTaskField=function(field){return window.taskRoleAccess().edit.includes(field);};
-  window.canAccessPage=function(page){const pages=window.taskRoleAccess().pages;return pages===null||pages.includes(page);};
+  window.canAccessPage=function(page){if(isRetiredDashboardPage(page))return false;const pages=window.taskRoleAccess().pages;return pages===null||pages.includes(page);};
   window.canFlagTask=function(){return window.taskRoleAccess().flag;};
   window.canAddTasks=function(){return window.taskRoleAccess().addTask;};
   window.canReviewTaskUpdates=function(){return window.taskRoleAccess().review;};
@@ -300,15 +300,32 @@
     if(status)status.textContent=`Cố định ${gridState.frozen} cột đầu`;
   }
 
-  window.renderTaskListFull=function(){
-    const wrap=document.getElementById("taskExcelGrid");
-    if(!wrap)return;
+  function taskGridPage(){
     const filtered=filteredGridRows();
-    const all=activeTasks();
     const pageCount=Math.max(1,Math.ceil(filtered.length/gridState.pageSize));
     gridState.page=Math.min(Math.max(1,gridState.page),pageCount);
     const offset=(gridState.page-1)*gridState.pageSize;
     const rows=filtered.slice(offset,offset+gridState.pageSize);
+    return {filtered,pageCount,offset,rows};
+  }
+
+  window.exportTaskGridCSV=function(){
+    if(!taskRoleAccess().tools||activePageName()!=="tasks")return;
+    const cols=["sourceTable","doc","group","summary","order","task","unit","deadline","deadlineText","status","result","recommendation","note","updatedAt"];
+    const quote=value=>{
+      const text=String(value??"");
+      const safe=/^\s*[=+@-]|^[\t\r\n]/.test(text)?"'"+text:text;
+      return '"'+safe.replaceAll('"','""')+'"';
+    };
+    const lines=[cols.join(","),...taskGridPage().filtered.map(task=>cols.map(key=>quote(taskValue(task,key,""))).join(","))];
+    downloadText("ubkt_tanmy_tasks.csv","\uFEFF"+lines.join("\r\n"),"text/csv;charset=utf-8");
+  };
+
+  window.renderTaskListFull=function(){
+    const wrap=document.getElementById("taskExcelGrid");
+    if(!wrap)return;
+    const {filtered,pageCount,offset,rows}=taskGridPage();
+    const all=activeTasks();
     const hint=document.getElementById("taskCenterHint");
     if(hint)hint.textContent=`Trang ${gridState.page}/${pageCount} · ${filtered.length} nhiệm vụ phù hợp · Dashboard dùng Đánh giá của VPĐU.`;
     applyTaskGridViewClasses();
@@ -504,7 +521,7 @@
   window.setTaskGridPage=function(page){
     gridState.page=Math.max(1,Number(page)||1);
     renderTaskListFull();
-    document.getElementById("taskExcelGrid")?.scrollTo?.({top:0,behavior:"smooth"});
+    document.getElementById("taskExcelGrid")?.scrollTo?.({top:0,behavior:window.uiMotion?.scrollBehavior()||"smooth"});
   };
   window.setTaskGridPageSize=function(value){
     const size=Number(value);
@@ -867,7 +884,7 @@
     nav.dataset.ready="1";
     tabs.addEventListener("scroll",paintSheetTabNav,{passive:true});
     nav.querySelectorAll("button").forEach(button=>button.addEventListener("click",()=>{
-      tabs.scrollBy({left:Number(button.dataset.tabsStep)*Math.max(160,tabs.clientWidth*.7),behavior:"smooth"});
+      tabs.scrollBy({left:Number(button.dataset.tabsStep)*Math.max(160,tabs.clientWidth*.7),behavior:window.uiMotion?.scrollBehavior()||"smooth"});
     }));
     window.addEventListener("resize",paintSheetTabNav,{passive:true});
   }
@@ -941,11 +958,11 @@
       if(event.target===thumb)return;
       const m=hscrollMetrics(grid,track);if(!m.room)return;
       const x=event.clientX-track.getBoundingClientRect().left-m.thumbWidth/2;
-      grid.scrollTo({left:Math.max(0,Math.min(m.room,x))/m.room*m.maxScroll,behavior:"smooth"});
+      grid.scrollTo({left:Math.max(0,Math.min(m.room,x))/m.room*m.maxScroll,behavior:window.uiMotion?.scrollBehavior()||"smooth"});
     });
     // Nút ‹ ›: cuộn một khoảng bằng 60% bề ngang đang nhìn thấy
     bar.querySelectorAll(".task-hscroll-step").forEach(button=>button.addEventListener("click",()=>{
-      grid.scrollBy({left:Number(button.dataset.step)*Math.max(160,grid.clientWidth*.6),behavior:"smooth"});
+      grid.scrollBy({left:Number(button.dataset.step)*Math.max(160,grid.clientWidth*.6),behavior:window.uiMotion?.scrollBehavior()||"smooth"});
     }));
     // Lăn chuột khi trỏ đang ở trên thanh: cuộn ngang
     bar.addEventListener("wheel",event=>{
@@ -974,11 +991,19 @@
     ["taskCenterSearch","taskGridMonthFilter","taskGridAssessmentFilter"].forEach(id=>{const element=document.getElementById(id);if(element)element.value="";});
     renderTaskListFull();
   };
-  /** Mở Tab Nhiệm vụ với bộ lọc có sẵn. options: {assessment, sheet}. Các bộ lọc khác được xóa để kết quả khớp số liệu trên Dashboard. */
+  /** Mở Tab Nhiệm vụ với bộ lọc có sẵn. options: {assessment, sheet, taskId}. Các bộ lọc khác được xóa để kết quả khớp số liệu trên Dashboard. */
   window.openTaskGridView=function(options={}){
     Object.assign(gridState,{search:"",month:"",assessment:String(options.assessment||""),sheet:String(options.sheet||"all"),page:1,selection:null});
     Object.keys(gridState.columns).forEach(key=>gridState.columns[key]="");
     const search=document.getElementById("taskCenterSearch");if(search)search.value="";
+    if(options.taskId!=null){
+      const taskId=String(options.taskId);
+      const index=filteredGridRows().findIndex(task=>String(task.id)===taskId);
+      if(index>=0){
+        gridState.page=Math.floor(index/gridState.pageSize)+1;
+        gridState.selection={taskId,field:"doc",row:index+2,col:1};
+      }
+    }
     switchPage("tasks");
     window.scrollTo?.({top:0,behavior:"auto"});
   };
@@ -1282,7 +1307,7 @@
     if(current&&!canAccessPage(current))switchPage(current);
     if(window.location.hash)routeFromHash();
   };
-  const PAGE_IDS=["dashboard","projects","roadmap","tasks","resolutions","opinion","conclusions","baseorgs","dossiers","accounts","approvals"];
+  const PAGE_IDS=["dashboard","roadmap","tasks","resolutions","opinion","conclusions","baseorgs","accounts","approvals"];
   function pageScopeMessage(){
     if(isUnitUser())return ["Chỉ truy cập Tab Nhiệm vụ","Tài khoản đơn vị chỉ được xem và cập nhật nhiệm vụ thuộc đơn vị mình."];
     if(isVpduUser())return ["Không thuộc phạm vi tài khoản","Tài khoản Văn phòng Đảng ủy dùng Dashboard tổng quan, Tab Nhiệm vụ và Duyệt cập nhật tiến độ."];
@@ -1290,6 +1315,7 @@
   }
   const legacySwitchPage=switchPage;
   switchPage=function(page){
+    if(isRetiredDashboardPage(page))page="dashboard";
     const access=taskRoleAccess();
     if(!PAGE_IDS.includes(page))page=access.pages?.[0]||"dashboard";
     if(currentProfile&&!canAccessPage(page)){
@@ -1309,9 +1335,13 @@
   render=function(...args){enforceVisiblePageScope();return legacyRenderForScope.apply(this,args);};
   function routeFromHash(){
     const page=String(window.location.hash||"").replace(/^#(page-)?/,"").trim();
-    if(page&&PAGE_IDS.includes(page)&&currentProfile)switchPage(page);
+    if(isRetiredDashboardPage(page)){
+      history.replaceState(null,"","#dashboard");
+      if(currentProfile)switchPage("dashboard");
+    }else if(page&&PAGE_IDS.includes(page)&&currentProfile)switchPage(page);
   }
   window.addEventListener("hashchange",routeFromHash);
+  routeFromHash();
 
   const legacyBuildWorkflowNotifications=buildWorkflowNotifications;
   buildWorkflowNotifications=function(){
