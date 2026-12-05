@@ -317,7 +317,7 @@
       const safe=/^\s*[=+@-]|^[\t\r\n]/.test(text)?"'"+text:text;
       return '"'+safe.replaceAll('"','""')+'"';
     };
-    const lines=[cols.join(","),...taskGridPage().rows.map(task=>cols.map(key=>quote(taskValue(task,key,""))).join(","))];
+    const lines=[cols.join(","),...taskGridPage().filtered.map(task=>cols.map(key=>quote(taskValue(task,key,""))).join(","))];
     downloadText("ubkt_tanmy_tasks.csv","\uFEFF"+lines.join("\r\n"),"text/csv;charset=utf-8");
   };
 
