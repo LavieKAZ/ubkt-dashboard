@@ -34,7 +34,7 @@
 #appScreen #page-dashboard .dov-btn[hidden]{display:none}
 #appScreen #page-dashboard .dov-btn:disabled{opacity:.6;cursor:wait}
 #page-dashboard .dov-btn svg{width:17px;height:17px;flex:0 0 17px}
-#page-dashboard .dov-btn.is-loading svg{animation:dov-spin .8s linear infinite}
+#page-dashboard .dov-btn.is-loading svg{animation:none}
 @keyframes dov-spin{to{transform:rotate(360deg)}}
 #page-dashboard .dov-link-btn{flex:0 0 auto;padding:6px 10px;border:0;border-radius:8px;background:transparent;color:var(--dov-blue);font-size:14px;font-weight:600;cursor:pointer}
 #page-dashboard .dov-link-btn:hover{background:var(--dov-blue-soft)}
@@ -262,7 +262,7 @@ html>body{overflow-x:clip}
 /* Khung chờ khi tải dữ liệu lần đầu */
 #page-dashboard .dov-skel-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
 #page-dashboard .dov-skel-block{display:flex;flex-direction:column;gap:12px}
-#page-dashboard .dov-skel{display:block;height:22px;border-radius:8px;background:var(--ui-page);background-size:200% 100%;animation:dov-shimmer 1.2s ease-in-out infinite}
+#page-dashboard .dov-skel{display:block;height:22px;border-radius:8px;background:var(--ui-page);background-size:200% 100%;animation:none}
 #page-dashboard .dov-skel-kpi{height:112px;border-radius:14px}
 #page-dashboard .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 @keyframes dov-shimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}

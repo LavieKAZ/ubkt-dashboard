@@ -179,7 +179,6 @@ body{
       --muted:var(--ui-muted);
       --line:var(--ui-border);
       --bg:var(--ui-page);
-      --ease:cubic-bezier(.22,1,.36,1);
       --shadow:0 14px 34px color-mix(in srgb, var(--ui-heading) 8%, transparent);
       --shadow2:0 22px 52px color-mix(in srgb, var(--ui-heading) 12%, transparent);
     }
@@ -292,7 +291,7 @@ body{
       content:"";position:absolute;left:-30%;right:-30%;bottom:-55%;height:72%;
       background:var(--ui-surface);
       filter:blur(22px);opacity:.48;transform:translateX(-8%);pointer-events:none;
-      animation:chartGlow 8s var(--ease) infinite;
+      animation:none;
     }
     .chart-box canvas,.chart-box-sm canvas{position:relative;z-index:1}
     @keyframes chartGlow{0%,100%{transform:translateX(-8%) scaleX(1)}50%{transform:translateX(8%) scaleX(1.04)}}
@@ -1146,7 +1145,7 @@ body{
 .ai-status-running{background:color-mix(in srgb, var(--ui-primary) 12%, transparent);color:var(--ui-primary);border-color:color-mix(in srgb, var(--ui-primary) 28%, transparent)}
 .ai-status-done{background:color-mix(in srgb, var(--ui-done) 15%, transparent);color:var(--ui-done);border-color:color-mix(in srgb, var(--ui-done) 30%, transparent)}
 .ai-status-dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
-.ai-status-running .ai-status-dot{animation:aiDotPulse 1s ease infinite}
+.ai-status-running .ai-status-dot{animation:none}
 @keyframes aiDotPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.75)}}
 
 .ai-config-row{
@@ -1163,7 +1162,7 @@ body{
   width:28px;height:28px;border-radius:50%;flex-shrink:0;
   background:color-mix(in srgb, var(--ui-primary) 15%, transparent);border:2px solid var(--ui-primary);
   display:flex;align-items:center;justify-content:center;
-  animation:aiRing 1.5s ease infinite;
+  animation:none;
 }
 .ai-pulse-ring::after{content:"✦";font-size:12px;color:var(--ui-primary)}
 @keyframes aiRing{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb, var(--ui-primary) 40%, transparent)}50%{box-shadow:0 0 0 8px transparent}}

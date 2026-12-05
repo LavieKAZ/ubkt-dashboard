@@ -42,13 +42,15 @@ const STEP_LABELS = ['Thông tin','A—KT Điều 30','B—KT Dấu hiệu','C&D
 const TOTAL_STEPS = () => isDB() ? 8 : 7;
 const STEP_IDX_CONFIRM = () => isDB() ? 8 : 7; // bước cuối
 
-let saveTimer;
+let saveTimer, autosaveBadgeTimer;
 function saveLocal(){
   clearTimeout(saveTimer);
   saveTimer=setTimeout(()=>{
     try{localStorage.setItem(LS,JSON.stringify({fd,step,maxStep}));}catch(e){}
     const el=document.getElementById('asBadge');
-    el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1600);
+    el.classList.add('show');
+    clearTimeout(autosaveBadgeTimer);
+    autosaveBadgeTimer=setTimeout(()=>el.classList.remove('show'),3000);
   },600);
 }
 function loadLocal(){
@@ -557,7 +559,7 @@ function nextStep(){
   if(step<total){ maxStep=Math.max(maxStep,step+1); goStep(step+1); }
 }
 function prevStep(){ if(step>1) goStep(step-1); }
-function goStep(n){ step=n; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+function goStep(n){ step=n; render(); window.scrollTo({top:0,behavior:window.uiMotion?.scrollBehavior()||'smooth'}); }
 function clearAlert(){ document.getElementById('alertArea').innerHTML=''; }
 
 // ── MAIN RENDER ────────────────────────────────────────

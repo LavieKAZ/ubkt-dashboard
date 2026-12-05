@@ -98,7 +98,7 @@
 .ax-btn:disabled{cursor:not-allowed;opacity:.72}
 .ax-btn[aria-busy="true"]{cursor:progress}
 .ax-google-icon{width:20px;height:20px;flex:none}
-.ax-spinner{display:none;width:18px;height:18px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:ax-spin .7s linear infinite;flex:none}
+.ax-spinner{display:none;width:18px;height:18px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:none;flex:none}
 .ax-btn[aria-busy="true"] .ax-spinner{display:inline-block}
 .ax-btn-google[aria-busy="true"] .ax-google-icon{display:none}
 .ax-spinner.is-lg{display:inline-block;width:40px;height:40px;border-width:3px;color:var(--ax-primary);margin:6px auto 14px}

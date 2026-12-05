@@ -323,8 +323,9 @@ function doExport(){
 /* ── TOAST ── */
 function showToast(msg,ok=true){
   const t=document.getElementById('toast');
-  t.textContent=msg;t.className='toast show';
-  setTimeout(()=>t.classList.remove('show'),2500);
+  t.textContent=msg;t.className='toast show';t.dataset.tone=ok?'success':'danger';
+  clearTimeout(window.__toast);
+  window.__toast=setTimeout(()=>t.classList.remove('show'),3000);
 }
 
 init();

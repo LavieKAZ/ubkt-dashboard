@@ -142,7 +142,7 @@
 .rg-btn-ghost{background:var(--ui-surface);border-color:var(--rg-input-border);color:var(--ui-heading)}
 .rg-btn-ghost:hover:not(:disabled){background:var(--ui-selected)}
 .rg-btn:disabled{opacity:.7;cursor:progress}
-.rg-spinner{display:none;width:18px;height:18px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:rg-spin .7s linear infinite}
+.rg-spinner{display:none;width:18px;height:18px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:none}
 .rg-btn[aria-busy="true"] .rg-spinner{display:inline-block}
 @keyframes rg-spin{to{transform:rotate(360deg)}}
 

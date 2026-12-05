@@ -2266,7 +2266,7 @@ html,body{font-family:var(--ui-font)}
   border:2px solid currentColor;
   border-right-color:transparent;
   border-radius:999px;
-  animation:pm-save-spin .7s linear infinite
+  animation:none
 }
 @keyframes pm-save-spin{to{transform:rotate(360deg)}}
 

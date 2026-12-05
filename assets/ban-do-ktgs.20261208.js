@@ -37,7 +37,7 @@
       const {error}=await dbClient.from(MAP_TABLE).delete().eq('id',String(id));
       if(error)throw error;
     }
-    function toast(msg){const el=$('toast');el.textContent=msg;el.classList.remove('hidden');clearTimeout(window.__toast);window.__toast=setTimeout(()=>el.classList.add('hidden'),3000)}
+    function toast(msg){const el=$('toast');el.textContent=msg;el.dataset.motionMap='';el.dataset.tone=window.uiMotion?.toastTone(msg)||'info';el.classList.remove('hidden');clearTimeout(window.__toast);window.__toast=setTimeout(()=>el.classList.add('hidden'),3000)}
     for(let i=1;i<=22;i++)$('quarterInput').insertAdjacentHTML('beforeend',`<option value="Khu phố ${i}">Khu phố ${i}</option>`);
     const carto=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:20,attribution:'&copy; OpenStreetMap contributors &copy; CARTO'});
     const osm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,attribution:'&copy; OpenStreetMap contributors'});

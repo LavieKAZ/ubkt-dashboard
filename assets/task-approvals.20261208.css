@@ -30,7 +30,7 @@
 .tap-btn:disabled{opacity:.6;cursor:wait}
 .tap-btn[hidden]{display:none}
 .tap-btn svg{width:17px;height:17px;flex:0 0 17px}
-.tap-btn.is-loading svg{animation:tap-spin .8s linear infinite}
+.tap-btn.is-loading svg{animation:none}
 @keyframes tap-spin{to{transform:rotate(360deg)}}
 .tap-btn:focus-visible,.tap-filter:focus-visible,.tap-link:focus-visible,.tap-icon-btn:focus-visible{outline:2px solid var(--tap-blue);outline-offset:2px}
 .tap-icon-btn{display:grid;flex:0 0 40px;width:40px;height:40px;place-items:center;border:1px solid var(--tap-line);border-radius:10px;background:var(--ui-surface);color:var(--ui-muted);cursor:pointer}

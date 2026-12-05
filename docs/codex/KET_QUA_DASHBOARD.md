@@ -1,3 +1,39 @@
+# Phiếu 17 — Hiệu ứng tương tác Dashboard
+
+## Đã làm
+
+- Tạo nhánh ui/hieu-ung từ origin/ui/giao-dien-moi tại 6d988e8 theo mục 0. Bản gốc gồm thanh Tìm, lọc thu gọn và chế độ toàn màn hình ở tab Nhiệm vụ.
+- Bốn trang tải chung ui-motion.20261208.css và ui-motion.20261208.js. Thêm phản hồi rê chuột, nhấn và viền bàn phím cho nút, nâng nhẹ cho thẻ bấm được ở Tổng quan, tô dòng, thanh chỉ báo điều hướng và chuyển cảnh ngắn.
+- Dùng khung xương của Tổng quan và Nhiệm vụ, thêm khung xương cho Kết luận khi đang đọc dữ liệu. Số trên thẻ Tổng quan đếm trong 600 ms ở lần hiển thị đầu trong mỗi lượt tải trang.
+- Dùng lại các hàm thông báo. Toast hiện ở góc phải dưới trong 3 giây, dùng màu trạng thái theo loại. Modal có hiệu ứng mở và đóng. Chart.js hiện dần 400 ms. Hiệu ứng toàn màn hình bám theo lớp trạng thái hiện có. Các tệp task-workmode giữ nguyên.
+- Tôn trọng tùy chọn giảm chuyển động cho CSS, Chart.js, cuộn theo lệnh và bộ đếm. Gỡ các hiệu ứng lặp cũ trong stylesheet đang dùng, giữ vệt sáng của khung xương.
+- Đổi mã phiên bản của mọi JS/CSS đã sửa. Giữ nguyên bảng màu chung, phông, bố cục, phân quyền, header bảo mật và các thư mục ngoài phạm vi. Không chạy SQL, sửa dữ liệu Supabase, push hoặc merge.
+
+## Chrome Windows và bảng 500 dòng
+
+Chrome Headless trên Windows, viewport 1.440 × 1.000 px, ba lượt cho mỗi phiên bản. Mỗi lượt cuộn dọc cùng bảng dữ liệu mẫu 500 dòng trong khoảng 2 giây, quãng cuộn 49.926 px. Dùng Chrome Performance qua DevTools Protocol để đếm sự kiện DrawFrame và lấy nhịp requestAnimationFrame. Con trỏ nằm ngoài bảng khi đo, nên kết quả phản ánh việc cuộn liên tục. Máy chủ cục bộ chỉ mở giới hạn 500 dòng cho phép đo, còn mã ứng dụng giữ phân trang hiện có.
+
+| Phiên bản | Lượt | DrawFrame | FPS qua requestAnimationFrame | p95 khoảng cách giữa khung |
+| --- | ---: | ---: | ---: | ---: |
+| 6d988e8 | 1 | 98 | 49,1 | 33,4 ms |
+| 6d988e8 | 2 | 90 | 44,8 | 33,4 ms |
+| 6d988e8 | 3 | 82 | 40,7 | 33,4 ms |
+| Phiếu 17 | 1 | 94 | 46,1 | 33,4 ms |
+| Phiếu 17 | 2 | 95 | 47,1 | 33,4 ms |
+| Phiếu 17 | 3 | 96 | 47,6 | 33,4 ms |
+
+FPS trung vị từ 44,8 lên 47,1 và p95 giữ 33,4 ms trong bộ đo cục bộ này. Tô nền dưới con trỏ dừng trong lúc cuộn và trở lại khi cuộn nghỉ. Nền dòng đang chọn lấy từ lớp trạng thái có sẵn của bảng Excel.
+
+## Kiểm tra và ảnh
+
+- Phiên admin mẫu kiểm tra Tổng quan, Nhiệm vụ, Kết luận, Tổ 1374, Tài khoản, Duyệt, Roadmap, Nghị quyết và ba trang nghiệp vụ. Không ghi nhận lỗi Console trong phiên kiểm tra.
+- Khi giả lập prefers-reduced-motion: reduce, không còn hiệu ứng đang chạy trong bài kiểm tra chuyển trang, toast và modal. Chart.js dùng animation: false, cuộn theo lệnh dùng instant. Khi bật chuyển động, Chrome xác nhận thời lượng Chart.js là 400 ms.
+- Kiểm tra chế độ toàn màn hình ở mức giao diện trong Chrome Headless. Chưa đối chiếu thao tác toàn màn hình cấp hệ điều hành hay phiên admin thật.
+
+[Khung xương Tổng quan](../giao-dien/hieu-ung/01-khung-xuong-tong-quan.png) · [Nhiệm vụ](../giao-dien/hieu-ung/02-khung-xuong-nhiem-vu.png) · [Kết luận](../giao-dien/hieu-ung/03-khung-xuong-ket-luan.png) · [Rê nút](../giao-dien/hieu-ung/04-re-chuot-nut.png) · [Chuyển trang](../giao-dien/hieu-ung/05-chuyen-trang.png) · [Rê dòng bảng](../giao-dien/hieu-ung/06-re-chuot-dong-bang.png) · [Dòng đang chọn](../giao-dien/hieu-ung/07-dong-bang-dang-chon.png) · [Toast](../giao-dien/hieu-ung/08-toast.png).
+
+---
+
 # Phiếu 16 — Giao diện Dashboard
 
 ## Đã làm

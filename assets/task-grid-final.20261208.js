@@ -504,7 +504,7 @@
   window.setTaskGridPage=function(page){
     gridState.page=Math.max(1,Number(page)||1);
     renderTaskListFull();
-    document.getElementById("taskExcelGrid")?.scrollTo?.({top:0,behavior:"smooth"});
+    document.getElementById("taskExcelGrid")?.scrollTo?.({top:0,behavior:window.uiMotion?.scrollBehavior()||"smooth"});
   };
   window.setTaskGridPageSize=function(value){
     const size=Number(value);
@@ -867,7 +867,7 @@
     nav.dataset.ready="1";
     tabs.addEventListener("scroll",paintSheetTabNav,{passive:true});
     nav.querySelectorAll("button").forEach(button=>button.addEventListener("click",()=>{
-      tabs.scrollBy({left:Number(button.dataset.tabsStep)*Math.max(160,tabs.clientWidth*.7),behavior:"smooth"});
+      tabs.scrollBy({left:Number(button.dataset.tabsStep)*Math.max(160,tabs.clientWidth*.7),behavior:window.uiMotion?.scrollBehavior()||"smooth"});
     }));
     window.addEventListener("resize",paintSheetTabNav,{passive:true});
   }
@@ -941,11 +941,11 @@
       if(event.target===thumb)return;
       const m=hscrollMetrics(grid,track);if(!m.room)return;
       const x=event.clientX-track.getBoundingClientRect().left-m.thumbWidth/2;
-      grid.scrollTo({left:Math.max(0,Math.min(m.room,x))/m.room*m.maxScroll,behavior:"smooth"});
+      grid.scrollTo({left:Math.max(0,Math.min(m.room,x))/m.room*m.maxScroll,behavior:window.uiMotion?.scrollBehavior()||"smooth"});
     });
     // Nút ‹ ›: cuộn một khoảng bằng 60% bề ngang đang nhìn thấy
     bar.querySelectorAll(".task-hscroll-step").forEach(button=>button.addEventListener("click",()=>{
-      grid.scrollBy({left:Number(button.dataset.step)*Math.max(160,grid.clientWidth*.6),behavior:"smooth"});
+      grid.scrollBy({left:Number(button.dataset.step)*Math.max(160,grid.clientWidth*.6),behavior:window.uiMotion?.scrollBehavior()||"smooth"});
     }));
     // Lăn chuột khi trỏ đang ở trên thanh: cuộn ngang
     bar.addEventListener("wheel",event=>{

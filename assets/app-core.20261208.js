@@ -263,12 +263,15 @@
       ["baseReports",()=>baseReports,value=>{baseReports=value;}]
     ]);
     let secondaryCollectionsPromise=null;
+    let loadingConclusions=false;
     /* Pha 2: dữ liệu các phân hệ khác (Dư luận, Kết luận, Cơ sở, Hồ sơ, Kỳ báo cáo) tải nền SAU khi Dashboard đã dùng được. */
     function loadSecondaryCollections(){
       if(isUnitUser() || (typeof window.isVpduUser==="function"&&window.isVpduUser())) return Promise.resolve(false);
       const pending=SECONDARY_COLLECTIONS.filter(([key])=>!loadedCollections.has(key));
       if(!pending.length) return Promise.resolve(true);
       if(secondaryCollectionsPromise) return secondaryCollectionsPromise;
+      loadingConclusions=pending.some(([key])=>key==="conclusions");
+      if(loadingConclusions&&activePageName()==="conclusions")renderConclusions();
       secondaryCollectionsPromise=(async()=>{
         const results=await Promise.allSettled(pending.map(async([key,get,set])=>{
           const remote=await fetchCollection(DB_TABLES[key]);
@@ -281,6 +284,7 @@
           console.warn("Chưa tải được một phần dữ liệu phân hệ",failed[0].reason);
           updateDbStatus("CSDL: tải thiếu dữ liệu","db-error");
         }
+        loadingConclusions=false;
         if(currentProfile)render();
         return !failed.length;
       })().finally(()=>{secondaryCollectionsPromise=null;});
@@ -1257,15 +1261,10 @@
       if(!box) return;
       moduleToastTitle.textContent=title;
       moduleToastText.textContent=message;
-      const normalized=norm(`${title} ${message}`);
-      box.dataset.tone=normalized.includes("loi")||normalized.includes("khong the")||normalized.includes("chua ")
-        ? "danger"
-        : (normalized.includes("da ")||normalized.includes("thanh cong") ? "success" : "info");
-      box.classList.remove("show");
-      void box.offsetWidth;
+      box.dataset.tone=window.uiMotion?.toastTone(title,message)||"info";
       box.classList.add("show");
       clearTimeout(window.__moduleToastTimer);
-      window.__moduleToastTimer=setTimeout(hideModuleToast,5200);
+      window.__moduleToastTimer=setTimeout(hideModuleToast,3000);
     }
 
 
@@ -2360,7 +2359,7 @@ function loadChartLibrary(){
     chartScriptPromise=new Promise((resolve,reject)=>{
       const script=document.createElement("script");
       script.src="./assets/vendor/chart.umd.4.5.1.min.js";
-      script.onload=resolve;
+      script.onload=()=>{window.uiMotion?.configureCharts(window.Chart);resolve();};
       script.onerror=()=>{script.remove();reject(new Error("Không tải được thư viện biểu đồ"));};
       document.head.append(script);
     }).catch(error=>{
@@ -2771,6 +2770,7 @@ function deleteOpinion(id){
     function renderConclusions(){
       const listEl=document.getElementById("conclusionList");
       if(!listEl)return;
+      if(loadingConclusions&&window.uiMotion){listEl.innerHTML=window.uiMotion.conclusionSkeleton();return;}
       const active=getConclusionState().map(normalizeConclusion).filter(c=>!conclusionIsDeleted(c)).sort((a,b)=>Number(a.order)-Number(b.order));
       const data=filteredConclusions();
       const statuses=[...new Set(active.map(x=>x.status).filter(Boolean))];
@@ -3258,7 +3258,7 @@ function renderDashboardPeriodSummary(){
 function previewDashboardPeriod(){
   renderDashboardPeriodSummary();
   const el=document.getElementById("dashboardPeriodDelta");
-  if(el) el.scrollIntoView({behavior:"smooth",block:"center"});
+  if(el) el.scrollIntoView({behavior:window.uiMotion?.scrollBehavior()||"smooth",block:"center"});
 }
 
 /* DÁN TOÀN BỘ KHỐI GÓI 4B Ở ĐÂY */
@@ -3371,8 +3371,8 @@ function render(){
       return {
         responsive:true,
         maintainAspectRatio:false,
-        animation:{duration:1300,easing:"easeOutQuart"},
-        transitions:{active:{animation:{duration:420}}},
+        animation:window.uiMotion?.chartAnimation()??false,
+
         interaction:{mode:"nearest",intersect:false},
         plugins:{
           legend:{position:"bottom",labels:{boxWidth:10,usePointStyle:true,pointStyle:"roundRect",font:{family:"Inter Variable",weight:"700"}}},
@@ -3512,7 +3512,7 @@ function taskHasNoDeadline(t){
 
 function showPendingResults(){
   togglePendingDetails(true);
-  document.getElementById("pendingTableCard")?.scrollIntoView({behavior:"smooth",block:"start"});
+  document.getElementById("pendingTableCard")?.scrollIntoView({behavior:window.uiMotion?.scrollBehavior()||"smooth",block:"start"});
 }
 
 function activeTaskViewElementId(){
@@ -3550,7 +3550,7 @@ function setActionFilter(filter){
 
   const isTaskCenter=!document.getElementById("page-tasks")?.classList.contains("hidden");
   if(isTaskCenter){
-    document.getElementById(activeTaskViewElementId())?.scrollIntoView({behavior:"smooth",block:"start"});
+    document.getElementById(activeTaskViewElementId())?.scrollIntoView({behavior:window.uiMotion?.scrollBehavior()||"smooth",block:"start"});
   }else{
     showPendingResults();
   }
@@ -4451,7 +4451,7 @@ function filterDashboardByDeadline(deadline){
 
   const isTaskCenter=!document.getElementById("page-tasks")?.classList.contains("hidden");
   if(isTaskCenter){
-    document.getElementById(activeTaskViewElementId())?.scrollIntoView({behavior:"smooth",block:"start"});
+    document.getElementById(activeTaskViewElementId())?.scrollIntoView({behavior:window.uiMotion?.scrollBehavior()||"smooth",block:"start"});
   }else{
     showPendingResults();
   }
@@ -4917,7 +4917,7 @@ async function saveBulkTasks(triggerButton){
       if(next)next.hidden=taskWizardStep===3;
       if(save)save.hidden=taskWizardStep!==3;
       if(taskWizardStep===3)updateTaskWizardReview();
-      document.querySelector("#taskModal .modal-card")?.scrollTo?.({top:0,behavior:"smooth"});
+      document.querySelector("#taskModal .modal-card")?.scrollTo?.({top:0,behavior:window.uiMotion?.scrollBehavior()||"smooth"});
     }
 
     function validateTaskWizardStep(step){
@@ -5064,7 +5064,7 @@ async function saveBulkTasks(triggerButton){
         dupWarning.innerHTML=`<div class="pm-duplicate-warning-head"><div><b>Văn bản số ${escapeHtml(t.doc)} đã có trong hệ thống</b><p>Thuộc nhóm <b>${escapeHtml(dup[0].group)}</b>, loại <b>${escapeHtml(dup[0].type)}</b>. Hiện có <b>${dup.length}</b> nhiệm vụ/nội dung theo dõi.</p></div><span>${dup.length} nhiệm vụ</span></div><details class="pm-duplicate-details"><summary>Xem các nhiệm vụ đã có trong văn bản này</summary><div>${dup.slice(0,3).map(x=>`<p>• ${escapeHtml(x.task||"Chưa có nội dung")}</p>`).join("")}</div></details><div class="pm-duplicate-actions"><button class="btn btn-primary" onclick="duplicateConfirmed=true;saveTask(${addMore},this)">Tiếp tục thêm nhiệm vụ</button><button class="btn btn-ghost" onclick="duplicateConfirmed=false;dupWarning.classList.add('hidden')">Quay lại chỉnh sửa</button></div>`;
         requestAnimationFrame(()=>{
           const duplicateActions=dupWarning.querySelector(".pm-duplicate-actions");
-          (duplicateActions||dupWarning).scrollIntoView({behavior:"smooth",block:"end"});
+          (duplicateActions||dupWarning).scrollIntoView({behavior:window.uiMotion?.scrollBehavior()||"smooth",block:"end"});
         });
         return;
       }
@@ -5685,7 +5685,7 @@ async function saveBulkTasks(triggerButton){
           if(!chartScriptPromise)loadChartLibrary().then(()=>{if(window.Chart)renderDelta();});
           return;
         }
-        charts.delta=new Chart(deltaChart,{type:"bar",data:{labels:["HT trong kỳ","Phát sinh","Nợ/quá hạn","Tồn cuối kỳ"],datasets:[{data:[m.completed,m.added,m.debt,m.open],backgroundColor:[chartTheme("done"),chartTheme("primary"),chartTheme("error"),chartTheme("warning")],borderRadius:12}]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:800},plugins:{legend:{display:false}},scales:{y:{ticks:{precision:0}}}}});
+        charts.delta=new Chart(deltaChart,{type:"bar",data:{labels:["HT trong kỳ","Phát sinh","Nợ/quá hạn","Tồn cuối kỳ"],datasets:[{data:[m.completed,m.added,m.debt,m.open],backgroundColor:[chartTheme("done"),chartTheme("primary"),chartTheme("error"),chartTheme("warning")],borderRadius:12}]},options:{responsive:true,maintainAspectRatio:false,animation:window.uiMotion?.chartAnimation()??false,plugins:{legend:{display:false}},scales:{y:{ticks:{precision:0}}}}});
       }
     }
 
@@ -5767,7 +5767,7 @@ async function saveBulkTasks(triggerButton){
         {label:"Phát sinh trong kỳ",data:data.map(x=>x.added),backgroundColor:chartTheme("primary"),borderRadius:8,stack:"movement"},
         {label:"Nợ/quá hạn cuối kỳ",data:data.map(x=>x.debt),backgroundColor:chartTheme("error"),borderRadius:8,stack:"movement"},
         {type:"line",label:"Tồn cuối kỳ",data:data.map(x=>x.open),borderColor:chartTheme("heading"),backgroundColor:chartTheme("heading"),tension:.35,pointRadius:3,order:0}
-      ]},options:{responsive:true,maintainAspectRatio:false,indexAxis:"y",animation:{duration:900,easing:"easeOutQuart"},plugins:{legend:{position:"bottom"}},scales:{x:{stacked:true,ticks:{precision:0}},y:{stacked:true}}}});
+      ]},options:{responsive:true,maintainAspectRatio:false,indexAxis:"y",animation:window.uiMotion?.chartAnimation()??false,plugins:{legend:{position:"bottom"}},scales:{x:{stacked:true,ticks:{precision:0}},y:{stacked:true}}}});
     }
 
     function renderPeriods(){
@@ -5793,12 +5793,12 @@ async function saveBulkTasks(triggerButton){
         {type:"bar",label:"Phát sinh mới",data:periods.map(p=>p.added||0),backgroundColor:chartTheme("primary"),borderRadius:10,order:2},
         {type:"bar",label:"Nợ/quá hạn",data:periods.map(p=>p.debtAdded||0),backgroundColor:chartTheme("error"),borderRadius:10,order:2},
         {type:"line",label:"Tồn cuối kỳ",data:periods.map(p=>p.open||0),borderColor:chartTheme("heading"),backgroundColor:chartTheme("heading"),tension:.35,pointRadius:4,order:1}
-      ]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:900,easing:"easeOutQuart"},plugins:{legend:{position:"bottom"}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+      ]},options:{responsive:true,maintainAspectRatio:false,animation:window.uiMotion?.chartAnimation()??false,plugins:{legend:{position:"bottom"}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
     }
 
     function openUnitPeriodDrilldown(){
       switchPage("periods");
-      setTimeout(()=>document.getElementById("unitPeriodList")?.scrollIntoView({behavior:"smooth",block:"start"}),60);
+      setTimeout(()=>document.getElementById("unitPeriodList")?.scrollIntoView({behavior:window.uiMotion?.scrollBehavior()||"smooth",block:"start"}),60);
     }
 
 function conclusionGet(item, key, fallback=""){
