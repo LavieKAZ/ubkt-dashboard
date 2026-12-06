@@ -60,7 +60,7 @@ drop policy if exists task_progress_logs_append_scope on public.task_progress_lo
 create policy task_progress_logs_append_scope on public.task_progress_logs for insert to authenticated
 with check (
   author_id=(select auth.uid()) and (
-    ((select private.is_admin()) and entry_type in ('giao','tra_lai','tham_dinh','gia_han','tam_dung','chi_dao','dinh_chinh'))
+    ((select private.is_admin()) and entry_type in ('giao','cap_nhat','de_nghi_ket_thuc','tra_lai','tham_dinh','gia_han','tam_dung','chi_dao','phan_hoi','dinh_chinh'))
     or ((select private.is_approved_unit()) and exists (
       select 1 from public.ubkt_tasks t where t.id=task_id
       and (
@@ -327,9 +327,13 @@ grant execute on function private.set_report_status(uuid,text),public.report_tas
  private.assess_task_period(text,text,text),public.assess_task_period(text,text,text),
  private.review_task_types(text[]),public.review_task_types(text[]),public.unit_set_task_deadline(text,text) to authenticated;
 
+-- Nhiệm vụ đã được VPĐU thẩm định Hoàn thành giữ là "có thời hạn" để không làm thay đổi số liệu đã báo cáo.
+-- Chỉ nhiệm vụ chưa hoàn thành, không có hạn hoặc dài hạn/nhiệm kỳ mới tạm xếp "thường xuyên" và chờ rà soát.
 update public.ubkt_tasks set data=data||jsonb_build_object(
-  'loaiNhiemVu',case when nullif(btrim(data->>'deadline'),'') is null or data->>'horizon'='dài hạn/nhiệm kỳ' then 'thuong_xuyen' else 'co_thoi_han' end,
-  'canRaSoatLoai',nullif(btrim(data->>'deadline'),'') is null or coalesce(data->>'horizon','')='dài hạn/nhiệm kỳ',
+  'loaiNhiemVu',case when coalesce(data->>'vpduAssessment','')<>'Hoàn thành'
+      and (nullif(btrim(data->>'deadline'),'') is null or data->>'horizon'='dài hạn/nhiệm kỳ') then 'thuong_xuyen' else 'co_thoi_han' end,
+  'canRaSoatLoai',coalesce(data->>'vpduAssessment','')<>'Hoàn thành'
+      and (nullif(btrim(data->>'deadline'),'') is null or coalesce(data->>'horizon','')='dài hạn/nhiệm kỳ'),
   'tinhTrangThucHien',case data->>'status' when 'hoàn thành' then 'de_nghi_ket_thuc' when 'chưa thực hiện' then 'chua_trien_khai' else 'dang_thuc_hien' end
 ) where data->>'loaiNhiemVu' is null;
 
