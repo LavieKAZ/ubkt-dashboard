@@ -307,6 +307,27 @@
     if(status)status.textContent=`Cố định ${gridState.frozen} cột đầu`;
   }
 
+  const gridSessionKey=()=>"ubkt.grid.session."+currentProfile?.id;
+  function saveGridSession(){
+    if(!currentProfile)return;
+    const {search,month,assessment,sheet,page,columns}=gridState;
+    try{sessionStorage.setItem(gridSessionKey(),JSON.stringify({search,month,assessment,sheet,page,columns}));}catch{}
+  }
+  window.restoreTaskGridSession=function(){
+    Object.assign(gridState,{search:"",month:"",assessment:"",sheet:"all",page:1,selection:null});
+    for(const key of Object.keys(gridState.columns))gridState.columns[key]="";
+    try{
+      const saved=JSON.parse(sessionStorage.getItem(gridSessionKey()));
+      if(saved){
+        for(const key of ["search","month","assessment","sheet"])if(typeof saved[key]==="string")gridState[key]=saved[key];
+        if(Number.isSafeInteger(saved.page)&&saved.page>0)gridState.page=saved.page;
+        for(const key of Object.keys(gridState.columns))if(typeof saved.columns?.[key]==="string")gridState.columns[key]=saved.columns[key];
+      }
+    }catch{}
+    if(!isOversightUser())gridState.sheet="all";
+    const search=document.getElementById("taskCenterSearch");if(search)search.value=gridState.search;
+  };
+
   function taskGridPage(){
     const filtered=filteredGridRows();
     const pageCount=Math.max(1,Math.ceil(filtered.length/gridState.pageSize));
@@ -326,7 +347,7 @@
     };
     const rows=taskGridPage().filtered;
     const lines=[cols.join(","),...rows.map(task=>cols.map(key=>quote(taskValue(task,key,""))).join(","))];
-    const tab=(gridState.sheet==="all"?"tat-ca":norm(gridState.sheet)).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"don-vi";
+    const tab=(gridState.sheet==="all"?"tat-ca":norm(gridState.sheet).replaceAll("đ","d")).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"don-vi";
     const now=new Date();const pad=n=>String(n).padStart(2,"0");
     const stamp=String(now.getFullYear())+pad(now.getMonth()+1)+pad(now.getDate())+"-"+pad(now.getHours())+pad(now.getMinutes());
     downloadText("nhiem-vu_"+tab+"_"+stamp+".csv","\uFEFF"+lines.join("\r\n"),"text/csv;charset=utf-8");
@@ -337,6 +358,7 @@
     const wrap=document.getElementById("taskExcelGrid");
     if(!wrap)return;
     const {filtered,pageCount,offset,rows}=taskGridPage();
+    saveGridSession();
     const all=activeTasks();
     const hint=document.getElementById("taskCenterHint");
     if(hint)hint.textContent=`Trang ${gridState.page}/${pageCount} · ${filtered.length} nhiệm vụ phù hợp · Dashboard dùng Đánh giá của VPĐU.`;
@@ -455,6 +477,7 @@
     return viewer;
   }
   window.openTaskTextViewer=function(taskId,field){
+    const link=document.querySelector(".ux-copy-task-link");if(link)link.hidden=true;
     const task=tasks.find(item=>String(item.id)===String(taskId));if(!task)return;
     const viewer=ensureTaskTextViewer();
     const value=field==="doc"?taskDoc(task):taskConclusion(task);
@@ -476,6 +499,14 @@
   window.openTaskRowViewer=function(taskId){
     const task=tasks.find(item=>String(item.id)===String(taskId));if(!task)return;
     const viewer=ensureTaskTextViewer();
+    let link=viewer.querySelector(".ux-copy-task-link");
+    if(!link){link=document.createElement("button");link.className="btn btn-ghost ux-copy-task-link";link.type="button";link.textContent="Sao chép liên kết";viewer.querySelector("footer").prepend(link);}
+    link.hidden=false;
+    link.onclick=async()=>{
+      const linkUrl=new URL(location.pathname,location.origin);linkUrl.hash=uxItemHash("nhiem-vu",taskId);
+      try{await navigator.clipboard.writeText(linkUrl.href);showModuleToast("Đã sao chép liên kết","");}
+      catch{window.prompt("Sao chép liên kết nhiệm vụ",linkUrl.href);}
+    };
     const doc=taskDoc(task)||"Chưa có số văn bản";const conclusion=taskConclusion(task)||"Chưa có nội dung kết luận";
     const coUnit=String(taskValue(task,"coUnit","")||"").trim();
     const summary=taskProgressSummary(task);const author=String(taskValue(task,"latestProgressAuthor","")||"").split("|||")[0];const at=taskValue(task,"latestProgressAt","");
@@ -523,7 +554,7 @@
     if(count)count.textContent=visible+" "+(filtered?"kết quả phù hợp":"nhiệm vụ");
     const csv=document.querySelector(".task-view-export");
     if(csv)csv.textContent="Xuất CSV ("+visible+" dòng)";
-    if(clear)clear.hidden=!gridState.search;
+    if(clear)clear.hidden=!filtered;
   };
   window.clearTaskGridSearch=function(){
     window.clearTimeout(taskGridSearchTimer);
@@ -1005,6 +1036,7 @@
     Object.keys(gridState.columns).forEach(key=>gridState.columns[key]="");
     ["taskCenterSearch","taskGridMonthFilter","taskGridAssessmentFilter"].forEach(id=>{const element=document.getElementById(id);if(element)element.value="";});
     renderTaskListFull();
+    document.getElementById("taskCenterSearch")?.focus();
   };
   /** Mở Tab Nhiệm vụ với bộ lọc có sẵn. options: {assessment, sheet, taskId}. Các bộ lọc khác được xóa để kết quả khớp số liệu trên Dashboard. */
   window.openTaskGridView=function(options={}){
@@ -1371,7 +1403,28 @@
   }
   const legacyRenderForScope=render;
   render=function(...args){enforceVisiblePageScope();return legacyRenderForScope.apply(this,args);};
+  window.uxItemHash=function(kind,id){return "#"+kind+"/"+encodeURIComponent(String(id)).replace(/\x27/g,"%27");};
+  window.resolveUxDeepLink=function(){
+    const match=/^#(nhiem-vu|de-nghi)\/([^/]+)$/.exec(location.hash);
+    if(!match||!currentProfile||!window.uxTasksLoaded)return;
+    let id="";try{id=decodeURIComponent(match[2]);}catch{}
+    if(match[1]==="nhiem-vu"&&canAccessPage("tasks")){
+      const task=activeTasks().find(item=>String(item.id)===id);
+      const unit=canonicalUnitValue(currentProfile.unit_name);
+      if(task&&(!isUnitUser()||[taskUnit(task),taskValue(task,"coUnit","")].some(value=>canonicalUnitValue(value)===unit))){
+        openTaskGridView({taskId:id,sheet:isOversightUser()?taskUnit(task):"all"});
+        openTaskRowViewer(id);return;
+      }
+    }else if(match[1]==="de-nghi"&&canAccessPage("approvals")&&canReviewTaskUpdates()&&taskUpdateRequests.some(row=>String(row.id)===id)){
+      switchPage("approvals");openTaskApprovalModal(id);return;
+    }
+    showModuleToast("Không mở được mục này (đã xóa hoặc anh/chị không có quyền xem).","");
+  };
+  window.openUxItem=function(hash){
+    if(location.hash===hash)resolveUxDeepLink();else location.hash=hash;
+  };
   function routeFromHash(){
+    if(/^#(?:nhiem-vu|de-nghi)\//.test(location.hash)){resolveUxDeepLink();return;}
     const page=String(window.location.hash||"").replace(/^#(page-)?/,"").trim();
     if(isRetiredDashboardPage(page)){
       history.replaceState(null,"","#dashboard");
@@ -1383,7 +1436,7 @@
 
   const legacyBuildWorkflowNotifications=buildWorkflowNotifications;
   buildWorkflowNotifications=function(){
-    const dbItems=systemNotifications.map(item=>({id:`system-${item.id}`,category:item.category||"system",icon:"task",title:item.title,body:item.body,detail:item.read_at?"Đã xem":"Chưa xem",status:item.read_at?"recorded":"pending",statusLabel:item.read_at?"Đã xem":"Mới",tone:item.read_at?"is-neutral":"is-pending",time:item.created_at,actionLabel:"Mở bảng nhiệm vụ",action:`closeAlertsModal();switchPage('${item.action_page||"tasks"}')`}));
+    const dbItems=systemNotifications.map(item=>({id:`system-${item.id}`,category:item.category||"system",icon:"task",title:item.title,body:item.body,detail:item.read_at?"Đã xem":"Chưa xem",status:item.read_at?"recorded":"pending",statusLabel:item.read_at?"Đã xem":"Mới",tone:item.read_at?"is-neutral":"is-pending",time:item.created_at,actionLabel:"Mở bảng nhiệm vụ",action:item.task_id?uxNotificationAction("nhiem-vu",item.task_id):item.request_id&&canReviewTaskUpdates()?uxNotificationAction("de-nghi",item.request_id):"closeAlertsModal();switchPage(&quot;"+(["tasks","approvals","dashboard"].includes(item.action_page)?item.action_page:"tasks")+"&quot;)"}));
     return [...dbItems,...legacyBuildWorkflowNotifications()].sort((a,b)=>(Date.parse(b.time||"")||0)-(Date.parse(a.time||"")||0));
   };
   const legacyOpenAlertsModal=openAlertsModal;

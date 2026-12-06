@@ -1283,6 +1283,13 @@
     }
 
 
+    function showDashboardPageHelp(){
+      if(activePageName()==="opinion")showModuleToast("Tổ Công tác 1374","Ghi nhận thông tin ban đầu để theo dõi. Nội dung chưa xác minh không phải kết luận.");
+      if(activePageName()==="conclusions")showModuleToast("Giám sát kết luận","Theo dõi kết luận thanh tra, kiểm tra và tạo nhiệm vụ đôn đốc khi cần.");
+    }
+    function uxNotificationAction(kind,id){
+      return "closeAlertsModal();openUxItem("+escapeHtml(JSON.stringify(uxItemHash(kind,id)))+")";
+    }
     function isRetiredDashboardPage(page){
       return page==="projects"||page==="dossiers";
     }
@@ -1344,12 +1351,8 @@ if(taskBtn){
           loadResolutionSnapshot();
         }
       }
-      if(page==="opinion"){
-        showModuleToast("Tab Tổ Công tác 1374", "Đây là khu vực ghi nhận thông tin ban đầu từ họp chi bộ, cử tri, báo chí, mạng xã hội. Nội dung chỉ phục vụ theo dõi, chưa phải kết luận khi chưa xác minh.");
-      }
-      if(page==="conclusions"){
-        showModuleToast("Tab Giám sát KL Thanh tra, Kiểm tra", "Đây là khu vực theo dõi riêng các kết luận kiểm tra, giám sát, thanh tra và thông báo kết luận; có thể tạo nhiệm vụ đôn đốc từ từng kết luận.");
-      }
+      document.getElementById("dashboardPageHelp").hidden=!["opinion","conclusions"].includes(page);
+      if(currentProfile){try{sessionStorage.setItem("ubkt.page."+currentProfile.id,page);}catch{}}
       toggleSidebar(false);
       window.scrollTo(0,0);
       render();
@@ -1879,8 +1882,8 @@ function filtered(){
             }
           : {
               pending:"Cập nhật đang chờ Admin duyệt",
-              approved:"Admin đã phê duyệt cập nhật",
-              rejected:"Admin chưa chấp thuận cập nhật"
+              approved:"Đề nghị của "+(task?taskDoc(task):"nhiệm vụ")+" đã được duyệt.",
+              rejected:"Đề nghị của "+(task?taskDoc(task):"nhiệm vụ")+" cần bổ sung. Lý do: "+(request.review_note||"Chưa có lý do.")
             };
         items.push({
           id:`task-update-${request.id}-${request.status}`,
@@ -1893,10 +1896,8 @@ function filtered(){
           statusLabel:meta.label,
           tone:meta.tone,
           time:request.reviewed_at||request.created_at,
-          actionLabel:reviewer&&request.status==="pending"?"Phê duyệt cập nhật":"Xem nhiệm vụ",
-          action:reviewer
-            ? `closeAlertsModal();switchPage('approvals')`
-            : `closeAlertsModal();openDetailModal('${String(request.task_id).replace(/'/g,"")}')`
+          actionLabel:reviewer?"Mở đề nghị":"Mở nhiệm vụ",
+          action:reviewer?uxNotificationAction("de-nghi",request.id):uxNotificationAction("nhiem-vu",request.task_id)
         });
       });
 
@@ -1924,7 +1925,7 @@ function filtered(){
             tone:"is-neutral",
             time:event.time,
             actionLabel:"Xem nhiệm vụ",
-            action:`closeAlertsModal();openDetailModal('${String(task.id).replace(/'/g,"")}')`
+            action:uxNotificationAction("nhiem-vu",task.id)
           });
         });
       });
@@ -3163,7 +3164,6 @@ function render(){
   if(document.getElementById("taskCenterStatus")) taskCenterStatus.value=filters.status || "";
   if(document.getElementById("taskCenterDeadline")) taskCenterDeadline.value=filters.deadline || "";
   if(document.getElementById("taskCenterDoc")) taskCenterDoc.value=filters.doc || "";
-  if(document.getElementById("taskCenterSearch")) taskCenterSearch.value=filters.keyword || "";
   if(document.getElementById("taskCenterHorizon")) taskCenterHorizon.value=filters.quick==="tenure" ? "tenure" : "";
   if(document.getElementById("taskCenterEpic")) taskCenterEpic.innerHTML=epicHtml;
 }

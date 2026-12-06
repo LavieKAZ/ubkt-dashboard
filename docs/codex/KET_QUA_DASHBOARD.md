@@ -1,3 +1,56 @@
+# Phiếu 20 — Nâng cấp trải nghiệm Dashboard
+
+Nhánh ux/nang-cap bắt đầu từ production 1716e21. Thư mục docs/ux lấy từ review/ux theo mục 0. Mỗi gói có một commit và dùng định danh phiên bản mới cho JS/CSS đã sửa. Không chạy SQL, đổi cấu trúc dữ liệu, sửa các module ngoài phạm vi, đẩy nhánh hay merge.
+
+## Gói 1 — Sửa nhanh
+
+- Toast điện thoại nằm trên hộp thoại, cao theo nội dung. Trường hợp kiểm tra ở 390 px đo được 68 px.
+- Hai vị trí đếm Nhiệm vụ dùng số dòng của tab đang xem sau lọc. Nhãn và tên tệp CSV cho biết phạm vi. Giữ toàn bộ kết quả lọc, kể cả nhiều trang, và đính chính nhận định cũ trong báo cáo Phiếu 19. Mẫu xuất tab VPĐU được 6 dòng, tên dạng nhiem-vu_vpdu_YYYYMMDD-HHmm.csv.
+- Đổi hiển thị kết nối thành giờ cập nhật hoặc cảnh báo kết nối. Avatar ưu tiên họ tên hồ sơ, có gợi ý họ tên và vai trò. Giữ chú thích Ctrl F trên nút Tìm, lọc.
+- Đổi Roadmap, Epic, Sprint và Note đỏ tại các nhãn giao diện đã rà. Các thuật ngữ còn lại gồm Dashboard (có thể dùng Bảng điều khiển hoặc Tổng quan), Kanban (Bảng theo trạng thái), Gantt (Biểu đồ tiến độ), Clipboard/copy (Bộ nhớ tạm/sao chép), Email (Thư điện tử). Excel, Google và CSV là tên sản phẩm hoặc định dạng, nên giữ trong các thao tác tương ứng.
+
+## Gói 2 — Số liệu rõ ràng
+
+- Tách Quá hạn theo ngày khỏi Trễ hạn / Không hoàn thành (VPĐU). Dữ liệu mẫu cho kết quả 2 và 0, với 6 thẻ. Bấm thẻ Quá hạn mở đúng 2 dòng của bảng đã lọc.
+- Tiến độ theo đơn vị có hai cột riêng. Mặc định ưu tiên số quá hạn theo ngày giảm dần rồi tỷ lệ hoàn thành tăng dần. Có tiêu đề đổi sắp xếp và cột mới trên ảnh xuất. Vòng tròn vẫn dùng kết quả thẩm định VPĐU.
+
+## Gói 3 — Luồng thao tác an toàn
+
+- Tách Ghi tiến độ và Gửi đề nghị duyệt, kèm chú giải và nhãn Chờ duyệt. Thêm dải việc chờ cho VPĐU, admin và UBKT, có nút mở bộ lọc tương ứng.
+- Hỏi trước khi bỏ nội dung trong bốn hộp. Lỗi lưu hiện tại biểu mẫu, có Thử lại và Sao chép nội dung. Không ghi nháp vào bộ nhớ máy. Mock lỗi lưu xác nhận nội dung vẫn còn và nút Tiếp tục nhập không đóng hộp.
+- Chốt Không hoàn thành yêu cầu xác nhận. Hoàn tác trong 10 giây dùng cùng hàm lưu và kiểm tra giá trị còn khớp. Mock ghi nhận hai lần lưu với giá trị Hoàn thành rồi Chưa thẩm định. Thêm gợi ý quyền ở ô chỉ đọc.
+
+## Gói 4 — Đăng nhập và thông báo
+
+- Khôi phục phiên cùng thẻ sau tải lại và tùy chọn ghi nhớ qua thẻ mới. Kiểm tra hồ sơ và trạng thái tài khoản trước khi mở ứng dụng. Đăng xuất xóa các cờ. Phiên hết hạn sau 8 giờ không thao tác.
+- Chrome với phiên Supabase giả lập đã xác nhận tải lại cùng thẻ, thẻ Chrome mới khi bỏ chọn và khi bật ghi nhớ, khôi phục với mốc hoạt động quá 8 giờ, cùng tài khoản bị khóa khi tải lại. Chưa thử với tài khoản thật. Ba trang nghiệp vụ tiếp tục dùng chốt xác thực có sẵn.
+- Mở trực tiếp nhiệm vụ và đề nghị bằng liên kết sâu, kể cả sau đăng nhập. Giữ bộ lọc, tab và trang bảng trong phiên. Có Xóa lọc ở thanh tác vụ, kể cả khi thanh Tìm, lọc đang thu gọn.
+- Thêm tóm tắt ngày cho lãnh đạo, thông báo duyệt/trả lại có đích đến, và nút trợ giúp thay toast giới thiệu tự bật tại Kết luận và Tổ 1374.
+
+## Đối chiếu luồng mẫu
+
+Số bước tính sau đăng nhập, mỗi lần bấm, chọn hoặc nhập nội dung là một bước. Đây là so sánh đường thao tác, không phải đo thời gian đọc của người dùng.
+
+| Luồng | Trước | Sau |
+| --- | --- | --- |
+| A1 · Nhận ra việc quá hạn | 0 thao tác để thấy thẻ theo VPĐU; cần cuộn để đối chiếu lịch theo ngày | 0 thao tác để thấy cả hai thẻ; 1 lần bấm để mở danh sách theo ngày |
+| B1 · Hai số việc chờ của VPĐU | 0 thao tác để thấy Chưa thẩm định, thêm 1 lần bấm chuông hoặc Duyệt để xem đề nghị | 0 thao tác để thấy hai số khi có việc; 1 lần bấm vào số để xử lý |
+| B2 · Chốt một nhiệm vụ | 2 thao tác chuột, mở và chọn giá trị | 2 thao tác thông thường. Không hoàn thành thêm 1 xác nhận. Hoàn tác thêm 1 lần bấm khi cần |
+| C2 · Ghi tiến độ và gửi duyệt | 3 thao tác cho ghi tiến độ. Gửi duyệt là luồng riêng trong cửa sổ Chi tiết | Ghi tiến độ vẫn 3 thao tác. Từ bảng, gửi đề nghị có 4 thao tác gồm mở ghi tiến độ, chuyển sang gửi đề nghị, nhập và gửi |
+
+Đã chạy bản cục bộ với admin, VPĐU và đơn vị mẫu. Phiên kiểm tra cuối không ghi nhận lỗi Console ở các luồng mẫu, các tab đã mở và ba trang nghiệp vụ. Các yêu cầu ghi và xác thực dùng mock cục bộ; chưa kiểm chứng chính sách máy chủ hoặc trạng thái liên phiên trên production.
+
+| Màn hình | Trước 1.440 | Sau 1.440 | Trước 390 | Sau 390 |
+| --- | --- | --- | --- | --- |
+| Đăng nhập | [Ảnh](../ux/sau/truoc-dang-nhap-1440.png) | [Ảnh](../ux/sau/sau-dang-nhap-1440.png) | [Ảnh](../ux/sau/truoc-dang-nhap-390.png) | [Ảnh](../ux/sau/sau-dang-nhap-390.png) |
+| Tổng quan | [Ảnh](../ux/sau/truoc-tong-quan-1440.png) | [Ảnh](../ux/sau/sau-tong-quan-1440.png) | [Ảnh](../ux/sau/truoc-tong-quan-390.png) | [Ảnh](../ux/sau/sau-tong-quan-390.png) |
+| Nhiệm vụ | [Ảnh](../ux/sau/truoc-nhiem-vu-1440.png) | [Ảnh](../ux/sau/sau-nhiem-vu-1440.png) | [Ảnh](../ux/sau/truoc-nhiem-vu-390.png) | [Ảnh](../ux/sau/sau-nhiem-vu-390.png) |
+| Duyệt | [Ảnh](../ux/sau/truoc-duyet-1440.png) | [Ảnh](../ux/sau/sau-duyet-1440.png) | [Ảnh](../ux/sau/truoc-duyet-390.png) | [Ảnh](../ux/sau/sau-duyet-390.png) |
+
+[Ảnh báo lỗi lưu của đơn vị ở 390 px](../ux/sau/sau-don-vi-loi-luu-390.png).
+
+---
+
 # Phiếu 18 — Làm gọn Tổng quan
 
 ## Đã làm

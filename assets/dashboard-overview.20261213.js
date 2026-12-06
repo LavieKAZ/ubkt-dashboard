@@ -293,6 +293,7 @@
     const pending=taskUpdateRequests.filter(row=>row.status==="pending").length;
     queue.hidden=!canReviewTaskUpdates()||(!s.unappraised&&!pending);
     if(!queue.hidden)queue.innerHTML='<button class="btn btn-ghost" type="button" onclick="openTaskGridView({assessment:&quot;Chưa thẩm định&quot;})">Nhiệm vụ chờ thẩm định: '+s.unappraised+'</button> <button class="btn btn-ghost" type="button" onclick="setApprovalFilter(&quot;pending&quot;);switchPage(&quot;approvals&quot;)">Đề nghị chờ duyệt: '+pending+'</button>';
+    paintDailyBrief(s);
     trackUpdated(s);
     paint("dovKpis",renderKpis(s));
     paint("dovOverall",renderOverall(s));
@@ -318,6 +319,22 @@
     backlogTimer=window.setTimeout(()=>{backlogQuery=String(value||"");backlogLimit=BACKLOG_PAGE;if(lastSummary)paint("dovBacklogList",renderBacklog(lastSummary));},300);
   };
   window.showMoreDashboardBacklog=function(){backlogLimit+=BACKLOG_PAGE;if(lastSummary)paint("dovBacklogList",renderBacklog(lastSummary));};
+
+  let dailyBriefKey="";
+  function paintDailyBrief(s){
+    const bar=document.getElementById("dovDailyBrief");
+    if(!isAdminUser()||!currentProfile||(!s.overdue&&!s.unappraised)){bar.hidden=true;return;}
+    const date=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Ho_Chi_Minh"}).format(new Date());
+    const key="ubkt.brief."+currentProfile.id+"."+date;
+    let shown=false;try{shown=localStorage.getItem(key)==="1";}catch{}
+    if(dailyBriefKey!==key&&shown){bar.hidden=true;return;}
+    if(dailyBriefKey===key&&bar.dataset.dismissed===key){bar.hidden=true;return;}
+    dailyBriefKey=key;
+    try{localStorage.setItem(key,"1");}catch{}
+    bar.hidden=false;
+    bar.innerHTML='<span>Hôm nay: '+s.overdue+' nhiệm vụ quá hạn theo ngày, '+s.unappraised+' nhiệm vụ chờ VPĐU thẩm định.</span> <button class="btn btn-ghost" type="button" onclick="openTaskGridView({assessment:&quot;date:overdue&quot;})">Xem việc quá hạn</button> <button class="btn btn-ghost" type="button" onclick="dismissDailyBrief()">Ẩn hôm nay</button>';
+  }
+  window.dismissDailyBrief=function(){const bar=document.getElementById("dovDailyBrief");bar.dataset.dismissed=dailyBriefKey;bar.hidden=true;};
 
   function paintDeadlines(s){
     const all=document.getElementById("dovDeadlineAll");

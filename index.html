@@ -15,8 +15,8 @@
   <link rel="stylesheet" href="./assets/task-grid-final.20261208.css">
 <link rel="stylesheet" href="assets/task-workmode.20261207.css">
   <link rel="stylesheet" href="./assets/task-approvals.20261210.css">
-  <link rel="stylesheet" href="./assets/dashboard-overview.20261212.css">
-  <link rel="stylesheet" href="./assets/auth-experience.20261208.css">
+  <link rel="stylesheet" href="./assets/dashboard-overview.20261213.css">
+  <link rel="stylesheet" href="./assets/auth-experience.20261213.css">
   <link rel="stylesheet" href="./assets/auth-register.20261208.css">
   <link rel="stylesheet" href="./assets/ui-motion.20261210.css">
 </head>
@@ -54,6 +54,7 @@
               </div>
             </div>
             <p id="loginErr" class="ax-error" role="alert" aria-live="assertive" hidden></p>
+            <label class="ax-remember"><input id="loginRemember" type="checkbox"> Ghi nhớ đăng nhập trên máy này</label>
             <button id="loginSubmit" type="submit" class="ax-btn ax-btn-primary">
               <span class="ax-spinner" aria-hidden="true"></span><span data-label>Đăng nhập</span>
             </button>
@@ -208,7 +209,8 @@
               </button>
               <div>
                 <div class="pm-breadcrumb"><span>UBKT Tân Mỹ</span><i>/</i><b id="pageSection">Tổng quan</b></div>
-                <h2 id="pageTitle" class="text-lg sm:text-2xl font-extrabold">Tổng quan nhiệm vụ</h2>
+                <div class="ux-page-title"><h2 id="pageTitle" class="text-lg sm:text-2xl font-extrabold">Tổng quan nhiệm vụ</h2>
+                <button id="dashboardPageHelp" class="btn btn-ghost" type="button" onclick="showDashboardPageHelp()" aria-label="Giới thiệu trang" hidden>?</button></div>
               </div>
             </div>
             <div class="pm-header-tools flex gap-2 items-center flex-wrap justify-end">
@@ -250,6 +252,7 @@
               </div>
             </header>
 
+            <div id="dovDailyBrief" class="dov-card ux-review-queue" hidden></div>
             <div id="dovReviewQueue" class="dov-card ux-review-queue" hidden></div>
             <div id="dovKpis" class="dov-kpis" aria-label="Chỉ số chính"></div>
 
@@ -388,6 +391,7 @@
         <span id="taskWmCount" class="task-wm-count" aria-live="polite"></span>
         <button type="button" onclick="refreshTaskGridData(this)" title="Tải lại dữ liệu mới nhất"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>Làm mới</button>
         <button id="taskWmFilterBtn" type="button" class="task-wm-btn" onclick="toggleTaskGridToolbar()" aria-pressed="false" aria-controls="taskGridToolbar" title="Hiện, ẩn thanh tìm kiếm và bộ lọc (Ctrl F)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span class="task-wm-label">Tìm, lọc</span><i id="taskWmFilterDot" class="task-wm-dot" hidden></i></button>
+        <button id="taskGridSearchClear" type="button" class="task-grid-search-clear" onclick="resetTaskGridFilters()" hidden>Xóa lọc</button>
         <button id="taskWmFullBtn" type="button" class="task-wm-btn" onclick="toggleTaskGridWorkmode()" aria-pressed="false" title="Mở bảng toàn màn hình để làm việc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="task-wm-label">Toàn màn hình</span></button>
         <div class="task-view-menu">
           <button id="taskGridViewButton" type="button" onclick="toggleTaskGridViewPanel()" aria-haspopup="true" aria-expanded="false" aria-controls="taskGridViewPanel" title="Chiều cao dòng, cỡ chữ, chế độ tập trung"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Hiển thị<i id="taskGridViewSummary" class="task-view-dot" hidden></i></button>
@@ -428,7 +432,6 @@
           <label class="task-filter-field"><span>Tiến độ</span><select id="taskGridAssessmentFilter" onchange="setTaskGridFilter('assessment',this.value)"><option value="">Tất cả tiến độ</option></select></label>
         </div>
         <span id="taskGridSearchCount" class="task-grid-search-count">Toàn bộ nhiệm vụ</span>
-        <button id="taskGridSearchClear" type="button" class="task-grid-search-clear" onclick="clearTaskGridSearch()" hidden>Xóa tìm kiếm</button>
       </div>
     </div>
     <div id="taskExcelGrid" class="task-excel-wrap" aria-live="polite"></div>
@@ -1512,13 +1515,13 @@
     </div>
   </div>
 
-  <script src="./assets/app-core.20261212.js"></script>
+  <script src="./assets/app-core.20261213.js"></script>
   <script src="./assets/resolution-tracker.20261001.js"></script>
-  <script src="./assets/task-grid-final.20261212.js"></script>
+  <script src="./assets/task-grid-final.20261213.js"></script>
 <script src="assets/task-workmode.20261207.js"></script>
   <script src="./assets/task-approvals.20261212.js"></script>
-  <script src="./assets/dashboard-overview.20261212.js"></script>
-  <script src="./assets/auth-experience.20261007perf1.js"></script>
+  <script src="./assets/dashboard-overview.20261213.js"></script>
+  <script src="./assets/auth-experience.20261213.js"></script>
   <script src="./assets/auth-register.20261006rg2.js"></script>
   <div id="moduleToast" class="module-toast" role="status" aria-live="polite" aria-atomic="true" data-tone="info">
     <div class="module-toast-icon" aria-hidden="true">
