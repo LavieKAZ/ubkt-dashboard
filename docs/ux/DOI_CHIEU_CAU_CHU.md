@@ -40,3 +40,7 @@
 | ban-do-ktgs | Dashboard | Tổng quan |
 | Hộp xác nhận | Nội dung đang nhập chưa được lưu. Tiếp tục nhập hay bỏ nội dung? | Nội dung chưa được lưu. |
 | Thẩm định | Có thể hoàn tác trong 10 giây. | Bỏ; giữ nút Hoàn tác |
+
+| Đăng nhập Google | Bạn đăng nhập Google lần đầu. Vui lòng cho biết đơn vị công tác để Quản trị/UBKT phê duyệt. | Bỏ |
+| Chi tiết nhiệm vụ | Nhóm nhiệm vụ / Đợt | Bỏ |
+| Trạng thái kết nối | CSDL: … | Kết nối dữ liệu: … |

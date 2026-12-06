@@ -31,7 +31,15 @@
     };
     document.body.append(box);box.showModal();
   }
-  window.taskProgress={states,type,state,month,manager,partner,dialog,rpc};
+  function staleDays(task){
+    if(type(task)!=="thuong_xuyen"&&(state(task)!=="dang_thuc_hien"||["Hoàn thành","Tạm dừng","Không hoàn thành"].includes(task.vpduAssessment)))return 0;
+    const start=task.latestProgressAt||task.createdAt||task.created_at||task.date||task.meet||taskCreatedDates.get(task);
+    const stamp=start?parseDate(String(start).slice(0,10))?.getTime():null;
+    if(stamp==null)return 0;
+    const days=Math.floor((parseDate(todayISO()).getTime()-stamp)/86400000);
+    return days>30?days:0;
+  }
+  window.taskProgress={states,type,state,month,manager,partner,dialog,rpc,staleDays};
   window.syncTaskTypeForm=()=>{
     const select=document.getElementById("inTaskProgressType");
     const input=document.getElementById("inDeadline");const disabled=select.value==="thuong_xuyen";

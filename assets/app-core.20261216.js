@@ -82,7 +82,7 @@
       if(currentProfile&&navigator.onLine&&!databaseLoading)void loadFromDatabase();
     }
     window.addEventListener("online",retryDbConnection);
-    window.addEventListener("offline",()=>updateDbStatus("CSDL: mất kết nối mạng","db-error"));
+    window.addEventListener("offline",()=>updateDbStatus("Kết nối dữ liệu: mất kết nối mạng","db-error"));
 
     function getSupabaseClient(){
       if(!isSupabaseConfigured()) return null;
@@ -147,11 +147,11 @@
           throw new Error("Cơ sở dữ liệu chưa sẵn sàng. Vui lòng kiểm tra kết nối rồi thử lại.");
         }
         await Promise.all(validEntries.map(entry=>upsertItems(entry.table,entry.items)));
-        updateDbStatus("CSDL: đã lưu","db-online");
+        updateDbStatus("Kết nối dữ liệu: đã lưu","db-online");
         return {saved:true,remote:true};
       }catch(error){
         console.error("Không lưu được dữ liệu từ popup",error);
-        updateDbStatus("CSDL: lỗi lưu","db-error");
+        updateDbStatus("Kết nối dữ liệu: lỗi lưu","db-error");
         showModuleToast("Chưa lưu được dữ liệu","Kiểm tra kết nối rồi thử lại.");
         return {saved:false,remote:false,error};
       }finally{
@@ -170,11 +170,15 @@
       }
     }
 
+    const taskCreatedDates=new WeakMap();
     async function fetchCollection(table){
       const client=getSupabaseClient();
-      const {data,error}=await client.from(table).select("data").order("updated_at",{ascending:true});
+      const {data,error}=await client.from(table).select(table===DB_TABLES.tasks?"data,created_at":"data").order("updated_at",{ascending:true});
       if(error) throw error;
-      return (data||[]).map(row=>row.data).filter(Boolean);
+      return (data||[]).map(row=>{
+        if(table===DB_TABLES.tasks&&row.data&&row.created_at)taskCreatedDates.set(row.data,row.created_at);
+        return row.data;
+      }).filter(Boolean);
     }
 
     async function seedIfEmpty(table, items){
@@ -193,13 +197,13 @@
     async function loadFromDatabase(){
       const client=getSupabaseClient();
       if(!client) {
-        updateDbStatus("CSDL: chưa cấu hình","db-offline");
+        updateDbStatus("Kết nối dữ liệu: chưa cấu hình","db-offline");
         return false;
       }
       if(databaseLoading) return false;
       databaseLoading=true;
       try{
-        updateDbStatus("CSDL: đang tải","db-offline");
+        updateDbStatus("Kết nối dữ liệu: đang tải","db-offline");
 
         if(isUnitUser()){
           const [remoteTasks, remoteRequests] = await Promise.all([
@@ -217,7 +221,7 @@
           taskUpdateRequests = remoteRequests.data || [];
           loadedCollections.add("tasks");
           databaseReady=true;
-          updateDbStatus("CSDL: đã kết nối","db-online");
+          updateDbStatus("Kết nối dữ liệu: đã kết nối","db-online");
           persistLocal(false);
           render();
           return true;
@@ -232,7 +236,7 @@
           tasks=remoteTasks;
           loadedCollections.add("tasks");
           databaseReady=true;
-          updateDbStatus("CSDL: đã kết nối","db-online");
+          updateDbStatus("Kết nối dữ liệu: đã kết nối","db-online");
           persistLocal(false);
           render();
           return true;
@@ -248,7 +252,7 @@
         loadedCollections.add("tasks");
 
         databaseReady=true;
-        updateDbStatus("CSDL: đã kết nối","db-online");
+        updateDbStatus("Kết nối dữ liệu: đã kết nối","db-online");
         persistLocal(false);
         render();
         // Pha 2 chạy nền, không chặn Tổng quan
@@ -257,7 +261,7 @@
       }catch(error){
         console.error("Lỗi tải Supabase", error);
         databaseReady=false;
-        updateDbStatus("CSDL: lỗi kết nối","db-error");
+        updateDbStatus("Kết nối dữ liệu: lỗi kết nối","db-error");
         showModuleToast?.("Lỗi kết nối CSDL", error.message || "Không tải được dữ liệu từ Supabase.");
         return false;
       }finally{
@@ -296,7 +300,7 @@
         const failed=results.filter(result=>result.status==="rejected");
         if(failed.length){
           console.warn("Chưa tải được một phần dữ liệu phân hệ",failed[0].reason);
-          updateDbStatus("CSDL: tải thiếu dữ liệu","db-error");
+          updateDbStatus("Kết nối dữ liệu: tải thiếu dữ liệu","db-error");
         }
         loadingConclusions=false;
         if(currentProfile)render();
@@ -368,10 +372,10 @@
           upsertItems(DB_TABLES.audit, newAudit)
         ]);
         newAudit.forEach(item=>pendingAuditIds.delete(String(item.id)));
-        updateDbStatus("CSDL: đã lưu","db-online");
+        updateDbStatus("Kết nối dữ liệu: đã lưu","db-online");
       }catch(error){
         console.error("Không lưu được Supabase", error);
-        updateDbStatus("CSDL: lỗi lưu","db-error");
+        updateDbStatus("Kết nối dữ liệu: lỗi lưu","db-error");
         showModuleToast?.("Lỗi lưu CSDL", error.message || "Không lưu được dữ liệu lên Supabase.");
       }
     }
@@ -1121,7 +1125,7 @@
       });
     }
 
-    const filters = {keyword:"",group:"",unit:"",status:"",deadline:"",doc:"",quick:"",epic:""};
+    const filters = {keyword:"",group:"",unit:"",status:"",deadline:"",doc:"",quick:""};
 
     let draggedTaskId = null;
 
@@ -1176,7 +1180,6 @@
         filters.deadline="";
         filters.doc="";
         filters.quick="";
-        filters.epic="";
         switchPage("tasks");
       }
     }
@@ -1202,7 +1205,7 @@
       document.getElementById("appScreen")?.classList.remove("active");
       document.getElementById("loginScreen")?.classList.add("active");
       document.getElementById("loginPass").value="";
-      updateDbStatus("CSDL: chờ đăng nhập","db-offline");
+      updateDbStatus("Kết nối dữ liệu: chờ đăng nhập","db-offline");
       window.scrollTo(0,0);
     }
 
@@ -1707,7 +1710,6 @@ function filtered(){
   const fDocEl = isTaskCenterVisible ? document.getElementById("taskCenterDoc") : null;
   const quickSearchEl = document.getElementById(isTaskCenterVisible ? "taskCenterSearch" : "dashboardQuickSearch");
   const horizonEl = document.getElementById("taskCenterHorizon");
-  const epicEl = isTaskCenterVisible ? document.getElementById("taskCenterEpic") : null;
 
   if(fGroupEl) filters.group = fGroupEl.value || "";
   if(fUnitEl) filters.unit = fUnitEl.value || "";
@@ -1715,7 +1717,6 @@ function filtered(){
   if(fDeadlineEl) filters.deadline = fDeadlineEl.value || "";
   if(fDocEl) filters.doc = fDocEl.value || "";
   if(quickSearchEl) filters.keyword = quickSearchEl.value || "";
-  if(epicEl) filters.epic = epicEl.value || "";
 
   if(isTaskCenterVisible && horizonEl && horizonEl.value){
     filters.quick = horizonEl.value;
@@ -1732,7 +1733,6 @@ function filtered(){
 
     if(filters.unit && taskUnit(t)!==filters.unit) return false;
 
-    if(filters.epic && String(taskValue(t,"epic","") || "")!==filters.epic) return false;
 
     if(filters.status){
       const st=norm(filters.status);
@@ -3137,7 +3137,6 @@ function render(){
 
   const groups=[...new Set(activeTasks.map(taskGroup).filter(Boolean))];
   const units=[...new Set(activeTasks.map(taskUnit).filter(Boolean))];
-  const epics=[...new Set(activeTasks.map(t=>String(taskValue(t,"epic","")||"").trim()).filter(Boolean))];
 
   const groupHtml=`<option value="">Tất cả nhóm văn bản</option>`+
     groups.map(g=>`<option value="${escapeHtml(g)}" ${filters.group===g?"selected":""}>${escapeHtml(g)}</option>`).join("");
@@ -3145,8 +3144,6 @@ function render(){
   const unitHtml=`<option value="">Tất cả đơn vị</option>`+
     units.map(u=>`<option value="${escapeHtml(u)}" ${filters.unit===u?"selected":""}>${escapeHtml(u)}</option>`).join("");
 
-  const epicHtml=`<option value="">Tất cả Nhóm nhiệm vụ / nhóm lớn</option>`+
-    epics.map(epic=>`<option value="${escapeHtml(epic)}" ${filters.epic===epic?"selected":""}>${escapeHtml(epic)}</option>`).join("");
 
   if(document.getElementById("dashboardQuickSearch")) dashboardQuickSearch.value=filters.keyword || "";
   if(document.getElementById("dashboardUnitFilter")) dashboardUnitFilter.innerHTML=unitHtml;
@@ -3158,7 +3155,6 @@ function render(){
   if(document.getElementById("taskCenterDeadline")) taskCenterDeadline.value=filters.deadline || "";
   if(document.getElementById("taskCenterDoc")) taskCenterDoc.value=filters.doc || "";
   if(document.getElementById("taskCenterHorizon")) taskCenterHorizon.value=filters.quick==="tenure" ? "tenure" : "";
-  if(document.getElementById("taskCenterEpic")) taskCenterEpic.innerHTML=epicHtml;
 }
 
     function chartTheme(role){
@@ -3215,7 +3211,6 @@ function render(){
   filters.deadline="";
   filters.doc="";
   filters.quick=quick || "";
-  filters.epic="";
 
   [
     "quickSearch",
@@ -3231,7 +3226,6 @@ function render(){
     "taskCenterDeadline",
     "taskCenterDoc",
     "taskCenterHorizon",
-    "taskCenterEpic"
   ].forEach(id=>{
     const el=document.getElementById(id);
     if(el) el.value="";
@@ -3522,12 +3516,7 @@ function taskHasNoDeadline(t){
       }
     }
 
-    function projectIdentity(t){
-      const epic=String(taskValue(t,"epic","")||"").trim();
-      return epic
-        ? {key:epic,kind:"epic"}
-        : {key:taskGroup(t)||"Chưa phân nhóm",kind:"group"};
-    }
+    function projectIdentity(t){return {key:taskGroup(t)||"Chưa phân nhóm",kind:"group"};}
 
     function managementProjects(){
       const map=new Map();
@@ -4086,7 +4075,7 @@ async function saveBulkTasks(triggerButton){
     function openTaskModal(){if(!canCreateTasks())return denyTaskCreation();editingTaskId=null;duplicateConfirmed=false;document.getElementById("taskModalTitle").textContent="Tạo nhiệm vụ mới";clearTaskForm();dupWarning.classList.add("hidden");taskModal.classList.add("open");window.uxDraft?.capture("taskModal");setTaskFormStep(1);lockScroll();setTimeout(()=>inDoc?.focus(),80);return true;}
     function closeTaskModal(discard=false){if(window.uxDraft&&!uxDraft.close("taskModal",discard,closeTaskModal))return;taskModal.classList.remove("open");unlockScroll()}
     function clearTaskForm(){
-      ["inDoc","inDate","inMeet","inSummary","inConclusion","inTask","inUnit","inCoUnit","inOwner","inDeadline","inResult","inNote","inSourceResolution","inEpic","inSprint","inEstimateHours"].forEach(id=>{const el=document.getElementById(id);if(el)el.value=""});
+      ["inDoc","inDate","inMeet","inSummary","inConclusion","inTask","inUnit","inCoUnit","inOwner","inDeadline","inResult","inNote","inSourceResolution"].forEach(id=>{const el=document.getElementById(id);if(el)el.value=""});
       document.getElementById("inTaskProgressType").value="";syncTaskTypeForm();
       inGroup.value="Thông báo kết luận";inType.value="thông báo kết luận";
       inOrder.value="1";inStatus.value="chưa thực hiện";inHorizon.value="ngắn hạn";
@@ -4519,7 +4508,6 @@ async function saveBulkTasks(triggerButton){
           <span><b>Thời hạn</b>${escapeHtml(t.deadlineText || fmt(t.deadline) || "Chưa có")}</span>
           <span><b>Tiến độ</b>${taskProgressPercent(t)}%</span>
           <span><b>Đơn vị thực hiện</b>${escapeHtml(t.unit || "—")}</span>
-          <span><b>Nhóm nhiệm vụ / Đợt</b>${escapeHtml([t.epic,t.sprint].filter(Boolean).join(" · ") || "Chưa gán")}</span>
         </div>
         <section class="pm-detail-copy"><b>Trích yếu văn bản</b><p>${escapeHtml(t.summary || "—")}</p></section>
         <section class="pm-detail-copy"><b>Nội dung kết luận</b><p>${escapeHtml(t.conclusion || "—")}</p></section>
@@ -5253,8 +5241,8 @@ function normalizeConclusion(raw){
       if(getSupabaseConfig().authMode==="supabase") clearCachedBusinessData();
       populateOrganizationUnitSelects();
       if(!getConclusionState().length) seedConclusionDemoDataFromExcel();
-      if(isSupabaseConfigured()) updateDbStatus("CSDL: chờ đăng nhập","db-offline");
-      else updateDbStatus("CSDL: chưa cấu hình","db-offline");
+      if(isSupabaseConfigured()) updateDbStatus("Kết nối dữ liệu: chờ đăng nhập","db-offline");
+      else updateDbStatus("Kết nối dữ liệu: chưa cấu hình","db-offline");
 
       window.addEventListener("focus",()=>{
         refreshCurrentAccessProfile(true);

@@ -1,3 +1,36 @@
+# Phiếu 21 — Văn phong, luồng tiến độ và nhật ký
+
+Nhánh `ux/tien-do` lấy gốc từ `origin/ux/nang-cap` tại `2f832ab` theo mục 0. Giữ bản stash đã có. Không áp dụng SQL lên Supabase, merge, đẩy nhánh hoặc sửa hai thư mục báo cáo chuyên biệt.
+
+## Phần A — Văn phong
+
+- Bỏ trang Lộ trình, nhóm nhiệm vụ, đợt, ước tính giờ và nhật ký thời gian khỏi các luồng giao diện liên quan. Giữ dữ liệu JSON đã lưu.
+- Chuẩn hóa nhãn, câu xác nhận, thông báo và lược bỏ các dòng hướng dẫn lặp lại tại các màn hình đã sửa. Xem [bảng đối chiếu](../ux/DOI_CHIEU_CAU_CHU.md). Đối chiếu từ mã nguồn cho các trang ngoài luồng nghiệm thu, chưa xác nhận trực quan từng trạng thái phụ của toàn hệ thống.
+
+## Phần B — Dữ liệu và quyền
+
+- Migration duy nhất là [20261207090000_tien_do_nhat_ky.sql](../../supabase/migrations/20261207090000_tien_do_nhat_ky.sql). Bài kiểm thử [PGlite](../../supabase/tests/20261207090000_tien_do_nhat_ky.pglite.mjs) dùng các định nghĩa quyền từ kho và chạy migration lặp lại. Các ca về phạm vi vai trò, nhật ký chỉ đọc/thêm, chứng cứ bắt buộc, đính chính, đặt hạn, duyệt gia hạn, thông báo, chốt kỳ và khóa chốt trùng đều đạt.
+- Đã đối chiếu định nghĩa `private.is_admin`, `private.is_full_admin`, `private.is_approved_unit`, `private.current_unit`, `private.normalize_unit_name` và các RPC liên quan trong kho. Nhóm `is_admin` gồm Quản trị, UBKT, VPĐU. Duyệt gia hạn chỉ cấp cho vai trò Quản trị. Tạm dừng giới hạn Quản trị và VPĐU.
+- Phạm vi dữ liệu dự kiến theo số liệu Claude cung cấp ngày 06/12/2026. Câu `ALTER TABLE` thêm giá trị mặc định `cap_nhat` cho 2 nhật ký cũ và các trường mới chưa có dữ liệu. Câu cập nhật JSON có thể chạm tối đa 583 nhiệm vụ có `loaiNhiemVu` chưa xác định. Dự kiến 127–156 nhiệm vụ thường xuyên cần rà soát và 427–456 nhiệm vụ có thời hạn, tùy mức trùng giữa 127 dòng trống hạn và 29 dòng dài hạn. Cơ cấu tình trạng dự kiến là 13 chưa triển khai, 126 đang thực hiện, 444 đề nghị kết thúc nếu cả 583 dòng chưa có loại. Phần còn lại của migration tạo hoặc thay thế định nghĩa, dự kiến không cập nhật dòng nghiệp vụ. Lần chạy lại dự kiến không điền lại JSON.
+- Trình tự cho lần áp dụng sau khi Claude rà soát. Đối chiếu phiên bản schema, quyền và số liệu kiểm đếm với bản thật. Lưu định nghĩa hiện hành của RPC/chính sách/trigger sẽ thay và bản sao dữ liệu liên quan. Áp dụng một migration sau các migration nền, kiểm tra số dòng, phạm vi đọc/thêm và RPC, rồi triển khai giao diện mới.
+- Hoàn tác khi còn trong giao dịch bằng rollback giao dịch. Sau khi đã commit, đưa giao diện về bản trước, thu hồi RPC mới và phục hồi định nghĩa cũ từ bản sao trong một migration bù riêng sau khi rà soát. Dùng danh sách ID và JSON đã sao lưu để đảo riêng dữ liệu điền ban đầu nếu cần. Giữ lại nhật ký và kỳ chốt đã phát sinh để đối chiếu. Nếu gia hạn hoặc thẩm định đã phát sinh, xử lý theo từng nhiệm vụ cùng lịch sử tương ứng.
+
+## Phần C — Luồng tiến độ
+
+- Thêm loại nhiệm vụ vào biểu mẫu và bộ lọc. Tách tình trạng thực hiện khỏi kết quả thẩm định. Tổng quan tính tỷ lệ hoàn thành cho nhiệm vụ có thời hạn, hiển thị riêng số nhiệm vụ thường xuyên đã báo cáo tháng.
+- Có lọc vai trò chủ trì/phối hợp cho tài khoản đơn vị, rà soát loại theo từng dòng hoặc chọn nhiều, thẩm định tháng của VPĐU, đề nghị gia hạn và quyết định trong tab Duyệt, lịch sử hạn, tạm dừng kèm lý do, chốt tháng và xem số liệu đã chốt.
+
+## Phần D — Báo cáo và nhật ký
+
+- Báo cáo theo kỳ, lỗi tại trường, minh chứng bắt buộc khi đề nghị kết thúc. Nhật ký có lọc, đính chính, ý kiến chỉ đạo, phản hồi, đường dẫn từ chuông, ghi chú cũ và số lần trả lại. Thêm số nhiệm vụ chưa cập nhật trên Tổng quan và theo đơn vị. Ô kết quả mở nhật ký và hiển thị ngày, đơn vị, đoạn tóm tắt.
+- Đã tải thử cả hai tệp Word `.doc` và kiểm tra HTML có phông Times New Roman 14, tiêu đề và bảng cột theo phiếu. Chưa mở bằng Microsoft Word.
+- Chrome cục bộ dùng dữ liệu giả lập và kiểm tra Console cho Quản trị, VPĐU, đơn vị chủ trì và đơn vị phối hợp. Kiểm tra các thao tác chỉ đạo, mở thông báo, thẩm định tháng, báo lỗi minh chứng, gửi báo cáo kết thúc, mở đề nghị gia hạn và ghi ý kiến phối hợp.
+- Ảnh nghiệm thu gồm [báo cáo tiến độ](../ux/tien-do/bao-cao-tien-do.png), [dòng thời gian](../ux/tien-do/dong-thoi-gian.png), [Tổng quan](../ux/tien-do/tong-quan.png) và [rà soát loại](../ux/tien-do/ra-soat-loai.png).
+
+Các luồng lưu báo cáo có cấu trúc, đính chính, chỉ đạo và phản hồi, cập nhật tình trạng, gia hạn, tạm dừng, thẩm định theo kỳ, rà soát loại, chốt kỳ và xuất dữ liệu theo kỳ cần Claude rà và áp dụng migration trước khi hoạt động trên hệ thống thật. Chưa kiểm tra phiên đăng nhập hoặc dữ liệu thật.
+
+---
+
 # Phiếu 20 — Nâng cấp trải nghiệm Dashboard
 
 Nhánh ux/nang-cap bắt đầu từ production 1716e21. Thư mục docs/ux lấy từ review/ux theo mục 0. Mỗi gói có một commit và dùng định danh phiên bản mới cho JS/CSS đã sửa. Không chạy SQL, đổi cấu trúc dữ liệu, sửa các module ngoài phạm vi, đẩy nhánh hay merge.

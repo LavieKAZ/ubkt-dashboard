@@ -121,7 +121,7 @@
       unit:taskUnit(task),
       deadline:formatDateInputValue(taskDeadline(task)),
       result:taskProgressSummary(task),
-      self:taskSelfAssessment(task),
+      self:taskProgress.states[taskProgress.state(task)],
       final:finalAssessment(task)
     };
     return String(values[field]??"");
@@ -143,6 +143,7 @@
     return days!==null&&days<0&&group!=="done"&&group!=="paused";
   };
   function assessmentMatches(task,filter){
+    if(filter==="stale")return taskProgress.staleDays(task)>0;
     if(filter==="extended")return !!task.lichSuGiaHan?.length;
     if(filter&&taskProgress.type(task)==="thuong_xuyen")return false;
     if(filter==="date:overdue")return taskIsDateOverdue(task);
@@ -220,7 +221,6 @@
   }
   function options(values,current){return values.map(value=>`<option ${value===current?"selected":""}>${html(value)}</option>`).join("");}
   function filterIcon(){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 7v5l-4 2v-7z"/></svg>';}
-  function attachmentIcon(){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 12-8.5 8.5a6 6 0 0 1-8.5-8.5l9-9a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>';}
   function columnFilterControl(key){
     const value=gridState.columns[key]||"";
     if(key==="doc"||key==="content")return `<input type="search" value="${html(value)}" placeholder="Nhập từ khóa..." onclick="event.stopPropagation()" onchange="setTaskGridColumnFilter('${key}',this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}">`;
@@ -260,15 +260,13 @@
     return `<div class="task-grid-conclusion-cell">${wrapTextCell(task,"conclusion",taskConclusion(task))}${taskFlagged(task)&&note?`<aside class="task-red-note"><b>Ghi chú cần theo dõi</b><p>${html(note)}</p></aside>`:""}</div>`;
   }
   function resultCell(task){
-    const summary=taskProgressSummary(task);
-    const pending=taskUpdateRequests.some(row=>String(row.task_id)===String(task.id)&&row.status==="pending");
-    const author=String(taskValue(task,"latestProgressAuthor","")||"").split("|||")[0];
-    const updatedAt=taskValue(task,"latestProgressAt","");
-    return `<div class="task-grid-result-log">
-      ${pending?'<span class="badge b-yellow">Chờ duyệt</span>':""}
-      ${summary?`<p>${html(summary)}</p><small>${html(author||"Đã có báo cáo")}${updatedAt?` · ${html(relativeLogTime(updatedAt))}`:""}</small>`:`<p class="text-slate-400">Chưa có cập nhật</p>`}
-      <button type="button" onclick="openTaskLogModal('${html(task.id)}')">${summary?"Xem / cập nhật":"＋ Thêm kết quả"}</button>
-    </div>`;
+    const summary=String(taskProgressSummary(task)||"").split(/\r?\n/).slice(0,2).join("\n");
+    const at=taskValue(task,"latestProgressAt","");
+    const unit=task.latestProgressUnit||taskUnit(task);
+    const prefix=at?`${fmt(String(at).slice(0,10))} · ${unit}: `:"";
+    const stale=taskProgress.staleDays(task);
+    return `<div class="task-grid-result-log">${stale?`<span class="badge b-yellow">Chưa cập nhật ${stale} ngày</span>`:""}
+      <button class="task-progress-result" type="button" data-task-id="${html(task.id)}" onclick="openTaskLogModal(this.dataset.taskId)">${html(summary?prefix+summary:"Mở nhật ký")}</button></div>`;
   }
   function selfCell(task){
     const value=taskProgress.states[taskProgress.state(task)];
@@ -473,7 +471,7 @@
         <div id="taskTextViewerBody" class="task-text-viewer-body" tabindex="0"></div>
         <footer class="task-text-viewer-foot">
           <span id="taskTextViewerHint"></span>
-          <div><button type="button" class="task-text-viewer-btn" onclick="copyTaskTextViewer(this)">Sao chép</button><button id="taskTextViewerAction" type="button" class="task-text-viewer-btn" hidden>Cập nhật kết quả</button><button type="button" class="task-text-viewer-btn is-primary" onclick="closeTaskTextViewer()">Đóng</button></div>
+          <div><button type="button" class="task-text-viewer-btn" onclick="copyTaskTextViewer(this)">Sao chép</button><button id="taskTextViewerAction" type="button" class="task-text-viewer-btn" hidden>Mở nhật ký</button><button type="button" class="task-text-viewer-btn is-primary" onclick="closeTaskTextViewer()">Đóng</button></div>
         </footer>
       </section>
     </div>`);
@@ -534,7 +532,7 @@
       ${row("Kết quả thẩm định",taskProgress.type(task)==="thuong_xuyen"?finalCell(task):html(finalAssessment(task)))}
       ${row("Kết quả thực hiện",summary?`<div class="task-text-viewer-text">${html(summary)}</div><small>${html(author||"Đã có báo cáo")}${at?` · ${html(relativeLogTime(at))}`:""}</small>`:`<span class="is-muted">Chưa có cập nhật</span>`," is-wide")}
       ${row("Nội dung kết luận",`<div class="task-text-viewer-text">${html(conclusion)}</div>`," is-wide")}
-    </dl><div class="task-progress-actions">${taskProgress.manager()?`<button class="btn btn-ghost" type="button" onclick="pauseProgressTask('${html(task.id)}')">Tạm dừng</button>`:""}${isUnitUser()&&!taskProgress.partner(task)&&taskProgress.type(task)==="co_thoi_han"&&taskDeadline(task)?`<button class="btn btn-ghost" type="button" onclick="openTaskExtension('${html(task.id)}')">Đề nghị gia hạn</button>`:""}</div>`;
+    ${row("Trả lại",html(Number(task.soLanTraLai)||0))}</dl><div class="task-progress-actions">${taskProgress.manager()?`<button class="btn btn-ghost" type="button" onclick="pauseProgressTask('${html(task.id)}')">Tạm dừng</button>`:""}${isUnitUser()&&!taskProgress.partner(task)&&taskProgress.type(task)==="co_thoi_han"&&taskDeadline(task)?`<button class="btn btn-ghost" type="button" onclick="openTaskExtension('${html(task.id)}')">Đề nghị gia hạn</button>`:""}</div>`;
     document.getElementById("taskTextViewerHint").textContent="";
     const action=document.getElementById("taskTextViewerAction");action.hidden=false;
     action.onclick=()=>{window.closeTaskTextViewer();window.openTaskLogModal(task.id);};
@@ -1219,7 +1217,7 @@
   }
   async function loadTaskLogs(taskId){
     if(!databaseReady||!getSupabaseClient()||!taskId)return;
-    const result=await getSupabaseClient().from("task_progress_logs").select("id,task_id,author_id,author_name,content,self_assessment,assessment_note,reporting_period,evidence_url,evidence_path,evidence_name,created_at").eq("task_id",String(taskId)).order("created_at",{ascending:false});
+    const result=await getSupabaseClient().from("task_progress_logs").select("*").eq("task_id",String(taskId)).order("created_at",{ascending:false});
     if(result.error)throw result.error;
     progressLogs=progressLogs.filter(log=>String(log.task_id)!==String(taskId));
     progressLogs.push(...(result.data||[]));
@@ -1255,18 +1253,9 @@
       .subscribe();
   }
 
-  function authorSnapshot(){
-    const name=currentProfile?.full_name||currentProfile?.email||"Người dùng";
-    const role=currentProfile?.role==="admin"?"Quản trị hệ thống":currentProfile?.role==="vpdu"?"Văn phòng Đảng ủy":currentProfile?.role==="ubkt"?"Ủy ban Kiểm tra":canonicalUnitValue(currentProfile?.unit_name)||"Đơn vị thực hiện";
-    return {name,role,stored:`${name}|||${role}`};
-  }
   function logAuthor(log){
     const parts=String(log?.author_name||"Người dùng").split("|||");
     return {name:parts[0]||"Người dùng",role:parts[1]||"Người cập nhật nhiệm vụ"};
-  }
-  function avatarText(value){
-    const words=String(value||"ND").trim().split(/\s+/).filter(Boolean);
-    return (words.length>1?`${words[0][0]}${words[words.length-1][0]}`:words[0]?.slice(0,2)||"ND").toLocaleUpperCase("vi");
   }
   function relativeLogTime(value){
     const time=Date.parse(value||"");if(!Number.isFinite(time))return "Vừa cập nhật";
@@ -1279,83 +1268,209 @@
     return notificationTime(value);
   }
 
+  const logTypes={
+    giao:["▸","Giao nhiệm vụ"],cap_nhat:["●","Cập nhật"],de_nghi_ket_thuc:["✓","Đề nghị kết thúc"],
+    tra_lai:["↶","Trả lại"],tham_dinh:["◆","Thẩm định"],gia_han:["↻","Gia hạn"],tam_dung:["Ⅱ","Tạm dừng"],
+    chi_dao:["▣","Ý kiến chỉ đạo"],phan_hoi:["↪","Phản hồi"],phoi_hop:["⊕","Ý kiến phối hợp"],dinh_chinh:["✎","Đính chính"]
+  };
+  const logType=entry=>entry.entry_type||"cap_nhat";
+  const logField=id=>document.getElementById(id);
+  let logMode="", correctionId="", progressSaving=false, uploadedEvidence=null;
+  const logDate=value=>value?new Intl.DateTimeFormat("vi-VN",{dateStyle:"short",timeStyle:"short",timeZone:"Asia/Ho_Chi_Minh",hourCycle:"h23"}).format(new Date(value)):"—";
+  const historyTime=entry=>logDate(entry.created_at);
+  const evidenceText=entry=>[entry.van_ban_so,entry.van_ban_ngay?fmt(entry.van_ban_ngay):"",entry.van_ban_trich_yeu].filter(Boolean).join(" · ");
+  const logRoles={admin:"Quản trị",ubkt:"UBKT",vpdu:"VPĐU",unit:"Đơn vị"};
   function createLogModal(){
-    if(document.getElementById("taskLogModal"))return;
+    if(logField("taskLogModal"))return;
+    const field=(label,id,type="textarea")=>`<label>${label}${type==="textarea"?`<textarea class="field" id="${id}" rows="2"></textarea>`:`<input class="field" id="${id}" type="${type}">`}<span data-log-error hidden></span></label>`;
     document.body.insertAdjacentHTML("beforeend",`<div id="taskLogModal" class="modal task-log-modal" role="dialog" aria-modal="true" aria-labelledby="taskLogTitle"><div class="modal-card card w-full">
-      <div class="pm-modal-heading task-log-heading">
-        <div class="pm-modal-heading-icon task-log-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 6h10M8 11h10M8 16h6"/><path d="M4 6h.01M4 11h.01M4 16h.01"/></svg></div>
-        <div class="task-log-heading-copy"><div class="antd-modal-kicker">NHẬT KÝ TIẾN ĐỘ</div><h3 id="taskLogTitle">Cập nhật kết quả thực hiện</h3></div>
-        <button type="button" class="pm-modal-close" onclick="closeTaskLogModal()" aria-label="Đóng cửa sổ">✕</button>
-      </div>
-      <div class="task-log-context" aria-label="Nhiệm vụ đang cập nhật"><div><span>Số văn bản</span><strong id="taskLogDocument">—</strong></div><p id="taskLogConclusion">—</p></div>
-      <div class="task-log-body task-social-body"><form class="task-social-composer" onsubmit="submitTaskProgressLog(event,this)">
-        <div class="task-social-identity"><span id="taskComposerAvatar" class="task-social-avatar">ND</span><div><b id="taskComposerName">Người cập nhật</b><small id="taskComposerRole">Đơn vị thực hiện</small></div></div>
-        <div class="task-social-input"><textarea id="taskLogContent" rows="5" maxlength="10000" required placeholder="Viết cập nhật tiến độ, kết quả thực hiện hoặc khó khăn cần báo cáo..."></textarea></div>
-        <div class="task-social-assessment"><label>Tự đánh giá<select id="taskLogSelfAssessment">${options(SELF_OPTIONS,"Đang thực hiện")}</select></label></div>
-        <details class="task-social-more"><summary>Thêm ghi chú hoặc đường dẫn minh chứng</summary><div><label>Ghi chú đánh giá<textarea id="taskLogAssessmentNote" rows="2" placeholder="Giải trình ngắn (nếu có)"></textarea></label><label>Đường dẫn minh chứng<input id="taskLogEvidenceUrl" type="url" placeholder="https://..."></label></div></details>
-        <div class="task-social-actions"><label class="task-social-attach" for="taskLogEvidenceFile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 12-8.5 8.5a6 6 0 0 1-8.5-8.5l9-9a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg><span id="taskLogFileName">Đính kèm minh chứng</span><input id="taskLogEvidenceFile" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" onchange="document.getElementById('taskLogFileName').textContent=this.files[0]?.name||'Đính kèm minh chứng'"></label><button class="btn btn-primary" type="submit">Ghi tiến độ</button></div>
-
-        ${isUnitUser()?'<button type="button" class="btn btn-ghost" onclick="openUnitApprovalFromProgress()">Gửi đề nghị duyệt</button>':""}
-      </form><section class="task-log-history task-social-feed"><div class="task-log-history-heading"><div><span>HOẠT ĐỘNG</span><h4>Luồng cập nhật</h4></div><small>Mới nhất hiển thị trước</small></div><div id="taskLogHistory"></div></section></div>
-    </div></div>`);
+      <div class="modal-head"><h3 id="taskLogTitle">Báo cáo tiến độ</h3><button class="btn btn-ghost" type="button" onclick="closeTaskLogModal()">Đóng</button></div>
+      <div class="task-log-body"><header><b id="taskLogDocument"></b><p id="taskLogConclusion"></p></header>
+      <form id="taskProgressLogForm" class="task-progress-form" novalidate onsubmit="submitTaskProgressLog(event,this)">
+        ${field("Kỳ báo cáo","taskLogPeriod","month")}
+        <label id="taskLogStateWrap">Tình trạng thực hiện<select class="field" id="taskLogState" onchange="syncProgressLogEvidence()">${Object.entries(taskProgress.states).map(([code,label])=>`<option value="${code}">${html(label)}</option>`).join("")}</select></label>
+        <label><span id="taskLogContentLabel">Kết quả thực hiện</span><textarea class="field" id="taskLogContent" rows="4" maxlength="10000"></textarea><span data-log-error hidden></span></label>
+        <div id="taskLogReportFields" class="task-progress-form">
+          ${field("Hạn chế, khó khăn, vướng mắc","taskLogLimit")}
+          ${field("Kiến nghị, đề xuất","taskLogRecommendation")}
+          <fieldset><legend>Văn bản minh chứng</legend>
+            ${field("Số văn bản","taskLogRefNumber","text")}${field("Ngày văn bản","taskLogRefDate","date")}${field("Trích yếu","taskLogRefSummary","text")}
+          </fieldset>
+        </div>
+        <label>Tệp đính kèm<input id="taskLogEvidenceFile" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png"></label>
+        <div class="task-progress-actions"><button class="btn btn-primary" type="submit">Lưu</button><button id="taskCancelLogMode" type="button" class="btn btn-ghost" onclick="resetProgressLogMode()" hidden>Hủy</button></div>
+      </form>
+      <section class="task-log-history task-social-feed" aria-labelledby="taskLogHistoryTitle">
+        <div class="task-progress-actions"><h4 id="taskLogHistoryTitle">Nhật ký tiến độ</h4><span id="taskLogReturns"></span>
+          <label>Loại mục <select class="field" id="taskLogFilter" onchange="renderTaskLogHistory()"><option value="">Tất cả</option>${Object.entries(logTypes).map(([key,[,label]])=>`<option value="${key}">${label}</option>`).join("")}</select></label>
+          <button class="btn btn-ghost" type="button" onclick="exportCurrentTaskLog()">Xuất Word</button>
+          <button id="taskDirectiveButton" class="btn btn-ghost" type="button" onclick="setProgressLogMode('chi_dao')" hidden>Ý kiến chỉ đạo</button>
+        </div><div id="taskLogHistory"></div>
+      </section></div></div></div>`);
+  }
+  const currentLogTask=()=>tasks.find(t=>String(t.id)===activeLogTaskId);
+  window.setProgressLogMode=(mode="",id="")=>{
+    const t=currentLogTask();if(!t||progressSaving)return;
+    logMode=mode;correctionId=id;
+    const reporting=!mode&&isUnitUser()&&!taskProgress.partner(t);
+    logField("taskProgressLogForm").hidden=!mode&&!isUnitUser();
+    logField("taskLogStateWrap").hidden=!reporting;
+    logField("taskLogReportFields").hidden=!reporting;
+    logField("taskLogState").disabled=!reporting;
+    logField("taskLogContentLabel").textContent=mode==="dinh_chinh"?"Nội dung và lý do đính chính":mode?logTypes[mode][1]:taskProgress.partner(t)?"Ý kiến phối hợp":"Kết quả thực hiện";
+    logField("taskCancelLogMode").hidden=!mode;
+    syncProgressLogEvidence();
+    if(mode)logField("taskLogContent").focus();
+  };
+  window.resetProgressLogMode=()=>setProgressLogMode();
+  window.syncProgressLogEvidence=()=>{
+    const required=!logField("taskLogState").disabled&&logField("taskLogState").value==="de_nghi_ket_thuc";
+    for(const id of ["taskLogRefNumber","taskLogRefDate"])logField(id).required=required;
+  };
+  function resetProgressForm(t){
+    logField("taskProgressLogForm").reset();
+    uploadedEvidence=null;
+    logField("taskLogPeriod").value=taskProgress.month();
+    logField("taskLogState").value=taskProgress.state(t);
+    if(logField("taskLogState").value==="chua_trien_khai")logField("taskLogState").value="dang_thuc_hien";
+    logField("taskProgressLogForm").querySelectorAll("[data-log-error]").forEach(node=>node.hidden=true);
+    logField("taskProgressLogForm").querySelectorAll("[aria-invalid]").forEach(node=>node.removeAttribute("aria-invalid"));
+    setProgressLogMode();
   }
   window.openTaskLogModal=async function(taskId){
-    const task=tasks.find(item=>String(item.id)===String(taskId));if(!task)return;
+    const t=tasks.find(item=>String(item.id)===String(taskId));
+    if(!t||progressSaving)return;
     activeLogTaskId=String(taskId);createLogModal();
-    document.getElementById("taskLogTitle").textContent="Cập nhật kết quả thực hiện";
-    document.getElementById("taskLogDocument").textContent=taskDoc(task)||"Chưa có số văn bản";
-    document.getElementById("taskLogConclusion").textContent=taskConclusion(task)||"Chưa có nội dung kết luận";
-    document.getElementById("taskLogContent").value="";document.getElementById("taskLogAssessmentNote").value="";document.getElementById("taskLogEvidenceUrl").value="";document.getElementById("taskLogEvidenceFile").value="";document.getElementById("taskLogSelfAssessment").value=taskSelfAssessment(task)==="Chưa tự đánh giá"?"Đang thực hiện":taskSelfAssessment(task);
-    // VPĐU cập nhật tiến độ nhưng không thay đơn vị tự đánh giá: ẩn ô chọn, giữ nguyên giá trị hiện có
-    const selfAssessBox=document.querySelector("#taskLogModal .task-social-assessment");if(selfAssessBox)selfAssessBox.hidden=!taskRoleAccess().selfAssess;
-    const author=authorSnapshot();document.getElementById("taskComposerAvatar").textContent=avatarText(author.name);document.getElementById("taskComposerName").textContent=author.name;document.getElementById("taskComposerRole").textContent=author.role;document.getElementById("taskLogFileName").textContent="Đính kèm minh chứng";
-    taskLogsLoading=true;renderTaskLogHistory();document.getElementById("taskLogModal").classList.add("open");uxDraft.capture("taskLogModal");lockScroll();
-    window.setTimeout(()=>document.getElementById("taskLogContent")?.focus(),80);
-    try{await loadTaskLogs(activeLogTaskId);}catch(error){showModuleToast("Chưa tải được lịch sử",error.message||"Vui lòng thử lại.");}
-    finally{taskLogsLoading=false;renderTaskLogHistory();}
+    logField("taskLogTitle").textContent=isUnitUser()?(taskProgress.partner(t)?"Ý kiến phối hợp":"Báo cáo tiến độ"):"Nhật ký tiến độ";
+    logField("taskLogDocument").textContent=taskDoc(t);
+    logField("taskLogConclusion").textContent=taskConclusion(t);
+    logField("taskLogFilter").value="";
+    logField("taskDirectiveButton").hidden=!isOversightUser();
+    resetProgressForm(t);
+    taskLogsLoading=true;renderTaskLogHistory();
+    const modal=logField("taskLogModal");if(!modal.classList.contains("open")){modal.classList.add("open");lockScroll();}
+    uxDraft.capture("taskLogModal");
+    modal.querySelector(".modal-head button").focus();
+    try{await loadTaskLogs(taskId);}
+    catch(error){if(activeLogTaskId===String(taskId))showModuleToast("Chưa tải được nhật ký",error.message);}
+    finally{if(activeLogTaskId===String(taskId)){taskLogsLoading=false;renderTaskLogHistory();}}
   };
   window.closeTaskLogModal=function(discard=false){
-    if(!uxDraft.close("taskLogModal",discard,closeTaskLogModal))return false;
-    document.getElementById("taskLogModal")?.classList.remove("open");activeLogTaskId="";unlockScroll();return true;
+    if(progressSaving||!uxDraft.close("taskLogModal",discard,closeTaskLogModal))return false;
+    logField("taskLogModal")?.classList.remove("open");activeLogTaskId="";unlockScroll();return true;
   };
-  window.openUnitApprovalFromProgress=function(){
-    if(!isUnitUser()||!activeLogTaskId)return;
-    const taskId=activeLogTaskId;
-    const proceed=()=>{closeTaskLogModal(true);openDetailModal(taskId);};
-    if(uxDraft.close("taskLogModal",false,proceed))proceed();
-  };
-  /* Kết quả nhập ngay khi giao nhiệm vụ (trường result) — hiển thị khi chưa có báo cáo tiến độ nào. */
-  function initialResultCard(taskId){
-    const task=tasks.find(item=>String(item.id)===String(taskId));
-    const result=String(task?.result||"").trim();
-    if(!result)return "";
-    return `<article class="task-social-comment task-log-initial-result"><span class="task-social-avatar" aria-hidden="true">KQ</span><div class="task-social-bubble"><div class="task-social-comment-head"><div><b>Kết quả thực hiện</b><small>Ghi nhận khi giao nhiệm vụ</small></div></div><p>${html(result)}</p></div></article>`;
+  function timelineRows(task){
+    const rows=logsFor(task.id).slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
+    const oldNote=[task.redFlagNote,task.note].filter(Boolean).join("\n");
+    if(oldNote||task.redFlag)rows.push({id:"legacy-note",entry_type:"chi_dao",content:oldNote||"Ghi chú cần theo dõi",author_name:"Ghi chú cần theo dõi"});
+    return rows;
   }
-  window.renderTaskLogHistory=function(){
-    const host=document.getElementById("taskLogHistory");if(!host)return;
-    if(taskLogsLoading){host.innerHTML=`<div class="task-log-loading"><span></span><b>Đang tải lịch sử cập nhật...</b></div>`;return;}
-    const rows=logsFor(activeLogTaskId);
-    host.innerHTML=rows.length?rows.map(log=>{const author=logAuthor(log);return `<article class="task-social-comment"><span class="task-social-avatar">${html(avatarText(author.name))}</span><div class="task-social-bubble"><div class="task-social-comment-head"><div><b>${html(author.name)}</b><small>${html(author.role)}</small></div><time title="${html(relativeLogTime(log.created_at))}">${html(notificationTime(log.created_at))}</time></div><p>${html(log.content)}</p><div class="task-social-comment-meta">${log.self_assessment?`<span>Tự đánh giá: <b>${html(log.self_assessment)}</b></span>`:""}<span>${html(log.reporting_period)}</span></div>${log.assessment_note?`<div class="task-social-note">${html(log.assessment_note)}</div>`:""}${log.evidence_url||log.evidence_path?`<a class="task-social-evidence" href="#" onclick="openTaskEvidence('${html(log.id)}');return false">${attachmentIcon()}<span>${html(log.evidence_name||"Mở minh chứng đính kèm")}</span></a>`:""}</div></article>`;}).join(""):initialResultCard(activeLogTaskId)||`<div class="task-log-empty-state"><span aria-hidden="true">◎</span><b>Chưa có cập nhật nào</b><p>Hãy gửi báo cáo đầu tiên để bắt đầu luồng trao đổi tiến độ.</p></div>`;
+  window.showProgressCorrection=id=>{
+    logField("taskLogFilter").value="";renderTaskLogHistory();
+    logField("progress-log-"+id)?.scrollIntoView({block:"nearest"});
   };
+  window.renderTaskLogHistory=function(){
+    const host=logField("taskLogHistory"),t=currentLogTask();if(!host||!t)return;
+    if(taskLogsLoading){host.textContent="Đang tải nhật ký…";return;}
+    const rows=timelineRows(t),filter=logField("taskLogFilter").value;
+    const corrected=new Map(rows.filter(entry=>entry.corrects_log_id).reverse().map(entry=>[entry.corrects_log_id,entry.id]));
+    logField("taskLogReturns").textContent="Trả lại: "+Math.max(Number(t.soLanTraLai)||0,rows.filter(entry=>logType(entry)==="tra_lai").length);
+    host.innerHTML=rows.filter(entry=>!filter||logType(entry)===filter).map(entry=>{
+      const key=logType(entry),[icon,label]=logTypes[key]||logTypes.cap_nhat;
+      const correction=corrected.get(entry.id),author=logAuthor(entry),ref=evidenceText(entry);
+      const own=entry.author_id===currentProfile?.id&&!taskProgress.partner(t);
+      return `<article id="progress-log-${html(entry.id)}" class="task-progress-entry is-${key}">
+        <span class="task-progress-icon" aria-hidden="true">${icon}</span>
+        <div><header><b>${label}</b><time>${html(historyTime(entry))}</time></header>
+        <div>${html([author.name,entry.author_position,logRoles[entry.author_role]||author.role,entry.ky_bao_cao||entry.reporting_period].filter(Boolean).join(" · "))}</div>
+        <p class="${correction?"task-progress-corrected":""}">${html(entry.content)}</p>
+        ${entry.han_che?`<p>Hạn chế: ${html(entry.han_che)}</p>`:""}
+        ${entry.kien_nghi?`<p>Kiến nghị: ${html(entry.kien_nghi)}</p>`:""}
+        ${ref?`<p>Văn bản: ${html(ref)}</p>`:""}
+        ${entry.evidence_path||entry.evidence_url?`<button type="button" class="btn btn-ghost" data-log-id="${html(entry.id)}" onclick="openTaskEvidence(this.dataset.logId)">${html(entry.evidence_name||"Mở tệp đính kèm")}</button>`:""}
+        ${correction?`<button type="button" class="btn btn-ghost" data-log-id="${html(correction)}" onclick="showProgressCorrection(this.dataset.logId)">Xem mục đính chính</button>`:""}
+        ${own?`<button type="button" class="btn btn-ghost" data-log-id="${html(entry.id)}" onclick="setProgressLogMode('dinh_chinh',this.dataset.logId)">Đính chính</button>`:""}
+        ${key==="chi_dao"&&entry.author_id&&isUnitUser()?'<button type="button" class="btn btn-ghost" onclick="setProgressLogMode(\'phan_hoi\')">Phản hồi</button>':""}
+        </div></article>`;
+    }).join("")||"<p>Chưa có mục nhật ký.</p>";
+  };
+  function validateProgressFields(reporting){
+    const messages={taskLogPeriod:"Chưa chọn kỳ báo cáo.",taskLogContent:logMode==="dinh_chinh"?"Chưa nhập lý do đính chính.":"Chưa nhập nội dung."};
+    if(reporting&&logField("taskLogState").value==="de_nghi_ket_thuc"){
+      messages.taskLogRefNumber="Chưa nhập số văn bản minh chứng.";messages.taskLogRefDate="Chưa nhập ngày văn bản minh chứng.";
+    }
+    let first;
+    logField("taskProgressLogForm").querySelectorAll("[data-log-error]").forEach(node=>{
+      const control=node.previousElementSibling;
+      const message=!control.value.trim()?messages[control.id]:"";
+      node.hidden=!message;
+      node.textContent=message||"";
+      if(message){control.setAttribute("aria-invalid","true");first||=control;}
+      else control.removeAttribute("aria-invalid");
+    });
+    first?.focus();
+    return !first;
+  }
   window.submitTaskProgressLog=async function(event,form){
-    event.preventDefault();const task=tasks.find(item=>String(item.id)===activeLogTaskId);if(!task)return;
-    const button=form.querySelector("button[type=submit]");setSaveButtonBusy(button,true,"Đang lưu...");setTaskGridSyncState("syncing","Đang lưu kết quả thực hiện...");
+    event.preventDefault();const task=currentLogTask();if(!task||progressSaving||form.hidden)return;
+    const reporting=!logMode&&isUnitUser()&&!taskProgress.partner(task);
+    if(!validateProgressFields(reporting))return;
+    const button=form.querySelector("button[type=submit]");
+    const value=id=>logField(id).value.trim()||null;
+    const status=reporting?value("taskLogState"):null;
+    const entry_type=logMode||(reporting?(status==="de_nghi_ket_thuc"?"de_nghi_ket_thuc":"cap_nhat"):"phoi_hop");
+    const file=logField("taskLogEvidenceFile").files[0];
+    progressSaving=true;setSaveButtonBusy(button,true,"Đang lưu…");
     try{
-      const client=getSupabaseClient();const content=document.getElementById("taskLogContent").value.trim();const file=document.getElementById("taskLogEvidenceFile").files[0];
-      let evidencePath=null,evidenceName=null;
-      if(file){
+      if(!databaseReady)throw Error("Chưa kết nối được hệ thống.");
+      if(file&&uploadedEvidence?.file!==file){
         const safeName=file.name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9._-]+/g,"-");
-        evidencePath=`${activeLogTaskId}/${currentProfile.id}/${Date.now()}-${safeName}`;evidenceName=file.name;
-        const upload=await client.storage.from("task-evidence").upload(evidencePath,file,{upsert:false});if(upload.error)throw upload.error;
+        const path=`${task.id}/${currentProfile.id}/${Date.now()}-${safeName}`;
+        const upload=await getSupabaseClient().storage.from("task-evidence").upload(path,file,{upsert:false});
+        if(upload.error)throw upload.error;
+        uploadedEvidence={file,path};
       }
-      const now=new Date();const author=authorSnapshot();const payload={task_id:activeLogTaskId,author_id:currentProfile.id,author_name:author.stored,content,self_assessment:taskRoleAccess().selfAssess?document.getElementById("taskLogSelfAssessment").value:(taskSelfAssessment(task)==="Chưa tự đánh giá"?null:taskSelfAssessment(task)),assessment_note:document.getElementById("taskLogAssessmentNote").value.trim()||null,reporting_period:`Tuần ${new Intl.DateTimeFormat("vi-VN",{day:"2-digit",month:"2-digit",year:"numeric"}).format(now)}`,evidence_url:document.getElementById("taskLogEvidenceUrl").value.trim()||null,evidence_path:evidencePath,evidence_name:evidenceName};
-      const {data,error}=await client.from("task_progress_logs").insert(payload).select().single();if(error)throw error;
-      progressLogs.unshift(data);Object.assign(task,{latestProgressSummary:content,selfAssessment:payload.self_assessment||"Chưa tự đánh giá",latestProgressAt:data.created_at||now.toISOString(),latestProgressAuthor:author.stored});recordTaskNotification(task,"comment","Có cập nhật kết quả thực hiện",content.slice(0,140));renderTaskLogHistory();renderTaskListFull();form.reset();document.getElementById("taskLogSelfAssessment").value="Đang thực hiện";document.getElementById("taskLogFileName").textContent="Đính kèm minh chứng";
-      setTaskGridSyncState("ready","Đã lưu và đồng bộ Tổng quan");
-      uxDraft.capture("taskLogModal");
-      showModuleToast("Đã lưu kết quả thực hiện","Nhật ký mới đã được ghi kèm người cập nhật và thời gian chốt kỳ.");
-    }catch(error){setTaskGridSyncState("error","Kết quả chưa được lưu");uxDraft.failure("taskLogModal",()=>form.requestSubmit(),error);}
-    finally{setSaveButtonBusy(button,false);}
+      const period=value("taskLogPeriod");
+      const entry=await taskProgress.rpc("report_task_progress",{p_status:status,p_entry:{
+        task_id:String(task.id),entry_type,content:value("taskLogContent"),ky_bao_cao:period,
+        han_che:reporting?value("taskLogLimit"):null,kien_nghi:reporting?value("taskLogRecommendation"):null,
+        van_ban_so:reporting?value("taskLogRefNumber"):null,van_ban_ngay:reporting?value("taskLogRefDate"):null,van_ban_trich_yeu:reporting?value("taskLogRefSummary"):null,
+        corrects_log_id:correctionId||null,evidence_path:file?uploadedEvidence.path:null,evidence_name:file?.name||null
+      }});
+      progressLogs=progressLogs.filter(item=>item.id!==entry.id);progressLogs.unshift(entry);
+      if(status)task.tinhTrangThucHien=status;
+      if(entry_type==="cap_nhat")Object.assign(task,{latestProgressSummary:entry.content,latestProgressAt:entry.created_at,latestProgressAuthor:entry.author_name,latestProgressUnit:currentProfile.unit_name,lastReportedPeriod:period,kyDaBaoCao:{...task.kyDaBaoCao,[period]:true}});
+      progressSaving=false;resetProgressForm(task);uxDraft.capture("taskLogModal");
+      renderTaskLogHistory();render();
+    }catch(error){uxDraft.failure("taskLogModal",()=>form.requestSubmit(),error);}
+    finally{progressSaving=false;setSaveButtonBusy(button,false);}
+  };
+  function exportProgressWord(rows,heading,filename){
+    const body=rows.map(entry=>`<tr><td>${html(historyTime(entry))}</td><td>${html(logTypes[logType(entry)]?.[1])}</td><td>${html([entry.content,entry.han_che,entry.kien_nghi].filter(Boolean).join("\n")).replaceAll("\n","<br>")}</td><td>${html(evidenceText(entry))}</td><td>${html([logAuthor(entry).name,entry.author_position,logRoles[entry.author_role]].filter(Boolean).join(" · "))}</td></tr>`).join("");
+    const markup=`<!doctype html><html lang="vi"><meta charset="utf-8"><style>body,table{font:14pt "Times New Roman"} h1{font-size:14pt;font-weight:bold}table{border-collapse:collapse}td,th{border:1px solid black;padding:4pt}</style><h1>NHẬT KÝ TIẾN ĐỘ</h1><p>${html(heading)}</p><table><thead><tr><th>Ngày</th><th>Loại</th><th>Nội dung</th><th>Văn bản minh chứng</th><th>Người ghi</th></tr></thead><tbody>${body}</tbody></table></html>`;
+    const url=URL.createObjectURL(new Blob(["\ufeff",markup],{type:"application/msword"}));
+    const link=document.createElement("a");link.href=url;link.download=filename+".doc";link.click();setTimeout(()=>URL.revokeObjectURL(url),4000);
+  }
+  window.exportCurrentTaskLog=()=>{
+    const t=currentLogTask();if(t&&!taskLogsLoading)exportProgressWord(timelineRows(t),taskDoc(t),"nhat-ky-nhiem-vu");
+  };
+  window.exportUnitProgressLog=()=>{
+    const units=isUnitUser()?[currentProfile.unit_name]:uniqueUnits();
+    taskProgress.dialog("Xuất nhật ký theo đơn vị",`<label>Đơn vị<select class="field" name="unit" required>${options(units,"")}</select></label><label>Kỳ báo cáo<input class="field" name="period" type="month" value="${taskProgress.month()}" required></label>`,async fields=>{
+      const unit=fields.get("unit"),period=fields.get("period"),rows=[];
+      const selected=activeTasks().filter(t=>taskUnit(t)===unit).map(t=>String(t.id));
+      const client=getSupabaseClient();if(!databaseReady||!client)throw Error("Chưa kết nối được hệ thống.");
+      for(let start=0;start<selected.length;start+=100){
+        const ids=selected.slice(start,start+100);
+        for(let offset=0;;offset+=500){
+          const {data,error}=await client.from("task_progress_logs").select("*").in("task_id",ids).eq("ky_bao_cao",period).order("created_at",{ascending:false}).order("id").range(offset,offset+499);
+          if(error)throw error;
+          rows.push(...data);if(data.length<500)break;
+        }
+      }
+      rows.sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
+      exportProgressWord(rows,unit+" · "+period.slice(5)+"/"+period.slice(0,4),"nhat-ky-don-vi-"+period);
+    },"Xuất tệp");
   };
   window.openTaskEvidence=async function(logId){
     const log=progressLogs.find(item=>String(item.id)===String(logId));if(!log)return;
@@ -1394,6 +1509,14 @@
     if(window.location.hash)routeFromHash();
   };
   const PAGE_IDS=["dashboard","tasks","resolutions","opinion","conclusions","baseorgs","accounts","approvals"];
+  window.openDirectiveNotice=id=>{
+    const item=systemNotifications.find(row=>String(row.id)===String(id));
+    if(!item?.action_page?.startsWith("#nhiem-vu/"))return;
+    const taskId=item.action_page.slice(10);closeAlertsModal();
+    window.openProgressFromNotice=taskId;
+    const hash=uxItemHash("nhiem-vu",taskId);
+    if(location.hash===hash)resolveUxDeepLink();else location.hash=hash;
+  };
   function pageScopeMessage(){
     if(isUnitUser())return ["Chỉ truy cập Tab Nhiệm vụ","Tài khoản đơn vị chỉ được xem và cập nhật nhiệm vụ thuộc đơn vị mình."];
     if(isVpduUser())return ["Không thuộc phạm vi tài khoản","Tài khoản Văn phòng Đảng ủy dùng Tổng quan tổng quan, Tab Nhiệm vụ và Duyệt cập nhật tiến độ."];
@@ -1429,7 +1552,7 @@
       const unit=canonicalUnitValue(currentProfile.unit_name);
       if(task&&(!isUnitUser()||[taskUnit(task),taskValue(task,"coUnit","")].some(value=>canonicalUnitValue(value)===unit))){
         openTaskGridView({taskId:id,sheet:isOversightUser()?taskUnit(task):"all"});
-        openTaskRowViewer(id);return;
+        if(window.openProgressFromNotice===id){window.openProgressFromNotice=null;openTaskLogModal(id);}else openTaskRowViewer(id);return;
       }
     }else if(match[1]==="de-nghi"&&canAccessPage("approvals")&&canReviewTaskUpdates()&&taskUpdateRequests.some(row=>String(row.id)===id)){
       switchPage("approvals");openTaskApprovalModal(id);return;
@@ -1452,7 +1575,7 @@
 
   const legacyBuildWorkflowNotifications=buildWorkflowNotifications;
   buildWorkflowNotifications=function(){
-    const dbItems=systemNotifications.map(item=>({id:`system-${item.id}`,category:item.category||"system",icon:"task",title:item.title,body:item.body,detail:item.read_at?"Đã xem":"Chưa xem",status:item.read_at?"recorded":"pending",statusLabel:item.read_at?"Đã xem":"Mới",tone:item.read_at?"is-neutral":"is-pending",time:item.created_at,actionLabel:"Mở bảng nhiệm vụ",action:item.task_id?uxNotificationAction("nhiem-vu",item.task_id):item.request_id&&canReviewTaskUpdates()?uxNotificationAction("de-nghi",item.request_id):"closeAlertsModal();switchPage(&quot;"+(["tasks","approvals","dashboard"].includes(item.action_page)?item.action_page:"tasks")+"&quot;)"}));
+    const dbItems=systemNotifications.map(item=>({id:`system-${item.id}`,category:item.category||"system",icon:"task",title:item.title,body:item.body,detail:item.read_at?"Đã xem":"Chưa xem",status:item.read_at?"recorded":"pending",statusLabel:item.read_at?"Đã xem":"Mới",tone:item.read_at?"is-neutral":"is-pending",time:item.created_at,actionLabel:"Mở bảng nhiệm vụ",action:item.action_page?.startsWith("#nhiem-vu/")?'openDirectiveNotice('+JSON.stringify(item.id).replace(/"/g,"&quot;")+')':item.task_id?uxNotificationAction("nhiem-vu",item.task_id):item.request_id&&canReviewTaskUpdates()?uxNotificationAction("de-nghi",item.request_id):"closeAlertsModal();switchPage(&quot;"+(["tasks","approvals","dashboard"].includes(item.action_page)?item.action_page:"tasks")+"&quot;)"}));
     return [...dbItems,...legacyBuildWorkflowNotifications()].sort((a,b)=>(Date.parse(b.time||"")||0)-(Date.parse(a.time||"")||0));
   };
   const legacyOpenAlertsModal=openAlertsModal;

@@ -8,14 +8,14 @@
   <script defer src="./assets/vendor/supabase.2.117.2.js"></script>
   <script src="./config.js?v=20260806save1"></script>
   <link rel="stylesheet" href="./assets/app-core.20261209.css">
-  <link rel="stylesheet" href="./assets/antd-command-center.20261209.css">
+  <link rel="stylesheet" href="./assets/antd-command-center.20261216.css">
   <link rel="stylesheet" href="./assets/tailwind-compiled.20261206.css">
   <link rel="stylesheet" href="./assets/project-manager-v3.20261209.css">
   <link rel="stylesheet" href="./assets/resolution-tracker.20261206.css">
   <link rel="stylesheet" href="./assets/task-grid-final.20261208.css">
 <link rel="stylesheet" href="assets/task-workmode.20261207.css">
   <link rel="stylesheet" href="./assets/task-approvals.20261210.css">
-  <link rel="stylesheet" href="./assets/dashboard-overview.20261215.css">
+  <link rel="stylesheet" href="./assets/dashboard-overview.20261216.css">
   <link rel="stylesheet" href="./assets/auth-experience.20261213.css">
   <link rel="stylesheet" href="./assets/auth-register.20261208.css">
   <link rel="stylesheet" href="./assets/ui-motion.20261210.css">
@@ -81,7 +81,6 @@
         <!-- Hoàn tất đăng ký (lần đầu đăng nhập Google) -->
         <div class="ax-view" data-auth-view="complete" hidden>
           <h1 class="ax-title" tabindex="-1">Hoàn tất đăng ký tài khoản</h1>
-          <p class="ax-sub">Bạn đăng nhập Google lần đầu. Vui lòng cho biết đơn vị công tác để Quản trị/UBKT phê duyệt.</p>
           <form id="completeRegistrationForm" class="ax-form" novalidate>
             <div class="ax-field">
               <label for="completeEmail">Email Google</label>
@@ -302,7 +301,6 @@
           <!-- TASKS PAGE -->
 
 
-          <!-- LỘ TRÌNH PAGE -->
 
 
           <!-- RESOLUTIONS PAGE -->
@@ -387,7 +385,7 @@
           <input id="taskCenterSearch" type="search" autocomplete="off" oninput="queueTaskGridSearch(this.value)" placeholder="Tìm số văn bản hoặc nội dung" aria-label="Tìm theo số văn bản hoặc nội dung kết luận">
           <kbd>Ctrl F</kbd>
         </label>
-        <div class="task-grid-top-filters" aria-label="Bộ lọc nhiệm vụ"><label class="task-filter-field"><span>Loại</span><select id="taskGridTypeFilter" onchange="setTaskGridFilter('type',this.value)"><option value="">Tất cả</option><option value="co_thoi_han">Có thời hạn</option><option value="thuong_xuyen">Thường xuyên</option></select></label><label class="task-filter-field"><span>Phân công</span><select id="taskGridRoleFilter" onchange="setTaskGridFilter('assignment',this.value)"><option value="">Tất cả</option><option value="lead">Chủ trì</option><option value="partner">Phối hợp</option></select></label>
+        <div class="task-grid-top-filters" aria-label="Bộ lọc nhiệm vụ"><button class="btn btn-ghost" type="button" onclick="exportUnitProgressLog()">Xuất nhật ký theo đơn vị</button><label class="task-filter-field"><span>Loại</span><select id="taskGridTypeFilter" onchange="setTaskGridFilter('type',this.value)"><option value="">Tất cả</option><option value="co_thoi_han">Có thời hạn</option><option value="thuong_xuyen">Thường xuyên</option></select></label><label class="task-filter-field"><span>Phân công</span><select id="taskGridRoleFilter" onchange="setTaskGridFilter('assignment',this.value)"><option value="">Tất cả</option><option value="lead">Chủ trì</option><option value="partner">Phối hợp</option></select></label>
           <label class="task-filter-field"><span>Tháng</span><select id="taskGridMonthFilter" onchange="setTaskGridFilter('month',this.value)"><option value="">Tất cả tháng</option></select></label>
           <label class="task-filter-field"><span>Tiến độ</span><select id="taskGridAssessmentFilter" onchange="setTaskGridFilter('assessment',this.value)"><option value="">Tất cả tiến độ</option></select></label>
         </div>
@@ -1475,14 +1473,14 @@
     </div>
   </div>
 
-  <script src="./assets/app-core.20261215.js"></script>
-  <script src="./assets/task-progress.20261215.js"></script>
-  <link rel="stylesheet" href="./assets/task-progress.20261215.css">
+  <script src="./assets/app-core.20261216.js"></script>
+  <script src="./assets/task-progress.20261216.js"></script>
+  <link rel="stylesheet" href="./assets/task-progress.20261216.css">
   <script src="./assets/resolution-tracker.20261214.js"></script>
-  <script src="./assets/task-grid-final.20261215.js"></script>
+  <script src="./assets/task-grid-final.20261216.js"></script>
 <script src="assets/task-workmode.20261207.js"></script>
   <script src="./assets/task-approvals.20261215.js"></script>
-  <script src="./assets/dashboard-overview.20261215.js"></script>
+  <script src="./assets/dashboard-overview.20261216.js"></script>
   <script src="./assets/auth-experience.20261214.js"></script>
   <script src="./assets/auth-register.20261006rg2.js"></script>
   <div id="moduleToast" class="module-toast" role="status" aria-live="polite" aria-atomic="true" data-tone="info">
