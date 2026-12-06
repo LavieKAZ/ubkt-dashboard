@@ -659,6 +659,7 @@
     try{
       const loaded=await loadFromDatabase();
       if(!loaded)throw new Error("Chưa kết nối được cơ sở dữ liệu");
+      invalidateProgressLedger();
       setTaskGridSyncState("ready",`Đã đồng bộ lúc ${new Intl.DateTimeFormat("vi-VN",{hour:"2-digit",minute:"2-digit"}).format(new Date())}`);
       showModuleToast("Đã làm mới bảng nhiệm vụ","Dữ liệu mới nhất từ hệ thống đã được tải và Tổng quan vẫn liên kết theo thẩm định VPĐU.");
     }catch(error){setTaskGridSyncState("error","Đồng bộ chưa thành công");showModuleToast("Chưa làm mới được dữ liệu",error.message||"Vui lòng thử lại.");}
@@ -1088,6 +1089,7 @@
   document.addEventListener("keydown",event=>{
     if(!(event.ctrlKey||event.metaKey)||String(event.key).toLowerCase()!=="f")return;
     const page=document.getElementById("page-tasks");
+    if(page?.classList.contains("is-progress-ledger"))return;
     const input=document.getElementById("taskCenterSearch");
     if(!page||page.classList.contains("hidden")||!input)return;
     event.preventDefault();input.focus();input.select();
@@ -1302,6 +1304,7 @@
     document.body.insertAdjacentHTML("beforeend",`<div id="taskLogBackdrop" class="progress-drawer-veil" aria-hidden="true" onclick="closeTaskLogModal()"></div>
       <aside id="taskLogModal" class="task-log-drawer" role="dialog" aria-modal="true" aria-labelledby="taskLogTitle" inert>
         <header class="progress-drawer-head">
+          <button id="taskLogLedgerBack" class="progress-button progress-ledger-back" type="button" onclick="returnToLedgerMonth()" hidden>← Quay lại</button>
           <div id="taskLogDocument" class="progress-drawer-doc"></div>
           <h3 id="taskLogTitle"><button type="button" id="taskLogConclusion" aria-expanded="false"></button></h3>
           <button class="progress-drawer-close" type="button" aria-label="Đóng" onclick="closeTaskLogModal()">×</button>
@@ -1398,7 +1401,7 @@
     logField("taskProgressLogForm").querySelectorAll("[aria-invalid]").forEach(node=>node.removeAttribute("aria-invalid"));
     setProgressLogMode();
   }
-  window.openTaskLogModal=async function(taskId){
+  window.openTaskLogModal=async function(taskId,monthContext=null){
     const t=tasks.find(item=>String(item.id)===String(taskId));
     if(!t||progressSaving)return;
     const existing=logField("taskLogModal");
@@ -1407,6 +1410,7 @@
       if(!uxDraft.close("taskLogModal",false,()=>{closeTaskLogModal(true);openTaskLogModal(taskId);}))return;
     }
     activeLogTaskId=String(taskId);createLogModal();
+    ledgerReturn=monthContext;logField("taskLogLedgerBack").hidden=!monthContext;
     const doc=displayTaskText(taskDoc(t)),date=taskValue(t,"date","");
     logField("taskLogDocument").textContent=doc&&date&&!/\b\d{1,2}\/\d{1,2}\/\d{4}\b/.test(doc)?doc+" ngày "+fmt(date):doc;
     const title=logField("taskLogConclusion");
@@ -1637,6 +1641,191 @@
     if(current&&!canAccessPage(current))switchPage(current);
     if(window.location.hash)routeFromHash();
   };
+  const ledgerYears=new Map();
+  let ledgerScope="",ledgerYear=0,ledgerModel=null,ledgerReturn=null,ledgerCell=null,ledgerScroll=0;
+  function progressMonth(value){
+    const t=logStamp(value);
+    return t?t.year+"-"+t.month:"";
+  }
+  function ledgerYearFromHash(){
+    const match=/^#so-theo-doi(?:\/(\d{4}))?$/.exec(location.hash);
+    return match?Number(match[1])||Number(taskProgress.month().slice(0,4)):0;
+  }
+  async function ledgerLogs(year){
+    const profile=currentProfile,scope=[profile?.id,profile?.role,profile?.unit_name].join("|");
+    if(ledgerScope!==scope){ledgerScope=scope;ledgerYears.clear();ledgerModel=null;}
+    if(!ledgerYears.has(year)){
+      const client=getSupabaseClient();
+      const request=(async()=>{
+        const rows=[];
+        for(let offset=0;;offset+=1000){
+          const {data,error}=await client.from("task_progress_logs")
+            .select("task_id,entry_type,ky_bao_cao,created_at").like("ky_bao_cao",year+"-%")
+            .order("created_at",{ascending:false}).order("id").range(offset,offset+999);
+          if(error)throw error;
+          rows.push(...data);
+          if(data.length<1000)return rows;
+        }
+      })();
+      ledgerYears.set(year,request);
+      request.catch(()=>{if(ledgerYears.get(year)===request)ledgerYears.delete(year);});
+    }
+    return ledgerYears.get(year);
+  }
+  window.invalidateProgressLedger=period=>{
+    if(period)ledgerYears.delete(Number(period.slice(0,4)));else ledgerYears.clear();
+    if(ledgerYear&&(!period||period.startsWith(String(ledgerYear)+"-")))loadProgressLedger(ledgerYear);
+  };
+  function ledgerData(source,logs,year,currentMonth){
+    const entries=new Map(),units=new Map();
+    for(const log of logs){
+      const id=String(log.task_id),current=entries.get(id)||{months:new Map(),paused:""};
+      const period=log.ky_bao_cao;
+      if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(period))continue;
+      const month=current.months.get(period)||{report:"",returned:0};
+      if(reportTypes.has(logType(log))&&String(log.created_at)>month.report)month.report=String(log.created_at);
+      if(logType(log)==="tra_lai")month.returned++;
+      if(logType(log)==="tam_dung"&&period>current.paused)current.paused=progressMonth(log.created_at)||period;
+      current.months.set(period,month);entries.set(id,current);
+    }
+    const unitScope=isUnitUser()?canonicalUnitValue(currentProfile.unit_name):null;
+    for(const task of source){
+      const unit=taskUnit(task);
+      if(!unit||(unitScope!==null&&canonicalUnitValue(unit)!==unitScope))continue;
+      const id=String(task.id),entry=entries.get(id);
+      const start=progressMonth(task.createdAt||task.date||task.created_at||taskCreatedDates.get(task));
+      const result=finalAssessment(task);
+      const terminal=["Hoàn thành","Tạm dừng"].includes(result);
+      const end=terminal?((result==="Tạm dừng"?entry?.paused:"")||progressMonth(task.vpduAssessmentAt||task.updatedAt)||currentMonth):"";
+      if(!units.has(unit))units.set(unit,Array.from({length:12},()=>({tasks:[],reported:0,returned:0})));
+      const months=units.get(unit);
+      for(let index=0;index<12;index++){
+        const period=year+"-"+String(index+1).padStart(2,"0");
+        if(period>currentMonth)break;
+        const month=months[index],record=entry?.months.get(period);
+        month.returned+=record?.returned||0;
+        if((start&&start>period)||(end&&end<period))continue;
+        const reported=Boolean(record?.report||task.kyDaBaoCao?.[period]===true);
+        if(reported)month.reported++;
+        month.tasks.push({task,reported,at:record?.report||(reported&&task.lastReportedPeriod===period?task.latestProgressAt:"")});
+      }
+    }
+    if(unitScope&&!units.size)units.set(unitScope,Array.from({length:12},()=>({tasks:[],reported:0,returned:0})));
+    return [...units].sort(([a],[b])=>a.localeCompare(b,"vi"));
+  }
+  function showLedgerView(active){
+    logField("page-tasks").classList.toggle("is-progress-ledger",active);
+    logField("progressLedger").hidden=!active;
+    logField("progressLedgerSwitchList").setAttribute("aria-pressed",String(!active));
+    logField("progressLedgerSwitchBook").setAttribute("aria-pressed",String(active));
+  }
+  window.switchProgressLedger=show=>{
+    if(show){const hash="#so-theo-doi";if(location.hash===hash)resolveUxDeepLink();else location.hash=hash;}
+    else {ledgerYear=0;history.replaceState(history.state,"","#tasks");showLedgerView(false);switchPage("tasks");}
+  };
+  window.changeProgressLedgerYear=value=>{
+    const year=Number(value),current=Number(taskProgress.month().slice(0,4));
+    if(!Number.isInteger(year)||year<1900||year>current)return;
+    const hash="#so-theo-doi/"+year;
+    if(location.hash!==hash)location.hash=hash;
+  };
+  async function loadProgressLedger(year){
+    if(!window.uxTasksLoaded||!currentProfile||!canAccessPage("tasks"))return;
+    const current=taskProgress.month(),yearInput=logField("progressLedgerYear");
+    if(year<1900||year>Number(current.slice(0,4)))year=Number(current.slice(0,4));
+    if(ledgerYear!==year){ledgerModel=null;ledgerYear=year;}
+    const profile=currentProfile?.id;
+    switchPage("tasks");showLedgerView(true);
+    yearInput.max=current.slice(0,4);yearInput.value=year;
+    const host=logField("progressLedgerTable");
+    if(!ledgerModel||ledgerModel.profile!==profile){
+      host.setAttribute("aria-busy","true");host.innerHTML='<div class="progress-log-skeleton" aria-hidden="true"><i></i><i></i><i></i></div>';
+    }
+    try{
+      if(!databaseReady||!getSupabaseClient())throw Error("Chưa kết nối được hệ thống.");
+      const logs=await ledgerLogs(year);
+      if(ledgerYear!==year||currentProfile?.id!==profile||!ledgerYearFromHash())return;
+      ledgerModel={profile,year,current,rows:ledgerData(activeTasks(),logs,year,current)};
+      renderProgressLedger();
+    }catch(error){
+      if(ledgerYear===year&&currentProfile?.id===profile)host.innerHTML='<p class="progress-log-empty" role="alert">Chưa tải được sổ theo dõi.</p>';
+    }finally{if(ledgerYear===year&&currentProfile?.id===profile)host.removeAttribute("aria-busy");}
+  }
+  window.renderProgressLedger=()=>{
+    const model=ledgerModel;
+    if(!model||model.year!==ledgerYear||model.profile!==currentProfile?.id)return;
+    const end=model.year<Number(model.current.slice(0,4))?12:Math.max(6,Number(model.current.slice(5)));
+    const all=logField("progressLedgerRange").value==="year";
+    const months=Array.from({length:all?12:6},(_,i)=>all?i:end-6+i);
+    const query=norm(logField("progressLedgerSearch").value);
+    const totals=months.map(()=>({due:0,reported:0,returned:0}));
+    function cell(month,index,unit){
+      if(model.year+"-"+String(index+1).padStart(2,"0")>model.current)return '<td></td>';
+      const {due,reported,returned}=month;
+      const state=!due?"none":!reported?"missing":reported===due?"complete":"partial";
+      const value=due?reported+"/"+due:"—",title=returned?` title="Có ${returned} lần trả lại"`:"";
+      const content=unit!==undefined&&due?`<button type="button" data-unit="${unit}" data-month="${index}" aria-label="${html(model.rows[unit][0])}, tháng ${index+1}: ${value}" onclick="openProgressLedgerMonth(this)">${value}</button>`:value;
+      return `<td class="progress-ledger-month is-${state}${returned?" has-return":""}"${title}>${content}</td>`;
+    }
+    const percentage=(reported,due)=>due?Math.round(100*reported/due)+"%":"—";
+    const rows=model.rows.map(([unit,values],rowIndex)=>{
+      if(query&&!norm(unit).includes(query))return "";
+      let due=0,reported=0;
+      const cells=months.map((index,col)=>{
+        const row=values[index],count=row.tasks.length;
+        due+=count;reported+=row.reported;
+        totals[col].due+=count;totals[col].reported+=row.reported;totals[col].returned+=row.returned;
+        return cell({...row,due:count},index,rowIndex);
+      }).join("");
+      return `<tr><th scope="row">${html(unit)}</th>${cells}<td>${percentage(reported,due)}</td></tr>`;
+    }).join("");
+    const sums=totals.reduce((sum,row)=>({due:sum.due+row.due,reported:sum.reported+row.reported}),{due:0,reported:0});
+    logField("progressLedgerTable").innerHTML=`<table class="progress-ledger-table" aria-label="Sổ theo dõi tiến độ"><colgroup><col class="progress-ledger-unit-col">${months.map(()=>"<col>").join("")}<col></colgroup>
+      <thead><tr><th scope="col">Đơn vị</th>${months.map(index=>`<th scope="col">T${index+1}</th>`).join("")}<th scope="col">Tỉ lệ</th></tr></thead>
+      <tbody>${rows}</tbody><tfoot><tr><th scope="row">Tổng</th>${totals.map((row,col)=>cell(row,months[col])).join("")}<td>${percentage(sums.reported,sums.due)}</td></tr></tfoot></table>`;
+  };
+  function showLedgerMonth(rowIndex,month,restore=false){
+    const row=ledgerModel?.rows[rowIndex],data=row?.[1][month];
+    if(!data)return;
+    if(!logField("progressMonthDrawer")){
+      document.body.insertAdjacentHTML("beforeend",'<div id="progressMonthBackdrop" class="progress-drawer-veil" aria-hidden="true" onclick="closeProgressLedgerMonth()"></div><aside id="progressMonthDrawer" class="task-log-drawer" role="dialog" aria-modal="true" aria-labelledby="progressMonthTitle" inert><header class="progress-drawer-head"><h3 id="progressMonthTitle"></h3><button type="button" class="progress-drawer-close" aria-label="Đóng" onclick="closeProgressLedgerMonth()">×</button></header><div class="progress-drawer-scroll" id="progressMonthList"></div></aside>');
+      document.addEventListener("keydown",event=>handleDrawerKeys(event,logField("progressMonthDrawer"),closeProgressLedgerMonth),true);
+    }
+    ledgerCell=[rowIndex,month];
+    const key=String(month+1).padStart(2,"0")+"/"+ledgerYear;
+    logField("progressMonthTitle").textContent=row[0]+" · Tháng "+key;
+    const list=logField("progressMonthList");
+    list.innerHTML=[false,true].map(reported=>{
+      const group=data.tasks.filter(t=>t.reported===reported);
+      return `<section class="progress-month-group"><h4>${reported?"Đã báo cáo":"Chưa báo cáo"} <span>${group.length}</span></h4>${group.map(({task,at})=>{
+        const date=logStamp(at);
+        return `<button type="button" class="progress-month-task" data-task-id="${html(task.id)}" onclick="openLedgerTaskLog(this)"><span><small>${html(displayTaskText(taskDoc(task)))}</small><span>${html(displayTaskText(task.task||taskConclusion(task)))}</span></span><time>${date?date.day+"/"+date.month+"/"+date.year:"—"}</time></button>`;
+      }).join("")}</section>`;
+    }).join("");
+    const drawer=logField("progressMonthDrawer");drawer.inert=false;drawer.classList.add("open");logField("progressMonthBackdrop").classList.add("open");lockScroll();
+    list.scrollTop=restore?ledgerScroll:0;
+    drawer.querySelector(".progress-drawer-close").focus();
+  }
+  window.openProgressLedgerMonth=button=>showLedgerMonth(Number(button.dataset.unit),Number(button.dataset.month));
+  window.closeProgressLedgerMonth=(restoreFocus=true)=>{
+    const drawer=logField("progressMonthDrawer");
+    if(!drawer?.classList.contains("open"))return;
+    drawer.inert=true;drawer.classList.remove("open");logField("progressMonthBackdrop").classList.remove("open");unlockScroll();
+    if(restoreFocus&&ledgerCell)document.querySelector(`#progressLedgerTable button[data-unit="${ledgerCell[0]}"][data-month="${ledgerCell[1]}"]`)?.focus({preventScroll:true});
+  };
+  window.openLedgerTaskLog=button=>{
+    if(!ledgerCell)return;
+    ledgerScroll=logField("progressMonthList").scrollTop;
+    const cell=ledgerCell;
+    closeProgressLedgerMonth();
+    openTaskLogModal(button.dataset.taskId,cell);
+  };
+  window.returnToLedgerMonth=(discard=false)=>{
+    const cell=ledgerReturn;
+    if(!cell||progressSaving||!uxDraft.close("taskLogModal",discard||!logMode,returnToLedgerMonth))return;
+    if(!closeTaskLogModal(true))return;
+    showLedgerMonth(...cell,true);
+  };
   const PAGE_IDS=["dashboard","tasks","resolutions","opinion","conclusions","baseorgs","accounts","approvals"];
   window.openDirectiveNotice=id=>{
     const item=systemNotifications.find(row=>String(row.id)===String(id));
@@ -1661,6 +1850,7 @@
       page=access.pages?.[0]||"tasks";
     }
     legacySwitchPage(page);
+    if(page==="tasks"&&!ledgerYearFromHash())showLedgerView(false);
   };
   /** Lớp chặn thứ hai: trang đang hiện phải thuộc phạm vi vai trò, kể cả khi bị bật bằng URL (#accounts), console hay mã khác. */
   function enforceVisiblePageScope(){
@@ -1674,6 +1864,7 @@
   window.uxItemHash=function(kind,id){return "#"+kind+"/"+encodeURIComponent(String(id)).replace(/\x27/g,"%27");};
   window.resolveUxDeepLink=function(){
     const match=/^#(nhiem-vu|de-nghi)\/([^/]+)$/.exec(location.hash);
+    if(ledgerYearFromHash()){loadProgressLedger(ledgerYearFromHash());return;}
     if(!match||!currentProfile||!window.uxTasksLoaded)return;
     let id="";try{id=decodeURIComponent(match[2]);}catch{}
     if(match[1]==="nhiem-vu"&&canAccessPage("tasks")){
@@ -1692,6 +1883,8 @@
     if(location.hash===hash)resolveUxDeepLink();else location.hash=hash;
   };
   function routeFromHash(){
+    if(ledgerYearFromHash()){resolveUxDeepLink();return;}
+    if(ledgerYear){ledgerYear=0;showLedgerView(false);}
     if(/^#(?:nhiem-vu|de-nghi)\//.test(location.hash)){resolveUxDeepLink();return;}
     const page=String(window.location.hash||"").replace(/^#(page-)?/,"").trim();
     if(isRetiredDashboardPage(page)){

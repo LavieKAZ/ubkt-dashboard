@@ -374,6 +374,18 @@
         <button type="button" class="task-sheet-add" onclick="openTaskIntakeChooser()" data-admin-only data-task-creator><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Thêm<span class="task-sheet-add-long"> nhiệm vụ</span></button>
       </div>
     </div>
+    <div class="progress-ledger-switch" role="group" aria-label="Chế độ xem nhiệm vụ">
+      <button class="progress-button" id="progressLedgerSwitchList" type="button" aria-pressed="true" onclick="switchProgressLedger(false)">Danh sách nhiệm vụ</button>
+      <button class="progress-button" id="progressLedgerSwitchBook" type="button" aria-pressed="false" onclick="switchProgressLedger(true)">Sổ theo dõi tiến độ</button>
+    </div>
+    <section id="progressLedger" aria-label="Sổ theo dõi tiến độ" hidden>
+      <div class="progress-ledger-controls">
+        <label>Năm <input id="progressLedgerYear" class="progress-button" type="number" min="1900" step="1" onchange="changeProgressLedgerYear(this.value)"></label>
+        <label>Phạm vi tháng <select id="progressLedgerRange" class="progress-button" onchange="renderProgressLedger()"><option value="recent">6 tháng gần nhất</option><option value="year">Cả năm</option></select></label>
+        <label>Tìm đơn vị <input id="progressLedgerSearch" class="progress-button" type="search" oninput="renderProgressLedger()"></label>
+      </div>
+      <div id="progressLedgerTable" class="progress-ledger-table-wrap"></div>
+    </section>
     <div class="task-scope-note" data-unit-only hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 3 8.4 7 10 4-1.6 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>
       <p><b>Phạm vi: <strong id="unitScopeName">Đơn vị</strong>.</b> Chỉ hiển thị nhiệm vụ của đơn vị. Tài khoản cập nhật kết quả thực hiện, tự đánh giá và thời hạn; số văn bản và nội dung kết luận được khóa.</p>
@@ -385,7 +397,7 @@
           <input id="taskCenterSearch" type="search" autocomplete="off" oninput="queueTaskGridSearch(this.value)" placeholder="Tìm số văn bản hoặc nội dung" aria-label="Tìm theo số văn bản hoặc nội dung kết luận">
           <kbd>Ctrl F</kbd>
         </label>
-        <div class="task-grid-top-filters" aria-label="Bộ lọc nhiệm vụ"><button class="btn btn-ghost" type="button" onclick="exportUnitProgressLog()">Xuất nhật ký theo đơn vị</button><label class="task-filter-field"><span>Loại</span><select id="taskGridTypeFilter" onchange="setTaskGridFilter('type',this.value)"><option value="">Tất cả</option><option value="co_thoi_han">Có thời hạn</option><option value="thuong_xuyen">Thường xuyên</option></select></label><label class="task-filter-field"><span>Phân công</span><select id="taskGridRoleFilter" onchange="setTaskGridFilter('assignment',this.value)"><option value="">Tất cả</option><option value="lead">Chủ trì</option><option value="partner">Phối hợp</option></select></label>
+        <div class="task-grid-top-filters" aria-label="Bộ lọc nhiệm vụ"><label class="task-filter-field"><span>Loại</span><select id="taskGridTypeFilter" onchange="setTaskGridFilter('type',this.value)"><option value="">Tất cả</option><option value="co_thoi_han">Có thời hạn</option><option value="thuong_xuyen">Thường xuyên</option></select></label><label class="task-filter-field"><span>Phân công</span><select id="taskGridRoleFilter" onchange="setTaskGridFilter('assignment',this.value)"><option value="">Tất cả</option><option value="lead">Chủ trì</option><option value="partner">Phối hợp</option></select></label>
           <label class="task-filter-field"><span>Tháng</span><select id="taskGridMonthFilter" onchange="setTaskGridFilter('month',this.value)"><option value="">Tất cả tháng</option></select></label>
           <label class="task-filter-field"><span>Tiến độ</span><select id="taskGridAssessmentFilter" onchange="setTaskGridFilter('assessment',this.value)"><option value="">Tất cả tiến độ</option></select></label>
         </div>
