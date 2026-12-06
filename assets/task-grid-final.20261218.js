@@ -289,8 +289,10 @@
   }
   function finalCell(task){
     if(taskProgress.type(task)==="thuong_xuyen"){
-      const result=task.danhGiaKy?.[taskProgress.month()]||"Chưa thẩm định";
-      return currentProfile?.role==="vpdu"?`<button type="button" class="btn btn-ghost" onclick="assessRecurringTask('${html(task.id)}')">${html(result)}</button>`:html(result);
+      const month=taskProgress.month(),number=month.slice(5),result=task.danhGiaKy?.[month];
+      const label=result?`Tháng ${number}: ${result}`:`Thẩm định tháng ${number}`;
+      const tone=result==="Đạt"?"is-passed":result==="Chưa đạt"?"is-failed":"";
+      return currentProfile?.role==="vpdu"?`<button type="button" class="progress-recurring-assessment ${tone}" onclick="assessRecurringTask('${html(task.id)}')">${html(label)}</button>`:result?`<span class="progress-recurring-assessment ${tone}">${html(label)}</span>`:"Chưa thẩm định";
     }
     const value=finalAssessment(task);
     if(!canEditTaskField("vpduAssessment"))return `<span title="Chỉ VPĐU, Quản trị hoặc UBKT được chỉnh sửa mục này." class="task-final-chip ${statusTone(value)}">${html(value)}</span>`;
@@ -516,7 +518,7 @@
     link.onclick=async()=>{
       const linkUrl=new URL(location.pathname,location.origin);linkUrl.hash=uxItemHash("nhiem-vu",taskId);
       try{await navigator.clipboard.writeText(linkUrl.href);showModuleToast("Đã sao chép liên kết","");}
-      catch{window.prompt("Sao chép liên kết nhiệm vụ",linkUrl.href);}
+      catch{taskProgress.dialog("Sao chép liên kết nhiệm vụ",'<label>Liên kết<input class="field" readonly autofocus value="'+html(linkUrl.href)+'"></label>',()=>{},"Đóng");}
     };
     const doc=taskDoc(task)||"Chưa có số văn bản";const conclusion=taskConclusion(task)||"Chưa có nội dung kết luận";
     const coUnit=String(taskValue(task,"coUnit","")||"").trim();
@@ -1124,14 +1126,16 @@
   async function saveVpduAssessment(task,value,element,undo=false){
     const previous=finalAssessment(task);
     if(previous===value)return;
-    if(!undo&&value==="Không hoàn thành"&&!window.confirm("Chốt ‘Không hoàn thành’ cho "+taskDoc(task)+"? Kết quả này cập nhật số liệu Tổng quan.")){
-      if(element)element.value=previous;
-      return;
+    if(element)element.disabled=true;
+    if(!undo&&value==="Không hoàn thành"){
+      const accepted=await taskProgress.ask("Chốt kết quả Không hoàn thành",taskDoc(task),"Chốt kết quả");
+      if(!accepted){if(element){element.value=previous;element.disabled=false;element.focus();}return;}
     }
     setTaskGridSyncState("syncing","Đang lưu đánh giá VPĐU...");
     element?.classList.add("is-saving");
     const {data,error}=await getSupabaseClient().rpc("vpdu_set_task_assessment",{p_task_id:String(task.id),p_assessment:value});
     element?.classList.remove("is-saving");
+    if(element)element.disabled=false;
     if(error){
       setTaskGridSyncState("error","Đánh giá chưa được lưu");
       console.warn("Không lưu được thẩm định",error);
@@ -1318,7 +1322,7 @@
         <div class="progress-drawer-scroll" id="taskLogScroll">
       <form id="taskProgressLogForm" class="task-progress-form" novalidate onsubmit="submitTaskProgressLog(event,this)">
         <div class="progress-form-main"><div class="progress-form-top"><button type="button" class="progress-button" onclick="resetProgressLogMode()">← Nhật ký tiến độ</button><h4 id="taskLogFormTitle"></h4></div><div class="progress-form-pair">
-        ${field("Kỳ báo cáo","taskLogPeriod","month")}
+        <label>Kỳ báo cáo<select class="field" id="taskLogPeriod">${taskProgress.monthOptions()}</select><span data-log-error hidden></span></label>
         <label id="taskLogStateWrap">Tình trạng thực hiện<select class="field" id="taskLogState" onchange="syncProgressLogEvidence()">${Object.entries(taskProgress.states).map(([code,label])=>`<option value="${code}">${html(label)}</option>`).join("")}</select></label></div>
         <label><span id="taskLogContentLabel">Kết quả thực hiện</span><textarea class="field" id="taskLogContent" rows="4" maxlength="10000"></textarea><span data-log-error hidden></span></label>
         <div id="taskLogReportFields" class="task-progress-form">
@@ -1393,7 +1397,7 @@
   function resetProgressForm(t){
     logField("taskProgressLogForm").reset();
     uploadedEvidence=null;updateProgressFile();
-    logField("taskLogPeriod").value=taskProgress.month();
+    logField("taskLogPeriod").innerHTML=taskProgress.monthOptions();
     logField("taskLogState").value=taskProgress.state(t);
     if(logField("taskLogState").value==="chua_trien_khai")logField("taskLogState").value="dang_thuc_hien";
     logField("taskProgressLogForm").querySelectorAll("[data-log-error]").forEach(node=>node.hidden=true);

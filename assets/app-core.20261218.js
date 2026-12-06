@@ -2483,12 +2483,12 @@ async function saveOpinion(triggerButton){
   const detail = opInDetail.value.trim();
 
   if(!title){
-    alert("Chưa nhập tiêu đề thông tin 1374.");
+    showModuleToast("Chưa nhập tiêu đề thông tin 1374.","");
     return;
   }
 
   if(!summary && !detail){
-    alert("Chưa nhập nội dung tóm tắt hoặc nội dung chi tiết.");
+    showModuleToast("Chưa nhập nội dung tóm tắt hoặc nội dung chi tiết.","");
     return;
   }
 
@@ -2727,13 +2727,14 @@ function convertOpinionToTask(id){
   if(typeof inHorizon !== "undefined") inHorizon.value = "ngắn hạn";
 }
 
-function deleteOpinion(id){
+async function deleteOpinion(id){
   const idx = opinions.findIndex(x=>String(opinionGet(x,"id",x.id))===String(id));
   if(idx < 0) return;
 
   const o = normalize1374Opinion(opinions[idx]);
 
-  if(!confirm(`Xóa mềm thông tin 1374 này khỏi danh sách theo dõi?\n\n${o.title}`)) return;
+  if(!await taskProgress.ask("Xóa mềm thông tin 1374 khỏi danh sách?",o.title,"Xóa mềm"))return;
+  if(opinions[idx]===undefined||String(opinionGet(opinions[idx],"id",opinions[idx].id))!==String(id))return;
 
   opinions[idx] = {
     ...opinions[idx],
@@ -2881,7 +2882,7 @@ function deleteOpinion(id){
       closeProgressModal();
       showModuleToast("Đã lưu cập nhật tiến độ","Nhật ký và tiến độ hiện tại đã được đồng bộ.");
     }
-    async function softDeleteConclusion(id){const list=getConclusionState();const idx=list.findIndex(x=>String(x.id)===String(id));if(idx<0||!confirm('Xóa mềm bản ghi này?'))return;list[idx]=Object.assign({},list[idx],{is_deleted:true,deletedAt:new Date().toISOString(),deletedBy:(currentUser?.username||currentUser?.email||'người dùng')});if(typeof addAudit==='function')addAudit('Xóa mềm KL Thanh tra, KT',{id});persistLocal();renderConclusions()}
+    async function softDeleteConclusion(id){const list=getConclusionState();const idx=list.findIndex(x=>String(x.id)===String(id));if(idx<0||!await taskProgress.ask("Xóa mềm bản ghi này?",list[idx].documentCode||list[idx].doc||"","Xóa mềm"))return;list[idx]=Object.assign({},list[idx],{is_deleted:true,deletedAt:new Date().toISOString(),deletedBy:(currentUser?.username||currentUser?.email||'người dùng')});if(typeof addAudit==='function')addAudit('Xóa mềm KL Thanh tra, KT',{id});persistLocal();renderConclusions()}
 
 
     function hasPermission(permission){
@@ -3088,13 +3089,15 @@ function deleteOpinion(id){
     }
     function updateBaseNote(orgId,value){const r=reportFor(orgId,yearMonth(baseOrgFilters.year,1));r.note=value;persistLocal(false);}
     function addBaseTopic(){
-      const name=(prompt("Nhập tên báo cáo chuyên đề phát sinh để thêm cho tất cả cơ sở Đảng:")||"").trim();
-      if(!name) return;
-      if(baseSpecialTopics.some(t=>norm(t)===norm(name))){alert("Chuyên đề này đã có trong bảng.");return;}
-      baseSpecialTopics.push(name);
-      baseOrgs.forEach(o=>{const r=reportFor(o.id,yearMonth(baseOrgFilters.year,10));r.specials=r.specials||{};r.specials[name]=false;});
-      persistLocal();renderBaseOrgs();
-      showModuleToast("Đã thêm báo cáo chuyên đề",`Chuyên đề “${name}” đã được thêm thành một cột cho toàn bộ cơ sở Đảng.`);
+      taskProgress.dialog("Thêm báo cáo chuyên đề",'<label>Tên báo cáo chuyên đề<input class="field" name="name" required></label>',fields=>{
+        const name=fields.get("name").trim();
+        if(!name)throw Error("Chưa nhập tên báo cáo chuyên đề.");
+        if(baseSpecialTopics.some(t=>norm(t)===norm(name)))throw Error("Chuyên đề này đã có trong bảng.");
+        baseSpecialTopics.push(name);
+        baseOrgs.forEach(o=>{const r=reportFor(o.id,yearMonth(baseOrgFilters.year,10));r.specials=r.specials||{};r.specials[name]=false;});
+        persistLocal();renderBaseOrgs();
+        showModuleToast("Đã thêm báo cáo chuyên đề",`Chuyên đề “${name}” đã được thêm thành một cột cho toàn bộ cơ sở Đảng.`);
+      },"Thêm");
     }
     function saveBaseOrgCompliance(){persistLocal();showModuleToast("Đã lưu theo dõi Cơ sở Đảng","Dữ liệu tick báo cáo tháng/quý/năm và chuyên đề đã được lưu cục bộ; nếu đã nối Supabase thì hệ thống sẽ đồng bộ.");}
 
@@ -3626,7 +3629,7 @@ function taskHasNoDeadline(t){
       }
       const t=tasks.find(x=>String(x.id)===String(id));
       if(!t){
-        alert("Không tìm thấy nhiệm vụ.");
+        showModuleToast("Không tìm thấy nhiệm vụ.","");
         return;
       }
       editingTaskId=t.id;
@@ -3661,7 +3664,7 @@ function taskHasNoDeadline(t){
       lockScroll();
     }
 
-    function deleteTask(id){
+    async function deleteTask(id){
       if(!isAdminUser()){
         showModuleToast("Không có quyền xóa","Tài khoản đơn vị chỉ được gửi cập nhật tiến độ để Quản trị phê duyệt.");
         return;
@@ -3669,9 +3672,10 @@ function taskHasNoDeadline(t){
       const idx=tasks.findIndex(x=>String(x.id)===String(id));
       if(idx<0) return;
       const t=tasks[idx];
-      const ok=confirm(`Xóa nhiệm vụ này?\n\n${t.doc || t.docFull || ""}\n${(t.task || "").slice(0,180)}`);
-      if(!ok) return;
-      tasks.splice(idx,1);
+      if(!await taskProgress.ask("Xóa nhiệm vụ này?",t.doc||t.docFull||"","Xóa nhiệm vụ"))return;
+      const currentIndex=tasks.findIndex(x=>String(x.id)===String(id));
+      if(currentIndex<0)return;
+      tasks.splice(currentIndex,1);
       addAudit("Xóa nhiệm vụ", t, "Đã xóa khỏi danh sách theo dõi");
       persistLocal();
       deleteFromDatabase(DB_TABLES.tasks, t.id);
@@ -3724,7 +3728,7 @@ function openBulkTaskModal(){
   if(!canCreateTasks()){denyTaskCreation();return;}
   const modal = document.getElementById("bulkTaskModal");
   if(!modal){
-    alert("Chưa tìm thấy giao diện nhập hàng loạt. Kiểm tra lại Bước 1.");
+    showModuleToast("Chưa tìm thấy giao diện nhập hàng loạt. Kiểm tra lại Bước 1.","");
     return;
   }
 
@@ -4467,7 +4471,7 @@ async function saveBulkTasks(triggerButton){
       const url=safeHttpUrl(document.getElementById("detailFileUrl")?.value);
       if(!t) return;
       if(!url){
-        alert("Vui lòng nhập liên kết bắt đầu bằng http:// hoặc https://.");
+        showModuleToast("Vui lòng nhập liên kết bắt đầu bằng http:// hoặc https://.","");
         return;
       }
       taskArray(t,"attachments").unshift({id:`file-${Date.now()}`,title:title||url,url,user:taskActorName(),time:new Date().toISOString()});
@@ -4482,7 +4486,7 @@ async function saveBulkTasks(triggerButton){
     function openDetailModal(id){
       const t=tasks.find(x=>String(x.id)===String(id));
       if(!t){
-        alert("Không tìm thấy nhiệm vụ.");
+        showModuleToast("Không tìm thấy nhiệm vụ.","");
         return;
       }
 
@@ -4543,7 +4547,7 @@ async function saveBulkTasks(triggerButton){
       const id=detailTaskId.value;
       const t=tasks.find(x=>String(x.id)===String(id));
       if(!t){
-        alert("Không tìm thấy nhiệm vụ để cập nhật.");
+        showModuleToast("Không tìm thấy nhiệm vụ để cập nhật.","");
         return;
       }
 
@@ -4568,7 +4572,7 @@ async function saveBulkTasks(triggerButton){
           String(request.task_id)===String(id) && request.status==="pending"
         );
         if(existing){
-          alert("Nhiệm vụ này đã có một cập nhật đang chờ Quản trị phê duyệt.");
+          showModuleToast("Nhiệm vụ này đã có một cập nhật đang chờ Quản trị phê duyệt.","");
           return;
         }
         const client=getSupabaseClient();
