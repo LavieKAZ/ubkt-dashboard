@@ -1,3 +1,36 @@
+# Phiếu 24 — Clip giới thiệu hệ thống và hướng dẫn đơn vị
+
+Nhánh `ux/clip-3-4` lấy gốc từ `origin/tools/clip-kit` tại `d445021`. Hai clip sử dụng nguyên 21 đoạn lời đọc và MP3 được giao. Bộ dựng thêm phần đệm đầu, cuối và ghép âm thanh theo quy trình sẵn có. Không chạy SQL, merge, đẩy nhánh hoặc sửa hai thư mục báo cáo chuyên biệt.
+
+## Phần A — Bộ demo và giao diện đơn vị
+
+Bộ demo có bảy đơn vị trên Tổng quan UBKT. UBND phường có tám nhiệm vụ, gồm hai nhiệm vụ chưa có hạn, ba nhiệm vụ có hạn trong tháng 12/2026, một nhiệm vụ phối hợp và hai thông báo chuông. Đã thử mở đăng ký trực tiếp, nhập ngày Việt Nam và kiểm tra ngày không hợp lệ trong luồng báo cáo và gia hạn.
+
+## Phần B — Quay
+
+`tools/clip/director_3_4.py` tách ngữ cảnh theo clip và vai trò, chụp 1920×1080 với tiếng Việt và múi giờ Việt Nam. Tập lệnh ghi ảnh có tiền tố `c3_` và `c4_` vào bộ siêu dữ liệu đang có. Có chuỗi gõ cho báo cáo, minh chứng, gia hạn, phản hồi và đính chính.
+
+## Phần C — Dựng và kiểm tra
+
+| Clip | Luồng hình (giây) | Luồng tiếng (giây) | Lệch (giây) | Ảnh nghiệm thu |
+|---|---:|---:|---:|---|
+| 3 · Giới thiệu hệ thống | 134,166667 | 134,165333 | 0,001333 | [Lưới 12 khung](../ux/p24/clip-3-12-khung.jpg) |
+| 4 · Hướng dẫn đơn vị | 134,299023 | 134,293333 | 0,005690 | [Lưới 12 khung](../ux/p24/clip-4-12-khung.jpg) |
+
+MP4 nằm trong thư mục bàn giao `Clip huong dan VPDU` bên ngoài kho. Mỗi lưới lấy 12 mẫu cách đều tại trung điểm các khoảng thời gian của luồng hình cuối bằng FFmpeg. Không đưa MP4 hoặc thư mục làm việc của bộ dựng vào commit.
+
+| Hạng mục | Kết quả |
+|---|---|
+| Chú thích tối đa chín từ, một khoanh vùng và một chú thích mỗi lúc | Đạt |
+| Mốc bấm, gõ và đổi ảnh bám cụm từ lời đọc | Đạt theo mốc ước lượng `Scene.T` của bộ dựng |
+| Hai khung xem trước mỗi cảnh, rà thêm bộ chọn tháng khi đang mở | Đạt |
+| Bỏ chữ nhỏ thuộc phạm vi phiếu, ngày và tháng hiển thị tiếng Việt | Đạt |
+| Quét hai tên đơn vị bị loại khỏi phạm vi phiếu | Không có kết quả trong `tools/demo`, `assets`, `index.html` |
+| Hình và tiếng lệch dưới 0,1 giây | Đạt cả hai clip |
+| Đối chiếu bộ dựng clip 1, 2 | Mã bộ dựng và cảnh cũ giữ nguyên. Dựng lại 2-05 từ hai phiên bản mã với cùng bộ ảnh và âm thanh, khung giữa có cùng SHA-256. |
+
+---
+
 # Phiếu 23 — Chuẩn bị quay clip VPĐU
 
 Nhánh `ux/clip-vpdu` lấy gốc từ `origin/production-2026-10-03-1506` tại `2dbc685` (PR #28). Ba phần có ba commit. Tài sản giao diện đã sửa dùng hậu tố `.20261218`. Không chạy SQL, merge, đẩy nhánh hoặc sửa hai thư mục báo cáo chuyên biệt.
