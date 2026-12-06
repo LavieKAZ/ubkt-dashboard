@@ -246,12 +246,14 @@
     showModalError("");setModalBusy(false);
     state.returnFocus=document.activeElement;
     if(!modal.classList.contains("open")){modal.classList.add("open");lockScroll();}
+    window.uxDraft?.capture("taskApprovalModal");
     document.getElementById("taskApprovalReviewBody").scrollTop=0;
     (pending?note:modal.querySelector(".tap-icon-btn"))?.focus({preventScroll:true});
   };
-  closeTaskApprovalModal=function(){
+  closeTaskApprovalModal=function(discard=false){
     if(state.submitting)return; // không đóng khi máy chủ chưa trả kết quả
     const modal=document.getElementById("taskApprovalModal");if(!modal||!modal.classList.contains("open"))return;
+    if(window.uxDraft&&!uxDraft.close("taskApprovalModal",discard,closeTaskApprovalModal))return;
     modal.classList.remove("open");unlockScroll();
     const target=state.returnFocus;state.returnFocus=null;
     if(target&&document.contains(target))target.focus?.({preventScroll:true});
@@ -314,14 +316,14 @@
       }
       if(typeof persistLocal==="function")persistLocal(false);
       setModalBusy(false);
-      closeTaskApprovalModal();
+      closeTaskApprovalModal(true);
       renderTaskApprovals();
       render();
       showModuleToast(decision==="approved"?"Đã phê duyệt cập nhật":"Đã từ chối đề nghị",decision==="approved"?"Dữ liệu nhiệm vụ đã được cập nhật theo nội dung đơn vị đề nghị.":"Lý do từ chối đã được lưu để đơn vị xem.");
     }catch(error){
       setModalBusy(false);
-      const message=String(error?.message||"Vui lòng thử lại.");
-      showModalError(`Chưa xử lý được: ${message} Nội dung đã nhập vẫn được giữ.`);
+      const message=String(error?.message||"");
+      uxDraft.failure("taskApprovalModal",()=>submitTaskApprovalDecision(decision),error);
       if(/đã được xử lý/i.test(message)){await loadAdminQueues(false);}
     }
   };

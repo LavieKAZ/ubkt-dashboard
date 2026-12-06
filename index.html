@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="./assets/task-grid-final.20261208.css">
 <link rel="stylesheet" href="assets/task-workmode.20261207.css">
   <link rel="stylesheet" href="./assets/task-approvals.20261210.css">
-  <link rel="stylesheet" href="./assets/dashboard-overview.20261211.css">
+  <link rel="stylesheet" href="./assets/dashboard-overview.20261212.css">
   <link rel="stylesheet" href="./assets/auth-experience.20261208.css">
   <link rel="stylesheet" href="./assets/auth-register.20261208.css">
   <link rel="stylesheet" href="./assets/ui-motion.20261210.css">
@@ -250,6 +250,7 @@
               </div>
             </header>
 
+            <div id="dovReviewQueue" class="dov-card ux-review-queue" hidden></div>
             <div id="dovKpis" class="dov-kpis" aria-label="Chỉ số chính"></div>
 
             <section class="dov-card dov-progress-card" aria-labelledby="dovOverallTitle">
@@ -1511,12 +1512,12 @@
     </div>
   </div>
 
-  <script src="./assets/app-core.20261210.js"></script>
+  <script src="./assets/app-core.20261212.js"></script>
   <script src="./assets/resolution-tracker.20261001.js"></script>
-  <script src="./assets/task-grid-final.20261211.js"></script>
+  <script src="./assets/task-grid-final.20261212.js"></script>
 <script src="assets/task-workmode.20261207.js"></script>
-  <script src="./assets/task-approvals.20261005tap1.js"></script>
-  <script src="./assets/dashboard-overview.20261211.js"></script>
+  <script src="./assets/task-approvals.20261212.js"></script>
+  <script src="./assets/dashboard-overview.20261212.js"></script>
   <script src="./assets/auth-experience.20261007perf1.js"></script>
   <script src="./assets/auth-register.20261006rg2.js"></script>
   <div id="moduleToast" class="module-toast" role="status" aria-live="polite" aria-atomic="true" data-tone="info">
@@ -1525,11 +1526,12 @@
     </div>
     <div class="module-toast-content">
       <b id="moduleToastTitle">Thông báo</b>
-      <p id="moduleToastText">Nội dung thông báo.</p>
+      <p id="moduleToastText">Nội dung thông báo.</p><button type="button" id="moduleToastAction" class="btn btn-ghost" hidden>Hoàn tác</button>
     </div>
     <button type="button" class="module-toast-close" onclick="hideModuleToast()" aria-label="Đóng thông báo">✕</button>
     <span class="module-toast-progress" aria-hidden="true"></span>
   </div>
   <script src="./assets/ui-motion.20261208.js"></script>
+  <script src="./assets/ux-safety.20261212.js"></script>
 </body>
 </html>

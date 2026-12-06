@@ -289,6 +289,10 @@
     }
     const s=summarizeDashboard(Array.isArray(tasks)?tasks:[]);
     lastSummary=s;
+    const queue=document.getElementById("dovReviewQueue");
+    const pending=taskUpdateRequests.filter(row=>row.status==="pending").length;
+    queue.hidden=!canReviewTaskUpdates()||(!s.unappraised&&!pending);
+    if(!queue.hidden)queue.innerHTML='<button class="btn btn-ghost" type="button" onclick="openTaskGridView({assessment:&quot;Chưa thẩm định&quot;})">Nhiệm vụ chờ thẩm định: '+s.unappraised+'</button> <button class="btn btn-ghost" type="button" onclick="setApprovalFilter(&quot;pending&quot;);switchPage(&quot;approvals&quot;)">Đề nghị chờ duyệt: '+pending+'</button>';
     trackUpdated(s);
     paint("dovKpis",renderKpis(s));
     paint("dovOverall",renderOverall(s));

@@ -248,7 +248,7 @@
     const fieldClass=field==="doc"?"task-grid-doc":"task-grid-conclusion";
     const body=canEditTaskField(field)
       ?`<textarea class="task-grid-cell-textarea task-grid-wrap ${field==="doc"?"task-grid-doc-editor":"task-grid-conclusion-editor"}" rows="1" aria-label="${WRAP_FIELD_LABELS[field]}" oninput="autoResizeTaskGridTextarea(this)" onblur="updateTaskGridField('${html(task.id)}','${field}',this.value,this)">${html(value)}</textarea>`
-      :`<div class="task-grid-readonly task-grid-wrap ${fieldClass}">${html(value||"—")}</div>`;
+      :`<div title="Chỉ Admin/UBKT được chỉnh sửa mục này." class="task-grid-readonly task-grid-wrap ${fieldClass}">${html(value||"—")}</div>`;
     return `<div class="task-grid-text-cell" data-wrap-field="${field}">${body}<button type="button" class="task-grid-expand" onclick="openTaskTextViewer('${html(task.id)}','${field}')" aria-label="Xem toàn bộ ${WRAP_FIELD_LABELS[field].toLowerCase()}">Xem toàn bộ</button></div>`;
   }
   function conclusionCell(task){
@@ -257,9 +257,11 @@
   }
   function resultCell(task){
     const summary=taskProgressSummary(task);
+    const pending=taskUpdateRequests.some(row=>String(row.task_id)===String(task.id)&&row.status==="pending");
     const author=String(taskValue(task,"latestProgressAuthor","")||"").split("|||")[0];
     const updatedAt=taskValue(task,"latestProgressAt","");
     return `<div class="task-grid-result-log">
+      ${pending?'<span class="badge b-yellow">Chờ duyệt</span>':""}
       ${summary?`<p>${html(summary)}</p><small>${html(author||"Đã có báo cáo")}${updatedAt?` · ${html(relativeLogTime(updatedAt))}`:""}</small>`:`<p class="text-slate-400">Chưa có cập nhật</p>`}
       <button type="button" onclick="openTaskLogModal('${html(task.id)}')">${summary?"Xem / cập nhật":"＋ Thêm kết quả"}</button>
     </div>`;
@@ -270,17 +272,17 @@
   }
   function unitCell(task){
     const unit=taskUnit(task);
-    if(!canEditTaskField("unit"))return `<div class="task-grid-readonly task-grid-unit">${html(unit)}</div>`;
+    if(!canEditTaskField("unit"))return `<div class="task-grid-readonly task-grid-unit" title="Chỉ Admin/UBKT được chỉnh sửa mục này.">${html(unit)}</div>`;
     return `<select class="task-grid-cell-select" onchange="updateTaskGridField('${html(task.id)}','unit',this.value,this)">${uniqueUnits().map(value=>`<option ${value===unit?"selected":""}>${html(value)}</option>`).join("")}</select>`;
   }
   function dateCell(task){
     const value=taskDeadline(task);
-    if(!canEditTaskCell(task,"deadline"))return `<div class="task-grid-readonly task-grid-date">${html(fmt(value))}</div>`;
+    if(!canEditTaskCell(task,"deadline"))return `<div class="task-grid-readonly task-grid-date" title="Chỉ Admin/UBKT hoặc đơn vị chủ trì được chỉnh sửa mục này.">${html(fmt(value))}</div>`;
     return `<input class="task-grid-cell-input date-input-vi" inputmode="numeric" maxlength="10" placeholder="Không bắt buộc" value="${html(formatDateInputValue(value))}" onblur="commitTaskGridDeadline('${html(task.id)}',this)">`;
   }
   function finalCell(task){
     const value=finalAssessment(task);
-    if(!canEditTaskField("vpduAssessment"))return `<span class="task-final-chip ${statusTone(value)}">${html(value)}</span>`;
+    if(!canEditTaskField("vpduAssessment"))return `<span title="Chỉ VPĐU, Admin hoặc UBKT được chỉnh sửa mục này." class="task-final-chip ${statusTone(value)}">${html(value)}</span>`;
     return `<select class="task-grid-cell-select" onchange="updateTaskGridField('${html(task.id)}','vpduAssessment',this.value,this)">${options(FINAL_OPTIONS,value)}</select><div class="task-grid-save-state">Dùng cho Dashboard</div>`;
   }
 
@@ -1070,21 +1072,31 @@
   }
 
   /** VPĐU chốt đúng một trường thẩm định qua RPC; không có quyền UPDATE trực tiếp cả bản ghi nhiệm vụ. */
-  async function saveVpduAssessment(task,value,element){
-    if(finalAssessment(task)===value)return;
+  async function saveVpduAssessment(task,value,element,undo=false){
+    const previous=finalAssessment(task);
+    if(previous===value)return;
+    if(!undo&&value==="Không hoàn thành"&&!window.confirm("Chốt ‘Không hoàn thành’ cho "+taskDoc(task)+"? Kết quả này cập nhật số liệu Tổng quan.")){
+      if(element)element.value=previous;
+      return;
+    }
     setTaskGridSyncState("syncing","Đang lưu đánh giá VPĐU...");
     element?.classList.add("is-saving");
     const {data,error}=await getSupabaseClient().rpc("vpdu_set_task_assessment",{p_task_id:String(task.id),p_assessment:value});
     element?.classList.remove("is-saving");
     if(error){
       setTaskGridSyncState("error","Đánh giá chưa được lưu");
-      showModuleToast("Chưa lưu được thẩm định",error.message||"Vui lòng thử lại.");
+      console.warn("Không lưu được thẩm định",error);
+      showModuleToast("Chưa lưu được thẩm định","Kiểm tra kết nối rồi thử lại.");
       renderTaskListFull();return;
     }
     Object.assign(task,{vpduAssessment:data?.vpduAssessment||value,updatedAt:data?.updatedAt||localTodayISO()});
     persistLocal(false);render();
     setTaskGridSyncState("ready","Đã lưu và đồng bộ Dashboard");
-    showModuleToast("Đã cập nhật thẩm định","Các số liệu Dashboard đã được tính lại ngay.");
+    if(undo){showModuleToast("Đã hoàn tác đánh giá",taskDoc(task));return;}
+    showModuleToast("Đã chốt ‘"+value+"’ cho "+taskDoc(task),"Có thể hoàn tác trong 10 giây.",()=>{
+      const current=tasks.find(item=>String(item.id)===String(task.id));
+      if(currentProfile?.role==="vpdu"&&current&&finalAssessment(current)===value)void saveVpduAssessment(current,previous,null,true);
+    });
   }
   window.commitTaskGridDeadline=function(taskId,element){
     const raw=String(element?.value||"").trim();
@@ -1233,7 +1245,9 @@
         <div class="task-social-input"><textarea id="taskLogContent" rows="5" maxlength="10000" required placeholder="Viết cập nhật tiến độ, kết quả thực hiện hoặc khó khăn cần báo cáo..."></textarea></div>
         <div class="task-social-assessment"><label>Tự đánh giá<select id="taskLogSelfAssessment">${options(SELF_OPTIONS,"Đang thực hiện")}</select></label><small>Mỗi lần gửi sẽ tạo một dấu vết mới và không ghi đè lịch sử.</small></div>
         <details class="task-social-more"><summary>Thêm ghi chú hoặc đường dẫn minh chứng</summary><div><label>Ghi chú đánh giá<textarea id="taskLogAssessmentNote" rows="2" placeholder="Giải trình ngắn (nếu có)"></textarea></label><label>Đường dẫn minh chứng<input id="taskLogEvidenceUrl" type="url" placeholder="https://..."></label></div></details>
-        <div class="task-social-actions"><label class="task-social-attach" for="taskLogEvidenceFile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 12-8.5 8.5a6 6 0 0 1-8.5-8.5l9-9a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg><span id="taskLogFileName">Đính kèm minh chứng</span><input id="taskLogEvidenceFile" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" onchange="document.getElementById('taskLogFileName').textContent=this.files[0]?.name||'Đính kèm minh chứng'"></label><button class="btn btn-primary" type="submit">Cập nhật</button></div>
+        <div class="task-social-actions"><label class="task-social-attach" for="taskLogEvidenceFile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 12-8.5 8.5a6 6 0 0 1-8.5-8.5l9-9a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg><span id="taskLogFileName">Đính kèm minh chứng</span><input id="taskLogEvidenceFile" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" onchange="document.getElementById('taskLogFileName').textContent=this.files[0]?.name||'Đính kèm minh chứng'"></label><button class="btn btn-primary" type="submit">Ghi tiến độ</button></div>
+        <p>Ghi tiến độ: lưu ngay vào lịch sử. Gửi đề nghị duyệt: chờ VPĐU/UBKT xem xét.</p>
+        ${isUnitUser()?'<button type="button" class="btn btn-ghost" onclick="openUnitApprovalFromProgress()">Gửi đề nghị duyệt</button>':""}
       </form><section class="task-log-history task-social-feed"><div class="task-log-history-heading"><div><span>HOẠT ĐỘNG</span><h4>Luồng cập nhật</h4></div><small>Mới nhất hiển thị trước</small></div><div id="taskLogHistory"></div></section></div>
     </div></div>`);
   }
@@ -1247,12 +1261,21 @@
     // VPĐU cập nhật tiến độ nhưng không thay đơn vị tự đánh giá: ẩn ô chọn, giữ nguyên giá trị hiện có
     const selfAssessBox=document.querySelector("#taskLogModal .task-social-assessment");if(selfAssessBox)selfAssessBox.hidden=!taskRoleAccess().selfAssess;
     const author=authorSnapshot();document.getElementById("taskComposerAvatar").textContent=avatarText(author.name);document.getElementById("taskComposerName").textContent=author.name;document.getElementById("taskComposerRole").textContent=author.role;document.getElementById("taskLogFileName").textContent="Đính kèm minh chứng";
-    taskLogsLoading=true;renderTaskLogHistory();document.getElementById("taskLogModal").classList.add("open");lockScroll();
+    taskLogsLoading=true;renderTaskLogHistory();document.getElementById("taskLogModal").classList.add("open");uxDraft.capture("taskLogModal");lockScroll();
     window.setTimeout(()=>document.getElementById("taskLogContent")?.focus(),80);
     try{await loadTaskLogs(activeLogTaskId);}catch(error){showModuleToast("Chưa tải được lịch sử",error.message||"Vui lòng thử lại.");}
     finally{taskLogsLoading=false;renderTaskLogHistory();}
   };
-  window.closeTaskLogModal=function(){document.getElementById("taskLogModal")?.classList.remove("open");activeLogTaskId="";unlockScroll();};
+  window.closeTaskLogModal=function(discard=false){
+    if(!uxDraft.close("taskLogModal",discard,closeTaskLogModal))return false;
+    document.getElementById("taskLogModal")?.classList.remove("open");activeLogTaskId="";unlockScroll();return true;
+  };
+  window.openUnitApprovalFromProgress=function(){
+    if(!isUnitUser()||!activeLogTaskId)return;
+    const taskId=activeLogTaskId;
+    const proceed=()=>{closeTaskLogModal(true);openDetailModal(taskId);};
+    if(uxDraft.close("taskLogModal",false,proceed))proceed();
+  };
   /* Kết quả nhập ngay khi giao nhiệm vụ (trường result) — hiển thị khi chưa có báo cáo tiến độ nào. */
   function initialResultCard(taskId){
     const task=tasks.find(item=>String(item.id)===String(taskId));
@@ -1281,8 +1304,9 @@
       const {data,error}=await client.from("task_progress_logs").insert(payload).select().single();if(error)throw error;
       progressLogs.unshift(data);Object.assign(task,{latestProgressSummary:content,selfAssessment:payload.self_assessment||"Chưa tự đánh giá",latestProgressAt:data.created_at||now.toISOString(),latestProgressAuthor:author.stored});recordTaskNotification(task,"comment","Có cập nhật kết quả thực hiện",content.slice(0,140));renderTaskLogHistory();renderTaskListFull();form.reset();document.getElementById("taskLogSelfAssessment").value="Đang thực hiện";document.getElementById("taskLogFileName").textContent="Đính kèm minh chứng";
       setTaskGridSyncState("ready","Đã lưu và đồng bộ Dashboard");
+      uxDraft.capture("taskLogModal");
       showModuleToast("Đã lưu kết quả thực hiện","Nhật ký mới đã được ghi kèm người cập nhật và thời gian chốt kỳ.");
-    }catch(error){setTaskGridSyncState("error","Kết quả chưa được lưu");showModuleToast("Chưa lưu được cập nhật",error.message||"Vui lòng thử lại.");}
+    }catch(error){setTaskGridSyncState("error","Kết quả chưa được lưu");uxDraft.failure("taskLogModal",()=>form.requestSubmit(),error);}
     finally{setSaveButtonBusy(button,false);}
   };
   window.openTaskEvidence=async function(logId){
