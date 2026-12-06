@@ -1,3 +1,34 @@
+# Phiếu 23 — Chuẩn bị quay clip VPĐU
+
+Nhánh `ux/clip-vpdu` lấy gốc từ `origin/production-2026-10-03-1506` tại `2dbc685` (PR #28). Ba phần có ba commit. Tài sản giao diện đã sửa dùng hậu tố `.20261218`. Không chạy SQL, merge, đẩy nhánh hoặc sửa hai thư mục báo cáo chuyên biệt.
+
+## A — Biểu mẫu thêm nhiệm vụ
+
+Bỏ mô tả, khung giải thích, trợ giúp dưới ô và dòng ghi chú trường bắt buộc. Giữ nhãn, dấu sao và nhãn không bắt buộc của kết quả. Kiểm tra tại ô, đặt focus vào lỗi đầu tiên và gỡ lỗi khi sửa. Với nhiệm vụ thường xuyên, thời hạn vẫn hiện dưới dạng ô khóa, trống, có dấu gạch. So trùng theo danh sách tại thời điểm mở biểu mẫu. Sau khi đã lưu và tiếp tục cùng số trong phiên đó, biểu mẫu tiếp nhận lần nhập tiếp theo.
+
+## B — Thẩm định
+
+Dùng hộp thoại trong ứng dụng để chốt Không hoàn thành. Quay lại khôi phục giá trị trước đó; sau khi chốt có Hoàn tác. Thẩm định thường xuyên và Báo cáo tiến độ chọn kỳ trong 12 tháng gần nhất bằng nhãn tiếng Việt. Thẩm định tháng dùng lựa chọn Đạt và Chưa đạt. Đã thay các lời gọi hộp thoại trình duyệt còn sót ngoài vendor để đáp ứng điều kiện nghiệm thu.
+
+## C — Bộ trình diễn
+
+[Hướng dẫn và ví dụ Playwright Python](../../tools/demo/README.md). Có 36 nhiệm vụ ở 6 đơn vị và 8 văn bản giả định, gồm hai nhiệm vụ của 905-TB/ĐU, ba hồ sơ đề nghị kết thúc kèm báo cáo minh chứng và PDF mẫu. Client giả cập nhật dữ liệu trong bộ nhớ của trang, trì hoãn thao tác ghi 250 ms, hiển thị thời điểm 15/12/2026 09:00 và chỉ khởi tạo trên máy cục bộ khi được Playwright nạp. Trang thường không tải tệp trình diễn.
+
+Playwright đã chạy qua VPĐU, UBKT, đơn vị và màn hình đăng nhập giả lập. Kiểm tra thêm nối tiếp cùng văn bản, thời hạn lỗi và bị khóa, phục hồi khi hủy chốt, chốt và hoàn tác, thẩm định tháng, ghi báo cáo trong bộ nhớ và truy cập PDF mẫu. Không ghi nhận lỗi Console ứng dụng trên luồng demo và màn hình đăng nhập của trang thường cục bộ. Kiểm thử cô lập yêu cầu mạng bên ngoài, không kiểm tra phiên Supabase thật.
+
+## Ảnh nghiệm thu
+
+1. [Biểu mẫu trống](../ux/p23/01-them-nhiem-vu.png)
+2. [Lỗi tại ô bắt buộc](../ux/p23/02-loi-bat-buoc.png)
+3. [Cảnh báo trùng 905-TB/ĐU](../ux/p23/03-trung-van-ban.png)
+4. [Hộp thoại chốt Không hoàn thành](../ux/p23/04-chot-khong-hoan-thanh.png)
+5. [Hộp thẩm định theo tháng](../ux/p23/05-tham-dinh-thang.png)
+6. [Bảng sau thẩm định và nút Hoàn tác](../ux/p23/06-bang-sau-tham-dinh.png)
+
+Cả sáu ảnh chụp ở 1920×1080 bằng dữ liệu giả lập.
+
+---
+
 # Phiếu 22 — Khung nhật ký và Sổ theo dõi tiến độ
 
 Nhánh `ux/nhat-ky` lấy gốc từ `origin/ux/tien-do` tại `337ff10`. Thực hiện theo bốn phần A–D, mỗi phần một commit. Tài sản sửa đổi dùng hậu tố `.20261217`. Không sửa hai thư mục báo cáo chuyên biệt, chạy SQL, merge hoặc đẩy nhánh.
