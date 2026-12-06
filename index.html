@@ -67,7 +67,6 @@
           </button>
           <div class="ax-register">
             <button type="button" class="ax-btn ax-btn-outline" onclick="openRegisterModal()">Đơn vị đăng ký tài khoản</button>
-            <p class="ax-note">Tài khoản đơn vị chỉ sử dụng được sau khi Quản trị/UBKT phê duyệt.</p>
           </div>
         </div>
 
@@ -787,13 +786,12 @@
     </div>
   </section>
 
-  <div id="registerModal" class="rg-overlay" role="dialog" aria-modal="true" aria-labelledby="registerTitle" aria-describedby="registerDesc" hidden>
+  <div id="registerModal" class="rg-overlay" role="dialog" aria-modal="true" aria-labelledby="registerTitle" hidden>
     <form id="registerForm" class="rg-dialog" novalidate>
       <header class="rg-head">
         <img src="./assets/ubkt-logo.20261205.png" alt="" class="rg-logo" width="44" height="44">
         <div class="rg-head-text">
           <h2 id="registerTitle" class="rg-title">Đăng ký tài khoản đơn vị</h2>
-          <p id="registerDesc" class="rg-desc">Gửi yêu cầu để Quản trị hoặc UBKT kiểm tra và kích hoạt tài khoản.</p>
         </div>
         <button id="registerCloseButton" type="button" class="rg-close" onclick="closeRegisterModal()" aria-label="Đóng">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -829,14 +827,13 @@
             <div class="rg-grid">
               <div class="rg-field">
                 <label for="registerUnit" class="rg-label">Đơn vị đề nghị cấp tài khoản<span class="rg-req" aria-hidden="true">*</span></label>
-                <select id="registerUnit" class="rg-input" required aria-required="true" aria-describedby="registerUnitError registerUnitHelp"><option value="">Chọn đơn vị trong danh mục</option></select>
+                <select id="registerUnit" class="rg-input" required aria-required="true" aria-describedby="registerUnitError"><option value="">Chọn đơn vị trong danh mục</option></select>
                 <p id="registerUnitError" class="rg-field-error" hidden></p>
               </div>
               <div class="rg-field">
                 <label for="registerPosition" class="rg-label">Chức vụ / bộ phận <span class="rg-optional">(không bắt buộc)</span></label>
                 <input id="registerPosition" class="rg-input" type="text" autocomplete="organization-title" maxlength="120" placeholder="VD: Chuyên viên">
               </div>
-              <p id="registerUnitHelp" class="rg-help rg-span-2">Sau khi được duyệt, tài khoản chỉ xem nhiệm vụ gắn với đơn vị này.</p>
             </div>
           </section>
 
@@ -846,7 +843,7 @@
               <div class="rg-field">
                 <label for="registerPassword" class="rg-label">Mật khẩu<span class="rg-req" aria-hidden="true">*</span></label>
                 <div class="rg-pass">
-                  <input id="registerPassword" class="rg-input" type="password" autocomplete="new-password" placeholder="Tối thiểu 8 ký tự" required aria-required="true" aria-describedby="registerPasswordError registerRules">
+                  <input id="registerPassword" class="rg-input" type="password" autocomplete="new-password" placeholder="Tối thiểu 8 ký tự" required aria-required="true" aria-describedby="registerPasswordError">
                   <button type="button" class="rg-eye" data-toggle-password="registerPassword" aria-controls="registerPassword" aria-pressed="false" aria-label="Hiện mật khẩu"></button>
                 </div>
                 <p id="registerPasswordError" class="rg-field-error" hidden></p>
@@ -854,12 +851,11 @@
               <div class="rg-field">
                 <label for="registerPasswordConfirm" class="rg-label">Nhập lại mật khẩu<span class="rg-req" aria-hidden="true">*</span></label>
                 <div class="rg-pass">
-                  <input id="registerPasswordConfirm" class="rg-input" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu" required aria-required="true" aria-describedby="registerPasswordConfirmError registerRules">
+                  <input id="registerPasswordConfirm" class="rg-input" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu" required aria-required="true" aria-describedby="registerPasswordConfirmError">
                   <button type="button" class="rg-eye" data-toggle-password="registerPasswordConfirm" aria-controls="registerPasswordConfirm" aria-pressed="false" aria-label="Hiện mật khẩu"></button>
                 </div>
                 <p id="registerPasswordConfirmError" class="rg-field-error" hidden></p>
               </div>
-              <ul id="registerRules" class="ax-rules rg-span-2" data-password-rules="registerPassword" data-password-confirm="registerPasswordConfirm" aria-live="polite"></ul>
             </div>
           </section>
         </div>
@@ -872,12 +868,10 @@
             <div><dt>Đơn vị đăng ký</dt><dd id="registerSuccessUnit">—</dd></div>
             <div><dt>Trạng thái</dt><dd>Chờ phê duyệt</dd></div>
           </dl>
-          <p class="rg-success-text">Quản trị hoặc UBKT sẽ kiểm tra và kích hoạt tài khoản. Sau khi được duyệt, hãy đăng nhập bằng email và mật khẩu vừa tạo.</p>
         </div>
       </div>
 
       <footer class="rg-foot">
-        <p class="rg-foot-note">Tài khoản dùng được sau khi Quản trị hoặc UBKT phê duyệt.</p>
         <button id="registerCancelButton" type="button" class="rg-btn rg-btn-ghost" onclick="closeRegisterModal()">Hủy</button>
         <button id="registerSubmitButton" type="submit" class="rg-btn rg-btn-primary"><span class="rg-spinner" aria-hidden="true"></span><span data-label>Gửi yêu cầu đăng ký</span></button>
         <button id="registerDoneButton" type="button" class="rg-btn rg-btn-primary" onclick="closeRegisterModal()" hidden>Về trang đăng nhập</button>
@@ -1459,7 +1453,6 @@
       <div class="p-5 border-b border-slate-200 flex items-start justify-between gap-3">
         <div>
           <h3 class="text-xl font-extrabold">Thông báo</h3>
-          <p class="text-sm text-slate-500">Theo dõi đăng ký tài khoản và các cập nhật nhiệm vụ theo luồng phê duyệt.</p>
         </div>
         <button onclick="closeAlertsModal()" class="btn btn-ghost px-3">✕</button>
       </div>
@@ -1482,11 +1475,11 @@
     </div>
   </div>
 
-  <script src="./assets/app-core.20261218.js"></script>
-  <script src="./assets/task-progress.20261218.js"></script>
+  <script src="./assets/app-core.20261219.js"></script>
+  <script src="./assets/task-progress.20261219.js"></script>
   <link rel="stylesheet" href="./assets/task-progress.20261218.css">
   <script src="./assets/resolution-tracker.20261217.js"></script>
-  <script src="./assets/task-grid-final.20261218.js"></script>
+  <script src="./assets/task-grid-final.20261219.js"></script>
 <script src="assets/task-workmode.20261207.js"></script>
   <script src="./assets/task-approvals.20261215.js"></script>
   <script src="./assets/dashboard-overview.20261216.js"></script>

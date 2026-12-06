@@ -1058,7 +1058,6 @@
       {value:"Đảng uỷ - BCH Công an phường",label:"Đảng ủy - BCH Công an phường"},
       {value:"HĐND",label:"Hội đồng nhân dân (HĐND)"},
       {value:"MTTQ",label:"Ủy ban MTTQ Việt Nam phường (MTTQ)"},
-      {value:"TTCT",label:"Trung tâm Chính trị (TTCT)"},
       {value:"UBKT",label:"Ủy ban Kiểm tra (UBKT)"},
       {value:"UBND Phường",label:"Ủy ban nhân dân Phường"},
       {value:"VPĐU",label:"Văn phòng Đảng ủy (VPĐU)"}
@@ -1072,7 +1071,6 @@
       "Đảng uỷ - BCH Công an phường":["dang uy - bch cong an phuong","bch cong an phuong","bch cong an","cong an phuong","cong an"],
       "HĐND":["hdnd","hoi dong nhan dan"],
       "MTTQ":["mttq","uy ban mttq","uy ban mttq viet nam","uy ban mttq viet nam phuong","uy ban mat tran to quoc viet nam phuong"],
-      "TTCT":["ttct","trung tam chinh tri","ttct - trung tam chinh tri"],
       "UBKT":["ubkt","uy ban kiem tra","uy ban kiem tra dang uy"],
       "UBND Phường":["ubnd","ubnd phuong","uy ban nhan dan","uy ban nhan dan phuong"],
       "VPĐU":["vpdu","van phong dang uy","van phong dang uy phuong"]
@@ -1430,6 +1428,7 @@ if(taskBtn){
       if(!raw){input.setCustomValidity("");return;}
       const formatted=formatDateInputValue(raw);
       if(!formatted){
+        if(input.hasAttribute("data-inline-date"))return;
         input.setCustomValidity("Vui lòng nhập ngày theo định dạng dd/mm/yyyy.");
         input.reportValidity();
         return;

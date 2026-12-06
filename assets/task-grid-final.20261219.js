@@ -1329,7 +1329,7 @@
           ${field("Hạn chế, khó khăn, vướng mắc","taskLogLimit")}
           ${field("Kiến nghị, đề xuất","taskLogRecommendation")}
           <fieldset><legend>Văn bản minh chứng</legend>
-            <div class="progress-form-pair">${field("Số văn bản","taskLogRefNumber","text")}${field("Ngày văn bản","taskLogRefDate","date")}</div>${field("Trích yếu","taskLogRefSummary","text")}
+            <div class="progress-form-pair">${field("Số văn bản","taskLogRefNumber","text")}<label>Ngày văn bản<input class="field date-input-vi" id="taskLogRefDate" data-inline-date type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy"><span data-log-error hidden></span></label></div>${field("Trích yếu","taskLogRefSummary","text")}
           </fieldset>
         </div>
         <div class="progress-form-attachment" id="taskLogDrop"><label for="taskLogEvidenceFile">Tệp đính kèm</label>
@@ -1339,6 +1339,12 @@
         <footer class="progress-form-footer"><button class="progress-button is-primary" type="submit">Lưu</button><button type="button" class="progress-button" onclick="resetProgressLogMode()">Hủy</button></footer>
       </form>
       <section id="taskLogHistory" aria-label="Nhật ký tiến độ"></section></div></aside>`);
+    logField("taskProgressLogForm").addEventListener("input",event=>{
+      const field=event.target,error=field.nextElementSibling;
+      if(!error?.hasAttribute("data-log-error"))return;
+      if(!field.value.trim()||(field.id==="taskLogRefDate"&&!dateInputToISO(field.value)))return;
+      field.removeAttribute("aria-invalid");error.hidden=true;error.textContent="";
+    });
     const drop=logField("taskLogDrop"),input=logField("taskLogEvidenceFile");
     input.addEventListener("change",updateProgressFile);
     logField("taskLogClearFile").onclick=()=>{input.value="";updateProgressFile();input.focus();};
@@ -1530,7 +1536,7 @@
     let first;
     logField("taskProgressLogForm").querySelectorAll("[data-log-error]").forEach(node=>{
       const control=node.previousElementSibling;
-      const message=!control.value.trim()?messages[control.id]:"";
+      const message=!control.value.trim()?messages[control.id]:control.id==="taskLogRefDate"&&!control.closest("[hidden]")&&!dateInputToISO(control.value)?"Ngày văn bản không hợp lệ.":"";
       node.hidden=!message;
       node.textContent=message||"";
       if(message){control.setAttribute("aria-invalid","true");first||=control;}
@@ -1563,7 +1569,7 @@
       const entry=await taskProgress.rpc("report_task_progress",{p_status:status,p_entry:{
         task_id:String(task.id),entry_type,content:value("taskLogContent"),ky_bao_cao:period,
         han_che:reportDetails?value("taskLogLimit"):null,kien_nghi:reportDetails?value("taskLogRecommendation"):null,
-        van_ban_so:reportDetails?value("taskLogRefNumber"):null,van_ban_ngay:reportDetails?value("taskLogRefDate"):null,van_ban_trich_yeu:reportDetails?value("taskLogRefSummary"):null,
+        van_ban_so:reportDetails?value("taskLogRefNumber"):null,van_ban_ngay:reportDetails?dateInputToISO(value("taskLogRefDate"))||null:null,van_ban_trich_yeu:reportDetails?value("taskLogRefSummary"):null,
         corrects_log_id:correctionId||null,evidence_path:file?uploadedEvidence.path:null,evidence_name:file?.name||null
       }});
       progressLogs=progressLogs.filter(item=>item.id!==entry.id);progressLogs.unshift(entry);
@@ -1818,7 +1824,6 @@
     if(location.hash===hash)resolveUxDeepLink();else location.hash=hash;
   };
   function pageScopeMessage(){
-    if(isUnitUser())return ["Chỉ truy cập Tab Nhiệm vụ","Tài khoản đơn vị chỉ được xem và cập nhật nhiệm vụ thuộc đơn vị mình."];
     if(isVpduUser())return ["Không thuộc phạm vi tài khoản","Tài khoản Văn phòng Đảng ủy dùng Tổng quan tổng quan, Tab Nhiệm vụ và Duyệt cập nhật tiến độ."];
     return ["Không có quyền truy cập","Tài khoản chưa được cấp quyền cho khu vực này."];
   }
@@ -1828,7 +1833,7 @@
     const access=taskRoleAccess();
     if(!PAGE_IDS.includes(page))page=access.pages?.[0]||"dashboard";
     if(currentProfile&&!canAccessPage(page)){
-      const [title,body]=pageScopeMessage();showModuleToast(title,body);
+      if(!isUnitUser()){const [title,body]=pageScopeMessage();showModuleToast(title,body);}
       page=access.pages?.[0]||"tasks";
     }
     legacySwitchPage(page);

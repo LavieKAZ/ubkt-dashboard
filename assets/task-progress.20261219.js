@@ -67,9 +67,10 @@
   window.openTaskExtension=id=>{
     const t=get(id);
     if(!t||!isUnitUser()||partner(t)||!t.deadline||type(t)!=="co_thoi_han")return;
-    dialog("Đề nghị gia hạn",'<label>Hạn mới<input name="deadline" type="date" class="field" required></label><label>Lý do<textarea name="reason" class="field" required></textarea></label>',async fields=>{
-      const han_moi=fields.get("deadline"),ly_do=fields.get("reason").trim();
-      if(!ly_do||han_moi<=t.deadline)throw Error("Đề nghị nhập lý do và thời hạn sau hạn hiện hành.");
+    dialog("Đề nghị gia hạn",'<label>Hạn mới<input name="deadline" data-inline-date type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" class="field date-input-vi" required></label><label>Lý do<textarea name="reason" class="field" required></textarea></label>',async fields=>{
+      const han_moi=dateInputToISO(fields.get("deadline")),ly_do=fields.get("reason").trim();
+      if(!han_moi)throw Error("Hạn mới không hợp lệ.");
+      if(!ly_do||han_moi<=dateInputToISO(t.deadline))throw Error("Đề nghị nhập lý do và thời hạn sau hạn hiện hành.");
       if(!databaseReady)throw Error("Chưa kết nối được hệ thống.");
       const {data,error}=await getSupabaseClient().from(DB_TABLES.updateRequests).insert({task_id:String(id),requested_by:currentProfile.id,unit_name:currentProfile.unit_name,proposed_data:{loai:"gia_han",han_moi,ly_do},status:"pending"}).select().single();
       if(error)throw error;

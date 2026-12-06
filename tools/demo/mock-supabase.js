@@ -49,7 +49,8 @@
   const pauseWrite = () => new Promise(resolve => setTimeout(resolve, 250));
   const ok = data => ({ data: structuredClone(data), error: null });
   const failure = error => ({ data: null, error: { message: error.message } });
-  let active = demo !== "login";
+  let active = !["login", "register"].includes(demo);
+  if (demo === "register") window.addEventListener("load", () => window.openRegisterModal());
   let role = demo === "ubkt" ? "ubkt" : demo.startsWith("unit:") ? "unit" : "vpdu";
   if (active) {
     sessionStorage.setItem("ubkt.session.tab", JSON.stringify({ id: "demo-" + role, last: liveNow(), remember: false }));
@@ -103,6 +104,7 @@
   function canRead(fixture, table, row) {
     if (!active) return false;
     if (table === "ubkt_tasks") return canSeeTask(fixture, row);
+    if (table === "system_notifications" && row.unit_name) return role === "unit" && canonical(row.unit_name) === canonical(profile(fixture).unit_name);
     if (role === "unit" && table === "task_progress_logs") {
       return canSeeTask(fixture, fixture.tables.ubkt_tasks.find(task => task.id === row.task_id));
     }
@@ -218,6 +220,11 @@
         return log;
       }
       row.updated_at = iso();
+      if (name === "unit_set_task_deadline") {
+        if (role !== "unit" || canonical(task.unit) !== canonical(actor.unit_name) || task.deadline) throw Error("Không thể đặt thời hạn.");
+        task.deadline = args.p_deadline;
+        return ok({deadline:task.deadline});
+      }
       if (name === "vpdu_set_task_assessment") {
         if (role !== "vpdu") throw Error("Tài khoản không có quyền thẩm định.");
         task.vpduAssessment = args.p_assessment;

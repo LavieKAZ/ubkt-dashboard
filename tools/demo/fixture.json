@@ -15,7 +15,8 @@
     "Đảng ủy Công an phường",
     "Ban Chỉ huy Quân sự phường",
     "Hội đồng nhân dân phường",
-    "Văn phòng Đảng ủy"
+    "Văn phòng Đảng ủy",
+    "UBND phường"
   ],
   "tables": {
     "ubkt_tasks": [
@@ -48,7 +49,8 @@
           "lastReportedPeriod": "2026-11",
           "kyDaBaoCao": {
             "2026-10": true,
-            "2026-11": true
+            "2026-11": true,
+            "2026-12": true
           }
         },
         "created_at": "2026-10-05T02:00:00Z",
@@ -227,7 +229,10 @@
           "status": "đang thực hiện",
           "tinhTrangThucHien": "dang_thuc_hien",
           "progress": 65,
-          "result": ""
+          "result": "",
+          "kyDaBaoCao": {
+            "2026-12": true
+          }
         },
         "created_at": "2026-10-12T02:00:00Z",
         "updated_at": "2026-10-12T02:00:00Z"
@@ -389,7 +394,10 @@
           "status": "đang thực hiện",
           "tinhTrangThucHien": "dang_thuc_hien",
           "progress": 65,
-          "result": ""
+          "result": "",
+          "kyDaBaoCao": {
+            "2026-12": true
+          }
         },
         "created_at": "2026-10-19T02:00:00Z",
         "updated_at": "2026-10-19T02:00:00Z"
@@ -551,7 +559,10 @@
           "status": "đang thực hiện",
           "tinhTrangThucHien": "dang_thuc_hien",
           "progress": 65,
-          "result": ""
+          "result": "",
+          "kyDaBaoCao": {
+            "2026-12": true
+          }
         },
         "created_at": "2026-10-26T02:00:00Z",
         "updated_at": "2026-10-26T02:00:00Z"
@@ -713,7 +724,10 @@
           "status": "hoàn thành",
           "tinhTrangThucHien": "de_nghi_ket_thuc",
           "progress": 100,
-          "result": "Đã hoàn thành nội dung và lưu hồ sơ minh chứng."
+          "result": "Đã hoàn thành nội dung và lưu hồ sơ minh chứng.",
+          "kyDaBaoCao": {
+            "2026-12": true
+          }
         },
         "created_at": "2026-11-09T02:00:00Z",
         "updated_at": "2026-11-09T02:00:00Z"
@@ -875,7 +889,10 @@
           "status": "hoàn thành",
           "tinhTrangThucHien": "de_nghi_ket_thuc",
           "progress": 100,
-          "result": "Đã hoàn thành nội dung và lưu hồ sơ minh chứng."
+          "result": "Đã hoàn thành nội dung và lưu hồ sơ minh chứng.",
+          "kyDaBaoCao": {
+            "2026-12": true
+          }
         },
         "created_at": "2026-11-16T02:00:00Z",
         "updated_at": "2026-11-16T02:00:00Z"
@@ -1023,6 +1040,184 @@
         },
         "created_at": "2026-11-23T02:00:00Z",
         "updated_at": "2026-11-23T02:00:00Z"
+      },
+      {
+        "id": "demo-ubnd-1",
+        "created_at": "2026-11-11T02:00:00Z",
+        "updated_at": "2026-11-11T02:00:00Z",
+        "data": {
+          "id": "demo-ubnd-1",
+          "doc": "901-TB/ĐU",
+          "date": "2026-11-11",
+          "group": "Thông báo kết luận",
+          "type": "thông báo kết luận",
+          "task": "Rà soát hồ sơ thực hiện kết luận.",
+          "conclusion": "Rà soát hồ sơ thực hiện kết luận.",
+          "unit": "UBND phường",
+          "coUnit": "",
+          "deadline": "",
+          "loaiNhiemVu": "co_thoi_han",
+          "status": "đang thực hiện",
+          "vpduAssessment": "Chưa thẩm định",
+          "tinhTrangThucHien": "dang_thuc_hien",
+          "kyDaBaoCao": {}
+        }
+      },
+      {
+        "id": "demo-ubnd-2",
+        "created_at": "2026-11-12T02:00:00Z",
+        "updated_at": "2026-11-12T02:00:00Z",
+        "data": {
+          "id": "demo-ubnd-2",
+          "doc": "902-TB/ĐU",
+          "date": "2026-11-12",
+          "group": "Thông báo kết luận",
+          "type": "thông báo kết luận",
+          "task": "Tổng hợp số liệu kiểm tra, giám sát.",
+          "conclusion": "Tổng hợp số liệu kiểm tra, giám sát.",
+          "unit": "UBND phường",
+          "coUnit": "",
+          "deadline": "",
+          "loaiNhiemVu": "co_thoi_han",
+          "status": "đang thực hiện",
+          "vpduAssessment": "Chưa thẩm định",
+          "tinhTrangThucHien": "dang_thuc_hien",
+          "kyDaBaoCao": {}
+        }
+      },
+      {
+        "id": "demo-ubnd-3",
+        "created_at": "2026-11-13T02:00:00Z",
+        "updated_at": "2026-11-13T02:00:00Z",
+        "data": {
+          "id": "demo-ubnd-3",
+          "doc": "903-TB/ĐU",
+          "date": "2026-11-13",
+          "group": "Thông báo kết luận",
+          "type": "thông báo kết luận",
+          "task": "Kiểm tra tiến độ khắc phục kiến nghị.",
+          "conclusion": "Kiểm tra tiến độ khắc phục kiến nghị.",
+          "unit": "UBND phường",
+          "coUnit": "",
+          "deadline": "2026-12-22",
+          "loaiNhiemVu": "co_thoi_han",
+          "status": "đang thực hiện",
+          "vpduAssessment": "Chưa thẩm định",
+          "tinhTrangThucHien": "dang_thuc_hien",
+          "kyDaBaoCao": {}
+        }
+      },
+      {
+        "id": "demo-ubnd-4",
+        "created_at": "2026-11-14T02:00:00Z",
+        "updated_at": "2026-11-14T02:00:00Z",
+        "data": {
+          "id": "demo-ubnd-4",
+          "doc": "904-TB/ĐU",
+          "date": "2026-11-14",
+          "group": "Thông báo kết luận",
+          "type": "thông báo kết luận",
+          "task": "Tổng hợp kết quả và lập hồ sơ minh chứng.",
+          "conclusion": "Tổng hợp kết quả và lập hồ sơ minh chứng.",
+          "unit": "UBND phường",
+          "coUnit": "",
+          "deadline": "2026-12-23",
+          "loaiNhiemVu": "co_thoi_han",
+          "status": "đang thực hiện",
+          "vpduAssessment": "Đang xử lý",
+          "tinhTrangThucHien": "de_nghi_ket_thuc",
+          "kyDaBaoCao": {
+            "2026-12": true
+          }
+        }
+      },
+      {
+        "id": "demo-ubnd-5",
+        "created_at": "2026-11-15T02:00:00Z",
+        "updated_at": "2026-11-15T02:00:00Z",
+        "data": {
+          "id": "demo-ubnd-5",
+          "doc": "905-TB/ĐU",
+          "date": "2026-11-15",
+          "group": "Thông báo kết luận",
+          "type": "thông báo kết luận",
+          "task": "Phối hợp hoàn thiện báo cáo.",
+          "conclusion": "Phối hợp hoàn thiện báo cáo.",
+          "unit": "Ủy ban MTTQ phường",
+          "coUnit": "UBND phường",
+          "deadline": "2027-01-15",
+          "loaiNhiemVu": "co_thoi_han",
+          "status": "đang thực hiện",
+          "vpduAssessment": "Chưa thẩm định",
+          "tinhTrangThucHien": "dang_thuc_hien",
+          "kyDaBaoCao": {}
+        }
+      },
+      {
+        "id": "demo-ubnd-6",
+        "created_at": "2026-11-16T02:00:00Z",
+        "updated_at": "2026-11-16T02:00:00Z",
+        "data": {
+          "id": "demo-ubnd-6",
+          "doc": "906-TB/ĐU",
+          "date": "2026-11-16",
+          "group": "Thông báo kết luận",
+          "type": "thông báo kết luận",
+          "task": "Xác minh hồ sơ và chuẩn bị báo cáo.",
+          "conclusion": "Xác minh hồ sơ và chuẩn bị báo cáo.",
+          "unit": "UBND phường",
+          "coUnit": "",
+          "deadline": "2026-12-08",
+          "loaiNhiemVu": "co_thoi_han",
+          "status": "đang thực hiện",
+          "vpduAssessment": "Chưa thẩm định",
+          "tinhTrangThucHien": "dang_thuc_hien",
+          "kyDaBaoCao": {}
+        }
+      },
+      {
+        "id": "demo-ubnd-7",
+        "created_at": "2026-11-17T02:00:00Z",
+        "updated_at": "2026-11-17T02:00:00Z",
+        "data": {
+          "id": "demo-ubnd-7",
+          "doc": "907-TB/ĐU",
+          "date": "2026-11-17",
+          "group": "Thông báo kết luận",
+          "type": "thông báo kết luận",
+          "task": "Đối chiếu kết quả với kế hoạch.",
+          "conclusion": "Đối chiếu kết quả với kế hoạch.",
+          "unit": "UBND phường",
+          "coUnit": "",
+          "deadline": "2027-01-17",
+          "loaiNhiemVu": "co_thoi_han",
+          "status": "đang thực hiện",
+          "vpduAssessment": "Chưa thẩm định",
+          "tinhTrangThucHien": "dang_thuc_hien",
+          "kyDaBaoCao": {}
+        }
+      },
+      {
+        "id": "demo-ubnd-8",
+        "created_at": "2026-11-18T02:00:00Z",
+        "updated_at": "2026-11-18T02:00:00Z",
+        "data": {
+          "id": "demo-ubnd-8",
+          "doc": "908-TB/ĐU",
+          "date": "2026-11-18",
+          "group": "Thông báo kết luận",
+          "type": "thông báo kết luận",
+          "task": "Rà soát danh mục tài liệu lưu trữ.",
+          "conclusion": "Rà soát danh mục tài liệu lưu trữ.",
+          "unit": "UBND phường",
+          "coUnit": "",
+          "deadline": "2027-01-18",
+          "loaiNhiemVu": "co_thoi_han",
+          "status": "đang thực hiện",
+          "vpduAssessment": "Chưa thẩm định",
+          "tinhTrangThucHien": "dang_thuc_hien",
+          "kyDaBaoCao": {}
+        }
       }
     ],
     "task_progress_logs": [
@@ -1190,10 +1385,135 @@
         "author_name": "Văn phòng Đảng ủy",
         "author_position": "Đầu mối theo dõi",
         "content": "Đã tổng hợp báo cáo định kỳ của các đơn vị."
+      },
+      {
+        "id": "ubnd-giao",
+        "task_id": "demo-ubnd-4",
+        "entry_type": "giao",
+        "ky_bao_cao": "2026-12",
+        "created_at": "2026-12-01T02:00:00Z",
+        "author_id": "demo-vpdu",
+        "author_role": "vpdu",
+        "author_position": "Chuyên viên",
+        "content": "Giao tổng hợp kết quả và lập hồ sơ minh chứng."
+      },
+      {
+        "id": "ubnd-update",
+        "task_id": "demo-ubnd-4",
+        "entry_type": "cap_nhat",
+        "ky_bao_cao": "2026-12",
+        "created_at": "2026-12-05T02:00:00Z",
+        "author_id": "demo-unit",
+        "author_role": "unit",
+        "author_position": "Chuyên viên",
+        "content": "Đã hoàn thiện danh mục hồ sơ theo yêu cầu."
+      },
+      {
+        "id": "ubnd-directive",
+        "task_id": "demo-ubnd-4",
+        "entry_type": "chi_dao",
+        "ky_bao_cao": "2026-12",
+        "created_at": "2026-12-10T02:00:00Z",
+        "author_id": "demo-vpdu",
+        "author_role": "vpdu",
+        "author_position": "Chuyên viên",
+        "content": "Đề nghị bổ sung bảng đối chiếu và hoàn thiện minh chứng."
+      },
+      {
+        "id": "ubnd-end",
+        "task_id": "demo-ubnd-4",
+        "entry_type": "de_nghi_ket_thuc",
+        "ky_bao_cao": "2026-12",
+        "created_at": "2026-12-12T02:00:00Z",
+        "author_id": "demo-unit",
+        "author_role": "unit",
+        "author_position": "Chuyên viên",
+        "content": "Đã hoàn thành và gửi hồ sơ để thẩm định.",
+        "van_ban_so": "Báo cáo số 41-BC/UBND",
+        "van_ban_ngay": "2026-12-11",
+        "van_ban_trich_yeu": "Kết quả thực hiện thông báo kết luận",
+        "evidence_path": "demo-ubnd-4/minh-chung-mau.pdf"
+      },
+      {
+        "id": "intro-giao",
+        "task_id": "demo-01",
+        "entry_type": "giao",
+        "ky_bao_cao": "2026-12",
+        "created_at": "2026-12-01T02:00:00Z",
+        "author_id": "demo-vpdu",
+        "author_role": "vpdu",
+        "author_position": "Chuyên viên",
+        "content": "Giao chuẩn bị nội dung hội nghị."
+      },
+      {
+        "id": "intro-reply",
+        "task_id": "demo-01",
+        "entry_type": "phan_hoi",
+        "ky_bao_cao": "2026-12",
+        "created_at": "2026-12-08T02:00:00Z",
+        "author_id": "demo-unit",
+        "author_role": "unit",
+        "author_position": "Chuyên viên",
+        "content": "Đã tiếp thu ý kiến và rà soát hồ sơ."
+      },
+      {
+        "id": "intro-old",
+        "task_id": "demo-01",
+        "entry_type": "cap_nhat",
+        "ky_bao_cao": "2026-12",
+        "created_at": "2026-12-09T02:00:00Z",
+        "author_id": "demo-ubkt",
+        "author_role": "ubkt",
+        "author_position": "Chuyên viên",
+        "content": "Đang tổng hợp tài liệu đợt đầu."
+      },
+      {
+        "id": "intro-fix",
+        "task_id": "demo-01",
+        "entry_type": "dinh_chinh",
+        "ky_bao_cao": "2026-12",
+        "created_at": "2026-12-11T02:00:00Z",
+        "author_id": "demo-ubkt",
+        "author_role": "ubkt",
+        "author_position": "Chuyên viên",
+        "content": "Đã tổng hợp đầy đủ danh mục tài liệu.",
+        "corrects_log_id": "intro-old"
+      },
+      {
+        "id": "intro-direction",
+        "task_id": "demo-01",
+        "entry_type": "chi_dao",
+        "ky_bao_cao": "2026-12",
+        "created_at": "2026-12-06T02:00:00Z",
+        "author_id": "demo-vpdu",
+        "author_role": "vpdu",
+        "author_position": "Chuyên viên",
+        "content": "Đề nghị tổng hợp hồ sơ hội nghị."
       }
     ],
     "task_update_requests": [],
-    "system_notifications": [],
+    "system_notifications": [
+      {
+        "id": "ubnd-notice-0",
+        "unit_name": "UBND phường",
+        "category": "task-updates",
+        "title": "Có ý kiến chỉ đạo",
+        "body": "Bổ sung bảng đối chiếu và hoàn thiện minh chứng.",
+        "action_page": "#nhiem-vu/demo-ubnd-4",
+        "created_at": "2026-12-12T02:00:00Z",
+        "read_at": null
+      },
+      {
+        "id": "ubnd-notice-1",
+        "unit_name": "UBND phường",
+        "category": "task-updates",
+        "title": "Kết quả thẩm định",
+        "body": "VPĐU đã thẩm định kết quả nhiệm vụ.",
+        "action_page": "#nhiem-vu/demo-ubnd-4",
+        "created_at": "2026-12-12T02:00:00Z",
+        "read_at": null
+      }
+    ],
     "ubkt_period_snapshots": []
   }
 }
