@@ -1156,7 +1156,9 @@
     const CONCLUSION_DEMO_SEED=[];
     function seedConclusionDemoDataFromExcel(force=false){const list=getConclusionState();if(list.length&&!force)return;const seeded=CONCLUSION_DEMO_SEED.map(x=>normalizeConclusion({...x,source:"Báo cáo tiến độ thực hiện KTLL và VBCĐ ngày 11.05.2026",progressLogs:[{date:"2026-05-11",content:"Tiếp nhận dữ liệu từ báo cáo tiến độ.",user:"Hệ thống",attachment:""}],is_deleted:false}));if(force) list.length=0;seeded.forEach(x=>list.push(x));persistLocal();renderConclusions();}
 
-    let duplicateConfirmed = false;
+    let confirmedDuplicateDoc="";
+    let taskDocsAtOpen=new Map();
+    const savedTaskDocs=new Set();
     let editingTaskId = null;
     let currentUser = null;
 
@@ -3628,7 +3630,7 @@ function taskHasNoDeadline(t){
         return;
       }
       editingTaskId=t.id;
-      duplicateConfirmed=true;
+      clearTaskFieldErrors();
       document.getElementById("taskModalTitle").textContent="Chỉnh sửa thông tin giao việc";
       inGroup.value=t.group || "Thông báo kết luận";
       inType.value=t.type || "thông báo kết luận";
@@ -4038,28 +4040,6 @@ async function saveBulkTasks(triggerButton){
       document.querySelector("#taskModal .modal-card")?.scrollTo?.({top:0,behavior:window.uiMotion?.scrollBehavior()||"smooth"});
     }
 
-    function validateTaskWizardStep(step){
-      const messages=[];
-      if(step===1){
-        if(!inGroup.value)messages.push("Vui lòng chọn nhóm văn bản.");
-        if(!inDoc.value.trim())messages.push("Vui lòng nhập số, ký hiệu văn bản.");
-        if(!ensureValidDateInputs(inDate,inMeet))return false;
-      }
-      if(step===2){
-        if(!inTask.value.trim())messages.push("Vui lòng nhập nhiệm vụ cụ thể.");
-        if(!canonicalUnitValue(inUnit.value))messages.push("Vui lòng chọn đơn vị chủ trì trong danh mục.");
-        const type=document.getElementById("inTaskProgressType");
-        if(!type.reportValidity()||(!inDeadline.disabled&&!inDeadline.reportValidity())||(!inDeadline.disabled&&!ensureValidDateInputs(inDeadline)))return false;
-      }
-      if(messages.length){alert(messages.join("\n"));return false}
-      return true;
-    }
-
-    function nextTaskFormStep(){
-      if(!validateTaskWizardStep(taskWizardStep))return;
-      setTaskFormStep(taskWizardStep+1);
-    }
-
     function previousTaskFormStep(){setTaskFormStep(taskWizardStep-1)}
 
     function updateTaskWizardReview(){
@@ -4072,9 +4052,12 @@ async function saveBulkTasks(triggerButton){
         <div><span>Kiểm soát</span><b>${escapeHtml(inStatus.value)} · ${progress}%</b><small>Hạn ${escapeHtml(formatDateInputValue(inDeadline.value)||"chưa xác định")}</small></div>`;
     }
 
-    function openTaskModal(){if(!canCreateTasks())return denyTaskCreation();editingTaskId=null;duplicateConfirmed=false;document.getElementById("taskModalTitle").textContent="Tạo nhiệm vụ mới";clearTaskForm();dupWarning.classList.add("hidden");taskModal.classList.add("open");window.uxDraft?.capture("taskModal");setTaskFormStep(1);lockScroll();setTimeout(()=>inDoc?.focus(),80);return true;}
+    function openTaskModal(){if(!canCreateTasks())return denyTaskCreation();editingTaskId=null;taskDocsAtOpen=new Map();savedTaskDocs.clear();
+      for(const task of tasks){const doc=norm(task.doc);if(!taskDocsAtOpen.has(doc))taskDocsAtOpen.set(doc,[]);taskDocsAtOpen.get(doc).push(task);}
+      document.getElementById("taskModalTitle").textContent="Tạo nhiệm vụ mới";clearTaskForm();dupWarning.classList.add("hidden");taskModal.classList.add("open");window.uxDraft?.capture("taskModal");setTaskFormStep(1);lockScroll();setTimeout(()=>inDoc?.focus(),80);return true;}
     function closeTaskModal(discard=false){if(window.uxDraft&&!uxDraft.close("taskModal",discard,closeTaskModal))return;taskModal.classList.remove("open");unlockScroll()}
     function clearTaskForm(){
+      clearTaskFieldErrors();
       ["inDoc","inDate","inMeet","inSummary","inConclusion","inTask","inUnit","inCoUnit","inOwner","inDeadline","inResult","inNote","inSourceResolution"].forEach(id=>{const el=document.getElementById(id);if(el)el.value=""});
       document.getElementById("inTaskProgressType").value="";syncTaskTypeForm();
       inGroup.value="Thông báo kết luận";inType.value="thông báo kết luận";
@@ -4082,7 +4065,7 @@ async function saveBulkTasks(triggerButton){
       if(typeof inPriority!=="undefined")inPriority.value="Trung bình";
       if(typeof inProgress!=="undefined")inProgress.value="0";
       if(typeof inProgressValue!=="undefined")inProgressValue.textContent="0%";
-      duplicateConfirmed=false;dupWarning.classList.add("hidden");setTaskFormStep(1);updateTaskWizardReview();
+      confirmedDuplicateDoc="";dupWarning.classList.add("hidden");setTaskFormStep(1);updateTaskWizardReview();
     }
 
     function formData(){
@@ -4090,16 +4073,36 @@ async function saveBulkTasks(triggerButton){
       return {id:Date.now(),group:inGroup.value,type:inType.value,doc:inDoc.value.trim(),date:readDateInput(inDate),meet:readDateInput(inMeet),summary:inSummary.value.trim()||conclusion.slice(0,500),order:Number(inOrder.value||1),conclusion,task:inTask.value.trim()||conclusion,unit:canonicalUnitValue(inUnit.value),coUnit:canonicalUnitValue(inCoUnit.value),owner:inOwner.value.trim(),loaiNhiemVu:document.getElementById("inTaskProgressType").value,deadline:inDeadline.disabled?"":readDateInput(inDeadline),status:inStatus.value,progress:Number(inProgress.value||0),priority:inPriority.value,result:inResult.value.trim(),note:inNote.value.trim(),horizon:inHorizon.value,sourceResolution:inSourceResolution.value.trim()};
     }
 
+    const taskValidationFields=["inDoc","inTaskProgressType","inDeadline","inConclusion","inUnit"];
+    function showTaskFieldError(id,message=""){
+      const field=document.getElementById(id),error=document.getElementById(id+"Error");
+      error.textContent=message;error.hidden=!message;
+      if(message){field.setAttribute("aria-invalid","true");field.setAttribute("aria-describedby",error.id);}
+      else{field.removeAttribute("aria-invalid");field.removeAttribute("aria-describedby");}
+    }
+    function clearTaskFieldErrors(){taskValidationFields.forEach(id=>showTaskFieldError(id));}
+    function handleTaskFieldChange(event){
+      const id=event.target.id;
+      if(taskValidationFields.includes(id))showTaskFieldError(id);
+      if(id==="inDoc"){confirmedDuplicateDoc="";dupWarning.classList.add("hidden");}
+    }
+    taskModal.addEventListener("input",handleTaskFieldChange);
+    taskModal.addEventListener("change",handleTaskFieldChange);
+
     function validateTask(t){
-      const errs=[];
-      if(!t.group)errs.push("Chưa nhập nhóm văn bản.");
-      if(!t.doc)errs.push("Chưa nhập số văn bản.");
-      if(!t.loaiNhiemVu)errs.push("Chưa chọn loại nhiệm vụ.");
-      if(t.loaiNhiemVu==="co_thoi_han"&&!t.deadline)errs.push("Chưa nhập thời hạn thực hiện.");
-      if(!t.conclusion)errs.push("Chưa nhập nội dung kết luận.");
-      if(!t.unit)errs.push("Chưa chọn đơn vị thực hiện trong danh mục.");
-      if(t.date&&t.deadline&&parseDate(t.deadline)<parseDate(t.date))errs.push("Thời hạn không được nhỏ hơn ngày ban hành.");
-      return errs;
+      const withDeadline=t.loaiNhiemVu==="co_thoi_han";
+      const invalidDeadline=withDeadline&&(!t.deadline||(t.date&&t.deadline<t.date));
+      const errors={
+        inDoc:t.doc?"":"Chưa nhập số, ký hiệu văn bản.",
+        inTaskProgressType:t.loaiNhiemVu?"":"Chưa chọn loại nhiệm vụ.",
+        inDeadline:invalidDeadline?(inDeadline.value.trim()?"Thời hạn không hợp lệ.":"Chưa nhập thời hạn."):"",
+        inConclusion:t.conclusion?"":"Chưa nhập nội dung kết luận.",
+        inUnit:t.unit?"":"Chưa chọn đơn vị thực hiện."
+      };
+      taskValidationFields.forEach(id=>showTaskFieldError(id,errors[id]));
+      const first=taskValidationFields.find(id=>errors[id]);
+      if(first)document.getElementById(first).focus();
+      return !first;
     }
 
     /* Quyền thêm nhiệm vụ: chỉ Quản trị, UBKT, VPĐU (tài khoản đã duyệt và đang hoạt động).
@@ -4138,20 +4141,26 @@ async function saveBulkTasks(triggerButton){
       }
     }
 
+    let savingTaskForm=false;
     async function saveTask(addMore,triggerButton){
+      if(savingTaskForm)return;
+      savingTaskForm=true;
+      try{await saveTaskForm(addMore,triggerButton);}
+      finally{savingTaskForm=false;}
+    }
+    async function saveTaskForm(addMore,triggerButton){
       if(!canCreateTasks()){denyTaskCreation();return;}
       if(editingTaskId!==null&&!isAdminUser()){
         showModuleToast("Không sửa được nhiệm vụ đã có","Văn phòng Đảng ủy chỉ thêm nhiệm vụ mới; số văn bản, nội dung, đơn vị và thời hạn của nhiệm vụ cũ do Quản trị/UBKT điều chỉnh.");
         return;
       }
-      if(!ensureValidDateInputs(inDate,inMeet,...(inDeadline.disabled?[]:[inDeadline])))return;
-      const t=formData(),errs=validateTask(t);
-      if(errs.length){alert(errs.join("\n"));return}
+      const t=formData();
+      if(!validateTask(t))return;
 
       if(editingTaskId!==null){
         const idx=tasks.findIndex(x=>String(x.id)===String(editingTaskId));
         if(idx<0){
-          alert("Không tìm thấy nhiệm vụ để cập nhật.");
+          showModuleToast("Không tìm thấy nhiệm vụ để cập nhật.","");
           return;
         }
         const old=tasks[idx];
@@ -4180,10 +4189,11 @@ async function saveBulkTasks(triggerButton){
         return;
       }
 
-      const dup=tasks.filter(x=>norm(x.doc)===norm(t.doc));
-      if(dup.length&&!duplicateConfirmed){
+      const doc=norm(t.doc);
+      const dup=taskDocsAtOpen.get(doc)||[];
+      if(dup.length&&!savedTaskDocs.has(doc)&&confirmedDuplicateDoc!==doc){
         dupWarning.classList.remove("hidden");
-        dupWarning.innerHTML=`<div class="pm-duplicate-warning-head"><div><b>Văn bản số ${escapeHtml(t.doc)} đã có trong hệ thống</b><p>Thuộc nhóm <b>${escapeHtml(dup[0].group)}</b>, loại <b>${escapeHtml(dup[0].type)}</b>. Hiện có <b>${dup.length}</b> nhiệm vụ/nội dung theo dõi.</p></div><span>${dup.length} nhiệm vụ</span></div><details class="pm-duplicate-details"><summary>Xem các nhiệm vụ đã có trong văn bản này</summary><div>${dup.slice(0,3).map(x=>`<p>• ${escapeHtml(x.task||"Chưa có nội dung")}</p>`).join("")}</div></details><div class="pm-duplicate-actions"><button class="btn btn-primary" onclick="duplicateConfirmed=true;saveTask(${addMore},this)">Tiếp tục thêm nhiệm vụ</button><button class="btn btn-ghost" onclick="duplicateConfirmed=false;dupWarning.classList.add('hidden')">Quay lại chỉnh sửa</button></div>`;
+        dupWarning.innerHTML=`<div class="pm-duplicate-warning-head"><div><b>Văn bản số ${escapeHtml(t.doc)} đã có trong hệ thống</b><p>Thuộc nhóm <b>${escapeHtml(dup[0].group)}</b>, loại <b>${escapeHtml(dup[0].type)}</b>. Hiện có <b>${dup.length}</b> nhiệm vụ/nội dung theo dõi.</p></div><span>${dup.length} nhiệm vụ</span></div><details class="pm-duplicate-details"><summary>Xem các nhiệm vụ đã có trong văn bản này</summary><div>${dup.slice(0,3).map(x=>`<p>• ${escapeHtml(x.task||"Chưa có nội dung")}</p>`).join("")}</div></details><div class="pm-duplicate-actions"><button class="btn btn-primary" onclick="confirmedDuplicateDoc=norm(inDoc.value);saveTask(${addMore},this)">Tiếp tục thêm nhiệm vụ</button><button class="btn btn-ghost" onclick="confirmedDuplicateDoc='';dupWarning.classList.add('hidden');inDoc.focus()">Quay lại chỉnh sửa</button></div>`;
         requestAnimationFrame(()=>{
           const duplicateActions=dupWarning.querySelector(".pm-duplicate-actions");
           (duplicateActions||dupWarning).scrollIntoView({behavior:window.uiMotion?.scrollBehavior()||"smooth",block:"end"});
@@ -4205,8 +4215,9 @@ async function saveBulkTasks(triggerButton){
       ],triggerButton,"Đang lưu nhiệm vụ...");
       if(!saveResult.saved){uxDraft.failure("taskModal",()=>saveTask(addMore,triggerButton));return;}
       tasks.push(t);
+      savedTaskDocs.add(doc);
       appendAuditEntry(auditItem);
-      duplicateConfirmed=false;dupWarning.classList.add("hidden");
+      confirmedDuplicateDoc="";dupWarning.classList.add("hidden");
       persistLocal(false);
       render();revealInit();
       if(addMore){

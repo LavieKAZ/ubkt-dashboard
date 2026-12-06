@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="./assets/tailwind-compiled.20261206.css">
   <link rel="stylesheet" href="./assets/project-manager-v3.20261209.css">
   <link rel="stylesheet" href="./assets/resolution-tracker.20261206.css">
-  <link rel="stylesheet" href="./assets/task-grid-final.20261208.css">
+  <link rel="stylesheet" href="./assets/task-grid-final.20261218.css">
 <link rel="stylesheet" href="assets/task-workmode.20261207.css">
   <link rel="stylesheet" href="./assets/task-approvals.20261210.css">
   <link rel="stylesheet" href="./assets/dashboard-overview.20261216.css">
@@ -1244,19 +1244,18 @@
     <div class="modal-card card w-full pm-filament-modal task-create-modal">
       <div class="pm-modal-heading task-create-heading">
         <div class="pm-modal-heading-icon task-create-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><path d="M4 4h16v16H4z"/></svg></div>
-        <div><div class="antd-modal-kicker">THÊM NHIỆM VỤ</div><h3 id="taskModalTitle">Tạo nhiệm vụ mới</h3><p id="taskModalDesc">Nhập nội dung giao việc theo đúng cấu trúc của Bảng nhiệm vụ.</p></div>
+        <div><div class="antd-modal-kicker">THÊM NHIỆM VỤ</div><h3 id="taskModalTitle">Tạo nhiệm vụ mới</h3></div>
         <button type="button" onclick="closeTaskModal()" class="pm-modal-close" aria-label="Đóng biểu mẫu">✕</button>
       </div>
 
       <div id="taskWizardBody" class="task-create-body">
-        <div class="task-create-note"><span aria-hidden="true">i</span><p><b>Mỗi dòng là một nhiệm vụ.</b> Kết quả thực hiện có thể nhập ngay hoặc để đơn vị cập nhật sau; tự đánh giá do đơn vị cập nhật trong Bảng nhiệm vụ.</p></div>
         <div class="task-create-grid">
-          <label class="task-create-field">Số, ký hiệu văn bản <span>*</span><input id="inDoc" class="field" placeholder="Ví dụ: 181-TB/ĐU" autocomplete="off"></label>
-          <label class="task-create-field">Loại nhiệm vụ<select id="inTaskProgressType" class="field" onchange="syncTaskTypeForm()" required><option value="">Chọn loại nhiệm vụ</option><option value="co_thoi_han">Có thời hạn</option><option value="thuong_xuyen">Thường xuyên</option></select></label>
-          <label class="task-create-field">Thời hạn thực hiện<input id="inDeadline" class="field date-input-vi" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off"></label>
-          <label class="task-create-field task-create-span-2">Nội dung kết luận <span>*</span><textarea id="inConclusion" class="field" rows="7" placeholder="Nhập đầy đủ nội dung kết luận hoặc yêu cầu cần thực hiện"></textarea><small>Nội dung này sẽ hiển thị nguyên văn tại Bảng nhiệm vụ.</small></label>
-          <label class="task-create-field task-create-span-2">Đơn vị thực hiện <span>*</span><select id="inUnit" class="field"><option value="">Chọn đơn vị được giao nhiệm vụ</option></select><small>Đơn vị được chọn chỉ nhìn thấy và cập nhật nhiệm vụ thuộc phạm vi của mình.</small></label>
-          <label class="task-create-field task-create-span-2 task-create-result-field" for="inResult">Kết quả thực hiện <em>Không bắt buộc</em><textarea id="inResult" class="field task-create-result" rows="3" maxlength="5000" placeholder="Nhập kết quả đã thực hiện (nếu có)" aria-describedby="inResultHelp"></textarea><small id="inResultHelp">Có thể để trống và cập nhật sau</small></label>
+          <label class="task-create-field">Số, ký hiệu văn bản <span>*</span><input id="inDoc" class="field" placeholder="Ví dụ: 181-TB/ĐU" autocomplete="off"><span id="inDocError" class="task-field-error" hidden></span></label>
+          <label class="task-create-field">Loại nhiệm vụ <span aria-hidden="true">*</span><select id="inTaskProgressType" class="field" onchange="syncTaskTypeForm()" required><option value="">Chọn loại nhiệm vụ</option><option value="co_thoi_han">Có thời hạn</option><option value="thuong_xuyen">Thường xuyên</option></select><span id="inTaskProgressTypeError" class="task-field-error" hidden></span></label>
+          <label class="task-create-field">Thời hạn thực hiện <span id="taskDeadlineRequired" aria-hidden="true" hidden>*</span><input id="inDeadline" class="field date-input-vi" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off"><span id="inDeadlineError" class="task-field-error" hidden></span></label>
+          <label class="task-create-field task-create-span-2">Nội dung kết luận <span>*</span><textarea id="inConclusion" class="field" rows="7" placeholder="Nhập đầy đủ nội dung kết luận hoặc yêu cầu cần thực hiện"></textarea><span id="inConclusionError" class="task-field-error" hidden></span></label>
+          <label class="task-create-field task-create-span-2">Đơn vị thực hiện <span>*</span><select id="inUnit" class="field"><option value="">Chọn đơn vị được giao nhiệm vụ</option></select><span id="inUnitError" class="task-field-error" hidden></span></label>
+          <label class="task-create-field task-create-span-2 task-create-result-field" for="inResult">Kết quả thực hiện <em>Không bắt buộc</em><textarea id="inResult" class="field task-create-result" rows="3" maxlength="5000" placeholder="Nhập kết quả đã thực hiện (nếu có)"></textarea></label>
         </div>
 
         <div class="task-create-legacy-fields" hidden aria-hidden="true">
@@ -1272,7 +1271,6 @@
         <div id="dupWarning" class="hidden rounded-xl border border-yellow-200 bg-yellow-50 p-4 pm-duplicate-warning" role="alert"></div>
       </div>
       <div class="task-create-footer">
-        <div class="antd-form-required-note"><span>*</span> Trường bắt buộc</div>
         <div><button type="button" onclick="clearTaskForm()" class="btn btn-ghost">Nhập lại</button><button type="button" onclick="closeTaskModal()" class="btn btn-ghost">Đóng</button><button type="button" onclick="saveTask(false,this)" class="btn btn-primary">Lưu nhiệm vụ</button><button type="button" onclick="saveTask(true,this)" class="btn btn-ghost task-create-save-more">Lưu và thêm nhiệm vụ cùng văn bản</button></div>
       </div>
     </div>
@@ -1284,7 +1282,6 @@
     <div class="modal-card card w-full max-w-6xl antd-progress-modal pm-filament-modal">
       <div class="p-5 border-b border-slate-200 flex items-start justify-between gap-3">
         <div>
-          <div class="antd-modal-kicker">TASK WORKSPACE</div>
           <h3 class="text-xl font-extrabold">Chi tiết nhiệm vụ & cập nhật tiến độ</h3>
           <p class="text-sm text-slate-500">Ghi nhận tiến độ, kết quả thực hiện hoặc xác nhận hoàn thành nhiệm vụ.</p>
         </div>
@@ -1485,8 +1482,8 @@
     </div>
   </div>
 
-  <script src="./assets/app-core.20261217.js"></script>
-  <script src="./assets/task-progress.20261216.js"></script>
+  <script src="./assets/app-core.20261218.js"></script>
+  <script src="./assets/task-progress.20261218.js"></script>
   <link rel="stylesheet" href="./assets/task-progress.20261217.css">
   <script src="./assets/resolution-tracker.20261217.js"></script>
   <script src="./assets/task-grid-final.20261217.js"></script>

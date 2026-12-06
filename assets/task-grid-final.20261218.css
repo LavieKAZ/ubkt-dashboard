@@ -408,3 +408,8 @@ div.task-grid-wrap+.task-grid-expand{margin-left:-8px}
 .task-grid-skeleton .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 @keyframes ubkt-shimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}
 @media (prefers-reduced-motion:reduce){.task-grid-skeleton i{animation:none}}
+
+#taskModal .task-field-error{display:block;margin-top:4px;color:var(--ui-error);font-size:12.5px;font-weight:400}
+#taskModal .field[aria-invalid=true]{border-color:var(--ui-error)!important}
+#taskModal #inDeadline:disabled{background:var(--ui-page);color:var(--ui-muted)}
+#taskModal .task-create-footer{justify-content:flex-end}

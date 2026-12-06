@@ -43,7 +43,11 @@
   window.syncTaskTypeForm=()=>{
     const select=document.getElementById("inTaskProgressType");
     const input=document.getElementById("inDeadline");const disabled=select.value==="thuong_xuyen";
-    input.closest("label").hidden=disabled;input.disabled=disabled;input.required=select.value==="co_thoi_han";
+    input.disabled=disabled;input.required=select.value==="co_thoi_han";
+    document.getElementById("taskDeadlineRequired").hidden=!input.required;
+    if(disabled){input.value="";input.setCustomValidity("");}
+    input.placeholder=disabled?"—":"dd/mm/yyyy";
+    input.dispatchEvent(new Event("input",{bubbles:true}));
   };
   window.openTaskExtension=id=>{
     const t=get(id);
