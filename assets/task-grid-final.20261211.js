@@ -138,7 +138,12 @@
     const value=finalAssessment(task);
     return Object.keys(STATUS_GROUPS).find(key=>STATUS_GROUPS[key].values.includes(value))||"processing";
   }
+  window.taskIsDateOverdue=function(task,days=diffDays(taskDeadline(task))){
+    const group=taskStatusGroup(task);
+    return days!==null&&days<0&&group!=="done"&&group!=="paused";
+  };
   function assessmentMatches(task,filter){
+    if(filter==="date:overdue")return taskIsDateOverdue(task);
     if(!filter)return true;
     if(filter.startsWith("group:")){const group=STATUS_GROUPS[filter.slice(6)];return !!group&&group.values.includes(finalAssessment(task));}
     return finalAssessment(task)===filter;
@@ -1028,7 +1033,8 @@
     const month=document.getElementById("taskGridMonthFilter");
     const assessment=document.getElementById("taskGridAssessmentFilter");
     if(month)month.innerHTML=`<option value="">Tất cả tháng</option><option value="none" ${gridState.month==="none"?"selected":""}>Chưa có thời hạn</option>${uniqueMonths().map(value=>`<option value="${value}" ${value===gridState.month?"selected":""}>${monthLabel(value)}</option>`).join("")}`;
-    if(assessment)assessment.innerHTML=`<option value="">Tất cả tiến độ</option><optgroup label="Theo nhóm">${["processing","late"].map(key=>`<option value="group:${key}" ${gridState.assessment===`group:${key}`?"selected":""}>${html(STATUS_GROUPS[key].label)}</option>`).join("")}</optgroup><optgroup label="Theo Đánh giá của VPĐU">${FINAL_OPTIONS.map(value=>`<option value="${html(value)}" ${value===gridState.assessment?"selected":""}>${html(value)}</option>`).join("")}</optgroup>`;
+    if(assessment)assessment.innerHTML=`<option value="">Tất cả tiến độ</option><option value="date:overdue">Quá hạn theo ngày</option><optgroup label="Theo nhóm">${["processing","late"].map(key=>`<option value="group:${key}" ${gridState.assessment===`group:${key}`?"selected":""}>${html(STATUS_GROUPS[key].label)}</option>`).join("")}</optgroup><optgroup label="Theo Đánh giá của VPĐU">${FINAL_OPTIONS.map(value=>`<option value="${html(value)}" ${value===gridState.assessment?"selected":""}>${html(value)}</option>`).join("")}</optgroup>`;
+    if(assessment)assessment.value=gridState.assessment;
   };
 
   document.addEventListener("keydown",event=>{
