@@ -50,10 +50,19 @@
   }
 
   function summarizeDashboard(source){
-    const s={total:0,done:0,processing:0,processingOnly:0,unappraised:0,late:0,overdue:0,paused:0,noDeadline:0,flagged:0,units:new Map(),upcoming:[],backlog:[],signature:""};
+    const s={recurring:0,reported:0,extended:0,total:0,done:0,processing:0,processingOnly:0,unappraised:0,late:0,overdue:0,paused:0,noDeadline:0,flagged:0,units:new Map(),upcoming:[],backlog:[],signature:""};
     const sig=[];
     for(const task of source){
       if(isDeleted(task))continue;
+      const unitName=taskUnit(task)||"Chưa phân công";
+      let unit=s.units.get(unitName);
+      if(!unit){unit={name:unitName,total:0,done:0,processing:0,unappraised:0,late:0,overdue:0,paused:0,extended:0};s.units.set(unitName,unit);}
+      if(task.lichSuGiaHan?.length){s.extended++;unit.extended++;}
+      if(taskProgress.type(task)==="thuong_xuyen"){
+        s.recurring++;
+        if(task.kyDaBaoCao?.[taskProgress.month()]||task.lastReportedPeriod===taskProgress.month())s.reported++;
+        continue;
+      }
       s.total++;
       const final=taskFinalAssessment(task);
       const group=taskStatusGroup(task);
@@ -68,9 +77,7 @@
       const days=diffDays(deadline);
       if(days===null)s.noDeadline++;
 
-      const unitName=taskUnit(task)||"Chưa phân công";
-      let unit=s.units.get(unitName);
-      if(!unit){unit={name:unitName,total:0,done:0,processing:0,unappraised:0,late:0,overdue:0,paused:0};s.units.set(unitName,unit);}
+
       unit.total++;unit[segment]++;
       if(taskIsDateOverdue(task,days)){s.overdue++;unit.overdue++;}
 
@@ -115,6 +122,8 @@
   }
   function renderKpis(s){
     return [
+      kpiCard({key:"total",tone:"total",label:"Nhiệm vụ thường xuyên · Đã báo cáo kỳ này",value:s.reported+"/"+s.recurring,filter:null}),
+      kpiCard({key:"total",tone:"total",label:"Đã gia hạn",value:s.extended,filter:s.historical?null:"extended"}),
       kpiCard({key:"total",tone:"total",label:"Tổng nhiệm vụ",value:s.total,foot:s.noDeadline?`${s.noDeadline} nhiệm vụ chưa có thời hạn`:"Tất cả đều có thời hạn",filter:null}),
       kpiCard({key:"done",tone:"done",label:"Đã hoàn thành",value:s.done,foot:`${pct(s.done,s.total)}% tổng số nhiệm vụ`,filter:"Hoàn thành"}),
       kpiCard({key:"processing",tone:"processing",label:"Đang xử lý",value:s.processing,foot:`Gồm ${s.unappraised} chưa thẩm định`,filter:"group:processing"}),
@@ -150,7 +159,7 @@
   }
 
   /* ---------------- C2. Tiến độ theo đơn vị ---------------- */
-  const unitSortKeys={name:u=>u.name,done:u=>u.done,processing:u=>u.processing+u.unappraised,overdue:u=>u.overdue,late:u=>u.late,pct:u=>u.done/u.total};
+  const unitSortKeys={name:u=>u.name,done:u=>u.done,processing:u=>u.processing+u.unappraised,overdue:u=>u.overdue,late:u=>u.late,extended:u=>u.extended,pct:u=>u.total?u.done/u.total:0};
   let unitSort="overdue", unitSortDirection=-1;
   function sortedUnits(s){
     const value=unitSortKeys[unitSort];
@@ -179,11 +188,11 @@
         <span class="dov-unit-name"><b>${esc(u.name)}</b><small>${u.total} nhiệm vụ${paused}</small></span>
         <span class="dov-unit-bar" aria-hidden="true">${bar}</span>
         ${num(u.done,"is-done","Hoàn thành")}${num(processing,"is-processing","Đang xử lý",processingTitle)}${num(u.overdue,"is-late is-overdue","Quá hạn","Quá hạn theo ngày")}${num(u.late,"is-late","Trễ hạn (VPĐU)","Trễ hạn / Không hoàn thành theo VPĐU")}
-        <span class="dov-unit-pct"><b>${pct(u.done,u.total)}%</b></span>
+        ${num(u.extended,"","Đã gia hạn")}<span class="dov-unit-pct"><b>${pct(u.done,u.total)}%</b></span>
       </button>`;
     }).join("");
     const title=(key,label)=>`<button type="button" data-sort="${key}" onclick="sortDashboardUnits(this.dataset.sort)" aria-pressed="${key===unitSort}">${label}${key===unitSort?(unitSortDirection<0?" ↓":" ↑"):""}</button>`;
-    const head=`<div class="dov-unit-head">${title("name","Đơn vị")}<span>Tiến độ</span>${title("done","Hoàn thành")}${title("processing","Đang xử lý")}${title("overdue","Quá hạn")}${title("late","Trễ hạn (VPĐU)")}${title("pct","Tỷ lệ")}</div>`;
+    const head=`<div class="dov-unit-head">${title("name","Đơn vị")}<span>Tiến độ</span>${title("done","Hoàn thành")}${title("processing","Đang xử lý")}${title("overdue","Quá hạn")}${title("late","Trễ hạn (VPĐU)")}${title("extended","Đã gia hạn")}${title("pct","Tỷ lệ")}</div>`;
     const legend=SEGMENTS.map(seg=>`<span><i class="dov-dot is-${seg.key}" aria-hidden="true"></i>${esc(seg.label)}</span>`).join("");
     return `<div class="dov-unit-legend">${legend}</div><div class="dov-unit-list">${head}${rows}</div>`;
   }
@@ -272,6 +281,44 @@
 
   /* ---------------- Vẽ toàn trang (gọi 1 lần mỗi lượt render) ---------------- */
   let lastSummary=null;
+  let snapshots=[], snapshotKey="", snapshotProfile="", snapshotsLoaded=false;
+  const monthLabel=key=>key.slice(5)+"/"+key.slice(0,4);
+  function snapshotSummary(record){
+    const adapt=row=>({...row,name:row.unit,overdue:row.overdue||0,processing:row.total-row.done-row.late-row.paused-row.unappraised});
+    const payload=record.data,t=adapt(payload.totals);
+    return {...t,historical:true,processingOnly:t.processing,processing:t.processing+t.unappraised,
+      upcoming:[],backlog:[],signature:record.ky,units:new Map(payload.units.map(row=>[row.unit,adapt(row)]))};
+  }
+  async function loadSnapshots(){
+    const profile=currentProfile?.id;
+    if(!profile||!databaseReady||snapshotsLoaded)return;
+    snapshotsLoaded=true;
+    const {data,error}=await getSupabaseClient().from("ubkt_period_snapshots").select("ky,created_at,data").order("ky",{ascending:false});
+    if(profile!==currentProfile?.id)return;
+    if(!error){snapshots=data||[];renderDashboardOverview();}
+  }
+  function paintPeriodControls(){
+    const box=document.getElementById("taskPeriodControls");
+    if(!box)return;
+    if(snapshotProfile!==currentProfile?.id){snapshotProfile=currentProfile?.id;snapshotsLoaded=false;snapshots=[];snapshotKey="";}
+    box.hidden=!taskProgress.manager();
+    if(box.hidden)return;
+    const key=taskProgress.month(),closed=snapshots.find(row=>row.ky===key);
+    const options=snapshots.map(row=>`<option value="${esc(row.ky)}" ${row.ky===snapshotKey?"selected":""}>Tháng ${monthLabel(row.ky)}</option>`).join("");
+    paint("taskPeriodControls",`<label>Xem số liệu <select class="field" onchange="selectClosedProgressPeriod(this.value)"><option value="">Hiện tại</option>${options}</select></label>
+      ${closed?`<span>Đã chốt ngày ${new Date(closed.created_at).toLocaleDateString("vi-VN",{day:"2-digit",month:"2-digit",year:"numeric"})}</span>`:`<button type="button" class="btn btn-ghost" onclick="closeCurrentProgressPeriod()">Chốt số liệu tháng ${monthLabel(key)}</button>`}
+      <button type="button" class="btn btn-ghost" onclick="showTaskTypeReview()">Cần rà soát loại nhiệm vụ</button>`);
+    loadSnapshots().catch(()=>{});
+  }
+  window.selectClosedProgressPeriod=key=>{snapshotKey=key;renderDashboardOverview();};
+  window.closeCurrentProgressPeriod=()=>{
+    const key=taskProgress.month();
+    if(!taskProgress.manager())return;
+    taskProgress.dialog("Chốt số liệu tháng "+monthLabel(key),"<p>Số liệu đã chốt được lưu cố định.</p>",async()=>{
+      const row=await taskProgress.rpc("close_task_period",{p_ky:key});
+      snapshots=[row,...snapshots.filter(item=>item.ky!==key)];renderDashboardOverview();
+    },"Chốt số liệu");
+  };
   function renderDashboardOverview(){
     const page=document.getElementById("page-dashboard");
     if(!page||page.classList.contains("hidden"))return;
@@ -287,17 +334,22 @@
       const updated=document.getElementById("dovUpdated");if(updated)updated.textContent="Đang tải dữ liệu…";
       return;
     }
-    const s=summarizeDashboard(Array.isArray(tasks)?tasks:[]);
+    paintPeriodControls();
+    const record=snapshots.find(row=>row.ky===snapshotKey);
+    const s=record?snapshotSummary(record):summarizeDashboard(Array.isArray(tasks)?tasks:[]);
+    page.classList.toggle("is-closed-period",!!record);
     lastSummary=s;
     const queue=document.getElementById("dovReviewQueue");
     const pending=taskUpdateRequests.filter(row=>row.status==="pending").length;
-    queue.hidden=!canReviewTaskUpdates()||(!s.unappraised&&!pending);
+    queue.hidden=!!record||!canReviewTaskUpdates()||(!s.unappraised&&!pending);
     if(!queue.hidden)queue.innerHTML='<button class="btn btn-ghost" type="button" onclick="openTaskGridView({assessment:&quot;Chưa thẩm định&quot;})">Nhiệm vụ chờ thẩm định: '+s.unappraised+'</button> <button class="btn btn-ghost" type="button" onclick="setApprovalFilter(&quot;pending&quot;);switchPage(&quot;approvals&quot;)">Đề nghị chờ duyệt: '+pending+'</button>';
     paintDailyBrief(s);
     trackUpdated(s);
     paint("dovKpis",renderKpis(s));
+    if(record)document.querySelectorAll("#dovKpis button").forEach(button=>button.disabled=true);
     paint("dovOverall",renderOverall(s));
     paint("dovUnits",renderUnits(s));
+    if(record)document.querySelectorAll("#dovOverall button,.dov-unit-row").forEach(button=>button.disabled=true);
     paintDeadlines(s);
     const count=document.getElementById("dovBacklogCount");
     if(count)count.textContent=s.backlog.length?String(s.backlog.length):"";

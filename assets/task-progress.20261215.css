@@ -1,0 +1,9 @@
+.task-progress-dialog{border:1px solid var(--ui-border);width:min(36rem,calc(100% - 2rem));max-height:85vh;overflow:auto;padding:1.25rem;color:var(--ui-text);background:var(--ui-surface,#fff)}
+.task-progress-dialog::backdrop{background:#0f172a70}
+.task-progress-dialog form,.task-progress-dialog fieldset{display:grid;gap:.8rem}
+.task-progress-dialog label{display:grid;gap:.3rem}
+.task-progress-dialog label.task-type-review-row{display:flex;align-items:flex-start;gap:.55rem}
+.task-progress-dialog footer,.task-progress-controls,.task-progress-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem}
+.task-progress-controls{margin-bottom:.75rem}
+.task-progress-dialog [role=alert]{color:var(--ui-error,#b91c1c)}
+#taskModal [hidden],.task-progress-controls[hidden]{display:none!important}

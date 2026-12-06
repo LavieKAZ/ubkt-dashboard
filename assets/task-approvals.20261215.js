@@ -48,6 +48,10 @@
   /** Các trường đơn vị đề nghị, kèm giá trị hiện tại và cờ "có thay đổi". */
   function requestChanges(request){
     const task=findTask(request);const patch=request.proposed_data||{};
+    if(patch.loai==="gia_han")return [
+      {field:{label:"Đề nghị gia hạn"},current:fmt(task?.deadline)||"—",next:fmt(patch.han_moi),changed:true},
+      {field:{label:"Lý do"},current:"—",next:patch.ly_do,changed:true}
+    ];
     return FIELDS.map(field=>{
       const proposed=proposedValue(patch,field);
       if(proposed===undefined)return null;
@@ -217,7 +221,7 @@
     if(!request){showModuleToast("Không tìm thấy đề nghị","Dữ liệu có thể vừa thay đổi. Bấm Làm mới để tải lại hàng đợi.");return;}
     const modal=document.getElementById("taskApprovalModal");if(!modal)return;
     const task=findTask(request);const [label,tone]=STATUS[request.status]||["Không rõ","is-pending"];
-    const pending=request.status==="pending";const reviewer=reviewerName(request);
+    const pending=request.status==="pending";const canDecide=pending&&(request.proposed_data?.loai!=="gia_han"||currentProfile?.role==="admin");const reviewer=reviewerName(request);
     document.getElementById("taskApprovalReviewId").value=request.id;
     const status=document.getElementById("tapModalStatus");status.textContent=label;status.className=`tap-status ${tone}`;
     document.getElementById("tapModalTitle").textContent=taskDocText(task,request);
@@ -240,9 +244,9 @@
       </section>
       ${!pending&&request.review_note?`<section class="tap-section"><h4>Ý kiến xử lý</h4><p class="tap-review-note">${esc(request.review_note)}</p></section>`:""}`;
     const note=document.getElementById("taskApprovalReviewNote");note.value="";note.readOnly=false;note.classList.remove("is-invalid");
-    document.getElementById("taskApprovalReviewNoteWrap").hidden=!pending;
-    document.getElementById("taskApprovalRejectButton").hidden=!pending;
-    document.getElementById("taskApprovalApproveButton").hidden=!pending;
+    document.getElementById("taskApprovalReviewNoteWrap").hidden=!canDecide;
+    document.getElementById("taskApprovalRejectButton").hidden=!canDecide;
+    document.getElementById("taskApprovalApproveButton").hidden=!canDecide;
     showModalError("");setModalBusy(false);
     state.returnFocus=document.activeElement;
     if(!modal.classList.contains("open")){modal.classList.add("open");lockScroll();}
@@ -288,6 +292,8 @@
     const requestId=document.getElementById("taskApprovalReviewId").value;
     const request=(taskUpdateRequests||[]).find(item=>String(item.id)===String(requestId));
     if(!request||request.status!=="pending"){showModalError("Đề nghị này đã được xử lý. Bấm Làm mới để xem trạng thái mới nhất.");return;}
+    const extension=request.proposed_data?.loai==="gia_han";
+    if(extension&&currentProfile?.role!=="admin")return;
     const noteInput=document.getElementById("taskApprovalReviewNote");const note=noteInput.value.trim();
     if(decision==="rejected"&&!note){
       showModalError("Cần nhập lý do từ chối để đơn vị biết nội dung cần điều chỉnh.");
@@ -295,7 +301,7 @@
     }
     showModalError("");setModalBusy(true,decision);
     try{
-      const {data,error}=await getSupabaseClient().rpc("review_task_update",{p_request_id:requestId,p_decision:decision,p_review_note:note||null});
+      const {data,error}=await getSupabaseClient().rpc(extension?"review_task_extension":"review_task_update",{p_request_id:requestId,p_decision:decision,[extension?"p_note":"p_review_note"]:note||null});
       if(error)throw error;
       const saved=Array.isArray(data)?data[0]:data;
       Object.assign(request,{

@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="./assets/task-grid-final.20261208.css">
 <link rel="stylesheet" href="assets/task-workmode.20261207.css">
   <link rel="stylesheet" href="./assets/task-approvals.20261210.css">
-  <link rel="stylesheet" href="./assets/dashboard-overview.20261213.css">
+  <link rel="stylesheet" href="./assets/dashboard-overview.20261215.css">
   <link rel="stylesheet" href="./assets/auth-experience.20261213.css">
   <link rel="stylesheet" href="./assets/auth-register.20261208.css">
   <link rel="stylesheet" href="./assets/ui-motion.20261210.css">
@@ -254,7 +254,7 @@
 
             <div id="dovDailyBrief" class="dov-card ux-review-queue" hidden></div>
             <div id="dovReviewQueue" class="dov-card ux-review-queue" hidden></div>
-            <div id="dovKpis" class="dov-kpis" aria-label="Chỉ số chính"></div>
+            <div id="taskPeriodControls" class="task-progress-controls" hidden></div><div id="dovKpis" class="dov-kpis" aria-label="Chỉ số chính"></div>
 
             <section class="dov-card dov-progress-card" aria-labelledby="dovOverallTitle">
               <div class="dov-progress-pane dov-progress-overall">
@@ -387,7 +387,7 @@
           <input id="taskCenterSearch" type="search" autocomplete="off" oninput="queueTaskGridSearch(this.value)" placeholder="Tìm số văn bản hoặc nội dung" aria-label="Tìm theo số văn bản hoặc nội dung kết luận">
           <kbd>Ctrl F</kbd>
         </label>
-        <div class="task-grid-top-filters" aria-label="Bộ lọc nhiệm vụ">
+        <div class="task-grid-top-filters" aria-label="Bộ lọc nhiệm vụ"><label class="task-filter-field"><span>Loại</span><select id="taskGridTypeFilter" onchange="setTaskGridFilter('type',this.value)"><option value="">Tất cả</option><option value="co_thoi_han">Có thời hạn</option><option value="thuong_xuyen">Thường xuyên</option></select></label><label class="task-filter-field"><span>Phân công</span><select id="taskGridRoleFilter" onchange="setTaskGridFilter('assignment',this.value)"><option value="">Tất cả</option><option value="lead">Chủ trì</option><option value="partner">Phối hợp</option></select></label>
           <label class="task-filter-field"><span>Tháng</span><select id="taskGridMonthFilter" onchange="setTaskGridFilter('month',this.value)"><option value="">Tất cả tháng</option></select></label>
           <label class="task-filter-field"><span>Tiến độ</span><select id="taskGridAssessmentFilter" onchange="setTaskGridFilter('assessment',this.value)"><option value="">Tất cả tiến độ</option></select></label>
         </div>
@@ -1242,7 +1242,8 @@
         <div class="task-create-note"><span aria-hidden="true">i</span><p><b>Mỗi dòng là một nhiệm vụ.</b> Kết quả thực hiện có thể nhập ngay hoặc để đơn vị cập nhật sau; tự đánh giá do đơn vị cập nhật trong Bảng nhiệm vụ.</p></div>
         <div class="task-create-grid">
           <label class="task-create-field">Số, ký hiệu văn bản <span>*</span><input id="inDoc" class="field" placeholder="Ví dụ: 181-TB/ĐU" autocomplete="off"></label>
-          <label class="task-create-field">Thời hạn thực hiện <em>Không bắt buộc</em><input id="inDeadline" class="field date-input-vi" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off"><small>Có thể để trống và bổ sung sau; nếu nhập, dùng ngày/tháng/năm.</small></label>
+          <label class="task-create-field">Loại nhiệm vụ<select id="inTaskProgressType" class="field" onchange="syncTaskTypeForm()" required><option value="">Chọn loại nhiệm vụ</option><option value="co_thoi_han">Có thời hạn</option><option value="thuong_xuyen">Thường xuyên</option></select></label>
+          <label class="task-create-field">Thời hạn thực hiện<input id="inDeadline" class="field date-input-vi" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off"></label>
           <label class="task-create-field task-create-span-2">Nội dung kết luận <span>*</span><textarea id="inConclusion" class="field" rows="7" placeholder="Nhập đầy đủ nội dung kết luận hoặc yêu cầu cần thực hiện"></textarea><small>Nội dung này sẽ hiển thị nguyên văn tại Bảng nhiệm vụ.</small></label>
           <label class="task-create-field task-create-span-2">Đơn vị thực hiện <span>*</span><select id="inUnit" class="field"><option value="">Chọn đơn vị được giao nhiệm vụ</option></select><small>Đơn vị được chọn chỉ nhìn thấy và cập nhật nhiệm vụ thuộc phạm vi của mình.</small></label>
           <label class="task-create-field task-create-span-2 task-create-result-field" for="inResult">Kết quả thực hiện <em>Không bắt buộc</em><textarea id="inResult" class="field task-create-result" rows="3" maxlength="5000" placeholder="Nhập kết quả đã thực hiện (nếu có)" aria-describedby="inResultHelp"></textarea><small id="inResultHelp">Có thể để trống và cập nhật sau</small></label>
@@ -1474,12 +1475,14 @@
     </div>
   </div>
 
-  <script src="./assets/app-core.20261214.js"></script>
+  <script src="./assets/app-core.20261215.js"></script>
+  <script src="./assets/task-progress.20261215.js"></script>
+  <link rel="stylesheet" href="./assets/task-progress.20261215.css">
   <script src="./assets/resolution-tracker.20261214.js"></script>
-  <script src="./assets/task-grid-final.20261214.js"></script>
+  <script src="./assets/task-grid-final.20261215.js"></script>
 <script src="assets/task-workmode.20261207.js"></script>
-  <script src="./assets/task-approvals.20261214.js"></script>
-  <script src="./assets/dashboard-overview.20261214.js"></script>
+  <script src="./assets/task-approvals.20261215.js"></script>
+  <script src="./assets/dashboard-overview.20261215.js"></script>
   <script src="./assets/auth-experience.20261214.js"></script>
   <script src="./assets/auth-register.20261006rg2.js"></script>
   <div id="moduleToast" class="module-toast" role="status" aria-live="polite" aria-atomic="true" data-tone="info">

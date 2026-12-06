@@ -121,7 +121,7 @@
 .dov-unit-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:-4px 0 12px;color:var(--dov-muted);font-size:13px}
 .dov-unit-legend span{display:inline-flex;align-items:center;gap:6px}
 .dov-unit-list{display:flex;flex-direction:column}
-.dov-unit-head,#appScreen #page-dashboard .dov-unit-row{display:grid;grid-template-columns:minmax(90px,1.25fr) minmax(65px,1.5fr) repeat(4,minmax(55px,1fr)) 44px;align-items:center;gap:14px}
+.dov-unit-head,#appScreen #page-dashboard .dov-unit-row{display:grid;grid-template-columns:minmax(90px,1.25fr) minmax(65px,1.5fr) repeat(5,minmax(47px,1fr)) 44px;align-items:center;gap:14px}
 .dov-unit-head{padding:0 10px 8px;border-bottom:1px solid var(--dov-line);color:var(--dov-muted);font-size:13px;font-weight:600}
 .dov-unit-head span:nth-child(n+3){text-align:right}
 .dov-unit-head .is-done{color:var(--ui-done)}.dov-unit-head .is-processing{color:var(--ui-hover)}.dov-unit-head .is-late{color:var(--ui-error)}
