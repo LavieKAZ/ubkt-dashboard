@@ -1,5 +1,5 @@
 /* =====================================================================
-   Dashboard "Tổng quan nhiệm vụ" (04/10/2026)
+   Tổng quan "Tổng quan nhiệm vụ" (04/10/2026)
    - Một nguồn dữ liệu: mảng `tasks` đã tải cho Tab Nhiệm vụ (không gọi Supabase riêng).
    - Một hàm tổng hợp duy nhất: summarizeDashboard() chạy 1 vòng qua nhiệm vụ.
    - Trạng thái theo "Đánh giá của VPĐU" (taskFinalAssessment / taskStatusGroup
@@ -107,10 +107,10 @@
   /* ---------------- B. KPI ---------------- */
   function kpiCard({key,label,value,foot,filter,tone}){
     const action=filter===null?"openTaskGridView({})":`openTaskGridView({assessment:${JSON.stringify(filter).replace(/"/g,"&quot;")}})`;
-    return `<button type="button" class="dov-kpi is-${tone}" onclick="${action}" aria-label="${esc(label)}: ${value}. Mở Tab Nhiệm vụ với bộ lọc này">
+    return `<button type="button" class="dov-kpi is-${tone}" title="${esc(foot)}" onclick="${action}" aria-label="${esc(label)}: ${value}. Mở Tab Nhiệm vụ với bộ lọc này">
       <span class="dov-kpi-top"><span class="dov-kpi-label">${esc(label)}</span><span class="dov-kpi-icon">${icon(key)}</span></span>
       <span class="dov-kpi-value">${value}</span>
-      <span class="dov-kpi-foot">${foot}</span>
+
     </button>`;
   }
   function renderKpis(s){
@@ -282,7 +282,7 @@
     const initialLoading=document.body.classList.contains("ubkt-initial-loading")&&!(Array.isArray(tasks)&&tasks.length);
     page.classList.toggle("is-loading",initialLoading);
     if(initialLoading){
-      paint("dovKpis",`<span class="sr-only" role="status" aria-live="polite">Đang tải số liệu Dashboard…</span>${'<i class="dov-skel dov-skel-kpi" aria-hidden="true"></i>'.repeat(6)}`);
+      paint("dovKpis",`<span class="sr-only" role="status" aria-live="polite">Đang tải số liệu Tổng quan…</span>${'<i class="dov-skel dov-skel-kpi" aria-hidden="true"></i>'.repeat(6)}`);
       ["dovOverall","dovUnits","dovDeadlines"].forEach(id=>paint(id,`<div class="dov-skel-block" aria-hidden="true">${'<i class="dov-skel"></i>'.repeat(id==="dovUnits"?6:4)}</div>`));
       const updated=document.getElementById("dovUpdated");if(updated)updated.textContent="Đang tải dữ liệu…";
       return;
@@ -360,7 +360,7 @@
      - Vẽ trực tiếp bằng Canvas 2D từ cùng số liệu summarizeDashboard()/sortedUnits() của bảng trên màn hình,
        nên ảnh luôn khớp số liệu, đủ mọi đơn vị và giống nhau trên desktop/điện thoại. Không dùng thư viện ngoài,
        không gửi dữ liệu đi đâu.
-     - Chỉ Admin, UBKT, VPĐU (đã duyệt, đang hoạt động). Hàm tự kiểm tra quyền trước khi chạy. */
+     - Chỉ Quản trị, UBKT, VPĐU (đã duyệt, đang hoạt động). Hàm tự kiểm tra quyền trước khi chạy. */
   const EXPORT_ROLES=["admin","ubkt","vpdu"];
   const EXPORT_WIDTH=1840;
   const EXPORT_SCALE=2;
@@ -384,7 +384,7 @@
   }
   window.toggleUnitProgressExportMenu=function(force){
     const menu=exportMenu();if(!menu)return;
-    if(!canExportUnitProgress()){menu.hidden=true;exportToast("Không có quyền xuất ảnh","Chỉ Admin, Ủy ban Kiểm tra và Văn phòng Đảng ủy được xuất số liệu tổng hợp.");return;}
+    if(!canExportUnitProgress()){menu.hidden=true;exportToast("Không có quyền xuất ảnh","Chỉ Quản trị, Ủy ban Kiểm tra và Văn phòng Đảng ủy được xuất số liệu tổng hợp.");return;}
     const open=typeof force==="boolean"?force:menu.hidden;
     menu.hidden=!open;exportButton()?.setAttribute("aria-expanded",String(open));
     if(open)window.setTimeout(()=>menu.querySelector("button")?.focus(),0);
@@ -531,7 +531,7 @@
     const format=options.format==="clipboard"?"clipboard":"png";
     closeExportMenu(false);
     if(!canExportUnitProgress()){
-      exportToast("Không có quyền xuất ảnh","Chỉ Admin, Ủy ban Kiểm tra và Văn phòng Đảng ủy được xuất số liệu tổng hợp.");
+      exportToast("Không có quyền xuất ảnh","Chỉ Quản trị, Ủy ban Kiểm tra và Văn phòng Đảng ủy được xuất số liệu tổng hợp.");
       return {ok:false,reason:"forbidden"};
     }
     if(exportBusy)return {ok:false,reason:"busy"};

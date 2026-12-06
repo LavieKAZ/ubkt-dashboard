@@ -20,7 +20,7 @@
       const dialog = document.createElement("dialog");
       dialog.className = "ux-discard-dialog";
       dialog.setAttribute("aria-labelledby", "uxDiscardText");
-      dialog.innerHTML = '<form method="dialog"><p id="uxDiscardText">Nội dung đang nhập chưa được lưu. Tiếp tục nhập hay bỏ nội dung?</p><div><button class="btn btn-primary" value="keep" autofocus>Tiếp tục nhập</button><button class="btn btn-ghost" value="discard">Bỏ nội dung</button></div></form>';
+      dialog.innerHTML = '<form method="dialog"><p id="uxDiscardText">Nội dung chưa được lưu.</p><div><button class="btn btn-primary" value="keep" autofocus>Tiếp tục nhập</button><button class="btn btn-ghost" value="discard">Hủy nội dung</button></div></form>';
       document.body.append(dialog);
       dialog.addEventListener("close", () => {
         const discard = dialog.returnValue === "discard";

@@ -55,7 +55,7 @@
       state.payload=result.payload;
       state.syncedAt=result.synced_at;
       state.period=state.payload?.periods?.at(-1)?.key||"";
-      showModuleToast?.("Đã đồng bộ dữ liệu",`Dashboard đã nhận ${state.payload.resolutions.length} Nghị quyết từ Google Sheets.`);
+      showModuleToast?.("Đã đồng bộ dữ liệu",`Tổng quan đã nhận ${state.payload.resolutions.length} Nghị quyết từ Google Sheets.`);
     }catch(error){showModuleToast?.("Chưa đồng bộ được",error.message);}finally{setLoading(false);render();}
   }
 
@@ -78,7 +78,7 @@
     const periodSelect=document.getElementById("resolutionPeriodFilter");
     if(periodSelect){periodSelect.innerHTML=(payload?.periods||[]).map(item=>`<option value="${esc(item.key)}" ${item.key===period.key?"selected":""}>${esc(item.label)}${item.locked?" · Đã khóa":""}</option>`).join("")||'<option value="">Chưa có kỳ</option>';}
     const grid=document.getElementById("resolutionGrid");if(!grid)return;
-    if(!ready){grid.innerHTML='<div class="rq-empty"><b>Chưa có dữ liệu đồng bộ</b><p>Admin mở Google Sheets để nhập dữ liệu, sau đó quay lại đây và bấm “Đồng bộ từ Google Sheets”. Dashboard không tự chạy nền.</p></div>';return;}
+    if(!ready){grid.innerHTML='<div class="rq-empty"><b>Chưa có dữ liệu đồng bộ</b><p>Quản trị mở Google Sheets để nhập dữ liệu, sau đó quay lại đây và bấm “Đồng bộ từ Google Sheets”. Tổng quan không tự chạy nền.</p></div>';return;}
     grid.innerHTML=filtered.map(resolution=>{
       const total=resolution.items?.length||0;
       const count=(resolution.items||[]).filter(item=>isUpdated(periodValue(item,period.key).status)).length;

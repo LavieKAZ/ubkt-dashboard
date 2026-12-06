@@ -1,9 +1,9 @@
 /* =====================================================================
    Duyệt cập nhật tiến độ (05/10/2026)
    - Dùng nguyên bảng task_update_requests và RPC review_task_update hiện có.
-   - Người duyệt: Admin, UBKT, VPĐU (canReviewTaskUpdates). Đơn vị không mở được trang này.
+   - Người duyệt: Quản trị, UBKT, VPĐU (canReviewTaskUpdates). Đơn vị không mở được trang này.
    - Họ tên người gửi/người xử lý lấy qua RPC list_task_update_requests (migration 20261005120000);
-     nếu máy chủ chưa có RPC, tự đọc bảng như trước (Admin/UBKT vẫn có họ tên từ danh sách tài khoản).
+     nếu máy chủ chưa có RPC, tự đọc bảng như trước (Quản trị/UBKT vẫn có họ tên từ danh sách tài khoản).
    - Sau khi xử lý: cập nhật ngay danh sách, bộ đếm, nhiệm vụ liên quan; không tải lại trang.
    ===================================================================== */
 (function(){
@@ -67,7 +67,7 @@
     if(table.error)throw table.error;
     return table.data||[];
   }
-  /** Thay hàm cũ: Admin/UBKT tải tài khoản + hàng đợi; VPĐU chỉ tải hàng đợi (không đụng dữ liệu tài khoản). */
+  /** Thay hàm cũ: Quản trị/UBKT tải tài khoản + hàng đợi; VPĐU chỉ tải hàng đợi (không đụng dữ liệu tài khoản). */
   loadAdminQueues=async function(showFeedback=false){
     const fullAdmin=isAdminUser();
     if(!fullAdmin&&!isReviewer())return;
@@ -87,7 +87,7 @@
         knownPendingAccountIds=new Set(pendingAccounts.map(profile=>profile.id));
         adminQueueInitialized=true;
         renderAdminAccounts();
-        if(hasNewAccount)showModuleToast("Có tài khoản chờ phê duyệt",`${pendingAccounts.length} tài khoản đơn vị đang chờ Admin kiểm tra và cấp quyền.`);
+        if(hasNewAccount)showModuleToast("Có tài khoản chờ phê duyệt",`${pendingAccounts.length} tài khoản đơn vị đang chờ Quản trị kiểm tra và cấp quyền.`);
       }else{
         adminAccounts=[];
       }

@@ -158,13 +158,13 @@
       return "Email/tài khoản hoặc mật khẩu không đúng.";
     }
     if(code === "email_not_confirmed" || message.includes("email not confirmed")){
-      return "Tài khoản chưa được kích hoạt. Vui lòng chờ Admin/UBKT phê duyệt hoặc liên hệ quản trị viên.";
+      return "Tài khoản chưa được kích hoạt. Vui lòng chờ Quản trị/UBKT phê duyệt hoặc liên hệ quản trị viên.";
     }
     if(code === "user_banned" || message.includes("banned")){
       return "Tài khoản đang tạm ngưng. Vui lòng liên hệ quản trị viên.";
     }
     if(status === 429 || code.includes("rate_limit") || message.includes("rate limit")){
-      return "Bạn thao tác quá nhiều lần. Vui lòng thử lại sau ít phút.";
+      return "Số lần thao tác vượt giới hạn. Vui lòng thử lại sau ít phút.";
     }
     if(code === "user_already_exists" || code === "email_exists" || message.includes("already registered")){
       return "Email này đã có tài khoản. Vui lòng đăng nhập, hoặc chọn “Quên mật khẩu?” nếu không nhớ mật khẩu.";
@@ -292,7 +292,7 @@
     if(status === "pending"){
       tone = "pending";
       title = "Tài khoản đang chờ phê duyệt";
-      text = "Yêu cầu cấp tài khoản đã được ghi nhận. Admin/UBKT sẽ kiểm tra và kích hoạt; bạn có thể đăng nhập ngay sau khi được duyệt.";
+      text = "Yêu cầu cấp tài khoản đã được ghi nhận. Quản trị/UBKT sẽ kiểm tra và kích hoạt; bạn có thể đăng nhập ngay sau khi được duyệt.";
       badge = "Chờ phê duyệt";
     }else if(status === "rejected"){
       title = "Yêu cầu cấp tài khoản chưa được chấp thuận";
@@ -457,7 +457,7 @@
     applyAccessControl();
     window.scrollTo(0, 0);
     if(isSupabaseConfigured()){
-      // Gửi truy vấn trước, rồi vẽ khung chờ nhẹ (Dashboard / Tab Nhiệm vụ) trong lúc chờ dữ liệu
+      // Gửi truy vấn trước, rồi vẽ khung chờ nhẹ (Tổng quan / Tab Nhiệm vụ) trong lúc chờ dữ liệu
       const loading = loadFromDatabase();
       try{
         if(typeof renderDashboardOverview === "function") renderDashboardOverview();
@@ -498,7 +498,7 @@
     currentProfile = null;
     if(state === "no-unit"){
       showAuthView("login", { focus: false });
-      setLoginMessage("Tài khoản chưa được gán đơn vị hợp lệ. Vui lòng liên hệ Admin để cập nhật quyền.");
+      setLoginMessage("Tài khoản chưa được gán đơn vị hợp lệ. Vui lòng liên hệ Quản trị để cập nhật quyền.");
       return;
     }
     if(state === "missing"){
@@ -966,7 +966,7 @@
         email,
         password,
         options: {
-          // Chỉ là thông tin hiển thị để Admin duyệt; vai trò luôn do máy chủ đặt = unit/pending.
+          // Chỉ là thông tin hiển thị để Quản trị duyệt; vai trò luôn do máy chủ đặt = unit/pending.
           data: { full_name: fullName, phone: phone || null, requested_unit: unit, position_title: position || null },
           emailRedirectTo: authRedirectUrl()
         }
@@ -1169,7 +1169,7 @@
       if(code.includes("otp_expired") || code.includes("expired")){
         message = "Liên kết đã hết hạn hoặc đã được sử dụng. Vui lòng yêu cầu gửi lại.";
       }else if(code === "access_denied" && pending?.kind === "oauth"){
-        message = "Bạn đã hủy đăng nhập Google.";
+        message = "Đã hủy đăng nhập Google.";
       }
       showNotice(message, "danger");
       return;

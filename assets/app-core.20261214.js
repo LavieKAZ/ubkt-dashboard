@@ -251,7 +251,7 @@
         updateDbStatus("CSDL: đã kết nối","db-online");
         persistLocal(false);
         render();
-        // Pha 2 chạy nền, không chặn Dashboard
+        // Pha 2 chạy nền, không chặn Tổng quan
         window.setTimeout(()=>{loadSecondaryCollections();},0);
         return true;
       }catch(error){
@@ -278,7 +278,7 @@
     ]);
     let secondaryCollectionsPromise=null;
     let loadingConclusions=false;
-    /* Pha 2: dữ liệu các phân hệ khác (Dư luận, Kết luận, Cơ sở, Hồ sơ, Kỳ báo cáo) tải nền SAU khi Dashboard đã dùng được. */
+    /* Pha 2: dữ liệu các phân hệ khác (Dư luận, Kết luận, Cơ sở, Hồ sơ, Kỳ báo cáo) tải nền SAU khi Tổng quan đã dùng được. */
     function loadSecondaryCollections(){
       if(isUnitUser() || (typeof window.isVpduUser==="function"&&window.isVpduUser())) return Promise.resolve(false);
       const pending=SECONDARY_COLLECTIONS.filter(([key])=>!loadedCollections.has(key));
@@ -465,7 +465,7 @@
         showModuleToast(
           "Quyền truy cập đã được đồng bộ",
           isAdminUser()
-            ? "Tài khoản hiện có quyền Admin và được xem, thao tác toàn bộ hệ thống."
+            ? "Tài khoản hiện có quyền Quản trị và được xem, thao tác toàn bộ hệ thống."
             : `Tài khoản hiện chỉ truy cập nhiệm vụ của ${canonicalUnitValue(currentProfile.unit_name)}.`
         );
         return true;
@@ -523,12 +523,12 @@
         if(hasNewAccount){
           showModuleToast(
             "Có tài khoản chờ phê duyệt",
-            `${pendingAccounts.length} tài khoản đơn vị đang chờ Admin kiểm tra và cấp quyền.`
+            `${pendingAccounts.length} tài khoản đơn vị đang chờ Quản trị kiểm tra và cấp quyền.`
           );
         }
         if(showFeedback)showModuleToast("Đã làm mới","Danh sách tài khoản và hàng đợi cập nhật đã được đồng bộ.");
       }catch(error){
-        console.error("Không tải được hàng đợi Admin",error);
+        console.error("Không tải được hàng đợi Quản trị",error);
         showModuleToast("Lỗi tải dữ liệu",error.message||"Không tải được danh sách phê duyệt.");
       }
     }
@@ -689,7 +689,7 @@
       if(!isAdminUser())return;
       const profile=adminAccounts.find(item=>item.id===userId);
       if(!profile||profile.id===currentProfile?.id){
-        showModuleToast("Không thể chỉnh sửa","Không thể tự thay đổi vai trò hoặc trạng thái của tài khoản Admin đang đăng nhập.");
+        showModuleToast("Không thể chỉnh sửa","Không thể tự thay đổi vai trò hoặc trạng thái của tài khoản Quản trị đang đăng nhập.");
         return;
       }
       userEditId.value=profile.id;
@@ -711,7 +711,7 @@
           <span aria-hidden="true">${profile.email_confirmed_at?"✓":"!"}</span>
           <div><b>${authLabel}</b><p>${profile.email_confirmed_at
             ? "Supabase Auth đã cho phép tài khoản xác thực bằng email và mật khẩu."
-            : "Khi Admin lưu trạng thái Đang hoạt động, hệ thống sẽ đồng thời xác nhận email trên Supabase Auth."}</p></div>`;
+            : "Khi Quản trị lưu trạng thái Đang hoạt động, hệ thống sẽ đồng thời xác nhận email trên Supabase Auth."}</p></div>`;
       }
       userEditModal.classList.add("open");
       lockScroll();
@@ -743,7 +743,7 @@
       unitField?.classList.toggle("is-disabled",adminRole);
       if(requiredMark)requiredMark.hidden=adminRole;
       if(help)help.textContent=adminRole
-        ? "Admin được xem và thao tác toàn bộ hệ thống; không giới hạn theo đơn vị."
+        ? "Quản trị được xem và thao tác toàn bộ hệ thống; không giới hạn theo đơn vị."
         : "Tài khoản đơn vị chỉ xem nhiệm vụ được giao cho đơn vị này.";
     }
 
@@ -780,7 +780,7 @@
       showModuleToast(
         decision==="approved"?"Đã kích hoạt tài khoản":"Đã cập nhật người dùng",
         decision==="approved"
-          ? `${role==="admin"?"Quyền Admin toàn hệ thống":"Quyền theo đơn vị"} và trạng thái Supabase Auth đã được đồng bộ.`
+          ? `${role==="admin"?"Quyền Quản trị toàn hệ thống":"Quyền theo đơn vị"} và trạng thái Supabase Auth đã được đồng bộ.`
           : "Vai trò, đơn vị và trạng thái truy cập đã được cập nhật."
       );
     }
@@ -1000,10 +1000,10 @@
             recordTaskNotification(
               updatedTask,
               "status",
-              "Admin đã phê duyệt cập nhật nhiệm vụ",
+              "Quản trị đã phê duyệt cập nhật nhiệm vụ",
               `${reviewedRequest.unit_name||"Đơn vị"} · ${reviewedRequest.proposed_data?.status||"Cập nhật tiến độ"}`
             );
-            recordTaskActivity(updatedTask,"approval","Admin đã phê duyệt cập nhật do đơn vị gửi.");
+            recordTaskActivity(updatedTask,"approval","Quản trị đã phê duyệt cập nhật do đơn vị gửi.");
             persistLocal();
           }
         }
@@ -1122,16 +1122,11 @@
     }
 
     const filters = {keyword:"",group:"",unit:"",status:"",deadline:"",doc:"",quick:"",epic:""};
-    let taskViewMode = "board";
+
     let draggedTaskId = null;
-    let kanbanSprintScope = "active";
+
     let detailWorkspaceTab = "activity";
 
-    let managementRoadmapMode = "timeline";
-    let managementRoadmapScale = "week";
-    let managementRoadmapProject = "";
-    let managementRoadmapSearch = "";
-    const roadmapExpandedProjects = new Set();
 
 
     let charts = {};
@@ -1291,7 +1286,7 @@
       return "closeAlertsModal();openUxItem("+escapeHtml(JSON.stringify(uxItemHash(kind,id)))+")";
     }
     function isRetiredDashboardPage(page){
-      return page==="projects"||page==="dossiers";
+      return page==="projects"||page==="dossiers"||page==="roadmap";
     }
 
     function switchPage(page){
@@ -1315,7 +1310,7 @@
   dashboard:"Tổng quan nhiệm vụ",
 
   tasks:"Quản lý nhiệm vụ",
-  roadmap:"Lộ trình",
+
   resolutions:"Theo dõi 11 Nghị quyết",
   opinion:"Tổ Công tác 1374",
   conclusions:"Giám sát KL Thanh tra, Kiểm tra",
@@ -1328,7 +1323,7 @@
         dashboard:"Tổng quan",
 
         tasks:"Quản lý / Nhiệm vụ",
-        roadmap:"Quản lý / Lộ trình",
+
         resolutions:"Theo dõi / Nghị quyết",
         opinion:"Nghiệp vụ / Tổ 1374",
         conclusions:"Nghiệp vụ / Kết luận",
@@ -1343,7 +1338,7 @@
 if(taskBtn){
   // Tab Nhiệm vụ đã có nút "Thêm nhiệm vụ" ngay trên bảng nên không hiện thêm nút này ở đầu trang
   // Tổng quan và Tab Nhiệm vụ đã có nút "Thêm nhiệm vụ" riêng nên không hiện thêm nút này ở đầu trang
-  taskBtn.style.display = isAdminUser() && page==="roadmap" ? "" : "none";
+  taskBtn.style.display = "none";
 }
       if(page==="resolutions" && typeof loadResolutionSnapshot==="function"){
         if(!window.__ubktResolutionSnapshotRequested){
@@ -1881,7 +1876,7 @@ function filtered(){
               rejected:"Đã từ chối cập nhật nhiệm vụ"
             }
           : {
-              pending:"Cập nhật đang chờ Admin duyệt",
+              pending:"Cập nhật đang chờ Quản trị duyệt",
               approved:"Đề nghị của "+(task?taskDoc(task):"nhiệm vụ")+" đã được duyệt.",
               rejected:"Đề nghị của "+(task?taskDoc(task):"nhiệm vụ")+" cần bổ sung. Lý do: "+(request.review_note||"Chưa có lý do.")
             };
@@ -3118,8 +3113,6 @@ function render(){
     window.renderDashboardOverview?.();
   }else if(page==="tasks"){
     renderTaskListFull();
-  }else if(page==="roadmap"){
-    renderManagementRoadmap();
   }else if(page==="resolutions"){
     if(typeof renderResolutionTracker==="function")renderResolutionTracker();
   }else if(page==="opinion"){
@@ -3303,10 +3296,6 @@ function taskHasNoDeadline(t){
       return 28;
     }
 
-    function setTaskViewMode(mode){
-      taskViewMode=["board","kanban","roadmap","cards"].includes(mode)?mode:"board";
-      renderTaskListFull();
-    }
 
     function taskBoardGroup(t){
       if(taskIsDone(t)) return "done";
@@ -3410,16 +3399,6 @@ function taskHasNoDeadline(t){
       return managementProjects().find(project=>project.key===identity.key&&project.kind===identity.kind)||null;
     }
 
-    function selectedKanbanProject(data){
-      const identities=new Map();
-      (data||[]).forEach(task=>{
-        const identity=projectIdentity(task);
-        identities.set(`${identity.kind}:${identity.key}`,identity);
-      });
-      if(identities.size!==1)return null;
-      const identity=[...identities.values()][0];
-      return managementProjects().find(project=>project.key===identity.key&&project.kind===identity.kind)||null;
-    }
 
     function taskProjectStageKey(t,statuses){
       const saved=String(taskValue(t,"projectStageId","")||"");
@@ -3429,79 +3408,6 @@ function taskHasNoDeadline(t){
       return statuses.find(item=>item.coreStatus===coreStatus)?.id||statuses[0]?.id||coreKey;
     }
 
-    function kanbanTaskCard(t,columns){
-      const taskId=escapeHtml(t.id);
-      const progress=taskProgressPercent(t);
-      const epic=String(taskValue(t,"epic","")||"").trim();
-      const sprint=String(taskValue(t,"sprint","")||"").trim();
-      const selectedStage=taskProjectStageKey(t,columns);
-      return `<article class="pm-kanban-card" draggable="${isAdminUser()?"true":"false"}" data-id="${taskId}" ondragstart="startTaskDrag(event)">
-        <button type="button" class="pm-kanban-title" data-id="${taskId}" onclick="openDetailModal(this.dataset.id)">${escapeHtml(taskValue(t,"task","")||"Chưa có nội dung nhiệm vụ")}</button>
-        <div class="pm-kanban-ref">${escapeHtml(taskDoc(t)||taskValue(t,"docFull","")||"Chưa có số văn bản")}</div>
-        ${epic?`<div class="pm-kanban-label">Nhóm nhiệm vụ · ${escapeHtml(epic)}</div>`:""}
-        ${sprint?`<div class="pm-kanban-sprint">${escapeHtml(sprint)}</div>`:""}
-        <div class="pm-kanban-meta">
-          <span>${escapeHtml(taskUnit(t)||"Chưa phân công")}</span>
-          <span>${escapeHtml(fmt(taskDeadline(t))||"Chưa có hạn")}</span>
-        </div>
-        <div class="pm-kanban-progress"><span style="width:${progress}%"></span></div>
-        <div class="pm-kanban-footer">
-          <b>${progress}%</b>
-          ${isAdminUser()?`
-            <select aria-label="Chuyển trạng thái nhiệm vụ" onchange="moveTaskToStatus(this.dataset.id,this.value)" data-id="${taskId}">
-              <option value="">Chuyển trạng thái…</option>
-              ${columns.map(item=>`<option value="${escapeHtml(item.id)}" ${item.id===selectedStage?"disabled":""}>${escapeHtml(item.name)}</option>`).join("")}
-            </select>
-          `:`<button type="button" class="pm-kanban-update" onclick="openDetailModal(this.dataset.id)" data-id="${taskId}">Gửi cập nhật</button>`}
-        </div>
-      </article>`;
-    }
-
-    function renderTaskKanban(data){
-      const el=document.getElementById("taskKanbanBoard");
-      if(!el) return;
-      const project=selectedKanbanProject(data);
-      const isCustom=project&&projectMetadata(project,"projectStatusType","default")==="custom";
-      const statuses=isCustom?projectWorkflowStatuses(project):defaultProjectWorkflowStatuses();
-      const columns=statuses.map((item,index)=>({
-        ...item,
-        key:item.id,
-        label:item.name,
-        tone:item.coreStatus==="hoàn thành"?"green":item.coreStatus==="quá hạn"?"red":item.coreStatus==="chưa thực hiện"?"slate":index%2?"violet":"blue"
-      }));
-      const activeSprint=project&&projectMetadata(project,"projectType","kanban")==="scrum"
-        ? normalizeProjectSprints(projectMetadataRaw(project,"projectSprints",[])).find(item=>item.status==="active")
-        : null;
-      const sprintData=activeSprint&&kanbanSprintScope==="active"
-        ? data.filter(task=>norm(taskValue(task,"sprint",""))===norm(activeSprint.name))
-        : data;
-      const sprintAssigned=activeSprint
-        ? data.filter(task=>norm(taskValue(task,"sprint",""))===norm(activeSprint.name)).length
-        : 0;
-      const sprintBanner=project&&projectMetadata(project,"projectType","kanban")==="scrum"
-        ? `<div class="pm-kanban-sprint-banner ${activeSprint?"is-active":"is-empty"}">
-            <span>${activeSprint?"ĐỢT ĐANG THỰC HIỆN":"NHÓM NHIỆM VỤ"}</span>
-            <b>${escapeHtml(activeSprint?.name||"Chưa bắt đầu Đợt")}</b>
-            <small>${activeSprint?`${escapeHtml(fmt(activeSprint.startDate))} – ${escapeHtml(fmt(activeSprint.endDate))} · ${sprintAssigned} nhiệm vụ`:"Mở Chỉnh sửa dự án để tạo và bắt đầu Đợt."}</small>
-            ${activeSprint?`<div class="pm-sprint-scope-switch" role="group" aria-label="Phạm vi nhiệm vụ Đợt">
-              <button type="button" aria-pressed="${kanbanSprintScope==="active"}" onclick="setKanbanSprintScope('active')">Đợt hiện tại</button>
-              <button type="button" aria-pressed="${kanbanSprintScope==="all"}" onclick="setKanbanSprintScope('all')">Tất cả nhiệm vụ</button>
-            </div>`:""}
-          </div>`
-        : "";
-      el.innerHTML=sprintBanner+`<div class="pm-kanban-columns" style="--pm-kanban-columns:${Math.max(columns.length,1)}">${columns.map(column=>{
-        const rows=sprintData.filter(t=>taskProjectStageKey(t,columns)===column.key);
-        return `<section class="pm-kanban-column is-${column.tone}" style="--pm-stage-color:${escapeHtml(column.color)}" data-status="${escapeHtml(column.key)}" ondragover="allowTaskDrop(event)" ondrop="dropTaskToStatus(event)">
-          <header><span></span><b>${escapeHtml(column.label)}</b><em>${rows.length}</em></header>
-          <div class="pm-kanban-cards">${rows.map(task=>kanbanTaskCard(task,columns)).join("")||`<div class="pm-kanban-empty">Kéo nhiệm vụ vào đây</div>`}</div>
-        </section>`;
-      }).join("")}</div>`;
-    }
-
-    function setKanbanSprintScope(scope){
-      kanbanSprintScope=scope==="all"?"all":"active";
-      renderTaskListFull();
-    }
 
     function startTaskDrag(event){
       if(!isAdminUser()){
@@ -3532,7 +3438,7 @@ function taskHasNoDeadline(t){
 
     function moveTaskToStatus(id,statusKey){
       if(!isAdminUser()){
-        showModuleToast("Không có quyền đổi trực tiếp","Hãy mở nhiệm vụ và gửi cập nhật tiến độ để Admin phê duyệt.");
+        showModuleToast("Không có quyền đổi trực tiếp","Hãy mở nhiệm vụ và gửi cập nhật tiến độ để Quản trị phê duyệt.");
         return;
       }
       if(!statusKey) return;
@@ -3565,144 +3471,6 @@ function taskHasNoDeadline(t){
       render();
     }
 
-    function renderTaskRoadmap(data){
-      const el=document.getElementById("taskRoadmapView");
-      if(!el) return;
-      if(!data.length){
-        el.innerHTML=`<div class="project-board-empty">Không có nhiệm vụ phù hợp để lập lộ trình.</div>`;
-        return;
-      }
-      const grouped=new Map();
-      data.forEach(t=>{
-        const key=String(taskValue(t,"epic","")||"").trim() || taskGroup(t) || "Chưa gán Nhóm nhiệm vụ";
-        if(!grouped.has(key)) grouped.set(key,[]);
-        grouped.get(key).push(t);
-      });
-      el.innerHTML=[...grouped.entries()].map(([epic,rows])=>{
-        const done=rows.filter(taskIsDone).length;
-        const late=rows.filter(taskIsLateUnified).length;
-        const noDeadline=rows.filter(taskHasNoDeadline).length;
-        const average=Math.round(rows.reduce((sum,t)=>sum+taskProgressPercent(t),0)/Math.max(rows.length,1));
-        const sprints=[...new Set(rows.map(t=>String(taskValue(t,"sprint","")||"").trim()).filter(Boolean))];
-        const visibleRows=[...rows].sort((a,b)=>{
-          const aRank=taskIsLateUnified(a)?0:taskIsDone(a)?2:1;
-          const bRank=taskIsLateUnified(b)?0:taskIsDone(b)?2:1;
-          return aRank-bRank;
-        }).slice(0,12);
-        return `<details class="pm-roadmap-epic" open>
-          <summary>
-            <div class="pm-roadmap-icon">E</div>
-            <div class="pm-roadmap-title">
-              <span>EPIC / NHÓM CÔNG VIỆC</span>
-              <b>${escapeHtml(epic)}</b>
-              ${sprints.length?`<small>${sprints.slice(0,3).map(s=>escapeHtml(s)).join(" · ")}</small>`:""}
-            </div>
-            <div class="pm-roadmap-stats">
-              <span><b>${rows.length}</b> nhiệm vụ</span>
-              <span><b>${done}</b> hoàn thành</span>
-              <span class="${late?"is-risk":""}"><b>${late}</b> quá hạn</span>
-              <span><b>${noDeadline}</b> chưa có hạn</span>
-            </div>
-            <div class="pm-roadmap-percent"><b>${average}%</b><span><i style="width:${average}%"></i></span></div>
-          </summary>
-          <div class="pm-roadmap-items">
-            ${visibleRows.map(t=>`<button type="button" data-id="${escapeHtml(t.id)}" onclick="openDetailModal(this.dataset.id)">
-              <span class="pm-roadmap-status is-${kanbanStatusKey(t)}"></span>
-              <span><b>${escapeHtml(taskValue(t,"task","")||"Chưa có nội dung")}</b><small>${escapeHtml(taskUnit(t)||"Chưa phân công")} · ${escapeHtml(taskDoc(t)||"Chưa có số văn bản")}</small></span>
-              <em>${escapeHtml(fmt(taskDeadline(t))||"Chưa có hạn")}</em>
-              <strong>${taskProgressPercent(t)}%</strong>
-            </button>`).join("")}
-            ${rows.length>visibleRows.length?`<div class="pm-roadmap-more">Ưu tiên hiển thị 12 nhiệm vụ cần theo dõi · còn ${rows.length-visibleRows.length} nhiệm vụ trong nhóm</div>`:""}
-          </div>
-        </details>`;
-      }).join("");
-    }
-
-    function renderTaskListFull(){
-      const cardList=document.getElementById("taskListFull");
-      const board=document.getElementById("taskProjectBoard");
-      const kanban=document.getElementById("taskKanbanBoard");
-      const roadmap=document.getElementById("taskRoadmapView");
-      if(!cardList || !board || !kanban || !roadmap) return;
-
-      const activeTasks = tasks.filter(t=>{
-        const deleted=taskValue(t,"is_deleted",false);
-        return !(deleted===true || String(deleted).toLowerCase()==="true");
-      });
-
-      const s=calcStats(activeTasks);
-      const noDeadline=activeTasks.filter(taskHasNoDeadline).length;
-
-      if(typeof taskPageTotal!=="undefined") taskPageTotal.textContent=s.total;
-      if(typeof taskPageProcessing!=="undefined") taskPageProcessing.textContent=s.doing;
-      if(typeof taskPageDone!=="undefined") taskPageDone.textContent=s.done;
-      if(typeof taskPageLate!=="undefined") taskPageLate.textContent=s.late;
-      if(typeof taskPageSoon!=="undefined") taskPageSoon.textContent=s.soon;
-      if(typeof taskPageTenure!=="undefined") taskPageTenure.textContent=s.tenure;
-      if(typeof taskPageNoDeadline!=="undefined") taskPageNoDeadline.textContent=noDeadline;
-
-      const data=filtered();
-
-      if(typeof taskCenterHint!=="undefined"){
-        taskCenterHint.textContent=`Đang hiển thị ${data.length}/${activeTasks.length} nhiệm vụ. Bảng được nhóm theo trạng thái và giữ nguyên dữ liệu hiện có.`;
-      }
-
-      const views={board,kanban,roadmap,cards:cardList};
-      Object.entries(views).forEach(([key,element])=>element.classList.toggle("hidden",taskViewMode!==key));
-      ["board","kanban","roadmap","cards"].forEach(key=>{
-        const id=`taskView${key.charAt(0).toUpperCase()+key.slice(1)}Btn`;
-        document.getElementById(id)?.setAttribute("aria-pressed",String(taskViewMode===key));
-      });
-
-      if(taskViewMode==="board"){
-        renderTaskProjectBoard(data);
-        return;
-      }
-      if(taskViewMode==="kanban"){
-        renderTaskKanban(data);
-        return;
-      }
-      if(taskViewMode==="roadmap"){
-        renderTaskRoadmap(data);
-        return;
-      }
-
-      cardList.innerHTML=data.map(t=>`
-        <article class="task-card">
-          <div class="task-card-doc">
-            <div>
-              ${groupBadge(taskGroup(t))}
-              <span class="badge b-gray">${escapeHtml(taskValue(t,"sourceTable","") || "")}</span>
-              <span class="badge b-blue" title="${escapeHtml(taskDoc(t) || taskValue(t,"docFull","") || "")}">${escapeHtml(taskDoc(t) || taskValue(t,"docFull","") || "")}</span>
-            </div>
-            <div class="task-card-actions">
-              <button onclick="openDetailModal(this.dataset.id)" data-id="${escapeHtml(t.id)}" class="icon-btn ui-text-primary" title="Xem chi tiết">Xem</button>
-              <button onclick="openEditTask(this.dataset.id)" data-id="${escapeHtml(t.id)}" class="icon-btn icon-edit" title="Chỉnh sửa">Sửa</button>
-              <button onclick="deleteTask(this.dataset.id)" data-id="${escapeHtml(t.id)}" class="icon-btn icon-delete" title="Xóa">Xóa</button>
-            </div>
-          </div>
-          <p class="task-card-title">${escapeHtml(taskValue(t,"task","") || "Chưa có nội dung nhiệm vụ")}</p>
-          <p class="task-summary-compact">${escapeHtml(taskValue(t,"summary","") || taskValue(t,"conclusion","") || taskDoc(t) || "Chưa có trích yếu")}</p>
-          <div class="task-card-meta">
-            ${deadlineBadge(taskDeadline(t), t)}
-            ${statusBadge(taskValue(t,"status","đang thực hiện"))}
-            ${priorityBadge(t)}
-            <span class="badge b-gray">${escapeHtml(taskUnit(t) || "Chưa phân công")}</span>
-            ${taskIsTenure(t)?'<span class="badge tenure-chip">nhiệm kỳ</span>':""}
-            ${taskHasNoDeadline(t)?'<span class="badge b-coral">chưa có hạn</span>':""}
-          </div>
-          <div class="task-result-compact rounded-2xl bg-slate-50 border border-slate-200 text-slate-600">
-            <b>Kết quả:</b>
-            <span>${escapeHtml(taskResult(t) || "Chưa cập nhật")}</span>
-          </div>
-          <div class="task-card-progress"><span style="width:${taskProgressPercent(t)}%"></span></div>
-          <div class="task-card-footer">
-            <span class="text-xs text-slate-500">${taskValue(t,"updatedAt","") ? `Cập nhật ${fmt(taskValue(t,"updatedAt",""))}` : "Chưa cập nhật tiến độ"}</span>
-            <button onclick="openDetailModal(this.dataset.id)" data-id="${escapeHtml(t.id)}" class="btn btn-ghost py-2 px-3">Xem chi tiết</button>
-          </div>
-        </article>
-      `).join("") || `<div class="text-center py-10 text-slate-500">Không có nhiệm vụ phù hợp với bộ lọc hiện tại.</div>`;
-    }
 
     function activeManagementTasks(){
       return tasks.filter(t=>{
@@ -3820,230 +3588,17 @@ function taskHasNoDeadline(t){
       return normalizeProjectWorkflowStatuses(projectMetadataRaw(project,"projectStatuses",[]));
     }
 
-    function normalizeProjectSprints(value){
-      return (Array.isArray(value)?value:[]).map((item,index)=>({
-        id:String(item?.id||`sprint-${index+1}`),
-        name:String(item?.name||`Đợt ${index+1}`),
-        startDate:dateInputToISO(item?.startDate)||"",
-        endDate:dateInputToISO(item?.endDate)||"",
-        description:String(item?.description||""),
-        status:["planned","active","closed"].includes(item?.status)?item.status:"planned",
-        startedAt:item?.startedAt||"",
-        endedAt:item?.endedAt||""
-      }));
-    }
-
-    function setManagementRoadmapMode(mode){
-      managementRoadmapMode=mode==="epics"?"epics":"timeline";
-      renderManagementRoadmap();
-    }
 
     function validTaskDate(value){
       const date=parseDate(value);
       return date&&!Number.isNaN(date.getTime())?date:null;
     }
 
-    function roadmapSchedule(t){
-      const end=validTaskDate(taskDeadline(t));
-      if(!end)return null;
-      const start=validTaskDate(taskValue(t,"date",""))||validTaskDate(taskValue(t,"meet",""))||validTaskDate(taskValue(t,"createdAt",""))||end;
-      return {start:start>end?end:start,end};
-    }
 
     function dateDiffAbsolute(a,b){
       return Math.round((a-b)/86400000);
     }
 
-    function renderManagementTimelineLegacy(data){
-      const container=document.getElementById("pmManagementTimeline");
-      if(!container)return;
-      const scheduled=data.map(t=>({task:t,schedule:roadmapSchedule(t)})).filter(item=>item.schedule);
-      if(!scheduled.length){
-        container.innerHTML=`<div class="pm-empty-state"><b>Chưa đủ dữ liệu để vẽ dòng thời gian</b><span>Hãy bổ sung ngày ban hành và thời hạn trong biểu mẫu nhiệm vụ.</span><button type="button" class="btn btn-primary" onclick="openTaskModal()">Bổ sung nhiệm vụ</button></div>`;
-        return;
-      }
-      const minDate=new Date(Math.min(...scheduled.map(item=>item.schedule.start.getTime())));
-      const maxDate=new Date(Math.max(...scheduled.map(item=>item.schedule.end.getTime())));
-      const totalDays=Math.max(1,dateDiffAbsolute(maxDate,minDate)+1);
-      const monthCursor=new Date(minDate.getFullYear(),minDate.getMonth(),1);
-      const monthEnd=new Date(maxDate.getFullYear(),maxDate.getMonth(),1);
-      const months=[];
-      while(monthCursor<=monthEnd&&months.length<24){
-        months.push(new Date(monthCursor));
-        monthCursor.setMonth(monthCursor.getMonth()+1);
-      }
-      const prioritized=[...scheduled].sort((a,b)=>{
-        const aRank=taskIsLateUnified(a.task)?0:taskIsDone(a.task)?2:1;
-        const bRank=taskIsLateUnified(b.task)?0:taskIsDone(b.task)?2:1;
-        return aRank-bRank||a.schedule.end-b.schedule.end;
-      }).slice(0,40);
-      container.innerHTML=`<div class="pm-gantt-scroll">
-        <div class="pm-gantt" style="--month-count:${Math.max(months.length,1)}">
-          <div class="pm-gantt-header"><div>Nhiệm vụ / Dự án</div><div class="pm-gantt-months">${months.map(month=>`<span>${month.toLocaleDateString("vi-VN",{month:"2-digit",year:"numeric"})}</span>`).join("")}</div></div>
-          ${prioritized.map(({task,schedule})=>{
-            const left=Math.max(0,dateDiffAbsolute(schedule.start,minDate)/totalDays*100);
-            const duration=Math.max(1,dateDiffAbsolute(schedule.end,schedule.start)+1);
-            const width=Math.max(1.4,duration/totalDays*100);
-            const tone=taskIsDone(task)?"done":taskIsLateUnified(task)?"late":"doing";
-            return `<button type="button" class="pm-gantt-row" data-id="${escapeHtml(task.id)}" onclick="openDetailModal(this.dataset.id)">
-              <div class="pm-gantt-task"><span class="is-${tone}"></span><div><b>${escapeHtml(taskValue(task,"task","")||"Chưa có nội dung")}</b><small>${escapeHtml(projectIdentity(task).key)} · ${escapeHtml(taskUnit(task)||"Chưa phân công")}</small></div></div>
-              <div class="pm-gantt-track">${months.map(()=>"<i></i>").join("")}<span class="pm-gantt-bar is-${tone}" style="left:${left}%;width:${Math.min(width,100-left)}%" title="${escapeHtml(fmt(schedule.start))} – ${escapeHtml(fmt(schedule.end))}"><b>${taskProgressPercent(task)}%</b></span></div>
-            </button>`;
-          }).join("")}
-        </div>
-      </div>
-      <div class="pm-gantt-note">Hiển thị ${prioritized.length}/${scheduled.length} nhiệm vụ đã có thời hạn · Ưu tiên nhiệm vụ quá hạn và đang thực hiện.</div>`;
-    }
-
-    function setManagementRoadmapScale(scale){
-      managementRoadmapScale=["day","week","month"].includes(scale)?scale:"week";
-      renderManagementRoadmap();
-    }
-
-    function setManagementRoadmapProject(project){
-      managementRoadmapProject=project||"";
-      renderManagementRoadmap();
-    }
-
-    function roadmapProjectToken(project){
-      return `${project.kind}:${project.key}`;
-    }
-
-    function toggleRoadmapProject(projectKey,kind){
-      const token=`${kind}:${projectKey}`;
-      if(roadmapExpandedProjects.has(token))roadmapExpandedProjects.delete(token);
-      else roadmapExpandedProjects.add(token);
-      renderManagementRoadmap();
-    }
-
-    function roadmapSegments(minDate,maxDate,scale){
-      const items=[];
-      const cursor=new Date(minDate);
-      if(scale==="month")cursor.setDate(1);
-      if(scale==="week")cursor.setDate(cursor.getDate()-((cursor.getDay()+6)%7));
-      while(cursor<=maxDate&&items.length<240){
-        const start=new Date(cursor);
-        if(scale==="day"){
-          items.push({start,label:start.toLocaleDateString("vi-VN",{day:"2-digit",month:"2-digit"})});
-          cursor.setDate(cursor.getDate()+1);
-        }else if(scale==="week"){
-          const end=new Date(start);end.setDate(end.getDate()+6);
-          items.push({start,label:`${start.toLocaleDateString("vi-VN",{day:"2-digit",month:"2-digit"})}`});
-          cursor.setDate(cursor.getDate()+7);
-        }else{
-          items.push({start,label:start.toLocaleDateString("vi-VN",{month:"2-digit",year:"numeric"})});
-          cursor.setMonth(cursor.getMonth()+1);
-        }
-      }
-      return items;
-    }
-
-    function roadmapBar(schedule,minDate,totalDays){
-      if(!schedule)return "";
-      const left=Math.max(0,dateDiffAbsolute(schedule.start,minDate)/totalDays*100);
-      const duration=Math.max(1,dateDiffAbsolute(schedule.end,schedule.start)+1);
-      const width=Math.max(0.8,duration/totalDays*100);
-      return {left,width:Math.min(width,100-left)};
-    }
-
-    function roadmapDateLabel(date){
-      return date instanceof Date&&!Number.isNaN(date.getTime())?date.toLocaleDateString("vi-VN"):"—";
-    }
-
-    function renderManagementTimeline(projects){
-      const container=document.getElementById("pmManagementTimeline");
-      if(!container)return;
-      const scheduled=projects.flatMap(project=>project.tasks.map(task=>({task,schedule:roadmapSchedule(task)}))).filter(item=>item.schedule);
-      if(!scheduled.length){
-        container.innerHTML=`<div class="pm-empty-state"><b>Chưa đủ dữ liệu để vẽ Lộ trình</b><span>Hãy bổ sung ngày ban hành và thời hạn trong biểu mẫu nhiệm vụ.</span><button type="button" class="btn btn-primary" onclick="openTaskModal()">Bổ sung nhiệm vụ</button></div>`;
-        return;
-      }
-      let minDate=new Date(Math.min(...scheduled.map(item=>item.schedule.start.getTime())));
-      let maxDate=new Date(Math.max(...scheduled.map(item=>item.schedule.end.getTime())));
-      if(dateDiffAbsolute(maxDate,minDate)<30){
-        minDate=new Date(minDate);minDate.setDate(minDate.getDate()-7);
-        maxDate=new Date(maxDate);maxDate.setDate(maxDate.getDate()+14);
-      }
-      const totalDays=Math.max(1,dateDiffAbsolute(maxDate,minDate)+1);
-      const segments=roadmapSegments(minDate,maxDate,managementRoadmapScale);
-      const cellWidth=managementRoadmapScale==="day"?38:managementRoadmapScale==="week"?86:112;
-      const timelineWidth=Math.max(620,segments.length*cellWidth);
-      const timelineCells=()=>segments.map(segment=>`<i><span>${escapeHtml(segment.label)}</span></i>`).join("");
-
-      const rows=projects.map((project,index)=>{
-        const token=roadmapProjectToken(project);
-        const expanded=roadmapExpandedProjects.has(token);
-        const projectSchedules=project.tasks.map(roadmapSchedule).filter(Boolean);
-        const projectSchedule=projectSchedules.length?{
-          start:new Date(Math.min(...projectSchedules.map(item=>item.start.getTime()))),
-          end:new Date(Math.max(...projectSchedules.map(item=>item.end.getTime())))
-        }:null;
-        const progress=Math.round(project.tasks.reduce((sum,task)=>sum+taskProgressPercent(task),0)/Math.max(project.tasks.length,1));
-        const projectBar=roadmapBar(projectSchedule,minDate,totalDays);
-        const projectTone=project.tasks.every(taskIsDone)?"done":project.tasks.some(taskIsLateUnified)?"late":"doing";
-        const projectRow=`<div class="pm-gantt-v2-row is-project">
-          <div class="pm-gantt-resource">
-            <button type="button" class="pm-gantt-expand" data-project="${escapeHtml(project.key)}" data-kind="${project.kind}" onclick="toggleRoadmapProject(this.dataset.project,this.dataset.kind)" aria-label="${expanded?"Thu gọn":"Mở rộng"} dự án">${expanded?"⌄":"›"}</button>
-            <i class="tone-${index%5}">E</i>
-            <button type="button" class="pm-gantt-project-name" data-project="${escapeHtml(project.key)}" data-kind="${project.kind}" onclick="toggleRoadmapProject(this.dataset.project,this.dataset.kind)"><b>${escapeHtml(project.key)}</b><small>${project.tasks.length} nhiệm vụ</small></button>
-          </div>
-          <b class="pm-gantt-percent">${progress}%</b>
-          <time>${projectSchedule?roadmapDateLabel(projectSchedule.start):"—"}</time>
-          <time>${projectSchedule?roadmapDateLabel(projectSchedule.end):"—"}</time>
-          <div class="pm-gantt-v2-track">${timelineCells()}${projectBar?`<span class="pm-gantt-v2-bar is-${projectTone}" style="left:${projectBar.left}%;width:${projectBar.width}%"><b>${escapeHtml(project.key)}</b></span>`:""}</div>
-        </div>`;
-        const taskRows=expanded?project.tasks
-          .slice()
-          .sort((a,b)=>(roadmapSchedule(a)?.start||new Date(8640000000000000))-(roadmapSchedule(b)?.start||new Date(8640000000000000)))
-          .map(task=>{
-            const schedule=roadmapSchedule(task);
-            const bar=roadmapBar(schedule,minDate,totalDays);
-            const tone=taskIsDone(task)?"done":taskIsLateUnified(task)?"late":"doing";
-            return `<button type="button" class="pm-gantt-v2-row is-task" data-id="${escapeHtml(task.id)}" onclick="openDetailModal(this.dataset.id)">
-              <div class="pm-gantt-resource"><span class="pm-gantt-task-dot is-${tone}"></span><span><b>${escapeHtml(taskValue(task,"task","")||"Chưa có nội dung")}</b><small>${escapeHtml(taskUnit(task)||"Chưa phân công")}</small></span></div>
-              <b class="pm-gantt-percent">${taskProgressPercent(task)}%</b>
-              <time>${schedule?roadmapDateLabel(schedule.start):"—"}</time>
-              <time>${schedule?roadmapDateLabel(schedule.end):"—"}</time>
-              <div class="pm-gantt-v2-track">${timelineCells()}${bar?`<span class="pm-gantt-v2-bar is-${tone}" style="left:${bar.left}%;width:${bar.width}%"><b>${taskProgressPercent(task)}%</b></span>`:""}</div>
-            </button>`;
-          }).join(""):"";
-        return projectRow+taskRows;
-      }).join("");
-      container.innerHTML=`<div class="pm-gantt-v2-scroll">
-        <div class="pm-gantt-v2" style="--pm-timeline-width:${timelineWidth}px">
-          <div class="pm-gantt-v2-head"><span>Nguồn lực / Công việc</span><span>%</span><span>Bắt đầu</span><span>Kết thúc</span><div>${segments.map(segment=>`<span>${escapeHtml(segment.label)}</span>`).join("")}</div></div>
-          ${rows}
-        </div>
-      </div><div class="pm-gantt-note">Hiển thị ${projects.length} dự án và ${projects.reduce((sum,item)=>sum+item.tasks.length,0)} nhiệm vụ · Ngày hiển thị theo định dạng ngày/tháng/năm.</div>`;
-      const scroller=container.querySelector(".pm-gantt-v2-scroll");
-      if(scroller)scroller.scrollLeft=0;
-    }
-
-    function renderManagementRoadmap(){
-      const allProjects=managementProjects();
-      const selector=document.getElementById("pmRoadmapProjectFilter");
-      if(selector){
-        const current=managementRoadmapProject;
-        selector.innerHTML=`<option value="">Tất cả dự án</option>${allProjects.map(project=>`<option value="${escapeHtml(roadmapProjectToken(project))}">${escapeHtml(project.key)}</option>`).join("")}`;
-        selector.value=current;
-      }
-      const query=norm(managementRoadmapSearch);
-      const projects=allProjects.map(project=>({
-        ...project,
-        tasks:project.tasks.filter(task=>!query||norm([taskValue(task,"task",""),taskDoc(task),taskUnit(task)].join(" ")).includes(query))
-      })).filter(project=>{
-        if(managementRoadmapProject&&roadmapProjectToken(project)!==managementRoadmapProject&&project.key!==managementRoadmapProject)return false;
-        return project.tasks.length>0;
-      });
-      const data=projects.flatMap(project=>project.tasks);
-      const scheduled=data.filter(task=>roadmapSchedule(task)).length;
-      const average=Math.round(data.reduce((sum,task)=>sum+taskProgressPercent(task),0)/Math.max(data.length,1));
-      [["pmRoadmapEpics",projects.length],["pmRoadmapScheduled",scheduled],["pmRoadmapUnscheduled",data.length-scheduled],["pmRoadmapAverage",`${average}%`]].forEach(([id,value])=>{
-        const el=document.getElementById(id);if(el)el.textContent=value;
-      });
-      ["day","week","month"].forEach(scale=>document.getElementById(`pmRoadmap${scale.charAt(0).toUpperCase()+scale.slice(1)}Btn`)?.setAttribute("aria-pressed",String(managementRoadmapScale===scale)));
-      renderManagementTimeline(projects);
-    }
 
     function resetFilters(){resetTaskFilters("");render()}
     function toggleAdvanced(){advanced.classList.toggle("open")}
@@ -4086,7 +3641,6 @@ function taskHasNoDeadline(t){
       editingTaskId=t.id;
       duplicateConfirmed=true;
       document.getElementById("taskModalTitle").textContent="Chỉnh sửa thông tin giao việc";
-      document.getElementById("taskModalDesc").textContent="Điều chỉnh số văn bản, nội dung kết luận, đơn vị thực hiện hoặc thời hạn.";
       inGroup.value=t.group || "Thông báo kết luận";
       inType.value=t.type || "thông báo kết luận";
       inDoc.value=t.doc || "";
@@ -4108,9 +3662,6 @@ function taskHasNoDeadline(t){
       inCoUnit.value=canonicalUnitValue(t.coUnit);
       inOwner.value=t.owner || "";
       writeDateInput(inDeadline,t.deadline || "");
-      if(typeof inEpic!=="undefined") inEpic.value=t.epic || "";
-      if(typeof inSprint!=="undefined") inSprint.value=t.sprint || "";
-      if(typeof inEstimateHours!=="undefined") inEstimateHours.value=Number(t.estimateHours||0)||"";
       inResult.value=t.result || "";
       inNote.value=t.note || "";
       dupWarning.classList.add("hidden");
@@ -4121,13 +3672,13 @@ function taskHasNoDeadline(t){
 
     function deleteTask(id){
       if(!isAdminUser()){
-        showModuleToast("Không có quyền xóa","Tài khoản đơn vị chỉ được gửi cập nhật tiến độ để Admin phê duyệt.");
+        showModuleToast("Không có quyền xóa","Tài khoản đơn vị chỉ được gửi cập nhật tiến độ để Quản trị phê duyệt.");
         return;
       }
       const idx=tasks.findIndex(x=>String(x.id)===String(id));
       if(idx<0) return;
       const t=tasks[idx];
-      const ok=confirm(`Bạn có chắc muốn xóa nhiệm vụ này không?\n\n${t.doc || t.docFull || ""}\n${(t.task || "").slice(0,180)}`);
+      const ok=confirm(`Xóa nhiệm vụ này?\n\n${t.doc || t.docFull || ""}\n${(t.task || "").slice(0,180)}`);
       if(!ok) return;
       tasks.splice(idx,1);
       addAudit("Xóa nhiệm vụ", t, "Đã xóa khỏi danh sách theo dõi");
@@ -4531,7 +4082,7 @@ async function saveBulkTasks(triggerButton){
         <div><span>Kiểm soát</span><b>${escapeHtml(inStatus.value)} · ${progress}%</b><small>Hạn ${escapeHtml(formatDateInputValue(inDeadline.value)||"chưa xác định")}</small></div>`;
     }
 
-    function openTaskModal(){if(!canCreateTasks())return denyTaskCreation();editingTaskId=null;duplicateConfirmed=false;document.getElementById("taskModalTitle").textContent="Tạo nhiệm vụ mới";document.getElementById("taskModalDesc").textContent="Nhập nội dung giao việc theo đúng cấu trúc của Bảng nhiệm vụ.";clearTaskForm();dupWarning.classList.add("hidden");taskModal.classList.add("open");window.uxDraft?.capture("taskModal");setTaskFormStep(1);lockScroll();setTimeout(()=>inDoc?.focus(),80);return true;}
+    function openTaskModal(){if(!canCreateTasks())return denyTaskCreation();editingTaskId=null;duplicateConfirmed=false;document.getElementById("taskModalTitle").textContent="Tạo nhiệm vụ mới";clearTaskForm();dupWarning.classList.add("hidden");taskModal.classList.add("open");window.uxDraft?.capture("taskModal");setTaskFormStep(1);lockScroll();setTimeout(()=>inDoc?.focus(),80);return true;}
     function closeTaskModal(discard=false){if(window.uxDraft&&!uxDraft.close("taskModal",discard,closeTaskModal))return;taskModal.classList.remove("open");unlockScroll()}
     function clearTaskForm(){
       ["inDoc","inDate","inMeet","inSummary","inConclusion","inTask","inUnit","inCoUnit","inOwner","inDeadline","inResult","inNote","inSourceResolution","inEpic","inSprint","inEstimateHours"].forEach(id=>{const el=document.getElementById(id);if(el)el.value=""});
@@ -4545,7 +4096,7 @@ async function saveBulkTasks(triggerButton){
 
     function formData(){
       const conclusion=inConclusion.value.trim();
-      return {id:Date.now(),group:inGroup.value,type:inType.value,doc:inDoc.value.trim(),date:readDateInput(inDate),meet:readDateInput(inMeet),summary:inSummary.value.trim()||conclusion.slice(0,500),order:Number(inOrder.value||1),conclusion,task:inTask.value.trim()||conclusion,unit:canonicalUnitValue(inUnit.value),coUnit:canonicalUnitValue(inCoUnit.value),owner:inOwner.value.trim(),deadline:readDateInput(inDeadline),status:inStatus.value,progress:Number(inProgress.value||0),priority:inPriority.value,result:inResult.value.trim(),note:inNote.value.trim(),horizon:inHorizon.value,sourceResolution:inSourceResolution.value.trim(),epic:inEpic.value.trim(),sprint:inSprint.value.trim(),estimateHours:Math.max(0,Number(inEstimateHours.value||0))};
+      return {id:Date.now(),group:inGroup.value,type:inType.value,doc:inDoc.value.trim(),date:readDateInput(inDate),meet:readDateInput(inMeet),summary:inSummary.value.trim()||conclusion.slice(0,500),order:Number(inOrder.value||1),conclusion,task:inTask.value.trim()||conclusion,unit:canonicalUnitValue(inUnit.value),coUnit:canonicalUnitValue(inCoUnit.value),owner:inOwner.value.trim(),deadline:readDateInput(inDeadline),status:inStatus.value,progress:Number(inProgress.value||0),priority:inPriority.value,result:inResult.value.trim(),note:inNote.value.trim(),horizon:inHorizon.value,sourceResolution:inSourceResolution.value.trim()};
     }
 
     function validateTask(t){
@@ -4558,7 +4109,7 @@ async function saveBulkTasks(triggerButton){
       return errs;
     }
 
-    /* Quyền thêm nhiệm vụ: chỉ Admin, UBKT, VPĐU (tài khoản đã duyệt và đang hoạt động).
+    /* Quyền thêm nhiệm vụ: chỉ Quản trị, UBKT, VPĐU (tài khoản đã duyệt và đang hoạt động).
        Máy chủ vẫn là chốt chặn cuối: RLS ubkt_tasks_admin_insert chỉ cho private.is_admin() (admin/ubkt/vpdu). */
     const TASK_CREATOR_ROLES=Object.freeze(["admin","ubkt","vpdu"]);
     function profileCanCreateTasks(profile){
@@ -4572,7 +4123,7 @@ async function saveBulkTasks(triggerButton){
       return typeof window.canAddTasks==="function"?window.canAddTasks()===true:true;
     }
     function denyTaskCreation(){
-      showModuleToast("Không có quyền tạo nhiệm vụ","Chỉ Admin, Ủy ban Kiểm tra và Văn phòng Đảng ủy được thêm nhiệm vụ mới.");
+      showModuleToast("Không có quyền tạo nhiệm vụ","Chỉ Quản trị, Ủy ban Kiểm tra và Văn phòng Đảng ủy được thêm nhiệm vụ mới.");
       return false;
     }
     /* Kiểm tra lại quyền với máy chủ ngay trước khi ghi (phòng trường hợp quyền vừa bị thay đổi
@@ -4597,7 +4148,7 @@ async function saveBulkTasks(triggerButton){
     async function saveTask(addMore,triggerButton){
       if(!canCreateTasks()){denyTaskCreation();return;}
       if(editingTaskId!==null&&!isAdminUser()){
-        showModuleToast("Không sửa được nhiệm vụ đã có","Văn phòng Đảng ủy chỉ thêm nhiệm vụ mới; số văn bản, nội dung, đơn vị và thời hạn của nhiệm vụ cũ do Admin/UBKT điều chỉnh.");
+        showModuleToast("Không sửa được nhiệm vụ đã có","Văn phòng Đảng ủy chỉ thêm nhiệm vụ mới; số văn bản, nội dung, đơn vị và thời hạn của nhiệm vụ cũ do Quản trị/UBKT điều chỉnh.");
         return;
       }
       if(!ensureValidDateInputs(inDate,inMeet,inDeadline))return;
@@ -4648,7 +4199,6 @@ async function saveBulkTasks(triggerButton){
       }
       t.comments=[];
       t.attachments=[];
-      t.timeLogs=[];
       t.activities=[];
       t.relations=[];
       t.notificationEvents=[];
@@ -4666,8 +4216,13 @@ async function saveBulkTasks(triggerButton){
       duplicateConfirmed=false;dupWarning.classList.add("hidden");
       persistLocal(false);
       render();revealInit();
-      if(addMore){const keep={group:t.group,type:t.type,doc:t.doc,date:t.date,meet:t.meet,summary:t.summary,order:t.order+1,horizon:t.horizon,sourceResolution:t.sourceResolution,epic:t.epic,sprint:t.sprint};clearTaskForm();inGroup.value=keep.group;inType.value=keep.type;inDoc.value=keep.doc;writeDateInput(inDate,keep.date);writeDateInput(inMeet,keep.meet);inSummary.value=keep.summary;inOrder.value=keep.order;if(typeof inHorizon!=="undefined")inHorizon.value=keep.horizon;if(typeof inSourceResolution!=="undefined")inSourceResolution.value=keep.sourceResolution;if(typeof inEpic!=="undefined")inEpic.value=keep.epic||"";if(typeof inSprint!=="undefined")inSprint.value=keep.sprint||"";setTaskFormStep(2);}
-      else closeTaskModal(true);
+      if(addMore){
+        clearTaskForm();
+        inGroup.value=t.group;inType.value=t.type;inDoc.value=t.doc;inSummary.value=t.summary;inOrder.value=t.order+1;
+        writeDateInput(inDate,t.date);writeDateInput(inMeet,t.meet);
+        inHorizon.value=t.horizon;inSourceResolution.value=t.sourceResolution;
+        setTaskFormStep(2);
+      }else closeTaskModal(true);
       if(addMore)uxDraft.capture("taskModal");
       showModuleToast("Đã lưu nhiệm vụ",addMore?"Nhiệm vụ đã được lưu. Có thể tiếp tục nhập nhiệm vụ cùng văn bản.":"Nhiệm vụ mới đã được đồng bộ vào hệ thống.");
     }
@@ -4729,19 +4284,9 @@ async function saveBulkTasks(triggerButton){
       return {relates:"relates",blocks:"blocked_by",blocked_by:"blocks",duplicates:"duplicates"}[type]||"relates";
     }
 
-    function timeActivityLabel(value){
-      return {
-        research:"Nghiên cứu hồ sơ",
-        drafting:"Soạn thảo văn bản",
-        coordination:"Phối hợp xử lý",
-        inspection:"Kiểm tra / giám sát",
-        meeting:"Họp / làm việc",
-        other:"Công việc khác"
-      }[value]||"Công việc khác";
-    }
 
     function setDetailWorkspaceTab(tab){
-      detailWorkspaceTab=["activity","comments","relations","files","time"].includes(tab)?tab:"activity";
+      detailWorkspaceTab=["activity","comments","relations","files"].includes(tab)?tab:"activity";
       ["activity","comments","relations","files","time"].forEach(key=>{
         const id=`detailTab${key.charAt(0).toUpperCase()+key.slice(1)}`;
         document.getElementById(id)?.setAttribute("aria-selected",String(key===detailWorkspaceTab));
@@ -4755,7 +4300,6 @@ async function saveBulkTasks(triggerButton){
       if(!panel) return;
       const comments=taskArray(t,"comments");
       const attachments=taskArray(t,"attachments");
-      const timeLogs=taskArray(t,"timeLogs");
       const activities=taskArray(t,"activities");
       const relations=taskArray(t,"relations");
 
@@ -4767,7 +4311,7 @@ async function saveBulkTasks(triggerButton){
         <div class="pm-collab-list">${comments.map(item=>`<article>
           <div class="pm-collab-avatar">${escapeHtml((item.user||"N").charAt(0).toUpperCase())}</div>
           <div><header><b>${escapeHtml(item.user||"Người dùng hệ thống")}</b><time>${escapeHtml(formatWorkspaceTime(item.time))}</time></header><p>${escapeHtml(item.content||"")}</p></div>
-        </article>`).join("")||`<div class="pm-collab-empty">Chưa có bình luận. Bạn có thể bắt đầu trao đổi ngay tại đây.</div>`}</div>`;
+        </article>`).join("")||`<div class="pm-collab-empty">Chưa có bình luận. </div>`}</div>`;
         return;
       }
 
@@ -4815,37 +4359,6 @@ async function saveBulkTasks(triggerButton){
         return;
       }
 
-      if(detailWorkspaceTab==="time"){
-        const total=timeLogs.reduce((sum,item)=>sum+Math.max(0,Number(item.hours||0)),0);
-        const estimate=Math.max(0,Number(t.estimateHours||0));
-        panel.innerHTML=`<div class="pm-time-summary-toolbar">
-          <div class="pm-time-summary">
-            <div><span>Đã ghi nhận</span><b>${total.toLocaleString("vi-VN")} giờ</b></div>
-            <div><span>Ước tính</span><b>${estimate?`${estimate.toLocaleString("vi-VN")} giờ`:"Chưa đặt"}</b></div>
-            <div><span>Chênh lệch</span><b>${estimate?`${(estimate-total).toLocaleString("vi-VN")} giờ`:"—"}</b></div>
-          </div>
-          <button type="button" class="btn btn-ghost" onclick="exportTaskTimeLogs()" ${timeLogs.length?"":"disabled"}>Xuất timesheet CSV</button>
-        </div>
-        <div class="pm-collab-form pm-time-form">
-          <select id="detailTimeActivity" class="field" aria-label="Loại hoạt động">
-            <option value="research">Nghiên cứu hồ sơ</option>
-            <option value="drafting">Soạn thảo văn bản</option>
-            <option value="coordination">Phối hợp xử lý</option>
-            <option value="inspection">Kiểm tra / giám sát</option>
-            <option value="meeting">Họp / làm việc</option>
-            <option value="other">Công việc khác</option>
-          </select>
-          <input id="detailTimeHours" class="field" type="number" min="0.25" max="24" step="0.25" placeholder="Số giờ">
-          <input id="detailTimeNote" class="field" placeholder="Nội dung công việc đã thực hiện">
-          <button type="button" class="btn btn-primary" onclick="addTaskTimeLog()">Ghi nhận</button>
-        </div>
-        <div class="pm-collab-list">${timeLogs.map(item=>`<article>
-          <div class="pm-time-icon">◷</div>
-          <div><header><b>${Number(item.hours||0).toLocaleString("vi-VN")} giờ · ${escapeHtml(timeActivityLabel(item.activity))} · ${escapeHtml(item.user||"Người dùng hệ thống")}</b><time>${escapeHtml(formatWorkspaceTime(item.time))}</time></header><p>${escapeHtml(item.note||"Không có ghi chú")}</p></div>
-        </article>`).join("")||`<div class="pm-collab-empty">Chưa có thời gian làm việc được ghi nhận.</div>`}</div>`;
-        return;
-      }
-
       const items=activities.length?activities:[{
         user:"Hệ thống",
         content:"Nhiệm vụ đã có trong hệ thống. Chưa phát sinh hoạt động mới.",
@@ -4859,7 +4372,7 @@ async function saveBulkTasks(triggerButton){
 
     function addTaskRelation(){
       if(!isAdminUser()){
-        showModuleToast("Không có quyền thay đổi liên kết","Đơn vị có thể xem quan hệ nhiệm vụ; Admin quản lý cấu trúc phụ thuộc.");
+        showModuleToast("Không có quyền thay đổi liên kết","Đơn vị có thể xem quan hệ nhiệm vụ; Quản trị quản lý cấu trúc phụ thuộc.");
         return;
       }
       const source=tasks.find(item=>String(item.id)===String(detailTaskId.value));
@@ -4915,7 +4428,7 @@ async function saveBulkTasks(triggerButton){
 
     function addTaskComment(){
       if(!isAdminUser()){
-        showModuleToast("Chưa hỗ trợ thao tác này","Đơn vị hãy gửi nội dung trong phần cập nhật tiến độ để Admin phê duyệt.");
+        showModuleToast("Chưa hỗ trợ thao tác này","Đơn vị hãy gửi nội dung trong phần cập nhật tiến độ để Quản trị phê duyệt.");
         return;
       }
       const t=tasks.find(x=>String(x.id)===String(detailTaskId.value));
@@ -4961,48 +4474,6 @@ async function saveBulkTasks(triggerButton){
       renderDetailWorkspace(t);
     }
 
-    function addTaskTimeLog(){
-      if(!isAdminUser()){
-        showModuleToast("Chưa hỗ trợ thao tác này","Đơn vị hãy ghi thời gian trong nội dung cập nhật tiến độ.");
-        return;
-      }
-      const t=tasks.find(x=>String(x.id)===String(detailTaskId.value));
-      const hours=Number(document.getElementById("detailTimeHours")?.value||0);
-      const note=String(document.getElementById("detailTimeNote")?.value||"").trim();
-      const activity=String(document.getElementById("detailTimeActivity")?.value||"other");
-      if(!t) return;
-      if(!Number.isFinite(hours) || hours<=0 || hours>24){
-        alert("Số giờ phải lớn hơn 0 và không quá 24 giờ cho một lần ghi nhận.");
-        return;
-      }
-      taskArray(t,"timeLogs").unshift({id:`time-${Date.now()}`,hours,note,activity,user:taskActorName(),time:new Date().toISOString()});
-      recordTaskActivity(t,"time",`Đã ghi nhận ${hours.toLocaleString("vi-VN")} giờ · ${timeActivityLabel(activity)}.`);
-      t.updatedAt=todayISO();
-      addAudit("Ghi nhận thời gian",t,`${hours} giờ${note?` · ${note}`:""}`);
-      persistLocal();
-      renderDetailWorkspace(t);
-    }
-
-    function exportTaskTimeLogs(){
-      const t=tasks.find(item=>String(item.id)===String(detailTaskId.value));
-      const logs=t?taskArray(t,"timeLogs"):[];
-      if(!t||!logs.length)return;
-      const quote=value=>`"${String(value??"").replaceAll('"','""')}"`;
-      const header=["Mã nhiệm vụ","Văn bản","Nhiệm vụ","Đơn vị","Ngày giờ","Người ghi nhận","Hoạt động","Số giờ","Nội dung"];
-      const rows=logs.map(item=>[
-        t.id,
-        taskDoc(t),
-        taskValue(t,"task",""),
-        taskUnit(t),
-        notificationTime(item.time),
-        item.user||"Người dùng hệ thống",
-        timeActivityLabel(item.activity),
-        Number(item.hours||0),
-        item.note||""
-      ].map(quote).join(","));
-      const prefix=String(taskValue(t,"projectPrefix","")||"NHIEMVU").replace(/[^A-Z0-9_-]/gi,"_").toUpperCase();
-      downloadText(`${prefix}-${t.id}-timesheet.csv`,`\uFEFF${header.map(quote).join(",")}\n${rows.join("\n")}`,"text/csv;charset=utf-8");
-    }
 
     function openDetailModal(id){
       const t=tasks.find(x=>String(x.id)===String(id));
@@ -5031,7 +4502,7 @@ async function saveBulkTasks(triggerButton){
       }
 
       detailInfo.innerHTML=`
-        ${pendingRequest?`<div class="pm-request-banner">Đơn vị đã gửi một cập nhật vào ${new Date(pendingRequest.created_at).toLocaleString("vi-VN")}. Dữ liệu đang chờ Admin phê duyệt.</div>`:""}
+        ${pendingRequest?`<div class="pm-request-banner">Đơn vị đã gửi một cập nhật vào ${new Date(pendingRequest.created_at).toLocaleString("vi-VN")}. Dữ liệu đang chờ Quản trị phê duyệt.</div>`:""}
         <div class="pm-detail-badges">
           ${groupBadge(t.group)}
           ${statusBadge(t.status)}
@@ -5094,7 +4565,7 @@ async function saveBulkTasks(triggerButton){
           String(request.task_id)===String(id) && request.status==="pending"
         );
         if(existing){
-          alert("Nhiệm vụ này đã có một cập nhật đang chờ Admin phê duyệt.");
+          alert("Nhiệm vụ này đã có một cập nhật đang chờ Quản trị phê duyệt.");
           return;
         }
         const client=getSupabaseClient();
@@ -5118,7 +4589,7 @@ async function saveBulkTasks(triggerButton){
         taskUpdateRequests.unshift(data);
         closeDetailModal(true);
         render();
-        showModuleToast("Đã gửi Admin phê duyệt","Tiến độ nhiệm vụ chưa thay đổi cho đến khi Admin chấp thuận.");
+        showModuleToast("Đã gửi Quản trị phê duyệt","Tiến độ nhiệm vụ chưa thay đổi cho đến khi Quản trị chấp thuận.");
         return;
       }
 

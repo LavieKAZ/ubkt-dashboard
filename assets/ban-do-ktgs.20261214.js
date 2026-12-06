@@ -13,7 +13,7 @@
       if(!dbClient){setSyncState('Chế độ dự phòng',true);return false}
       try{
         const {data:{session}}=await dbClient.auth.getSession();
-        if(!session){setSyncState('Cần đăng nhập Dashboard',true);return false}
+        if(!session){setSyncState('Cần đăng nhập Tổng quan',true);return false}
         const {data,error}=await dbClient.from(MAP_TABLE).select('data').eq('data->>module','ktgs-map').order('updated_at',{ascending:true});
         if(error)throw error;
         const remote=(data||[]).map(row=>row.data).filter(item=>item&&item.module==='ktgs-map');
