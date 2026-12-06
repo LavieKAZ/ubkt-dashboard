@@ -1733,7 +1733,7 @@
     if(!model||model.year!==ledgerYear||model.profile!==currentProfile?.id)return;
     const end=model.year<Number(model.current.slice(0,4))?12:Math.max(6,Number(model.current.slice(5)));
     const all=logField("progressLedgerRange").value==="year";
-    const months=Array.from({length:all?12:6},(_,i)=>all?i:end-6+i);
+    const months=Array.from({length:all?12:6},(_,i)=>all?i:end-6+i).filter(i=>model.year+"-"+String(i+1).padStart(2,"0")>=PROGRESS_TRACKING_START);
     const query=norm(logField("progressLedgerSearch").value);
     const totals=months.map(()=>({due:0,reported:0,returned:0}));
     function cell(month,index,unit){
