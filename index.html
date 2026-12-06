@@ -8,17 +8,17 @@
   <script defer src="./assets/vendor/supabase.2.117.2.js"></script>
   <script src="./config.js?v=20260806save1"></script>
   <link rel="stylesheet" href="./assets/app-core.20261209.css">
-  <link rel="stylesheet" href="./assets/antd-command-center.20261209.css">
+  <link rel="stylesheet" href="./assets/antd-command-center.20261216.css">
   <link rel="stylesheet" href="./assets/tailwind-compiled.20261206.css">
   <link rel="stylesheet" href="./assets/project-manager-v3.20261209.css">
   <link rel="stylesheet" href="./assets/resolution-tracker.20261206.css">
   <link rel="stylesheet" href="./assets/task-grid-final.20261208.css">
 <link rel="stylesheet" href="assets/task-workmode.20261207.css">
-  <link rel="stylesheet" href="./assets/task-approvals.20261208.css">
-  <link rel="stylesheet" href="./assets/dashboard-overview.20261209.css">
-  <link rel="stylesheet" href="./assets/auth-experience.20261208.css">
+  <link rel="stylesheet" href="./assets/task-approvals.20261210.css">
+  <link rel="stylesheet" href="./assets/dashboard-overview.20261216.css">
+  <link rel="stylesheet" href="./assets/auth-experience.20261213.css">
   <link rel="stylesheet" href="./assets/auth-register.20261208.css">
-  <link rel="stylesheet" href="./assets/ui-motion.20261208.css">
+  <link rel="stylesheet" href="./assets/ui-motion.20261210.css">
 </head>
 <body class="sidebar-collapsed">
   <!-- LANDING -->
@@ -54,6 +54,7 @@
               </div>
             </div>
             <p id="loginErr" class="ax-error" role="alert" aria-live="assertive" hidden></p>
+            <label class="ax-remember"><input id="loginRemember" type="checkbox"> Ghi nhớ đăng nhập trên máy này</label>
             <button id="loginSubmit" type="submit" class="ax-btn ax-btn-primary">
               <span class="ax-spinner" aria-hidden="true"></span><span data-label>Đăng nhập</span>
             </button>
@@ -66,7 +67,7 @@
           </button>
           <div class="ax-register">
             <button type="button" class="ax-btn ax-btn-outline" onclick="openRegisterModal()">Đơn vị đăng ký tài khoản</button>
-            <p class="ax-note">Tài khoản đơn vị chỉ sử dụng được sau khi Admin/UBKT phê duyệt.</p>
+            <p class="ax-note">Tài khoản đơn vị chỉ sử dụng được sau khi Quản trị/UBKT phê duyệt.</p>
           </div>
         </div>
 
@@ -80,7 +81,6 @@
         <!-- Hoàn tất đăng ký (lần đầu đăng nhập Google) -->
         <div class="ax-view" data-auth-view="complete" hidden>
           <h1 class="ax-title" tabindex="-1">Hoàn tất đăng ký tài khoản</h1>
-          <p class="ax-sub">Bạn đăng nhập Google lần đầu. Vui lòng cho biết đơn vị công tác để Admin/UBKT phê duyệt.</p>
           <form id="completeRegistrationForm" class="ax-form" novalidate>
             <div class="ax-field">
               <label for="completeEmail">Email Google</label>
@@ -174,7 +174,7 @@
         </div>
         <nav class="pm-sidebar-nav">
           <div class="pm-nav-section" data-admin-only><span class="pm-nav-label">TỔNG QUAN</span></div>
-          <button class="nav-item active" data-page="dashboard" data-admin-only onclick="switchPage('dashboard')" title="Dashboard"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="m2.25 12 8.954-8.955a1.125 1.125 0 0 1 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75"/></svg></span><span class="nav-label">Dashboard</span></button>
+          <button class="nav-item active" data-page="dashboard" data-admin-only onclick="switchPage('dashboard')" title="Tổng quan"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="m2.25 12 8.954-8.955a1.125 1.125 0 0 1 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75"/></svg></span><span class="nav-label">Tổng quan</span></button>
 
           <div class="pm-nav-section"><span class="pm-nav-label">QUẢN LÝ CÔNG VIỆC</span></div>
           <button class="nav-item" data-page="tasks" onclick="switchPage('tasks')" title="Nhiệm vụ"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M16.5 4.478V6.75A2.25 2.25 0 0 1 14.25 9h-4.5A2.25 2.25 0 0 1 7.5 6.75V4.478m9 0A2.25 2.25 0 0 0 14.25 2.25h-4.5A2.25 2.25 0 0 0 7.5 4.478m9 0c.86.074 1.72.167 2.575.279A2.25 2.25 0 0 1 21 6.987v12.263A2.25 2.25 0 0 1 18.75 21H5.25A2.25 2.25 0 0 1 3 18.75V6.987a2.25 2.25 0 0 1 1.925-2.23A48.54 48.54 0 0 1 7.5 4.478M9 12.75h6m-6 3h6"/></svg></span><span class="nav-label">Nhiệm vụ</span></button>
@@ -208,11 +208,12 @@
               </button>
               <div>
                 <div class="pm-breadcrumb"><span>UBKT Tân Mỹ</span><i>/</i><b id="pageSection">Tổng quan</b></div>
-                <h2 id="pageTitle" class="text-lg sm:text-2xl font-extrabold">Tổng quan nhiệm vụ</h2>
+                <div class="ux-page-title"><h2 id="pageTitle" class="text-lg sm:text-2xl font-extrabold">Tổng quan nhiệm vụ</h2>
+                <button id="dashboardPageHelp" class="btn btn-ghost" type="button" onclick="showDashboardPageHelp()" aria-label="Giới thiệu trang" hidden>?</button></div>
               </div>
             </div>
             <div class="pm-header-tools flex gap-2 items-center flex-wrap justify-end">
-              <span id="dbStatusBadge" class="badge b-gray hidden sm:inline-flex">CSDL: đang kiểm tra</span>
+              <span id="dbStatusBadge" class="badge b-gray hidden sm:inline-flex">Đang cập nhật</span>
               <button type="button" class="pm-header-icon" onclick="openAlertsModal()" aria-label="Mở thông báo">
                 <svg viewBox="0 0 24 24"><path d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9a6 6 0 0 0-12 0v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"/></svg>
                 <span id="pmAlertDot"></span>
@@ -250,12 +251,14 @@
               </div>
             </header>
 
-            <div id="dovKpis" class="dov-kpis" aria-label="Chỉ số chính"></div>
+            <div id="dovDailyBrief" class="dov-card ux-review-queue" hidden></div>
+            <div id="dovReviewQueue" class="dov-card ux-review-queue" hidden></div>
+            <div id="taskPeriodControls" class="task-progress-controls" hidden></div><div id="dovKpis" class="dov-kpis" aria-label="Chỉ số chính"></div>
 
             <section class="dov-card dov-progress-card" aria-labelledby="dovOverallTitle">
               <div class="dov-progress-pane dov-progress-overall">
                 <div class="dov-card-head">
-                  <div><h3 id="dovOverallTitle">Tiến độ tổng thể</h3><p>Theo Đánh giá của VPĐU. Bấm một dòng để xem danh sách.</p></div>
+                  <div><h3 id="dovOverallTitle">Tiến độ tổng thể</h3></div>
                 </div>
                 <div id="dovOverall"></div>
               </div>
@@ -276,7 +279,7 @@
 
             <section class="dov-card dov-card-deadlines" aria-labelledby="dovDeadlineTitle">
               <div class="dov-card-head">
-                <div><h3 id="dovDeadlineTitle">Lịch xử lý sắp đến hạn</h3><p>Nhiệm vụ chưa hoàn thành, đến hạn trong 30 ngày tới hoặc đã quá hạn.</p></div>
+                <div><h3 id="dovDeadlineTitle">Lịch xử lý sắp đến hạn</h3></div>
                 <button id="dovDeadlineAll" type="button" class="dov-link-btn" onclick="toggleDashboardDeadlines()" aria-expanded="false" aria-controls="dovDeadlines" hidden>Xem tất cả</button>
               </div>
               <div id="dovDeadlines"></div>
@@ -284,7 +287,7 @@
 
             <section id="dovBacklog" class="dov-card is-collapsed" aria-labelledby="dovBacklogTitle">
               <div class="dov-card-head">
-                <div><h3 id="dovBacklogTitle">Nhiệm vụ tồn đọng — cần theo dõi xử lý <span id="dovBacklogCount" class="dov-count"></span></h3><p>Nhiệm vụ chưa hoàn thành hoặc có Note đỏ; ưu tiên Note đỏ, trễ hạn, rồi theo thời hạn.</p></div>
+                <div><h3 id="dovBacklogTitle">Nhiệm vụ tồn đọng — cần theo dõi xử lý <span id="dovBacklogCount" class="dov-count"></span></h3></div>
                 <button id="dovBacklogToggle" type="button" class="dov-btn" aria-expanded="false" aria-controls="dovBacklogBody" onclick="toggleDashboardBacklog()">Mở rộng</button>
               </div>
               <div id="dovBacklogBody" hidden>
@@ -298,48 +301,7 @@
           <!-- TASKS PAGE -->
 
 
-          <!-- ROADMAP PAGE -->
-<section id="page-roadmap" class="page hidden space-y-5 pm-management-page">
-  <div class="pm-page-hero">
-    <div>
-      <span class="pm-page-kicker">PORTFOLIO ROADMAP</span>
-      <h3>Lộ trình thực hiện nhiệm vụ</h3>
-      <p>Biểu đồ Gantt theo Epic/dự án, lấy trực tiếp ngày văn bản, thời hạn và tiến độ của từng nhiệm vụ.</p>
-    </div>
-    <div class="flex flex-wrap gap-2">
-      <button type="button" class="btn btn-ghost" onclick="openTaskModal()" data-task-creator>+ Tạo Epic</button>
-      <button type="button" class="btn btn-primary" onclick="openTaskIntakeChooser()" data-task-creator>+ Tạo nhiệm vụ</button>
-    </div>
-  </div>
 
-  <div class="pm-summary-grid">
-    <article><i class="is-blue"><svg viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v10H3z"/></svg></i><span><small>Epic / nhóm lớn</small><b id="pmRoadmapEpics">0</b></span></article>
-    <article><i class="is-green"><svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg></i><span><small>Đã xếp thời gian</small><b id="pmRoadmapScheduled">0</b></span></article>
-    <article><i class="is-amber"><svg viewBox="0 0 24 24"><path d="M12 4v8l5 3"/><circle cx="12" cy="12" r="9"/></svg></i><span><small>Chưa có thời hạn</small><b id="pmRoadmapUnscheduled">0</b></span></article>
-    <article><i class="is-violet"><svg viewBox="0 0 24 24"><path d="M4 18h16M6 15V9M11 15V6M16 15v-3"/></svg></i><span><small>Tiến độ bình quân</small><b id="pmRoadmapAverage">0%</b></span></article>
-  </div>
-
-  <div class="pm-panel">
-    <div class="pm-panel-header pm-roadmap-toolbar">
-      <div>
-        <h4>Kế hoạch tổng thể</h4>
-        <p>Bấm tên dự án để mở nhiệm vụ.</p>
-      </div>
-      <div class="pm-roadmap-controls">
-        <select id="pmRoadmapProjectFilter" class="field" onchange="setManagementRoadmapProject(this.value)" aria-label="Chọn dự án">
-          <option value="">Tất cả dự án</option>
-        </select>
-        <label class="pm-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="pmRoadmapSearch" oninput="managementRoadmapSearch=this.value;renderManagementRoadmap()" placeholder="Tìm nhiệm vụ..."></label>
-        <div class="pm-view-tabs" role="group" aria-label="Tỉ lệ thời gian Roadmap">
-          <button id="pmRoadmapDayBtn" type="button" aria-pressed="false" onclick="setManagementRoadmapScale('day')">Ngày</button>
-          <button id="pmRoadmapWeekBtn" type="button" aria-pressed="true" onclick="setManagementRoadmapScale('week')">Tuần</button>
-          <button id="pmRoadmapMonthBtn" type="button" aria-pressed="false" onclick="setManagementRoadmapScale('month')">Tháng</button>
-        </div>
-      </div>
-    </div>
-    <div id="pmManagementTimeline" class="pm-gantt-shell"></div>
-  </div>
-</section>
 
           <!-- RESOLUTIONS PAGE -->
 <section id="page-resolutions" class="page hidden space-y-5">
@@ -347,7 +309,7 @@
     <div>
       <span class="rq-eyebrow">Theo dõi chương trình hành động</span>
       <h3>Tiến độ thực hiện 11 Nghị quyết</h3>
-      <p>Google Sheets là nơi nhập liệu. Dashboard chỉ lấy bản dữ liệu mới khi Admin bấm đồng bộ, không chạy tự động theo phút.</p>
+      <p>Google Sheets là nơi nhập liệu. Tổng quan chỉ lấy bản dữ liệu mới khi Quản trị bấm đồng bộ, không chạy tự động theo phút.</p>
       <div id="resolutionSyncState" class="rq-sync-state"><i></i><span id="resolutionSyncText">Chưa có bản đồng bộ từ Google Sheets</span></div>
     </div>
     <div class="rq-actions">
@@ -367,7 +329,7 @@
     <label class="rq-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" placeholder="Tìm theo số hoặc tên Nghị quyết..." oninput="setResolutionQuery(this.value)"></label>
     <select id="resolutionPeriodFilter" onchange="setResolutionPeriod(this.value)" aria-label="Chọn kỳ báo cáo"><option value="">Chưa có kỳ</option></select>
   </div>
-  <div id="resolutionGrid" class="rq-grid"><div class="rq-empty"><b>Chưa có dữ liệu đồng bộ</b><p>Admin mở Google Sheets để nhập dữ liệu, sau đó quay lại đây và bấm “Đồng bộ từ Google Sheets”.</p></div></div>
+  <div id="resolutionGrid" class="rq-grid"><div class="rq-empty"><b>Chưa có dữ liệu đồng bộ</b><p>Quản trị mở Google Sheets để nhập dữ liệu, sau đó quay lại đây và bấm “Đồng bộ từ Google Sheets”.</p></div></div>
 </section>
 
 <dialog id="resolutionDetailDialog" class="rq-dialog" onclick="if(event.target===this)closeResolutionDetail()">
@@ -381,12 +343,13 @@
     <div class="task-sheet-appbar">
       <div class="task-workbook-identity">
         <span class="task-workbook-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9h16M9 4v16"/></svg></span>
-        <div><b>Danh sách nhiệm vụ</b><span id="taskGridSyncState" data-state="ready">Dữ liệu Dashboard được liên kết trực tiếp</span></div>
+        <div><b>Danh sách nhiệm vụ</b><span id="taskGridSyncState" data-state="ready">Dữ liệu Tổng quan được liên kết trực tiếp</span></div>
       </div>
       <div class="task-sheet-app-actions">
         <span id="taskWmCount" class="task-wm-count" aria-live="polite"></span>
         <button type="button" onclick="refreshTaskGridData(this)" title="Tải lại dữ liệu mới nhất"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>Làm mới</button>
         <button id="taskWmFilterBtn" type="button" class="task-wm-btn" onclick="toggleTaskGridToolbar()" aria-pressed="false" aria-controls="taskGridToolbar" title="Hiện, ẩn thanh tìm kiếm và bộ lọc (Ctrl F)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span class="task-wm-label">Tìm, lọc</span><i id="taskWmFilterDot" class="task-wm-dot" hidden></i></button>
+        <button id="taskGridSearchClear" type="button" class="task-grid-search-clear" onclick="resetTaskGridFilters()" hidden>Xóa lọc</button>
         <button id="taskWmFullBtn" type="button" class="task-wm-btn" onclick="toggleTaskGridWorkmode()" aria-pressed="false" title="Mở bảng toàn màn hình để làm việc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="task-wm-label">Toàn màn hình</span></button>
         <div class="task-view-menu">
           <button id="taskGridViewButton" type="button" onclick="toggleTaskGridViewPanel()" aria-haspopup="true" aria-expanded="false" aria-controls="taskGridViewPanel" title="Chiều cao dòng, cỡ chữ, chế độ tập trung"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Hiển thị<i id="taskGridViewSummary" class="task-view-dot" hidden></i></button>
@@ -411,9 +374,21 @@
         <button type="button" class="task-sheet-add" onclick="openTaskIntakeChooser()" data-admin-only data-task-creator><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Thêm<span class="task-sheet-add-long"> nhiệm vụ</span></button>
       </div>
     </div>
+    <div class="progress-ledger-switch" role="group" aria-label="Chế độ xem nhiệm vụ">
+      <button class="progress-button" id="progressLedgerSwitchList" type="button" aria-pressed="true" onclick="switchProgressLedger(false)">Danh sách nhiệm vụ</button>
+      <button class="progress-button" id="progressLedgerSwitchBook" type="button" aria-pressed="false" onclick="switchProgressLedger(true)">Sổ theo dõi tiến độ</button>
+    </div>
+    <section id="progressLedger" aria-label="Sổ theo dõi tiến độ" hidden>
+      <div class="progress-ledger-controls">
+        <label>Năm <input id="progressLedgerYear" class="progress-button" type="number" min="1900" step="1" onchange="changeProgressLedgerYear(this.value)"></label>
+        <label>Phạm vi tháng <select id="progressLedgerRange" class="progress-button" onchange="renderProgressLedger()"><option value="recent">6 tháng gần nhất</option><option value="year">Cả năm</option></select></label>
+        <label>Tìm đơn vị <input id="progressLedgerSearch" class="progress-button" type="search" oninput="renderProgressLedger()"></label>
+      </div>
+      <div id="progressLedgerTable" class="progress-ledger-table-wrap"></div>
+    </section>
     <div class="task-scope-note" data-unit-only hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 3 8.4 7 10 4-1.6 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>
-      <p><b>Phạm vi: <strong id="unitScopeName">Đơn vị</strong>.</b> Chỉ hiển thị nhiệm vụ của đơn vị. Anh/chị cập nhật kết quả thực hiện, tự đánh giá và thời hạn; số văn bản và nội dung kết luận được khóa.</p>
+      <p><b>Phạm vi: <strong id="unitScopeName">Đơn vị</strong></b></p>
     </div>
     <div id="taskGridToolbar" class="task-grid-toolbar">
       <div class="task-grid-search-shell">
@@ -422,12 +397,11 @@
           <input id="taskCenterSearch" type="search" autocomplete="off" oninput="queueTaskGridSearch(this.value)" placeholder="Tìm số văn bản hoặc nội dung" aria-label="Tìm theo số văn bản hoặc nội dung kết luận">
           <kbd>Ctrl F</kbd>
         </label>
-        <div class="task-grid-top-filters" aria-label="Bộ lọc nhiệm vụ">
+        <div class="task-grid-top-filters" aria-label="Bộ lọc nhiệm vụ"><label class="task-filter-field"><span>Loại</span><select id="taskGridTypeFilter" onchange="setTaskGridFilter('type',this.value)"><option value="">Tất cả</option><option value="co_thoi_han">Có thời hạn</option><option value="thuong_xuyen">Thường xuyên</option></select></label><label class="task-filter-field"><span>Phân công</span><select id="taskGridRoleFilter" onchange="setTaskGridFilter('assignment',this.value)"><option value="">Tất cả</option><option value="lead">Chủ trì</option><option value="partner">Phối hợp</option></select></label>
           <label class="task-filter-field"><span>Tháng</span><select id="taskGridMonthFilter" onchange="setTaskGridFilter('month',this.value)"><option value="">Tất cả tháng</option></select></label>
           <label class="task-filter-field"><span>Tiến độ</span><select id="taskGridAssessmentFilter" onchange="setTaskGridFilter('assessment',this.value)"><option value="">Tất cả tiến độ</option></select></label>
         </div>
         <span id="taskGridSearchCount" class="task-grid-search-count">Toàn bộ nhiệm vụ</span>
-        <button id="taskGridSearchClear" type="button" class="task-grid-search-clear" onclick="clearTaskGridSearch()" hidden>Xóa tìm kiếm</button>
       </div>
     </div>
     <div id="taskExcelGrid" class="task-excel-wrap" aria-live="polite"></div>
@@ -444,7 +418,7 @@
           <button type="button" data-tabs-step="1" aria-label="Xem các tab đơn vị phía sau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
         </div>
         <div id="taskSheetTabs" class="task-sheet-tabs" data-admin-only data-task-oversight aria-label="Chuyển bảng theo đơn vị"></div>
-        <div class="task-sheet-footer-status"><span><i></i>Đã liên kết Dashboard</span><span id="taskGridFreezeStatus">Cố định 3 cột đầu</span></div>
+        <div class="task-sheet-footer-status"><span><i></i>Đã liên kết Tổng quan</span><span id="taskGridFreezeStatus">Cố định 3 cột đầu</span></div>
       </div>
     </div>
     <div id="taskGridPagination" class="task-grid-pagination" aria-label="Phân trang nhiệm vụ"></div>
@@ -739,7 +713,7 @@
             </header>
 
             <div class="pm-admin-kpis" aria-label="Thống kê tài khoản">
-              <article><span class="is-blue">∑</span><div><small>Tổng tài khoản</small><b id="accountTotal">0</b><p>Gồm Admin và đơn vị</p></div></article>
+              <article><span class="is-blue">∑</span><div><small>Tổng tài khoản</small><b id="accountTotal">0</b><p>Gồm Quản trị và đơn vị</p></div></article>
               <article><span class="is-amber">⌛</span><div><small>Chờ duyệt</small><b id="accountPending">0</b><p>Cần kiểm tra và gán đơn vị</p></div></article>
               <article><span class="is-green">✓</span><div><small>Đang hoạt động</small><b id="accountApproved">0</b><p>Đã kích hoạt đăng nhập</p></div></article>
               <article><span class="is-red">⊘</span><div><small>Tạm ngưng / từ chối</small><b id="accountBlocked">0</b><p>Không được truy cập hệ thống</p></div></article>
@@ -819,7 +793,7 @@
         <img src="./assets/ubkt-logo.20261205.png" alt="" class="rg-logo" width="44" height="44">
         <div class="rg-head-text">
           <h2 id="registerTitle" class="rg-title">Đăng ký tài khoản đơn vị</h2>
-          <p id="registerDesc" class="rg-desc">Gửi yêu cầu để Admin hoặc UBKT kiểm tra và kích hoạt tài khoản.</p>
+          <p id="registerDesc" class="rg-desc">Gửi yêu cầu để Quản trị hoặc UBKT kiểm tra và kích hoạt tài khoản.</p>
         </div>
         <button id="registerCloseButton" type="button" class="rg-close" onclick="closeRegisterModal()" aria-label="Đóng">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -898,12 +872,12 @@
             <div><dt>Đơn vị đăng ký</dt><dd id="registerSuccessUnit">—</dd></div>
             <div><dt>Trạng thái</dt><dd>Chờ phê duyệt</dd></div>
           </dl>
-          <p class="rg-success-text">Admin hoặc UBKT sẽ kiểm tra và kích hoạt tài khoản. Sau khi được duyệt, hãy đăng nhập bằng email và mật khẩu vừa tạo.</p>
+          <p class="rg-success-text">Quản trị hoặc UBKT sẽ kiểm tra và kích hoạt tài khoản. Sau khi được duyệt, hãy đăng nhập bằng email và mật khẩu vừa tạo.</p>
         </div>
       </div>
 
       <footer class="rg-foot">
-        <p class="rg-foot-note">Tài khoản dùng được sau khi Admin hoặc UBKT phê duyệt.</p>
+        <p class="rg-foot-note">Tài khoản dùng được sau khi Quản trị hoặc UBKT phê duyệt.</p>
         <button id="registerCancelButton" type="button" class="rg-btn rg-btn-ghost" onclick="closeRegisterModal()">Hủy</button>
         <button id="registerSubmitButton" type="submit" class="rg-btn rg-btn-primary"><span class="rg-spinner" aria-hidden="true"></span><span data-label>Gửi yêu cầu đăng ký</span></button>
         <button id="registerDoneButton" type="button" class="rg-btn rg-btn-primary" onclick="closeRegisterModal()" hidden>Về trang đăng nhập</button>
@@ -1278,7 +1252,8 @@
         <div class="task-create-note"><span aria-hidden="true">i</span><p><b>Mỗi dòng là một nhiệm vụ.</b> Kết quả thực hiện có thể nhập ngay hoặc để đơn vị cập nhật sau; tự đánh giá do đơn vị cập nhật trong Bảng nhiệm vụ.</p></div>
         <div class="task-create-grid">
           <label class="task-create-field">Số, ký hiệu văn bản <span>*</span><input id="inDoc" class="field" placeholder="Ví dụ: 181-TB/ĐU" autocomplete="off"></label>
-          <label class="task-create-field">Thời hạn thực hiện <em>Không bắt buộc</em><input id="inDeadline" class="field date-input-vi" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off"><small>Có thể để trống và bổ sung sau; nếu nhập, dùng ngày/tháng/năm.</small></label>
+          <label class="task-create-field">Loại nhiệm vụ<select id="inTaskProgressType" class="field" onchange="syncTaskTypeForm()" required><option value="">Chọn loại nhiệm vụ</option><option value="co_thoi_han">Có thời hạn</option><option value="thuong_xuyen">Thường xuyên</option></select></label>
+          <label class="task-create-field">Thời hạn thực hiện<input id="inDeadline" class="field date-input-vi" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off"></label>
           <label class="task-create-field task-create-span-2">Nội dung kết luận <span>*</span><textarea id="inConclusion" class="field" rows="7" placeholder="Nhập đầy đủ nội dung kết luận hoặc yêu cầu cần thực hiện"></textarea><small>Nội dung này sẽ hiển thị nguyên văn tại Bảng nhiệm vụ.</small></label>
           <label class="task-create-field task-create-span-2">Đơn vị thực hiện <span>*</span><select id="inUnit" class="field"><option value="">Chọn đơn vị được giao nhiệm vụ</option></select><small>Đơn vị được chọn chỉ nhìn thấy và cập nhật nhiệm vụ thuộc phạm vi của mình.</small></label>
           <label class="task-create-field task-create-span-2 task-create-result-field" for="inResult">Kết quả thực hiện <em>Không bắt buộc</em><textarea id="inResult" class="field task-create-result" rows="3" maxlength="5000" placeholder="Nhập kết quả đã thực hiện (nếu có)" aria-describedby="inResultHelp"></textarea><small id="inResultHelp">Có thể để trống và cập nhật sau</small></label>
@@ -1290,7 +1265,6 @@
           <input id="inOrder" type="number" value="1"><input id="inPriority" value="Trung bình">
           <input id="inHorizon" value="ngắn hạn"><input id="inSourceResolution">
           <input id="inCoUnit"><input id="inOwner"><textarea id="inTask"></textarea>
-          <input id="inEpic"><input id="inSprint"><input id="inEstimateHours" type="number" value="0">
           <input id="inStatus" value="chưa thực hiện">
           <input id="inProgress" type="number" value="0"><output id="inProgressValue">0%</output><textarea id="inNote"></textarea>
           <aside id="taskWizardReview"></aside>
@@ -1370,7 +1344,7 @@
               <button id="detailTabComments" type="button" role="tab" aria-selected="false" onclick="setDetailWorkspaceTab('comments')">Bình luận</button>
               <button id="detailTabRelations" type="button" role="tab" aria-selected="false" onclick="setDetailWorkspaceTab('relations')">Liên kết</button>
               <button id="detailTabFiles" type="button" role="tab" aria-selected="false" onclick="setDetailWorkspaceTab('files')">Tệp liên kết</button>
-              <button id="detailTabTime" type="button" role="tab" aria-selected="false" onclick="setDetailWorkspaceTab('time')">Thời gian</button>
+
             </div>
           </div>
           <div id="detailWorkspacePanel" class="pm-collab-panel"></div>
@@ -1402,7 +1376,7 @@
         <div>
           <div class="antd-modal-kicker">USER MANAGEMENT</div>
           <h3>Chỉnh sửa người dùng</h3>
-          <p>Admin gán đơn vị và trạng thái truy cập; email đăng nhập được giữ nguyên để bảo đảm an toàn tài khoản.</p>
+          <p>Quản trị gán đơn vị và trạng thái truy cập; email đăng nhập được giữ nguyên để bảo đảm an toàn tài khoản.</p>
         </div>
         <button type="button" class="pm-modal-close" onclick="closeUserEditModal()" aria-label="Đóng">✕</button>
       </div>
@@ -1441,7 +1415,7 @@
               <option value="rejected">Từ chối</option>
             </select>
           </label>
-          <label class="pm-form-field pm-span-2">Ghi chú của Admin
+          <label class="pm-form-field pm-span-2">Ghi chú của Quản trị
             <textarea id="userEditNote" class="field" rows="4" placeholder="Lý do điều chỉnh hoặc lưu ý khi cấp quyền"></textarea>
           </label>
         </div>
@@ -1511,13 +1485,15 @@
     </div>
   </div>
 
-  <script src="./assets/app-core.20261209.js"></script>
-  <script src="./assets/resolution-tracker.20261001.js"></script>
-  <script src="./assets/task-grid-final.20261209.js"></script>
+  <script src="./assets/app-core.20261217.js"></script>
+  <script src="./assets/task-progress.20261216.js"></script>
+  <link rel="stylesheet" href="./assets/task-progress.20261217.css">
+  <script src="./assets/resolution-tracker.20261217.js"></script>
+  <script src="./assets/task-grid-final.20261217.js"></script>
 <script src="assets/task-workmode.20261207.js"></script>
-  <script src="./assets/task-approvals.20261005tap1.js"></script>
-  <script src="./assets/dashboard-overview.20261209.js"></script>
-  <script src="./assets/auth-experience.20261007perf1.js"></script>
+  <script src="./assets/task-approvals.20261215.js"></script>
+  <script src="./assets/dashboard-overview.20261216.js"></script>
+  <script src="./assets/auth-experience.20261217.js"></script>
   <script src="./assets/auth-register.20261006rg2.js"></script>
   <div id="moduleToast" class="module-toast" role="status" aria-live="polite" aria-atomic="true" data-tone="info">
     <div class="module-toast-icon" aria-hidden="true">
@@ -1525,11 +1501,12 @@
     </div>
     <div class="module-toast-content">
       <b id="moduleToastTitle">Thông báo</b>
-      <p id="moduleToastText">Nội dung thông báo.</p>
+      <p id="moduleToastText">Nội dung thông báo.</p><button type="button" id="moduleToastAction" class="btn btn-ghost" hidden>Hoàn tác</button>
     </div>
     <button type="button" class="module-toast-close" onclick="hideModuleToast()" aria-label="Đóng thông báo">✕</button>
     <span class="module-toast-progress" aria-hidden="true"></span>
   </div>
   <script src="./assets/ui-motion.20261208.js"></script>
+  <script src="./assets/ux-safety.20261214.js"></script>
 </body>
 </html>

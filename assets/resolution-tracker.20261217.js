@@ -55,7 +55,7 @@
       state.payload=result.payload;
       state.syncedAt=result.synced_at;
       state.period=state.payload?.periods?.at(-1)?.key||"";
-      showModuleToast?.("Đã đồng bộ dữ liệu",`Dashboard đã nhận ${state.payload.resolutions.length} Nghị quyết từ Google Sheets.`);
+      showModuleToast?.("Đã đồng bộ dữ liệu",`Tổng quan đã nhận ${state.payload.resolutions.length} Nghị quyết từ Google Sheets.`);
     }catch(error){showModuleToast?.("Chưa đồng bộ được",error.message);}finally{setLoading(false);render();}
   }
 
@@ -78,14 +78,14 @@
     const periodSelect=document.getElementById("resolutionPeriodFilter");
     if(periodSelect){periodSelect.innerHTML=(payload?.periods||[]).map(item=>`<option value="${esc(item.key)}" ${item.key===period.key?"selected":""}>${esc(item.label)}${item.locked?" · Đã khóa":""}</option>`).join("")||'<option value="">Chưa có kỳ</option>';}
     const grid=document.getElementById("resolutionGrid");if(!grid)return;
-    if(!ready){grid.innerHTML='<div class="rq-empty"><b>Chưa có dữ liệu đồng bộ</b><p>Admin mở Google Sheets để nhập dữ liệu, sau đó quay lại đây và bấm “Đồng bộ từ Google Sheets”. Dashboard không tự chạy nền.</p></div>';return;}
+    if(!ready){grid.innerHTML='<div class="rq-empty"><b>Chưa có dữ liệu đồng bộ</b><p>Quản trị mở Google Sheets để nhập dữ liệu, sau đó quay lại đây và bấm “Đồng bộ từ Google Sheets”. Tổng quan không tự chạy nền.</p></div>';return;}
     grid.innerHTML=filtered.map(resolution=>{
       const total=resolution.items?.length||0;
       const count=(resolution.items||[]).filter(item=>isUpdated(periodValue(item,period.key).status)).length;
       const resolutionBlocked=(resolution.items||[]).filter(item=>{const value=normalize(periodValue(item,period.key).status);return value.includes("kho khan")||value.includes("vuong mac");}).length;
       const percent=total?Math.round(count/total*100):0;
       return `<article class="rq-card"><div class="rq-card-head"><div><div class="rq-card-code">${esc(resolution.number)}</div><h4>${esc(resolution.shortTitle||resolution.title)}</h4></div><small>${count}/${total} nội dung</small></div><div class="rq-progress" aria-label="Đã cập nhật ${percent}%"><span style="width:${percent}%"></span></div><div class="rq-card-foot"><span>${resolutionBlocked?`${resolutionBlocked} nội dung cần lưu ý`:esc(period.label)}</span><button type="button" data-resolution-id="${esc(resolution.id)}" onclick="openResolutionDetail(this.dataset.resolutionId)">Xem chi tiết</button></div></article>`;
-    }).join("")||'<div class="rq-empty"><b>Không tìm thấy Nghị quyết phù hợp</b><p>Hãy thử từ khóa khác.</p></div>';
+    }).join("")||'<div class="rq-empty"><b>Không tìm thấy kết quả.</b></div>';
   }
 
   function openDetail(id){

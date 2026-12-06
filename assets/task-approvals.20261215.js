@@ -1,9 +1,9 @@
 /* =====================================================================
    Duyệt cập nhật tiến độ (05/10/2026)
    - Dùng nguyên bảng task_update_requests và RPC review_task_update hiện có.
-   - Người duyệt: Admin, UBKT, VPĐU (canReviewTaskUpdates). Đơn vị không mở được trang này.
+   - Người duyệt: Quản trị, UBKT, VPĐU (canReviewTaskUpdates). Đơn vị không mở được trang này.
    - Họ tên người gửi/người xử lý lấy qua RPC list_task_update_requests (migration 20261005120000);
-     nếu máy chủ chưa có RPC, tự đọc bảng như trước (Admin/UBKT vẫn có họ tên từ danh sách tài khoản).
+     nếu máy chủ chưa có RPC, tự đọc bảng như trước (Quản trị/UBKT vẫn có họ tên từ danh sách tài khoản).
    - Sau khi xử lý: cập nhật ngay danh sách, bộ đếm, nhiệm vụ liên quan; không tải lại trang.
    ===================================================================== */
 (function(){
@@ -48,6 +48,10 @@
   /** Các trường đơn vị đề nghị, kèm giá trị hiện tại và cờ "có thay đổi". */
   function requestChanges(request){
     const task=findTask(request);const patch=request.proposed_data||{};
+    if(patch.loai==="gia_han")return [
+      {field:{label:"Đề nghị gia hạn"},current:fmt(task?.deadline)||"—",next:fmt(patch.han_moi),changed:true},
+      {field:{label:"Lý do"},current:"—",next:patch.ly_do,changed:true}
+    ];
     return FIELDS.map(field=>{
       const proposed=proposedValue(patch,field);
       if(proposed===undefined)return null;
@@ -67,7 +71,7 @@
     if(table.error)throw table.error;
     return table.data||[];
   }
-  /** Thay hàm cũ: Admin/UBKT tải tài khoản + hàng đợi; VPĐU chỉ tải hàng đợi (không đụng dữ liệu tài khoản). */
+  /** Thay hàm cũ: Quản trị/UBKT tải tài khoản + hàng đợi; VPĐU chỉ tải hàng đợi (không đụng dữ liệu tài khoản). */
   loadAdminQueues=async function(showFeedback=false){
     const fullAdmin=isAdminUser();
     if(!fullAdmin&&!isReviewer())return;
@@ -87,7 +91,7 @@
         knownPendingAccountIds=new Set(pendingAccounts.map(profile=>profile.id));
         adminQueueInitialized=true;
         renderAdminAccounts();
-        if(hasNewAccount)showModuleToast("Có tài khoản chờ phê duyệt",`${pendingAccounts.length} tài khoản đơn vị đang chờ Admin kiểm tra và cấp quyền.`);
+        if(hasNewAccount)showModuleToast("Có tài khoản chờ phê duyệt",`${pendingAccounts.length} tài khoản đơn vị đang chờ Quản trị kiểm tra và cấp quyền.`);
       }else{
         adminAccounts=[];
       }
@@ -217,7 +221,7 @@
     if(!request){showModuleToast("Không tìm thấy đề nghị","Dữ liệu có thể vừa thay đổi. Bấm Làm mới để tải lại hàng đợi.");return;}
     const modal=document.getElementById("taskApprovalModal");if(!modal)return;
     const task=findTask(request);const [label,tone]=STATUS[request.status]||["Không rõ","is-pending"];
-    const pending=request.status==="pending";const reviewer=reviewerName(request);
+    const pending=request.status==="pending";const canDecide=pending&&(request.proposed_data?.loai!=="gia_han"||currentProfile?.role==="admin");const reviewer=reviewerName(request);
     document.getElementById("taskApprovalReviewId").value=request.id;
     const status=document.getElementById("tapModalStatus");status.textContent=label;status.className=`tap-status ${tone}`;
     document.getElementById("tapModalTitle").textContent=taskDocText(task,request);
@@ -240,18 +244,20 @@
       </section>
       ${!pending&&request.review_note?`<section class="tap-section"><h4>Ý kiến xử lý</h4><p class="tap-review-note">${esc(request.review_note)}</p></section>`:""}`;
     const note=document.getElementById("taskApprovalReviewNote");note.value="";note.readOnly=false;note.classList.remove("is-invalid");
-    document.getElementById("taskApprovalReviewNoteWrap").hidden=!pending;
-    document.getElementById("taskApprovalRejectButton").hidden=!pending;
-    document.getElementById("taskApprovalApproveButton").hidden=!pending;
+    document.getElementById("taskApprovalReviewNoteWrap").hidden=!canDecide;
+    document.getElementById("taskApprovalRejectButton").hidden=!canDecide;
+    document.getElementById("taskApprovalApproveButton").hidden=!canDecide;
     showModalError("");setModalBusy(false);
     state.returnFocus=document.activeElement;
     if(!modal.classList.contains("open")){modal.classList.add("open");lockScroll();}
+    window.uxDraft?.capture("taskApprovalModal");
     document.getElementById("taskApprovalReviewBody").scrollTop=0;
     (pending?note:modal.querySelector(".tap-icon-btn"))?.focus({preventScroll:true});
   };
-  closeTaskApprovalModal=function(){
+  closeTaskApprovalModal=function(discard=false){
     if(state.submitting)return; // không đóng khi máy chủ chưa trả kết quả
     const modal=document.getElementById("taskApprovalModal");if(!modal||!modal.classList.contains("open"))return;
+    if(window.uxDraft&&!uxDraft.close("taskApprovalModal",discard,closeTaskApprovalModal))return;
     modal.classList.remove("open");unlockScroll();
     const target=state.returnFocus;state.returnFocus=null;
     if(target&&document.contains(target))target.focus?.({preventScroll:true});
@@ -286,6 +292,8 @@
     const requestId=document.getElementById("taskApprovalReviewId").value;
     const request=(taskUpdateRequests||[]).find(item=>String(item.id)===String(requestId));
     if(!request||request.status!=="pending"){showModalError("Đề nghị này đã được xử lý. Bấm Làm mới để xem trạng thái mới nhất.");return;}
+    const extension=request.proposed_data?.loai==="gia_han";
+    if(extension&&currentProfile?.role!=="admin")return;
     const noteInput=document.getElementById("taskApprovalReviewNote");const note=noteInput.value.trim();
     if(decision==="rejected"&&!note){
       showModalError("Cần nhập lý do từ chối để đơn vị biết nội dung cần điều chỉnh.");
@@ -293,7 +301,7 @@
     }
     showModalError("");setModalBusy(true,decision);
     try{
-      const {data,error}=await getSupabaseClient().rpc("review_task_update",{p_request_id:requestId,p_decision:decision,p_review_note:note||null});
+      const {data,error}=await getSupabaseClient().rpc(extension?"review_task_extension":"review_task_update",{p_request_id:requestId,p_decision:decision,[extension?"p_note":"p_review_note"]:note||null});
       if(error)throw error;
       const saved=Array.isArray(data)?data[0]:data;
       Object.assign(request,{
@@ -314,14 +322,14 @@
       }
       if(typeof persistLocal==="function")persistLocal(false);
       setModalBusy(false);
-      closeTaskApprovalModal();
+      closeTaskApprovalModal(true);
       renderTaskApprovals();
       render();
       showModuleToast(decision==="approved"?"Đã phê duyệt cập nhật":"Đã từ chối đề nghị",decision==="approved"?"Dữ liệu nhiệm vụ đã được cập nhật theo nội dung đơn vị đề nghị.":"Lý do từ chối đã được lưu để đơn vị xem.");
     }catch(error){
       setModalBusy(false);
-      const message=String(error?.message||"Vui lòng thử lại.");
-      showModalError(`Chưa xử lý được: ${message} Nội dung đã nhập vẫn được giữ.`);
+      const message=String(error?.message||"");
+      uxDraft.failure("taskApprovalModal",()=>submitTaskApprovalDecision(decision),error);
       if(/đã được xử lý/i.test(message)){await loadAdminQueues(false);}
     }
   };

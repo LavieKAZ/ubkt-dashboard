@@ -8,12 +8,12 @@
     const dbClient=window.__UBKT_SUPABASE_CLIENT__ || (window.supabase&&window.UBKT_SUPABASE_URL&&window.UBKT_SUPABASE_ANON_KEY
       ? window.supabase.createClient(window.UBKT_SUPABASE_URL,window.UBKT_SUPABASE_ANON_KEY)
       : null);
-    function setSyncState(text,isLocal=false){const badge=$('syncBadge');if(!badge)return;badge.textContent=text;badge.classList.toggle('is-local',isLocal);$('dataSourceText').textContent=isLocal?'Chưa kết nối được cơ sở dữ liệu. Hãy kiểm tra phiên đăng nhập trước khi thao tác.':'Dữ liệu ghi nhận được đồng bộ trực tiếp với hệ thống.'}
+    function setSyncState(text,isLocal=false){const badge=$('syncBadge');if(!badge)return;badge.textContent=text;badge.classList.toggle('is-local',isLocal);$('dataSourceText').textContent=isLocal?'Phiên đăng nhập đã hết. Đề nghị đăng nhập lại.':'Dữ liệu ghi nhận được đồng bộ trực tiếp với hệ thống.'}
     async function loadDatabaseRecords(){
       if(!dbClient){setSyncState('Chế độ dự phòng',true);return false}
       try{
         const {data:{session}}=await dbClient.auth.getSession();
-        if(!session){setSyncState('Cần đăng nhập Dashboard',true);return false}
+        if(!session){setSyncState('Cần đăng nhập Tổng quan',true);return false}
         const {data,error}=await dbClient.from(MAP_TABLE).select('data').eq('data->>module','ktgs-map').order('updated_at',{ascending:true});
         if(error)throw error;
         const remote=(data||[]).map(row=>row.data).filter(item=>item&&item.module==='ktgs-map');

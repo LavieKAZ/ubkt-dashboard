@@ -176,7 +176,6 @@
 
 /* Điện thoại: khi cửa sổ dạng tấm trượt đáy đang mở, đưa thông báo nhanh lên trên để không che nút hành động */
 @media(max-width:720px){
-  body:has(.modal.open) .module-toast{top:max(12px,env(safe-area-inset-top,12px))!important;bottom:auto!important}
   .tap-note textarea{min-height:52px}
   .tap-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
 }

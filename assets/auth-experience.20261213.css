@@ -202,3 +202,5 @@
 @media (min-width:561px) and (max-height:760px){
   .ax-shell{justify-content:flex-start}
 }
+
+#loginScreen .ax-remember{display:flex;align-items:center;gap:8px}#loginScreen .ax-remember input{width:16px;min-height:16px;margin:0;accent-color:var(--ui-primary)}

@@ -1,3 +1,144 @@
+# Phiếu 22 — Khung nhật ký và Sổ theo dõi tiến độ
+
+Nhánh `ux/nhat-ky` lấy gốc từ `origin/ux/tien-do` tại `337ff10`. Thực hiện theo bốn phần A–D, mỗi phần một commit. Tài sản sửa đổi dùng hậu tố `.20261217`. Không sửa hai thư mục báo cáo chuyên biệt, chạy SQL, merge hoặc đẩy nhánh.
+
+## A — Khung nhật ký
+
+Khung neo phải rộng 640px trên màn hình lớn và toàn chiều rộng trên điện thoại. Tiêu đề có thể mở rộng, hàng số liệu và thanh công cụ đứng yên khi cuộn nhật ký. Dòng thời gian nhóm tháng, dùng nhãn màu và tên đơn vị hoặc vai trò thay cho họ tên cá nhân. Khung hỗ trợ Esc, nền mờ, giữ focus và trả focus khi đóng.
+
+## B — Biểu mẫu
+
+Biểu mẫu thay vùng nhật ký ngay trong khung, giữ quy trình kiểm tra trường bắt buộc, gọi RPC và gắn tệp. Kiểm tra bằng tài khoản đơn vị có bản nháp, lỗi minh chứng khi đề nghị kết thúc, quay lại nhập tiếp và làm nổi bật mục mới sau khi lưu.
+
+## C — Sổ theo dõi
+
+Chọn năm, phạm vi tháng, tìm đơn vị và mở chi tiết ô. Nhật ký chỉ truy vấn bốn cột yêu cầu, phân trang 1.000 dòng và đệm theo năm, tách theo tài khoản. Khi mở một nhiệm vụ từ chi tiết tháng, nút Quay lại đưa về đúng ô trước đó.
+
+Xác định mốc hoàn thành hoặc tạm dừng từ nhật ký tạm dừng hoặc ngày thẩm định nếu có. Với hồ sơ cũ thiếu mốc thẩm định, dùng ngày cập nhật nhiệm vụ, rồi dùng tháng hiện tại nếu cũng thiếu ngày cập nhật. Số liệu lịch sử có thể lệch đối với hồ sơ thiếu mốc hoặc đã được sửa sau khi chốt kết quả. Phiếu này dùng dữ liệu hiện có, không bổ sung trường lịch sử.
+
+## D — Dọn dẹp
+
+Bỏ mã tạo tệp Word và hai lối xuất nhật ký. Giữ Xuất CSV. Quét tài sản và trang chính ngoài thư viện vendor, không còn mẫu câu hoặc đoạn mã tạo tệp được nêu trong phiếu. Cập nhật [bảng đối chiếu câu chữ](../ux/DOI_CHIEU_CAU_CHU.md).
+
+## Kiểm thử khói
+
+Chrome cục bộ với đăng nhập giả lập. Console không ghi lỗi ứng dụng khi chuyển qua Tổng quan, Nhiệm vụ, Sổ theo dõi, mở chi tiết tháng và nhật ký. Bộ dữ liệu 583 nhiệm vụ đi qua hai trang nhật ký. Lần dựng bảng từ dữ liệu đã tải đo khoảng 1 ms trên máy kiểm thử. Đổi phạm vi tháng, tìm đơn vị và quay lại cùng năm không tạo thêm truy vấn nhật ký.
+
+## Ảnh nghiệm thu
+
+| Tệp | Nội dung |
+|---|---|
+| [01-khung-1366.png](../ux/p22/01-khung-1366.png) | Khung ở 1366×768, hai tháng và bốn màu nhãn |
+| [02-khung-rong.png](../ux/p22/02-khung-rong.png) | Khung ở 1920×1080, tiêu đề dài cắt ở ba dòng |
+| [03-bieu-mau.png](../ux/p22/03-bieu-mau.png) | Báo cáo tiến độ, đề nghị kết thúc và lỗi minh chứng |
+| [04-khung-dien-thoai.png](../ux/p22/04-khung-dien-thoai.png) | Khung điện thoại ở 390×844 |
+| [05-so-theo-doi.png](../ux/p22/05-so-theo-doi.png) | Sổ ở 1366×768, bốn trạng thái ô và chấm trả lại |
+| [06-so-theo-doi-o.png](../ux/p22/06-so-theo-doi-o.png) | Chi tiết ô theo đơn vị và tháng |
+
+Ảnh được chụp bằng Playwright từ bản chạy cục bộ. Dữ liệu trong ảnh là dữ liệu giả lập.
+
+## Bảng tự kiểm
+
+| Hạng mục | Kết quả |
+|---|---|
+| Bỏ ký hiệu khỏi nhãn loại mục | Đạt |
+| Không có dòng chữ nhỏ giải thích trong khung và Sổ | Đạt |
+| Bỏ ngoặc kép bao tên khi hiển thị | Đạt |
+| Nút đóng góc phải | Đạt |
+| Chỉ vùng dòng thời gian cuộn trong chế độ nhật ký | Đạt |
+| Esc đóng khung | Đạt |
+| Giữ nội dung đang nhập khi đóng nhầm | Đạt |
+| Tài khoản đơn vị chỉ thấy hàng của mình | Đạt |
+| Không còn tạo tệp `.doc` | Đạt |
+
+---
+
+# Phiếu 21 — Văn phong, luồng tiến độ và nhật ký
+
+Nhánh `ux/tien-do` lấy gốc từ `origin/ux/nang-cap` tại `2f832ab` theo mục 0. Giữ bản stash đã có. Không áp dụng SQL lên Supabase, merge, đẩy nhánh hoặc sửa hai thư mục báo cáo chuyên biệt.
+
+## Phần A — Văn phong
+
+- Bỏ trang Lộ trình, nhóm nhiệm vụ, đợt, ước tính giờ và nhật ký thời gian khỏi các luồng giao diện liên quan. Giữ dữ liệu JSON đã lưu.
+- Chuẩn hóa nhãn, câu xác nhận, thông báo và lược bỏ các dòng hướng dẫn lặp lại tại các màn hình đã sửa. Xem [bảng đối chiếu](../ux/DOI_CHIEU_CAU_CHU.md). Đối chiếu từ mã nguồn cho các trang ngoài luồng nghiệm thu, chưa xác nhận trực quan từng trạng thái phụ của toàn hệ thống.
+
+## Phần B — Dữ liệu và quyền
+
+- Migration duy nhất là [20261207090000_tien_do_nhat_ky.sql](../../supabase/migrations/20261207090000_tien_do_nhat_ky.sql). Bài kiểm thử [PGlite](../../supabase/tests/20261207090000_tien_do_nhat_ky.pglite.mjs) dùng các định nghĩa quyền từ kho và chạy migration lặp lại. Các ca về phạm vi vai trò, nhật ký chỉ đọc/thêm, chứng cứ bắt buộc, đính chính, đặt hạn, duyệt gia hạn, thông báo, chốt kỳ và khóa chốt trùng đều đạt.
+- Đã đối chiếu định nghĩa `private.is_admin`, `private.is_full_admin`, `private.is_approved_unit`, `private.current_unit`, `private.normalize_unit_name` và các RPC liên quan trong kho. Nhóm `is_admin` gồm Quản trị, UBKT, VPĐU. Duyệt gia hạn chỉ cấp cho vai trò Quản trị. Tạm dừng giới hạn Quản trị và VPĐU.
+- Phạm vi dữ liệu dự kiến theo số liệu Claude cung cấp ngày 06/12/2026. Câu `ALTER TABLE` thêm giá trị mặc định `cap_nhat` cho 2 nhật ký cũ và các trường mới chưa có dữ liệu. Câu cập nhật JSON có thể chạm tối đa 583 nhiệm vụ có `loaiNhiemVu` chưa xác định. Dự kiến 127–156 nhiệm vụ thường xuyên cần rà soát và 427–456 nhiệm vụ có thời hạn, tùy mức trùng giữa 127 dòng trống hạn và 29 dòng dài hạn. Cơ cấu tình trạng dự kiến là 13 chưa triển khai, 126 đang thực hiện, 444 đề nghị kết thúc nếu cả 583 dòng chưa có loại. Phần còn lại của migration tạo hoặc thay thế định nghĩa, dự kiến không cập nhật dòng nghiệp vụ. Lần chạy lại dự kiến không điền lại JSON.
+- Trình tự cho lần áp dụng sau khi Claude rà soát. Đối chiếu phiên bản schema, quyền và số liệu kiểm đếm với bản thật. Lưu định nghĩa hiện hành của RPC/chính sách/trigger sẽ thay và bản sao dữ liệu liên quan. Áp dụng một migration sau các migration nền, kiểm tra số dòng, phạm vi đọc/thêm và RPC, rồi triển khai giao diện mới.
+- Hoàn tác khi còn trong giao dịch bằng rollback giao dịch. Sau khi đã commit, đưa giao diện về bản trước, thu hồi RPC mới và phục hồi định nghĩa cũ từ bản sao trong một migration bù riêng sau khi rà soát. Dùng danh sách ID và JSON đã sao lưu để đảo riêng dữ liệu điền ban đầu nếu cần. Giữ lại nhật ký và kỳ chốt đã phát sinh để đối chiếu. Nếu gia hạn hoặc thẩm định đã phát sinh, xử lý theo từng nhiệm vụ cùng lịch sử tương ứng.
+
+## Phần C — Luồng tiến độ
+
+- Thêm loại nhiệm vụ vào biểu mẫu và bộ lọc. Tách tình trạng thực hiện khỏi kết quả thẩm định. Tổng quan tính tỷ lệ hoàn thành cho nhiệm vụ có thời hạn, hiển thị riêng số nhiệm vụ thường xuyên đã báo cáo tháng.
+- Có lọc vai trò chủ trì/phối hợp cho tài khoản đơn vị, rà soát loại theo từng dòng hoặc chọn nhiều, thẩm định tháng của VPĐU, đề nghị gia hạn và quyết định trong tab Duyệt, lịch sử hạn, tạm dừng kèm lý do, chốt tháng và xem số liệu đã chốt.
+
+## Phần D — Báo cáo và nhật ký
+
+- Báo cáo theo kỳ, lỗi tại trường, minh chứng bắt buộc khi đề nghị kết thúc. Nhật ký có lọc, đính chính, ý kiến chỉ đạo, phản hồi, đường dẫn từ chuông, ghi chú cũ và số lần trả lại. Thêm số nhiệm vụ chưa cập nhật trên Tổng quan và theo đơn vị. Ô kết quả mở nhật ký và hiển thị ngày, đơn vị, đoạn tóm tắt.
+- Đã tải thử cả hai tệp Word `.doc` và kiểm tra HTML có phông Times New Roman 14, tiêu đề và bảng cột theo phiếu. Chưa mở bằng Microsoft Word.
+- Chrome cục bộ dùng dữ liệu giả lập và kiểm tra Console cho Quản trị, VPĐU, đơn vị chủ trì và đơn vị phối hợp. Kiểm tra các thao tác chỉ đạo, mở thông báo, thẩm định tháng, báo lỗi minh chứng, gửi báo cáo kết thúc, mở đề nghị gia hạn và ghi ý kiến phối hợp.
+- Ảnh nghiệm thu gồm [báo cáo tiến độ](../ux/tien-do/bao-cao-tien-do.png), [dòng thời gian](../ux/tien-do/dong-thoi-gian.png), [Tổng quan](../ux/tien-do/tong-quan.png) và [rà soát loại](../ux/tien-do/ra-soat-loai.png).
+
+Các luồng lưu báo cáo có cấu trúc, đính chính, chỉ đạo và phản hồi, cập nhật tình trạng, gia hạn, tạm dừng, thẩm định theo kỳ, rà soát loại, chốt kỳ và xuất dữ liệu theo kỳ cần Claude rà và áp dụng migration trước khi hoạt động trên hệ thống thật. Chưa kiểm tra phiên đăng nhập hoặc dữ liệu thật.
+
+---
+
+# Phiếu 20 — Nâng cấp trải nghiệm Dashboard
+
+Nhánh ux/nang-cap bắt đầu từ production 1716e21. Thư mục docs/ux lấy từ review/ux theo mục 0. Mỗi gói có một commit và dùng định danh phiên bản mới cho JS/CSS đã sửa. Không chạy SQL, đổi cấu trúc dữ liệu, sửa các module ngoài phạm vi, đẩy nhánh hay merge.
+
+## Gói 1 — Sửa nhanh
+
+- Toast điện thoại nằm trên hộp thoại, cao theo nội dung. Trường hợp kiểm tra ở 390 px đo được 68 px.
+- Hai vị trí đếm Nhiệm vụ dùng số dòng của tab đang xem sau lọc. Nhãn và tên tệp CSV cho biết phạm vi. Giữ toàn bộ kết quả lọc, kể cả nhiều trang, và đính chính nhận định cũ trong báo cáo Phiếu 19. Mẫu xuất tab VPĐU được 6 dòng, tên dạng nhiem-vu_vpdu_YYYYMMDD-HHmm.csv.
+- Đổi hiển thị kết nối thành giờ cập nhật hoặc cảnh báo kết nối. Avatar ưu tiên họ tên hồ sơ, có gợi ý họ tên và vai trò. Giữ chú thích Ctrl F trên nút Tìm, lọc.
+- Đổi Roadmap, Epic, Sprint và Note đỏ tại các nhãn giao diện đã rà. Các thuật ngữ còn lại gồm Dashboard (có thể dùng Bảng điều khiển hoặc Tổng quan), Kanban (Bảng theo trạng thái), Gantt (Biểu đồ tiến độ), Clipboard/copy (Bộ nhớ tạm/sao chép), Email (Thư điện tử). Excel, Google và CSV là tên sản phẩm hoặc định dạng, nên giữ trong các thao tác tương ứng.
+
+## Gói 2 — Số liệu rõ ràng
+
+- Tách Quá hạn theo ngày khỏi Trễ hạn / Không hoàn thành (VPĐU). Dữ liệu mẫu cho kết quả 2 và 0, với 6 thẻ. Bấm thẻ Quá hạn mở đúng 2 dòng của bảng đã lọc.
+- Tiến độ theo đơn vị có hai cột riêng. Mặc định ưu tiên số quá hạn theo ngày giảm dần rồi tỷ lệ hoàn thành tăng dần. Có tiêu đề đổi sắp xếp và cột mới trên ảnh xuất. Vòng tròn vẫn dùng kết quả thẩm định VPĐU.
+
+## Gói 3 — Luồng thao tác an toàn
+
+- Tách Ghi tiến độ và Gửi đề nghị duyệt, kèm chú giải và nhãn Chờ duyệt. Thêm dải việc chờ cho VPĐU, admin và UBKT, có nút mở bộ lọc tương ứng.
+- Hỏi trước khi bỏ nội dung trong bốn hộp. Lỗi lưu hiện tại biểu mẫu, có Thử lại và Sao chép nội dung. Không ghi nháp vào bộ nhớ máy. Mock lỗi lưu xác nhận nội dung vẫn còn và nút Tiếp tục nhập không đóng hộp.
+- Chốt Không hoàn thành yêu cầu xác nhận. Hoàn tác trong 10 giây dùng cùng hàm lưu và kiểm tra giá trị còn khớp. Mock ghi nhận hai lần lưu với giá trị Hoàn thành rồi Chưa thẩm định. Thêm gợi ý quyền ở ô chỉ đọc.
+
+## Gói 4 — Đăng nhập và thông báo
+
+- Khôi phục phiên cùng thẻ sau tải lại và tùy chọn ghi nhớ qua thẻ mới. Kiểm tra hồ sơ và trạng thái tài khoản trước khi mở ứng dụng. Đăng xuất xóa các cờ. Phiên hết hạn sau 8 giờ không thao tác.
+- Chrome với phiên Supabase giả lập đã xác nhận tải lại cùng thẻ, thẻ Chrome mới khi bỏ chọn và khi bật ghi nhớ, khôi phục với mốc hoạt động quá 8 giờ, cùng tài khoản bị khóa khi tải lại. Chưa thử với tài khoản thật. Ba trang nghiệp vụ tiếp tục dùng chốt xác thực có sẵn.
+- Mở trực tiếp nhiệm vụ và đề nghị bằng liên kết sâu, kể cả sau đăng nhập. Giữ bộ lọc, tab và trang bảng trong phiên. Có Xóa lọc ở thanh tác vụ, kể cả khi thanh Tìm, lọc đang thu gọn.
+- Thêm tóm tắt ngày cho lãnh đạo, thông báo duyệt/trả lại có đích đến, và nút trợ giúp thay toast giới thiệu tự bật tại Kết luận và Tổ 1374.
+
+## Đối chiếu luồng mẫu
+
+Số bước tính sau đăng nhập, mỗi lần bấm, chọn hoặc nhập nội dung là một bước. Đây là so sánh đường thao tác, không phải đo thời gian đọc của người dùng.
+
+| Luồng | Trước | Sau |
+| --- | --- | --- |
+| A1 · Nhận ra việc quá hạn | 0 thao tác để thấy thẻ theo VPĐU; cần cuộn để đối chiếu lịch theo ngày | 0 thao tác để thấy cả hai thẻ; 1 lần bấm để mở danh sách theo ngày |
+| B1 · Hai số việc chờ của VPĐU | 0 thao tác để thấy Chưa thẩm định, thêm 1 lần bấm chuông hoặc Duyệt để xem đề nghị | 0 thao tác để thấy hai số khi có việc; 1 lần bấm vào số để xử lý |
+| B2 · Chốt một nhiệm vụ | 2 thao tác chuột, mở và chọn giá trị | 2 thao tác thông thường. Không hoàn thành thêm 1 xác nhận. Hoàn tác thêm 1 lần bấm khi cần |
+| C2 · Ghi tiến độ và gửi duyệt | 3 thao tác cho ghi tiến độ. Gửi duyệt là luồng riêng trong cửa sổ Chi tiết | Ghi tiến độ vẫn 3 thao tác. Từ bảng, gửi đề nghị có 4 thao tác gồm mở ghi tiến độ, chuyển sang gửi đề nghị, nhập và gửi |
+
+Đã chạy bản cục bộ với admin, VPĐU và đơn vị mẫu. Phiên kiểm tra cuối không ghi nhận lỗi Console ở các luồng mẫu, các tab đã mở và ba trang nghiệp vụ. Các yêu cầu ghi và xác thực dùng mock cục bộ; chưa kiểm chứng chính sách máy chủ hoặc trạng thái liên phiên trên production.
+
+| Màn hình | Trước 1.440 | Sau 1.440 | Trước 390 | Sau 390 |
+| --- | --- | --- | --- | --- |
+| Đăng nhập | [Ảnh](../ux/sau/truoc-dang-nhap-1440.png) | [Ảnh](../ux/sau/sau-dang-nhap-1440.png) | [Ảnh](../ux/sau/truoc-dang-nhap-390.png) | [Ảnh](../ux/sau/sau-dang-nhap-390.png) |
+| Tổng quan | [Ảnh](../ux/sau/truoc-tong-quan-1440.png) | [Ảnh](../ux/sau/sau-tong-quan-1440.png) | [Ảnh](../ux/sau/truoc-tong-quan-390.png) | [Ảnh](../ux/sau/sau-tong-quan-390.png) |
+| Nhiệm vụ | [Ảnh](../ux/sau/truoc-nhiem-vu-1440.png) | [Ảnh](../ux/sau/sau-nhiem-vu-1440.png) | [Ảnh](../ux/sau/truoc-nhiem-vu-390.png) | [Ảnh](../ux/sau/sau-nhiem-vu-390.png) |
+| Duyệt | [Ảnh](../ux/sau/truoc-duyet-1440.png) | [Ảnh](../ux/sau/sau-duyet-1440.png) | [Ảnh](../ux/sau/truoc-duyet-390.png) | [Ảnh](../ux/sau/sau-duyet-390.png) |
+
+[Ảnh báo lỗi lưu của đơn vị ở 390 px](../ux/sau/sau-don-vi-loi-luu-390.png).
+
+---
+
 # Phiếu 18 — Làm gọn Tổng quan
 
 ## Đã làm

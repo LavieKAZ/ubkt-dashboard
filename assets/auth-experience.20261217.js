@@ -69,7 +69,7 @@
 
   function writePending(kind){
     try{
-      sessionStorage.setItem(PENDING_KEY, JSON.stringify({ kind, next: getLoginReturnTarget(), at: Date.now() }));
+      sessionStorage.setItem(PENDING_KEY, JSON.stringify({ kind, next: getLoginReturnTarget(), hash: /^#(?:nhiem-vu|de-nghi)\//.test(location.hash)?location.hash:"", remember:Boolean($("loginRemember")?.checked), at: Date.now() }));
     }catch(_){ /* trình duyệt chặn storage: vẫn đăng nhập được, chỉ mất trang quay lại */ }
   }
 
@@ -80,7 +80,7 @@
       if(!raw) return null;
       const data = JSON.parse(raw);
       if(!data || Date.now() - Number(data.at || 0) > 30 * 60 * 1000) return null;
-      return { kind: String(data.kind || ""), next: sanitizeReturnTarget(data.next) };
+      return { kind: String(data.kind || ""), next: sanitizeReturnTarget(data.next), hash: /^#(?:nhiem-vu|de-nghi)\//.test(data.hash||"")?data.hash:"", remember:data.remember===true };
     }catch(_){
       return null;
     }
@@ -158,13 +158,13 @@
       return "Email/tài khoản hoặc mật khẩu không đúng.";
     }
     if(code === "email_not_confirmed" || message.includes("email not confirmed")){
-      return "Tài khoản chưa được kích hoạt. Vui lòng chờ Admin/UBKT phê duyệt hoặc liên hệ quản trị viên.";
+      return "Tài khoản chưa được kích hoạt. Vui lòng chờ Quản trị/UBKT phê duyệt hoặc liên hệ quản trị viên.";
     }
     if(code === "user_banned" || message.includes("banned")){
       return "Tài khoản đang tạm ngưng. Vui lòng liên hệ quản trị viên.";
     }
     if(status === 429 || code.includes("rate_limit") || message.includes("rate limit")){
-      return "Bạn thao tác quá nhiều lần. Vui lòng thử lại sau ít phút.";
+      return "Số lần thao tác vượt giới hạn. Vui lòng thử lại sau ít phút.";
     }
     if(code === "user_already_exists" || code === "email_exists" || message.includes("already registered")){
       return "Email này đã có tài khoản. Vui lòng đăng nhập, hoặc chọn “Quên mật khẩu?” nếu không nhớ mật khẩu.";
@@ -292,7 +292,7 @@
     if(status === "pending"){
       tone = "pending";
       title = "Tài khoản đang chờ phê duyệt";
-      text = "Yêu cầu cấp tài khoản đã được ghi nhận. Admin/UBKT sẽ kiểm tra và kích hoạt; bạn có thể đăng nhập ngay sau khi được duyệt.";
+      text = "Yêu cầu cấp tài khoản đã được ghi nhận. Quản trị/UBKT sẽ kiểm tra và kích hoạt; bạn có thể đăng nhập ngay sau khi được duyệt.";
       badge = "Chờ phê duyệt";
     }else if(status === "rejected"){
       title = "Yêu cầu cấp tài khoản chưa được chấp thuận";
@@ -331,8 +331,103 @@
     return "blocked";
   }
 
+
+  const SESSION_KEY="ubkt.session.tab";
+  const REMEMBER_KEY="ubkt.session.remember";
+  const IDLE_LIMIT=8*60*60*1000;
+  const IDLE_MESSAGE="Phiên làm việc đã hết hạn sau 8 giờ không thao tác. Vui lòng đăng nhập lại.";
+  let activeSession=null, idleTimer=null;
+
+  function sessionRecord(storage,key){
+    try{
+      const value=JSON.parse(storage.getItem(key));
+      return value?.id&&Number.isFinite(value.last)?value:null;
+    }catch{return null;}
+  }
+  function sessionWrite(storage,key,value){
+    try{if(value)storage.setItem(key,JSON.stringify(value));else storage.removeItem(key);}catch{}
+  }
+  function clearSessionMemory(){
+    clearTimeout(idleTimer);
+    activeSession=null;
+    sessionWrite(sessionStorage,SESSION_KEY,null);
+    sessionWrite(localStorage,REMEMBER_KEY,null);
+    if($("loginRemember"))$("loginRemember").checked=false;
+  }
+  function latestActivity(){
+    if(!activeSession)return 0;
+    const shared=activeSession.remember?sessionRecord(localStorage,REMEMBER_KEY):null;
+    return Math.max(activeSession.last,shared?.id===activeSession.id?shared.last:0);
+  }
+  function armIdleTimer(){
+    clearTimeout(idleTimer);
+    if(!activeSession)return;
+    idleTimer=setTimeout(checkIdle,Math.max(0,IDLE_LIMIT-(Date.now()-latestActivity())));
+  }
+  async function checkIdle(){
+    if(!activeSession)return false;
+    if(Date.now()-latestActivity()<IDLE_LIMIT){armIdleTimer();return false;}
+    await window.logout();
+    showNotice(IDLE_MESSAGE,"info");
+    return true;
+  }
+  function touchSession(event){
+    if(!activeSession||!event.isTrusted)return;
+    const now=Date.now(), last=latestActivity();
+    if(now-last>=IDLE_LIMIT){void checkIdle();return;}
+    if(now-activeSession.last<1000)return;
+    activeSession.last=now;
+    sessionWrite(sessionStorage,SESSION_KEY,activeSession);
+    if(activeSession.remember)sessionWrite(localStorage,REMEMBER_KEY,activeSession);
+    armIdleTimer();
+  }
+  for(const type of ["pointerdown","pointermove","keydown","touchstart","wheel"]){
+    window.addEventListener(type,touchSession,{passive:true});
+  }
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)void checkIdle();});
+  window.addEventListener("pageshow",()=>void checkIdle());
+
+  function rememberProfile(profile,context){
+    activeSession=context.restored||{id:profile.id,last:Date.now(),remember:Boolean(context.remember??$("loginRemember")?.checked)};
+    sessionWrite(sessionStorage,SESSION_KEY,activeSession);
+    sessionWrite(localStorage,REMEMBER_KEY,activeSession.remember?activeSession:null);
+    armIdleTimer();
+  }
+  async function restoreSession(){
+    if(!isSupabaseConfigured())return;
+    const persistent=sessionRecord(localStorage,REMEMBER_KEY);
+    const navigation=performance.getEntriesByType("navigation")[0]?.type;
+    const tab=window.opener&&navigation!=="reload"&&navigation!=="back_forward"?null:sessionRecord(sessionStorage,SESSION_KEY);
+    if(!tab&&!persistent)return;
+    const client=getSupabaseClient();
+    showAuthView("loading",{text:"Đang kiểm tra phiên đăng nhập…"});
+    try{
+      const {data,error}=await client.auth.getSession();
+      const user=data?.session?.user;
+      if(error||!user)throw error||new Error("Không còn phiên");
+      const local=[tab,persistent].filter(item=>item?.id===user.id).sort((a,b)=>b.last-a.last)[0];
+      if(!local)throw new Error("Phiên không khớp tài khoản");
+      if(Date.now()-local.last>=IDLE_LIMIT){
+        clearSessionMemory();await safeSignOut();showAuthView("login",{focus:false});showNotice(IDLE_MESSAGE,"info");return;
+      }
+      const profile=await fetchCurrentProfile(user.id);
+      if(profileAccessState(profile)!=="ok")clearSessionMemory();
+      await routeAuthenticatedProfile(profile,{username:user.email,email:user.email,source:"restore",restored:{...local,remember:persistent?.id===user.id}});
+    }catch(error){
+      console.warn("Không thể khôi phục phiên",error);
+      clearSessionMemory();
+      showAuthView("login",{focus:false});
+      showNotice("Không thể khôi phục phiên. Vui lòng đăng nhập lại.","info");
+    }
+  }
+
   async function enterAppWithProfile(profile, context){
+    rememberProfile(profile,context);
+    window.uxTasksLoaded=false;
     currentProfile = profile;
+    window.restoreTaskGridSession?.();
+    let priorPage=null;
+    if(context.restored){try{priorPage=sessionStorage.getItem("ubkt.page."+profile.id);}catch{}}
     lastAccessProfileRefreshAt = Date.now();
     databaseReady = true;
     const adminLike = isAdminUser();
@@ -362,7 +457,7 @@
     applyAccessControl();
     window.scrollTo(0, 0);
     if(isSupabaseConfigured()){
-      // Gửi truy vấn trước, rồi vẽ khung chờ nhẹ (Dashboard / Tab Nhiệm vụ) trong lúc chờ dữ liệu
+      // Gửi truy vấn trước, rồi vẽ khung chờ nhẹ (Tổng quan / Tab Nhiệm vụ) trong lúc chờ dữ liệu
       const loading = loadFromDatabase();
       try{
         if(typeof renderDashboardOverview === "function") renderDashboardOverview();
@@ -373,9 +468,11 @@
       finally{ document.body.classList.remove("ubkt-initial-loading"); }
       if(!loaded || !(Array.isArray(tasks) && tasks.length)) render();
     }else{
-      updateDbStatus("CSDL: chưa cấu hình", "db-offline");
       render();
     }
+    window.uxTasksLoaded=true;
+    if(!location.hash&&priorPage&&window.canAccessPage?.(priorPage))switchPage(priorPage);
+    window.resolveUxDeepLink?.();
     if(typeof revealInit === "function") revealInit();
   }
 
@@ -400,7 +497,7 @@
     currentProfile = null;
     if(state === "no-unit"){
       showAuthView("login", { focus: false });
-      setLoginMessage("Tài khoản chưa được gán đơn vị hợp lệ. Vui lòng liên hệ Admin để cập nhật quyền.");
+      setLoginMessage("Tài khoản chưa được gán đơn vị hợp lệ. Vui lòng liên hệ Quản trị để cập nhật quyền.");
       return;
     }
     if(state === "missing"){
@@ -462,7 +559,6 @@
       if(signedIn && !isAppActive()) await safeSignOut();
       showAuthView("login", { focus: false });
       setLoginMessage(friendlyAuthError(error));
-      updateDbStatus("CSDL: chờ đăng nhập", "db-offline");
     }finally{
       loginBusy = false;
       setBusy(button, false);
@@ -598,7 +694,9 @@
     try{
       databaseReady = true;
       const profile = await fetchCurrentProfile(session.user.id);
+      if(pending?.hash)history.replaceState(history.state,"",location.pathname+location.search+pending.hash);
       await routeAuthenticatedProfile(profile, {
+        remember:pending?.remember,
         username: session.user.email,
         email: session.user.email,
         fullName: session.user.user_metadata?.full_name || session.user.user_metadata?.name || "",
@@ -866,7 +964,7 @@
         email,
         password,
         options: {
-          // Chỉ là thông tin hiển thị để Admin duyệt; vai trò luôn do máy chủ đặt = unit/pending.
+          // Chỉ là thông tin hiển thị để Quản trị duyệt; vai trò luôn do máy chủ đặt = unit/pending.
           data: { full_name: fullName, phone: phone || null, requested_unit: unit, position_title: position || null },
           emailRedirectTo: authRedirectUrl()
         }
@@ -993,6 +1091,8 @@
 
   const originalLogout = window.logout;
   window.logout = async function(){
+    clearSessionMemory();
+    window.uxTasksLoaded=false;
     manualSignOut = true;
     try{
       await originalLogout.apply(this, arguments);
@@ -1055,7 +1155,7 @@
     });
 
     const ret = detectAuthReturn();
-    if(!ret) return;
+    if(!ret){await restoreSession();return;}
     if(!isSupabaseConfigured()){ cleanAuthUrl(); return; }
     const pending = takePending();
 
@@ -1067,7 +1167,7 @@
       if(code.includes("otp_expired") || code.includes("expired")){
         message = "Liên kết đã hết hạn hoặc đã được sử dụng. Vui lòng yêu cầu gửi lại.";
       }else if(code === "access_denied" && pending?.kind === "oauth"){
-        message = "Bạn đã hủy đăng nhập Google.";
+        message = "Đã hủy đăng nhập Google.";
       }
       showNotice(message, "danger");
       return;

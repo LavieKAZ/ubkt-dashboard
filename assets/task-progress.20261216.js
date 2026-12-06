@@ -1,0 +1,84 @@
+(() => {
+  const states={chua_trien_khai:"Chưa triển khai",dang_thuc_hien:"Đang thực hiện",de_nghi_ket_thuc:"Đề nghị kết thúc"};
+  const type=t=>t.loaiNhiemVu||(!t.deadline||t.horizon==="dài hạn/nhiệm kỳ"?"thuong_xuyen":"co_thoi_han");
+  const state=t=>t.tinhTrangThucHien||({"hoàn thành":"de_nghi_ket_thuc","đang thực hiện":"dang_thuc_hien"}[String(t.status).toLowerCase()]||"chua_trien_khai");
+  const month=()=>todayISO().slice(0,7);
+  const manager=()=>["admin","vpdu"].includes(currentProfile?.role);
+  const partner=t=>isUnitUser()&&canonicalUnitValue(t.unit)!==canonicalUnitValue(currentProfile.unit_name)&&canonicalUnitValue(t.coUnit)===canonicalUnitValue(currentProfile.unit_name);
+  const get=id=>tasks.find(t=>String(t.id)===String(id));
+  const esc=value=>escapeHtml(String(value??""));
+  async function rpc(name,args){
+    const client=getSupabaseClient();
+    if(!databaseReady||!client)throw Error("Chưa kết nối được hệ thống.");
+    const result=await client.rpc(name,args);
+    if(result.error)throw result.error;
+    return result.data;
+  }
+  function dialog(title,fields,submit,button="Lưu"){
+    const box=document.createElement("dialog");box.className="task-progress-dialog modal-card";
+    box.setAttribute("aria-label",title);
+    box.innerHTML='<form><h3>'+esc(title)+'</h3>'+fields+'<p role="alert" hidden></p><footer><button type="button" class="btn btn-ghost">Hủy</button><button type="submit" class="btn btn-primary">'+esc(button)+'</button></footer></form>';
+    const form=box.querySelector("form"),save=form.querySelector('[type="submit"]'),error=form.querySelector('[role="alert"]');
+    box.addEventListener("close",()=>box.remove(),{once:true});
+    box.addEventListener("cancel",event=>{if(save.disabled)event.preventDefault();});
+    form.querySelector('[type="button"]').onclick=()=>box.close();
+    form.onsubmit=async event=>{
+      event.preventDefault();if(save.disabled)return;
+      save.disabled=true;form.querySelector('[type="button"]').disabled=true;error.hidden=true;
+      try{await submit(new FormData(form));box.close();}
+      catch(e){error.textContent=e.message||"Chưa lưu được thay đổi.";error.hidden=false;}
+      finally{save.disabled=false;form.querySelector('[type="button"]').disabled=false;}
+    };
+    document.body.append(box);box.showModal();
+  }
+  function staleDays(task){
+    if(type(task)!=="thuong_xuyen"&&(state(task)!=="dang_thuc_hien"||["Hoàn thành","Tạm dừng","Không hoàn thành"].includes(task.vpduAssessment)))return 0;
+    const start=task.latestProgressAt||task.createdAt||task.created_at||task.date||task.meet||taskCreatedDates.get(task);
+    const stamp=start?parseDate(String(start).slice(0,10))?.getTime():null;
+    if(stamp==null)return 0;
+    const days=Math.floor((parseDate(todayISO()).getTime()-stamp)/86400000);
+    return days>30?days:0;
+  }
+  window.taskProgress={states,type,state,month,manager,partner,dialog,rpc,staleDays};
+  window.syncTaskTypeForm=()=>{
+    const select=document.getElementById("inTaskProgressType");
+    const input=document.getElementById("inDeadline");const disabled=select.value==="thuong_xuyen";
+    input.closest("label").hidden=disabled;input.disabled=disabled;input.required=select.value==="co_thoi_han";
+  };
+  window.openTaskExtension=id=>{
+    const t=get(id);
+    if(!t||!isUnitUser()||partner(t)||!t.deadline||type(t)!=="co_thoi_han")return;
+    dialog("Đề nghị gia hạn",'<label>Hạn mới<input name="deadline" type="date" class="field" required></label><label>Lý do<textarea name="reason" class="field" required></textarea></label>',async fields=>{
+      const han_moi=fields.get("deadline"),ly_do=fields.get("reason").trim();
+      if(!ly_do||han_moi<=t.deadline)throw Error("Đề nghị nhập lý do và thời hạn sau hạn hiện hành.");
+      if(!databaseReady)throw Error("Chưa kết nối được hệ thống.");
+      const {data,error}=await getSupabaseClient().from(DB_TABLES.updateRequests).insert({task_id:String(id),requested_by:currentProfile.id,unit_name:currentProfile.unit_name,proposed_data:{loai:"gia_han",han_moi,ly_do},status:"pending"}).select().single();
+      if(error)throw error;
+      taskUpdateRequests.unshift(data);render();
+    },"Gửi đề nghị");
+  };
+  window.pauseProgressTask=id=>{
+    const t=get(id);if(!t||!manager())return;
+    dialog("Tạm dừng nhiệm vụ",'<label>Lý do<textarea name="reason" class="field" required></textarea></label>',async values=>{
+      const content=values.get("reason").trim();if(!content)throw Error("Đề nghị nhập lý do.");
+      await rpc("report_task_progress",{p_entry:{task_id:String(id),entry_type:"tam_dung",content,ky_bao_cao:month()}});
+      Object.assign(t,{vpduAssessment:"Tạm dừng",lyDoTamDung:content});render();
+    },"Tạm dừng");
+  };
+  window.assessRecurringTask=id=>{
+    const t=get(id);if(!t||currentProfile?.role!=="vpdu"||type(t)!=="thuong_xuyen")return;
+    dialog("Thẩm định theo tháng",'<label>Kỳ báo cáo<input name="month" type="month" class="field" required value="'+month()+'"></label><label>Kết quả thẩm định<select name="result" class="field"><option>Đạt</option><option>Chưa đạt</option></select></label>',async values=>{
+      const data=await rpc("assess_task_period",{p_task_id:String(id),p_ky:values.get("month"),p_value:values.get("result")});
+      Object.assign(t,data);render();
+    },"Chốt kết quả");
+  };
+  window.showTaskTypeReview=()=>{
+    if(!manager())return;
+    const rows=tasks.filter(t=>t.canRaSoatLoai===true&&String(t.is_deleted)!=="true");
+    dialog("Cần rà soát loại nhiệm vụ",rows.length?'<fieldset><legend>Xác nhận loại nhiệm vụ</legend>'+rows.map(t=>'<label class="task-type-review-row"><input type="checkbox" name="ids" value="'+esc(t.id)+'"><span>'+esc(t.doc)+' · '+esc(t.task||t.conclusion)+'<br><b>'+(type(t)==="thuong_xuyen"?"Thường xuyên":"Có thời hạn")+'</b></span></label>').join("")+'</fieldset>':'<p>Không có nhiệm vụ cần rà soát.</p>',async values=>{
+      if(!rows.length)return;
+      const ids=values.getAll("ids");if(!ids.length)throw Error("Đề nghị chọn nhiệm vụ cần xác nhận.");
+      await rpc("review_task_types",{p_ids:ids});await loadFromDatabase();
+    },"Xác nhận");
+  };
+})();
