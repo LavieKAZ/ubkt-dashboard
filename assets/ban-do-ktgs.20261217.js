@@ -8,7 +8,7 @@
     const dbClient=window.__UBKT_SUPABASE_CLIENT__ || (window.supabase&&window.UBKT_SUPABASE_URL&&window.UBKT_SUPABASE_ANON_KEY
       ? window.supabase.createClient(window.UBKT_SUPABASE_URL,window.UBKT_SUPABASE_ANON_KEY)
       : null);
-    function setSyncState(text,isLocal=false){const badge=$('syncBadge');if(!badge)return;badge.textContent=text;badge.classList.toggle('is-local',isLocal);$('dataSourceText').textContent=isLocal?'Chưa kết nối được cơ sở dữ liệu. Hãy kiểm tra phiên đăng nhập trước khi thao tác.':'Dữ liệu ghi nhận được đồng bộ trực tiếp với hệ thống.'}
+    function setSyncState(text,isLocal=false){const badge=$('syncBadge');if(!badge)return;badge.textContent=text;badge.classList.toggle('is-local',isLocal);$('dataSourceText').textContent=isLocal?'Phiên đăng nhập đã hết. Đề nghị đăng nhập lại.':'Dữ liệu ghi nhận được đồng bộ trực tiếp với hệ thống.'}
     async function loadDatabaseRecords(){
       if(!dbClient){setSyncState('Chế độ dự phòng',true);return false}
       try{

@@ -1,3 +1,58 @@
+# Phiếu 22 — Khung nhật ký và Sổ theo dõi tiến độ
+
+Nhánh `ux/nhat-ky` lấy gốc từ `origin/ux/tien-do` tại `337ff10`. Thực hiện theo bốn phần A–D, mỗi phần một commit. Tài sản sửa đổi dùng hậu tố `.20261217`. Không sửa hai thư mục báo cáo chuyên biệt, chạy SQL, merge hoặc đẩy nhánh.
+
+## A — Khung nhật ký
+
+Khung neo phải rộng 640px trên màn hình lớn và toàn chiều rộng trên điện thoại. Tiêu đề có thể mở rộng, hàng số liệu và thanh công cụ đứng yên khi cuộn nhật ký. Dòng thời gian nhóm tháng, dùng nhãn màu và tên đơn vị hoặc vai trò thay cho họ tên cá nhân. Khung hỗ trợ Esc, nền mờ, giữ focus và trả focus khi đóng.
+
+## B — Biểu mẫu
+
+Biểu mẫu thay vùng nhật ký ngay trong khung, giữ quy trình kiểm tra trường bắt buộc, gọi RPC và gắn tệp. Kiểm tra bằng tài khoản đơn vị có bản nháp, lỗi minh chứng khi đề nghị kết thúc, quay lại nhập tiếp và làm nổi bật mục mới sau khi lưu.
+
+## C — Sổ theo dõi
+
+Chọn năm, phạm vi tháng, tìm đơn vị và mở chi tiết ô. Nhật ký chỉ truy vấn bốn cột yêu cầu, phân trang 1.000 dòng và đệm theo năm, tách theo tài khoản. Khi mở một nhiệm vụ từ chi tiết tháng, nút Quay lại đưa về đúng ô trước đó.
+
+Xác định mốc hoàn thành hoặc tạm dừng từ nhật ký tạm dừng hoặc ngày thẩm định nếu có. Với hồ sơ cũ thiếu mốc thẩm định, dùng ngày cập nhật nhiệm vụ, rồi dùng tháng hiện tại nếu cũng thiếu ngày cập nhật. Số liệu lịch sử có thể lệch đối với hồ sơ thiếu mốc hoặc đã được sửa sau khi chốt kết quả. Phiếu này dùng dữ liệu hiện có, không bổ sung trường lịch sử.
+
+## D — Dọn dẹp
+
+Bỏ mã tạo tệp Word và hai lối xuất nhật ký. Giữ Xuất CSV. Quét tài sản và trang chính ngoài thư viện vendor, không còn mẫu câu hoặc đoạn mã tạo tệp được nêu trong phiếu. Cập nhật [bảng đối chiếu câu chữ](../ux/DOI_CHIEU_CAU_CHU.md).
+
+## Kiểm thử khói
+
+Chrome cục bộ với đăng nhập giả lập. Console không ghi lỗi ứng dụng khi chuyển qua Tổng quan, Nhiệm vụ, Sổ theo dõi, mở chi tiết tháng và nhật ký. Bộ dữ liệu 583 nhiệm vụ đi qua hai trang nhật ký. Lần dựng bảng từ dữ liệu đã tải đo khoảng 1 ms trên máy kiểm thử. Đổi phạm vi tháng, tìm đơn vị và quay lại cùng năm không tạo thêm truy vấn nhật ký.
+
+## Ảnh nghiệm thu
+
+| Tệp | Nội dung |
+|---|---|
+| [01-khung-1366.png](../ux/p22/01-khung-1366.png) | Khung ở 1366×768, hai tháng và bốn màu nhãn |
+| [02-khung-rong.png](../ux/p22/02-khung-rong.png) | Khung ở 1920×1080, tiêu đề dài cắt ở ba dòng |
+| [03-bieu-mau.png](../ux/p22/03-bieu-mau.png) | Báo cáo tiến độ, đề nghị kết thúc và lỗi minh chứng |
+| [04-khung-dien-thoai.png](../ux/p22/04-khung-dien-thoai.png) | Khung điện thoại ở 390×844 |
+| [05-so-theo-doi.png](../ux/p22/05-so-theo-doi.png) | Sổ ở 1366×768, bốn trạng thái ô và chấm trả lại |
+| [06-so-theo-doi-o.png](../ux/p22/06-so-theo-doi-o.png) | Chi tiết ô theo đơn vị và tháng |
+
+Ảnh được chụp bằng Playwright từ bản chạy cục bộ. Dữ liệu trong ảnh là dữ liệu giả lập.
+
+## Bảng tự kiểm
+
+| Hạng mục | Kết quả |
+|---|---|
+| Bỏ ký hiệu khỏi nhãn loại mục | Đạt |
+| Không có dòng chữ nhỏ giải thích trong khung và Sổ | Đạt |
+| Bỏ ngoặc kép bao tên khi hiển thị | Đạt |
+| Nút đóng góc phải | Đạt |
+| Chỉ vùng dòng thời gian cuộn trong chế độ nhật ký | Đạt |
+| Esc đóng khung | Đạt |
+| Giữ nội dung đang nhập khi đóng nhầm | Đạt |
+| Tài khoản đơn vị chỉ thấy hàng của mình | Đạt |
+| Không còn tạo tệp `.doc` | Đạt |
+
+---
+
 # Phiếu 21 — Văn phong, luồng tiến độ và nhật ký
 
 Nhánh `ux/tien-do` lấy gốc từ `origin/ux/nang-cap` tại `2f832ab` theo mục 0. Giữ bản stash đã có. Không áp dụng SQL lên Supabase, merge, đẩy nhánh hoặc sửa hai thư mục báo cáo chuyên biệt.

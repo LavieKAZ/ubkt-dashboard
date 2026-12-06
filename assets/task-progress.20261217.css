@@ -25,7 +25,6 @@
 .progress-drawer-head h3{margin:4px 0 0;padding-right:28px}
 #taskLogConclusion{margin:0;padding:0;border:0;background:none;color:var(--ui-heading);font:600 17px/1.4 Inter,system-ui,sans-serif;text-align:left;overflow-wrap:anywhere}
 #taskLogConclusion[aria-expanded=false]{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-#taskLogConclusion[aria-expanded=true]{max-height:24vh;overflow:auto}
 .progress-drawer-close{position:absolute;top:16px;right:var(--drawer-pad);width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--ui-border);border-radius:8px;background:var(--ui-surface);font-size:18px;line-height:1;color:var(--ui-muted)}
 .progress-drawer-chips{display:flex;gap:4px 8px;flex-wrap:wrap;margin-top:8px}
 .progress-drawer-chips span,.progress-log-tag{display:inline-block;padding:2px 8px;border-radius:6px;background:var(--ui-page);color:var(--ui-muted);font-size:12px}
@@ -68,7 +67,7 @@
 @media(max-width:640px){.task-log-drawer{--drawer-pad:16px}.progress-drawer-kpis div{padding:12px 8px}.progress-drawer-bar{gap:4px}.progress-button{padding-inline:8px}#taskLogFilter{min-width:0;flex:0 1 160px}}
 @media(prefers-reduced-motion:reduce){.task-log-drawer{transition:none}}
 
-.task-log-drawer .task-progress-form{display:block}
+.task-log-drawer #taskProgressLogForm{min-height:100%;display:flex;flex-direction:column}
 .progress-form-main{display:grid;gap:16px;padding:16px var(--drawer-pad)}
 .progress-form-main .task-progress-form,.progress-form-main fieldset{gap:16px}
 .progress-form-top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
@@ -86,7 +85,7 @@
 .progress-form-file input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
 .progress-form-file label:focus-within{outline:2px solid var(--ui-primary);outline-offset:2px}
 .progress-form-file .progress-drawer-close{top:12px;right:8px}
-.progress-form-footer{display:flex;justify-content:flex-end;gap:8px;position:sticky;bottom:0;padding:12px var(--drawer-pad);border-top:1px solid var(--ui-border);background:var(--ui-surface)}
+.progress-form-footer{display:flex;justify-content:flex-end;gap:8px;position:sticky;bottom:0;margin-top:auto;padding:12px var(--drawer-pad);border-top:1px solid var(--ui-border);background:var(--ui-surface)}
 .task-log-drawer [data-log-error]{color:var(--ui-error);font-size:12.5px}
 .task-log-drawer input[aria-invalid=true],.task-log-drawer textarea[aria-invalid=true]{border-color:var(--ui-error)}
 .task-progress-entry.is-new{background:var(--ui-selected)}
@@ -97,7 +96,7 @@
 .progress-ledger-controls label{display:grid;gap:4px}
 #progressLedger{padding:4px 20px 20px;font:400 14px/1.55 Inter,system-ui,sans-serif;color:var(--ui-text)}
 #progressLedger[hidden],.is-progress-ledger :is(.task-scope-note,#taskGridToolbar,#taskExcelGrid,#taskGridDockSpacer,#taskGridDock,#taskGridPagination,#taskWmCount,#taskWmFilterBtn,#taskGridSearchClear,#taskWmFullBtn,.task-view-menu,.task-sheet-add){display:none!important}
-.progress-ledger-table-wrap{max-width:100%;overflow:auto;border:1px solid var(--ui-border);border-radius:12px}
+.progress-ledger-table-wrap{width:max-content;max-width:100%;overflow:auto;border:1px solid var(--ui-border);border-radius:12px}
 .progress-ledger-table{border-spacing:0;border-collapse:separate;table-layout:fixed;width:max-content;background:var(--ui-surface)}
 .progress-ledger-table col{width:72px}
 .progress-ledger-table .progress-ledger-unit-col{width:240px}

@@ -556,7 +556,7 @@
   window.copyTaskTextViewer=async function(button){
     const text=document.getElementById("taskTextViewer")?.dataset.copyText||"";
     try{await navigator.clipboard.writeText(text);button.textContent="Đã sao chép";setTimeout(()=>{button.textContent="Sao chép";},1600);}
-    catch(error){showModuleToast("Chưa sao chép được","Hãy bôi đen nội dung trong cửa sổ rồi nhấn Ctrl + C.");}
+    catch(error){showModuleToast("Chưa sao chép được","Đề nghị chọn nội dung rồi nhấn Ctrl+C.");}
   };
   window.updateTaskGridSearchUi=function(visible){
     const count=document.getElementById("taskGridSearchCount");
@@ -767,7 +767,7 @@
       await navigator.clipboard.writeText(value);
       showModuleToast("Đã sao chép ô",`${GRID_LETTERS[selection.col]||""}${selection.row}: ${value.length>80?`${value.slice(0,80)}…`:value||"(trống)"}`);
     }catch(error){
-      showModuleToast("Chưa sao chép được","Trình duyệt chưa cho phép truy cập bộ nhớ tạm. Hãy bôi đen nội dung trong ô rồi nhấn Ctrl + C.");
+      showModuleToast("Chưa sao chép được","Đề nghị chọn nội dung rồi nhấn Ctrl+C.");
     }
   }
   function handleGridKey(event){
@@ -961,7 +961,7 @@
     if(!total){host.innerHTML="";return;}
     const start=(gridState.page-1)*gridState.pageSize+1;
     const end=Math.min(total,gridState.page*gridState.pageSize);
-    host.innerHTML=`<div><b>${start}–${end}</b><span>trong ${total} nhiệm vụ</span></div><div class="task-grid-page-actions"><label>Hiển thị <select onchange="setTaskGridPageSize(this.value)">${[20,30,50].map(size=>`<option value="${size}" ${size===gridState.pageSize?"selected":""}>${size} dòng</option>`).join("")}</select></label></div><button type="button" onclick="setTaskGridPage(${gridState.page-1})" ${gridState.page<=1?"disabled":""}>‹ Trước</button><span>Trang ${gridState.page}/${pageCount}</span><button type="button" onclick="setTaskGridPage(${gridState.page+1})" ${gridState.page>=pageCount?"disabled":""}>Sau ›</button></div>`;
+    host.innerHTML=`<div><b>${start}–${end}</b><span>trong ${total} nhiệm vụ</span></div><div class="task-grid-page-actions"><label>Hiển thị <select onchange="setTaskGridPageSize(this.value)">${[20,30,50].map(size=>`<option value="${size}" ${size===gridState.pageSize?"selected":""}>${size} dòng</option>`).join("")}</select></label><button type="button" onclick="setTaskGridPage(${gridState.page-1})" ${gridState.page<=1?"disabled":""}>‹ Trước</button><span>Trang ${gridState.page}/${pageCount}</span><button type="button" onclick="setTaskGridPage(${gridState.page+1})" ${gridState.page>=pageCount?"disabled":""}>Sau ›</button></div>`;
   };
   /* ---------- Thanh cuộn ngang tự vẽ: luôn hiện, kéo chuột được ----------
      Trước đây dùng thanh cuộn có sẵn của trình duyệt: trên máy Mac nó tự ẩn (chỉ còn dải xám),
@@ -1052,6 +1052,7 @@
   };
   /** Mở Tab Nhiệm vụ với bộ lọc có sẵn. options: {assessment, sheet, taskId}. Các bộ lọc khác được xóa để kết quả khớp số liệu trên Dashboard. */
   window.openTaskGridView=function(options={}){
+    if(ledgerYearFromHash())switchProgressLedger(false);
     Object.assign(gridState,{search:"",month:"",type:options.type||"",assignment:"",assessment:String(options.assessment||""),sheet:String(options.sheet||"all"),page:1,selection:null});
     Object.keys(gridState.columns).forEach(key=>gridState.columns[key]="");
     const search=document.getElementById("taskCenterSearch");if(search)search.value="";
@@ -1285,8 +1286,6 @@
     if(!Number.isFinite(+date))return null;
     return Object.fromEntries(logClock.formatToParts(date).filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
   }
-  const historyTime=entry=>{const t=logStamp(entry.created_at);return t?t.day+"/"+t.month+"/"+t.year+" "+t.hour+":"+t.minute:"—";};
-  const evidenceText=entry=>[entry.van_ban_so,entry.van_ban_ngay?fmt(entry.van_ban_ngay):"",entry.van_ban_trich_yeu].filter(Boolean).join(" · ");
   const logRoles={admin:"Quản trị",ubkt:"UBKT",vpdu:"VPĐU"};
   const reportTypes=new Set(["cap_nhat","de_nghi_ket_thuc"]);
   function handleDrawerKeys(event,drawer,close){
@@ -1320,7 +1319,7 @@
       <form id="taskProgressLogForm" class="task-progress-form" novalidate onsubmit="submitTaskProgressLog(event,this)">
         <div class="progress-form-main"><div class="progress-form-top"><button type="button" class="progress-button" onclick="resetProgressLogMode()">← Nhật ký tiến độ</button><h4 id="taskLogFormTitle"></h4></div><div class="progress-form-pair">
         ${field("Kỳ báo cáo","taskLogPeriod","month")}
-        <label id="taskLogStateWrap">Tình trạng thực hiện<select class="field" id="taskLogState" onchange="syncProgressLogEvidence()">${Object.entries(taskProgress.states).map(([code,label])=>`<option value="${code}">${html(label)}</option>`).join("")}</select></label>
+        <label id="taskLogStateWrap">Tình trạng thực hiện<select class="field" id="taskLogState" onchange="syncProgressLogEvidence()">${Object.entries(taskProgress.states).map(([code,label])=>`<option value="${code}">${html(label)}</option>`).join("")}</select></label></div>
         <label><span id="taskLogContentLabel">Kết quả thực hiện</span><textarea class="field" id="taskLogContent" rows="4" maxlength="10000"></textarea><span data-log-error hidden></span></label>
         <div id="taskLogReportFields" class="task-progress-form">
           ${field("Hạn chế, khó khăn, vướng mắc","taskLogLimit")}
@@ -1403,7 +1402,7 @@
   }
   window.openTaskLogModal=async function(taskId,monthContext=null){
     const t=tasks.find(item=>String(item.id)===String(taskId));
-    if(!t||progressSaving)return;
+    if(!t||progressSaving||(isUnitUser()&&![taskUnit(t),taskValue(t,"coUnit")].some(unit=>unit&&canonicalUnitValue(unit)===canonicalUnitValue(currentProfile.unit_name))))return;
     const existing=logField("taskLogModal");
     if(existing?.classList.contains("open")){
       if(activeLogTaskId===String(taskId))return;
@@ -1444,7 +1443,7 @@
   function timelineRows(task){
     const rows=logsFor(task.id).slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
     const oldNote=[task.redFlagNote,task.note].filter(Boolean).join("\n");
-    if(oldNote||task.redFlag)rows.push({id:"legacy-note",entry_type:"chi_dao",content:oldNote||"Ghi chú cần theo dõi",author_name:"Ghi chú cần theo dõi"});
+    if(oldNote||taskFlagged(task))rows.push({id:"legacy-note",entry_type:"chi_dao",content:oldNote||"Ghi chú cần theo dõi",author_name:"Ghi chú cần theo dõi"});
     return rows;
   }
   window.showProgressCorrection=id=>{
@@ -1482,7 +1481,9 @@
   function progressEvidence(entry){
     const number=entry.van_ban_so?.trim(),date=entry.van_ban_ngay?fmt(entry.van_ban_ngay):"";
     const summary=entry.van_ban_trich_yeu,link=entry.evidence_path||entry.evidence_url;
-    const label=[number&&(/\bsố\s/i.test(number)?number:/^[\d]/.test(number)?"Văn bản số "+number:number),
+    const kind=number&&/-(BB|TB|BC|QĐ|KH)(?:\/|$)/i.exec(number)?.[1]?.toUpperCase();
+    const kindName={BB:"Biên bản",TB:"Thông báo",BC:"Báo cáo",QĐ:"Quyết định",KH:"Kế hoạch"}[kind]||"Văn bản";
+    const label=[number&&(/\bsố\s/i.test(number)?number:/^\d/.test(number)?kindName+" số "+number:number),
       date&&"ngày "+date].filter(Boolean).join(" ");
     const text=[label,summary].filter(Boolean).join(" – ")||entry.evidence_name||(link?"Mở tệp đính kèm":"");
     if(!text)return "";
@@ -1578,33 +1579,6 @@
     }catch(error){uxDraft.failure("taskLogModal",()=>form.requestSubmit(),error);}
     finally{progressSaving=false;setSaveButtonBusy(button,false);}
   };
-  function exportProgressWord(rows,heading,filename){
-    const body=rows.map(entry=>`<tr><td>${html(historyTime(entry))}</td><td>${html(logTypes[logType(entry)])}</td><td>${html([entry.content,entry.han_che,entry.kien_nghi].filter(Boolean).join("\n")).replaceAll("\n","<br>")}</td><td>${html(evidenceText(entry))}</td><td>${html([logAuthor(entry).name,entry.author_position,logRoles[entry.author_role]].filter(Boolean).join(" · "))}</td></tr>`).join("");
-    const markup=`<!doctype html><html lang="vi"><meta charset="utf-8"><style>body,table{font:14pt "Times New Roman"} h1{font-size:14pt;font-weight:bold}table{border-collapse:collapse}td,th{border:1px solid black;padding:4pt}</style><h1>NHẬT KÝ TIẾN ĐỘ</h1><p>${html(heading)}</p><table><thead><tr><th>Ngày</th><th>Loại</th><th>Nội dung</th><th>Văn bản minh chứng</th><th>Người ghi</th></tr></thead><tbody>${body}</tbody></table></html>`;
-    const url=URL.createObjectURL(new Blob(["\ufeff",markup],{type:"application/msword"}));
-    const link=document.createElement("a");link.href=url;link.download=filename+".doc";link.click();setTimeout(()=>URL.revokeObjectURL(url),4000);
-  }
-  window.exportCurrentTaskLog=()=>{
-    const t=currentLogTask();if(t&&!taskLogsLoading)exportProgressWord(timelineRows(t),taskDoc(t),"nhat-ky-nhiem-vu");
-  };
-  window.exportUnitProgressLog=()=>{
-    const units=isUnitUser()?[currentProfile.unit_name]:uniqueUnits();
-    taskProgress.dialog("Xuất nhật ký theo đơn vị",`<label>Đơn vị<select class="field" name="unit" required>${options(units,"")}</select></label><label>Kỳ báo cáo<input class="field" name="period" type="month" value="${taskProgress.month()}" required></label>`,async fields=>{
-      const unit=fields.get("unit"),period=fields.get("period"),rows=[];
-      const selected=activeTasks().filter(t=>taskUnit(t)===unit).map(t=>String(t.id));
-      const client=getSupabaseClient();if(!databaseReady||!client)throw Error("Chưa kết nối được hệ thống.");
-      for(let start=0;start<selected.length;start+=100){
-        const ids=selected.slice(start,start+100);
-        for(let offset=0;;offset+=500){
-          const {data,error}=await client.from("task_progress_logs").select("*").in("task_id",ids).eq("ky_bao_cao",period).order("created_at",{ascending:false}).order("id").range(offset,offset+499);
-          if(error)throw error;
-          rows.push(...data);if(data.length<500)break;
-        }
-      }
-      rows.sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
-      exportProgressWord(rows,unit+" · "+period.slice(5)+"/"+period.slice(0,4),"nhat-ky-don-vi-"+period);
-    },"Xuất tệp");
-  };
   window.openTaskEvidence=async function(logId){
     const log=progressLogs.find(item=>String(item.id)===String(logId));if(!log)return;
     if(log.evidence_url){window.open(log.evidence_url,"_blank","noopener");return;}
@@ -1693,7 +1667,7 @@
       const unit=taskUnit(task);
       if(!unit||(unitScope!==null&&canonicalUnitValue(unit)!==unitScope))continue;
       const id=String(task.id),entry=entries.get(id);
-      const start=progressMonth(task.createdAt||task.date||task.created_at||taskCreatedDates.get(task));
+      const start=progressMonth(task.createdAt||task.date||task.created_at||taskCreatedDates.get(task))||currentMonth;
       const result=finalAssessment(task);
       const terminal=["Hoàn thành","Tạm dừng"].includes(result);
       const end=terminal?((result==="Tạm dừng"?entry?.paused:"")||progressMonth(task.vpduAssessmentAt||task.updatedAt)||currentMonth):"";
@@ -1764,7 +1738,7 @@
       const {due,reported,returned}=month;
       const state=!due?"none":!reported?"missing":reported===due?"complete":"partial";
       const value=due?reported+"/"+due:"—",title=returned?` title="Có ${returned} lần trả lại"`:"";
-      const content=unit!==undefined&&due?`<button type="button" data-unit="${unit}" data-month="${index}" aria-label="${html(model.rows[unit][0])}, tháng ${index+1}: ${value}" onclick="openProgressLedgerMonth(this)">${value}</button>`:value;
+      const content=unit!==undefined&&(due||returned)?`<button type="button" data-unit="${unit}" data-month="${index}" aria-label="${html(model.rows[unit][0])}, tháng ${index+1}: ${value}" onclick="openProgressLedgerMonth(this)">${value}</button>`:value;
       return `<td class="progress-ledger-month is-${state}${returned?" has-return":""}"${title}>${content}</td>`;
     }
     const percentage=(reported,due)=>due?Math.round(100*reported/due)+"%":"—";

@@ -44,3 +44,18 @@
 | Đăng nhập Google | Bạn đăng nhập Google lần đầu. Vui lòng cho biết đơn vị công tác để Quản trị/UBKT phê duyệt. | Bỏ |
 | Chi tiết nhiệm vụ | Nhóm nhiệm vụ / Đợt | Bỏ |
 | Trạng thái kết nối | CSDL: … | Kết nối dữ liệu: … |
+
+## Phiếu 22
+
+| Vị trí | Câu cũ | Câu mới |
+|---|---|---|
+| app-core, thông báo quyền cập nhật | Hãy mở nhiệm vụ và gửi cập nhật tiến độ để Quản trị phê duyệt. | Chưa có cập nhật tiến độ. |
+| app-core, nhập từ Excel | Clipboard đang trống. Hãy copy dữ liệu từ Excel trước. | Chưa có dữ liệu sao chép từ Excel. |
+| app-core, không đọc được bộ nhớ tạm | Trình duyệt không cho đọc clipboard tự động. Hãy bấm vào bảng, dùng Ctrl+V chưa hỗ trợ ở gói này; hoặc nhập thủ công từng dòng. | Đề nghị chọn bảng rồi nhấn Ctrl+V. |
+| app-core, nhiệm vụ phụ thuộc | Chưa có quan hệ phụ thuộc. Hãy liên kết các nhiệm vụ cần phối hợp hoặc phải hoàn thành theo thứ tự. | Chưa có nhiệm vụ liên kết. |
+| app-core, thông báo thao tác dữ liệu | Cảnh báo CSDL / Lỗi kết nối CSDL / Lỗi lưu CSDL | Cảnh báo dữ liệu / Lỗi kết nối dữ liệu / Lỗi lưu dữ liệu |
+| ban-do-ktgs, trạng thái kết nối | Chưa kết nối được cơ sở dữ liệu. Hãy kiểm tra phiên đăng nhập trước khi thao tác. | Phiên đăng nhập đã hết. Đề nghị đăng nhập lại. |
+| resolution-tracker, kết quả tìm kiếm | Không tìm thấy Nghị quyết phù hợp. Hãy thử từ khóa khác. | Không tìm thấy kết quả. |
+| task-grid-final, sao chép | Hãy bôi đen nội dung trong cửa sổ rồi nhấn Ctrl + C. / Trình duyệt chưa cho phép truy cập bộ nhớ tạm. Hãy bôi đen nội dung trong ô rồi nhấn Ctrl + C. | Đề nghị chọn nội dung rồi nhấn Ctrl+C. |
+| auth-experience, kết nối | CSDL: chưa cấu hình / CSDL: chờ đăng nhập | Bỏ |
+| Nhật ký và thanh công cụ Nhiệm vụ | Xuất Word / Xuất nhật ký theo đơn vị | Bỏ; mở Sổ theo dõi tiến độ từ đầu bảng Nhiệm vụ. |

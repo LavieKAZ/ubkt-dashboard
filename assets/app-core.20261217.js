@@ -166,7 +166,7 @@
       const {error}=await client.from(table).delete().eq("id", String(id));
       if(error) {
         console.warn("Không xóa được trên Supabase", error);
-        showModuleToast?.("Cảnh báo CSDL", "Đã xóa trên giao diện nhưng chưa xóa được trên Supabase. Kiểm tra quyền RLS.");
+        showModuleToast?.("Cảnh báo dữ liệu", "Đã xóa trên giao diện nhưng chưa xóa được trên Supabase. Kiểm tra quyền RLS.");
       }
     }
 
@@ -262,7 +262,7 @@
         console.error("Lỗi tải Supabase", error);
         databaseReady=false;
         updateDbStatus("Kết nối dữ liệu: lỗi kết nối","db-error");
-        showModuleToast?.("Lỗi kết nối CSDL", error.message || "Không tải được dữ liệu từ Supabase.");
+        showModuleToast?.("Lỗi kết nối dữ liệu", error.message || "Không tải được dữ liệu từ Supabase.");
         return false;
       }finally{
         databaseLoading=false;
@@ -376,7 +376,7 @@
       }catch(error){
         console.error("Không lưu được Supabase", error);
         updateDbStatus("Kết nối dữ liệu: lỗi lưu","db-error");
-        showModuleToast?.("Lỗi lưu CSDL", error.message || "Không lưu được dữ liệu lên Supabase.");
+        showModuleToast?.("Lỗi lưu dữ liệu", error.message || "Không lưu được dữ liệu lên Supabase.");
       }
     }
 
@@ -3432,7 +3432,7 @@ function taskHasNoDeadline(t){
 
     function moveTaskToStatus(id,statusKey){
       if(!isAdminUser()){
-        showModuleToast("Không có quyền đổi trực tiếp","Hãy mở nhiệm vụ và gửi cập nhật tiến độ để Quản trị phê duyệt.");
+        showModuleToast("Không có quyền đổi trực tiếp","Chưa có cập nhật tiến độ.");
         return;
       }
       if(!statusKey) return;
@@ -3924,7 +3924,7 @@ async function pasteBulkTaskFromClipboard(){
     const text = await navigator.clipboard.readText();
 
     if(!text.trim()){
-      showBulkTaskAlert("error", "Clipboard đang trống. Hãy copy dữ liệu từ Excel trước.");
+      showBulkTaskAlert("error", "Chưa có dữ liệu sao chép từ Excel.");
       return;
     }
 
@@ -3932,7 +3932,7 @@ async function pasteBulkTaskFromClipboard(){
   }catch(e){
     showBulkTaskAlert(
       "warning",
-      "Trình duyệt không cho đọc clipboard tự động. Hãy bấm vào bảng, dùng Ctrl+V chưa hỗ trợ ở gói này; hoặc nhập thủ công từng dòng."
+      "Đề nghị chọn bảng rồi nhấn Ctrl+V."
     );
   }
 }
@@ -4335,7 +4335,7 @@ async function saveBulkTasks(triggerButton){
             </button>
             ${isAdminUser()?`<button type="button" class="pm-relation-remove" data-relation="${escapeHtml(item.relationId||item.id)}" onclick="removeTaskRelation(this.dataset.relation)" aria-label="Xóa liên kết">×</button>`:""}
           </article>`;
-        }).join("")||`<div class="pm-collab-empty">Chưa có quan hệ phụ thuộc. Hãy liên kết các nhiệm vụ cần phối hợp hoặc phải hoàn thành theo thứ tự.</div>`}</div>`;
+        }).join("")||`<div class="pm-collab-empty">Chưa có nhiệm vụ liên kết.</div>`}</div>`;
         return;
       }
 

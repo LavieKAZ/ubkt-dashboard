@@ -85,7 +85,7 @@
       const resolutionBlocked=(resolution.items||[]).filter(item=>{const value=normalize(periodValue(item,period.key).status);return value.includes("kho khan")||value.includes("vuong mac");}).length;
       const percent=total?Math.round(count/total*100):0;
       return `<article class="rq-card"><div class="rq-card-head"><div><div class="rq-card-code">${esc(resolution.number)}</div><h4>${esc(resolution.shortTitle||resolution.title)}</h4></div><small>${count}/${total} nội dung</small></div><div class="rq-progress" aria-label="Đã cập nhật ${percent}%"><span style="width:${percent}%"></span></div><div class="rq-card-foot"><span>${resolutionBlocked?`${resolutionBlocked} nội dung cần lưu ý`:esc(period.label)}</span><button type="button" data-resolution-id="${esc(resolution.id)}" onclick="openResolutionDetail(this.dataset.resolutionId)">Xem chi tiết</button></div></article>`;
-    }).join("")||'<div class="rq-empty"><b>Không tìm thấy Nghị quyết phù hợp</b><p>Hãy thử từ khóa khác.</p></div>';
+    }).join("")||'<div class="rq-empty"><b>Không tìm thấy kết quả.</b></div>';
   }
 
   function openDetail(id){

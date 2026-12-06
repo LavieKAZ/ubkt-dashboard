@@ -468,7 +468,6 @@
       finally{ document.body.classList.remove("ubkt-initial-loading"); }
       if(!loaded || !(Array.isArray(tasks) && tasks.length)) render();
     }else{
-      updateDbStatus("CSDL: chưa cấu hình", "db-offline");
       render();
     }
     window.uxTasksLoaded=true;
@@ -560,7 +559,6 @@
       if(signedIn && !isAppActive()) await safeSignOut();
       showAuthView("login", { focus: false });
       setLoginMessage(friendlyAuthError(error));
-      updateDbStatus("CSDL: chờ đăng nhập", "db-offline");
     }finally{
       loginBusy = false;
       setBusy(button, false);
