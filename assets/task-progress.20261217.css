@@ -67,3 +67,26 @@
 .progress-log-skeleton i{height:48px;border-radius:12px;background:var(--ui-border)}
 @media(max-width:640px){.task-log-drawer{--drawer-pad:16px}.progress-drawer-kpis div{padding:12px 8px}.progress-drawer-bar{gap:4px}.progress-button{padding-inline:8px}#taskLogFilter{min-width:0;flex:0 1 160px}}
 @media(prefers-reduced-motion:reduce){.task-log-drawer{transition:none}}
+
+.task-log-drawer .task-progress-form{display:block}
+.progress-form-main{display:grid;gap:16px;padding:16px var(--drawer-pad)}
+.progress-form-main .task-progress-form,.progress-form-main fieldset{gap:16px}
+.progress-form-top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.progress-form-top h4{margin:0;color:var(--ui-heading);font-size:15px;font-weight:600}
+.progress-form-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.progress-form-pair label:only-child,.progress-form-pair label:has(+ [hidden]){grid-column:1/-1}
+.progress-form-main label{display:grid;gap:4px}
+.progress-form-main :is(input,textarea,select).field{min-width:0;width:100%;padding:8px;border:1px solid var(--ui-border);border-radius:8px;background:var(--ui-surface);color:var(--ui-text);font:inherit;box-shadow:none}
+.progress-form-main fieldset{min-width:0;margin:0;padding:16px;border:1px solid var(--ui-border);border-radius:12px}
+.progress-form-main legend{padding-inline:4px}
+.progress-form-attachment{display:grid;gap:4px}
+.progress-form-file{position:relative;height:56px;border:1px dashed var(--ui-border);border-radius:8px}
+.progress-form-file label{position:relative;height:100%;display:grid;place-items:center;overflow:hidden;padding:0 44px;color:var(--ui-primary);cursor:pointer}
+.progress-form-file label span{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.progress-form-file input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.progress-form-file label:focus-within{outline:2px solid var(--ui-primary);outline-offset:2px}
+.progress-form-file .progress-drawer-close{top:12px;right:8px}
+.progress-form-footer{display:flex;justify-content:flex-end;gap:8px;position:sticky;bottom:0;padding:12px var(--drawer-pad);border-top:1px solid var(--ui-border);background:var(--ui-surface)}
+.task-log-drawer [data-log-error]{color:var(--ui-error);font-size:12.5px}
+.task-log-drawer input[aria-invalid=true],.task-log-drawer textarea[aria-invalid=true]{border-color:var(--ui-error)}
+.task-progress-entry.is-new{background:var(--ui-selected)}

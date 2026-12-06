@@ -960,7 +960,7 @@
     if(!total){host.innerHTML="";return;}
     const start=(gridState.page-1)*gridState.pageSize+1;
     const end=Math.min(total,gridState.page*gridState.pageSize);
-    host.innerHTML=`<div><b>${start}–${end}</b><span>trong ${total} nhiệm vụ</span></div><div class="task-grid-page-actions"><label>Hiển thị <select onchange="setTaskGridPageSize(this.value)">${[20,30,50].map(size=>`<option value="${size}" ${size===gridState.pageSize?"selected":""}>${size} dòng</option>`).join("")}</select></label><button type="button" onclick="setTaskGridPage(${gridState.page-1})" ${gridState.page<=1?"disabled":""}>‹ Trước</button><span>Trang ${gridState.page}/${pageCount}</span><button type="button" onclick="setTaskGridPage(${gridState.page+1})" ${gridState.page>=pageCount?"disabled":""}>Sau ›</button></div>`;
+    host.innerHTML=`<div><b>${start}–${end}</b><span>trong ${total} nhiệm vụ</span></div><div class="task-grid-page-actions"><label>Hiển thị <select onchange="setTaskGridPageSize(this.value)">${[20,30,50].map(size=>`<option value="${size}" ${size===gridState.pageSize?"selected":""}>${size} dòng</option>`).join("")}</select></label></div><button type="button" onclick="setTaskGridPage(${gridState.page-1})" ${gridState.page<=1?"disabled":""}>‹ Trước</button><span>Trang ${gridState.page}/${pageCount}</span><button type="button" onclick="setTaskGridPage(${gridState.page+1})" ${gridState.page>=pageCount?"disabled":""}>Sau ›</button></div>`;
   };
   /* ---------- Thanh cuộn ngang tự vẽ: luôn hiện, kéo chuột được ----------
      Trước đây dùng thanh cuộn có sẵn của trình duyệt: trên máy Mac nó tự ẩn (chỉ còn dải xám),
@@ -1276,7 +1276,7 @@
   const logType=entry=>Object.hasOwn(logTypes,entry.entry_type)?entry.entry_type:"cap_nhat";
   const logField=id=>document.getElementById(id);
   const displayTaskText=value=>String(value??"").trim().replace(/^(?:"([\s\S]*)"|“([\s\S]*)”)$/,"$1$2").trim();
-  let logMode="", correctionId="", progressSaving=false, uploadedEvidence=null, logOpener=null;
+  let logMode="", correctionId="", progressSaving=false, uploadedEvidence=null, logOpener=null, formOpener=null, highlightedLog=null;
   const logClock=new Intl.DateTimeFormat("vi-VN",{timeZone:"Asia/Ho_Chi_Minh",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
   function logStamp(value){
     const date=new Date(value||NaN);
@@ -1315,6 +1315,7 @@
         </div>
         <div class="progress-drawer-scroll" id="taskLogScroll">
       <form id="taskProgressLogForm" class="task-progress-form" novalidate onsubmit="submitTaskProgressLog(event,this)">
+        <div class="progress-form-main"><div class="progress-form-top"><button type="button" class="progress-button" onclick="resetProgressLogMode()">← Nhật ký tiến độ</button><h4 id="taskLogFormTitle"></h4></div><div class="progress-form-pair">
         ${field("Kỳ báo cáo","taskLogPeriod","month")}
         <label id="taskLogStateWrap">Tình trạng thực hiện<select class="field" id="taskLogState" onchange="syncProgressLogEvidence()">${Object.entries(taskProgress.states).map(([code,label])=>`<option value="${code}">${html(label)}</option>`).join("")}</select></label>
         <label><span id="taskLogContentLabel">Kết quả thực hiện</span><textarea class="field" id="taskLogContent" rows="4" maxlength="10000"></textarea><span data-log-error hidden></span></label>
@@ -1322,41 +1323,74 @@
           ${field("Hạn chế, khó khăn, vướng mắc","taskLogLimit")}
           ${field("Kiến nghị, đề xuất","taskLogRecommendation")}
           <fieldset><legend>Văn bản minh chứng</legend>
-            ${field("Số văn bản","taskLogRefNumber","text")}${field("Ngày văn bản","taskLogRefDate","date")}${field("Trích yếu","taskLogRefSummary","text")}
+            <div class="progress-form-pair">${field("Số văn bản","taskLogRefNumber","text")}${field("Ngày văn bản","taskLogRefDate","date")}</div>${field("Trích yếu","taskLogRefSummary","text")}
           </fieldset>
         </div>
-        <label>Tệp đính kèm<input id="taskLogEvidenceFile" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png"></label>
-        <div class="task-progress-actions"><button class="btn btn-primary" type="submit">Lưu</button><button id="taskCancelLogMode" type="button" class="btn btn-ghost" onclick="resetProgressLogMode()" hidden>Hủy</button></div>
+        <div class="progress-form-attachment" id="taskLogDrop"><label for="taskLogEvidenceFile">Tệp đính kèm</label>
+          <div class="progress-form-file"><label><span id="taskLogFileLabel">Chọn tệp hoặc kéo thả vào đây</span><input id="taskLogEvidenceFile" type="file" aria-label="Tệp đính kèm" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png"></label>
+          <button id="taskLogClearFile" type="button" class="progress-drawer-close" aria-label="Bỏ tệp đính kèm" hidden>×</button></div>
+        </div></div>
+        <footer class="progress-form-footer"><button class="progress-button is-primary" type="submit">Lưu</button><button type="button" class="progress-button" onclick="resetProgressLogMode()">Hủy</button></footer>
       </form>
       <section id="taskLogHistory" aria-label="Nhật ký tiến độ"></section></div></aside>`);
+    const drop=logField("taskLogDrop"),input=logField("taskLogEvidenceFile");
+    input.addEventListener("change",updateProgressFile);
+    logField("taskLogClearFile").onclick=()=>{input.value="";updateProgressFile();input.focus();};
+    drop.addEventListener("dragover",event=>{if(event.dataTransfer.types.includes("Files"))event.preventDefault();});
+    drop.addEventListener("drop",event=>{
+      event.preventDefault();
+      const file=event.dataTransfer.files[0];if(!file)return;
+      if(!/\.(pdf|doc|docx|xls|xlsx|jpg|jpeg|png)$/i.test(file.name)){
+        showModuleToast("Tệp đính kèm không hợp lệ","");return;
+      }
+      const transfer=new DataTransfer();transfer.items.add(file);input.files=transfer.files;updateProgressFile();
+    });
     const title=logField("taskLogConclusion");
     title.onclick=()=>title.setAttribute("aria-expanded",String(title.getAttribute("aria-expanded")!=="true"));
     document.addEventListener("keydown",event=>handleDrawerKeys(event,logField("taskLogModal"),closeTaskLogModal),true);
   }
   const currentLogTask=()=>tasks.find(t=>String(t.id)===activeLogTaskId);
+  function updateProgressFile(){
+    const file=logField("taskLogEvidenceFile").files[0];
+    logField("taskLogFileLabel").textContent=file?.name||"Chọn tệp hoặc kéo thả vào đây";
+    logField("taskLogClearFile").hidden=!file;
+  }
   window.setProgressLogMode=(mode="",id="")=>{
     const t=currentLogTask();if(!t||progressSaving)return;
+    if(mode)formOpener=document.activeElement;
     logMode=mode;correctionId=id;
     const reporting=mode==="report"&&isUnitUser()&&!taskProgress.partner(t);
     logField("taskProgressLogForm").hidden=!mode;
     logField("taskLogHistory").hidden=Boolean(mode);
     logField("taskLogStateWrap").hidden=!reporting;
-    logField("taskLogReportFields").hidden=!reporting;
+    logField("taskLogReportFields").hidden=!(mode==="report"&&!taskProgress.partner(t));
+    logField("taskLogMetrics").hidden=Boolean(mode);
+    logField("taskLogToolbar").hidden=Boolean(mode);
+    logField("taskLogFilter").disabled=Boolean(mode);
+    const correction=mode==="dinh_chinh"?logsFor(t.id).find(entry=>entry.id===id):null;
+    const stamp=logStamp(correction?.created_at);
+    logField("taskLogFormTitle").textContent=mode==="report"?(isOversightUser()?"Ghi cập nhật":taskProgress.partner(t)?"Ý kiến phối hợp":"Báo cáo tiến độ"):stamp?"Đính chính mục ngày "+stamp.day+"/"+stamp.month+"/"+stamp.year:logTypes[mode]||"";
+    if(mode)logField("taskLogScroll").scrollTop=0;
     logField("taskLogState").disabled=!reporting;
     logField("taskLogContentLabel").textContent=mode==="dinh_chinh"?"Nội dung và lý do đính chính":mode&&mode!=="report"?logTypes[mode]:taskProgress.partner(t)?"Ý kiến phối hợp":"Kết quả thực hiện";
-    logField("taskCancelLogMode").hidden=!mode;
     syncProgressLogEvidence();
     uxDraft.capture("taskLogModal");
-    if(mode)logField("taskLogContent").focus();
+    if(mode)logField("taskLogFormTitle").previousElementSibling.focus();
   };
-  window.resetProgressLogMode=()=>setProgressLogMode();
+  window.resetProgressLogMode=(discard=false)=>{
+    if(progressSaving||!uxDraft.close("taskLogModal",discard,resetProgressLogMode))return;
+    const task=currentLogTask();if(!task)return;
+    resetProgressForm(task);
+    const target=formOpener?.isConnected?formOpener:logField("taskLogPrimary");
+    target?.focus({preventScroll:true});formOpener=null;
+  };
   window.syncProgressLogEvidence=()=>{
     const required=!logField("taskLogState").disabled&&logField("taskLogState").value==="de_nghi_ket_thuc";
     for(const id of ["taskLogRefNumber","taskLogRefDate"])logField(id).required=required;
   };
   function resetProgressForm(t){
     logField("taskProgressLogForm").reset();
-    uploadedEvidence=null;
+    uploadedEvidence=null;updateProgressFile();
     logField("taskLogPeriod").value=taskProgress.month();
     logField("taskLogState").value=taskProgress.state(t);
     if(logField("taskLogState").value==="chua_trien_khai")logField("taskLogState").value="dang_thuc_hien";
@@ -1367,6 +1401,11 @@
   window.openTaskLogModal=async function(taskId){
     const t=tasks.find(item=>String(item.id)===String(taskId));
     if(!t||progressSaving)return;
+    const existing=logField("taskLogModal");
+    if(existing?.classList.contains("open")){
+      if(activeLogTaskId===String(taskId))return;
+      if(!uxDraft.close("taskLogModal",false,()=>{closeTaskLogModal(true);openTaskLogModal(taskId);}))return;
+    }
     activeLogTaskId=String(taskId);createLogModal();
     const doc=displayTaskText(taskDoc(t)),date=taskValue(t,"date","");
     logField("taskLogDocument").textContent=doc&&date&&!/\b\d{1,2}\/\d{1,2}\/\d{4}\b/.test(doc)?doc+" ngày "+fmt(date):doc;
@@ -1390,7 +1429,7 @@
     finally{if(activeLogTaskId===String(taskId)){taskLogsLoading=false;renderTaskLogHistory();}}
   };
   window.closeTaskLogModal=function(discard=false){
-    if(progressSaving||!uxDraft.close("taskLogModal",discard,closeTaskLogModal))return false;
+    if(progressSaving||!uxDraft.close("taskLogModal",discard||!logMode,closeTaskLogModal))return false;
     const drawer=logField("taskLogModal");
     if(!drawer?.classList.contains("open"))return false;
     drawer.classList.remove("open");drawer.inert=true;logField("taskLogBackdrop").classList.remove("open");
@@ -1459,7 +1498,7 @@
       const key=logType(entry),date=logStamp(entry.created_at),period=date?date.month+"/"+date.year:"";
       const heading=period&&period!==previous?`<h4 class="progress-log-month">Tháng ${period}</h4>`:"";previous=period;
       const correction=corrected.get(entry.id), own=entry.author_id===currentProfile?.id&&!taskProgress.partner(t);
-      return heading+`<article id="progress-log-${html(entry.id)}" class="task-progress-entry is-${key}">
+      return heading+`<article id="progress-log-${html(entry.id)}" class="task-progress-entry is-${key}${highlightedLog===entry.id?" is-new":""}">
         <time>${date?`${date.day}/${date.month}<span>${date.hour}:${date.minute}</span>`:""}</time>
         <span class="progress-log-axis" aria-hidden="true"><i></i></span>
         <div class="progress-log-content"><header><b class="progress-log-tag">${logTypes[key]}</b><span>${html(progressAuthor(entry,t))}</span></header>
@@ -1498,6 +1537,7 @@
     const button=form.querySelector("button[type=submit]");
     const value=id=>logField(id).value.trim()||null;
     const status=reporting?value("taskLogState"):null;
+    const reportDetails=logMode==="report"&&!taskProgress.partner(task);
     const entry_type=logMode!=="report"?logMode:reporting&&status==="de_nghi_ket_thuc"?"de_nghi_ket_thuc":taskProgress.partner(task)?"phoi_hop":"cap_nhat";
     const file=logField("taskLogEvidenceFile").files[0];
     progressSaving=true;setSaveButtonBusy(button,true,"Đang lưu…");
@@ -1513,15 +1553,24 @@
       const period=value("taskLogPeriod");
       const entry=await taskProgress.rpc("report_task_progress",{p_status:status,p_entry:{
         task_id:String(task.id),entry_type,content:value("taskLogContent"),ky_bao_cao:period,
-        han_che:reporting?value("taskLogLimit"):null,kien_nghi:reporting?value("taskLogRecommendation"):null,
-        van_ban_so:reporting?value("taskLogRefNumber"):null,van_ban_ngay:reporting?value("taskLogRefDate"):null,van_ban_trich_yeu:reporting?value("taskLogRefSummary"):null,
+        han_che:reportDetails?value("taskLogLimit"):null,kien_nghi:reportDetails?value("taskLogRecommendation"):null,
+        van_ban_so:reportDetails?value("taskLogRefNumber"):null,van_ban_ngay:reportDetails?value("taskLogRefDate"):null,van_ban_trich_yeu:reportDetails?value("taskLogRefSummary"):null,
         corrects_log_id:correctionId||null,evidence_path:file?uploadedEvidence.path:null,evidence_name:file?.name||null
       }});
       progressLogs=progressLogs.filter(item=>item.id!==entry.id);progressLogs.unshift(entry);
       if(status)task.tinhTrangThucHien=status;
       if(entry_type==="cap_nhat")Object.assign(task,{latestProgressSummary:entry.content,latestProgressAt:entry.created_at,latestProgressAuthor:entry.author_name,latestProgressUnit:currentProfile.unit_name,lastReportedPeriod:period,kyDaBaoCao:{...task.kyDaBaoCao,[period]:true}});
-      progressSaving=false;resetProgressForm(task);uxDraft.capture("taskLogModal");
-      renderTaskLogHistory();render();
+      progressSaving=false;resetProgressForm(task);
+      logField("taskLogFilter").value="";uxDraft.capture("taskLogModal");
+      highlightedLog=entry.id;
+      renderTaskLogHistory();updateLogHeader(task);render();window.invalidateProgressLedger?.(period);
+      const highlight=logField("progress-log-"+entry.id);
+      highlight?.scrollIntoView({block:"nearest"});
+      logField("taskLogPrimary").focus({preventScroll:true});
+      window.setTimeout(()=>{
+        if(highlightedLog===entry.id)highlightedLog=null;
+        logField("progress-log-"+entry.id)?.classList.remove("is-new");
+      },1500);
     }catch(error){uxDraft.failure("taskLogModal",()=>form.requestSubmit(),error);}
     finally{progressSaving=false;setSaveButtonBusy(button,false);}
   };
