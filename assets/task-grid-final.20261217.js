@@ -252,7 +252,7 @@
     const fieldClass=field==="doc"?"task-grid-doc":"task-grid-conclusion";
     const body=canEditTaskField(field)
       ?`<textarea class="task-grid-cell-textarea task-grid-wrap ${field==="doc"?"task-grid-doc-editor":"task-grid-conclusion-editor"}" rows="1" aria-label="${WRAP_FIELD_LABELS[field]}" oninput="autoResizeTaskGridTextarea(this)" onblur="updateTaskGridField('${html(task.id)}','${field}',this.value,this)">${html(value)}</textarea>`
-      :`<div title="Chỉ Quản trị/UBKT được chỉnh sửa mục này." class="task-grid-readonly task-grid-wrap ${fieldClass}">${html(value||"—")}</div>`;
+      :`<div title="Chỉ Quản trị/UBKT được chỉnh sửa mục này." class="task-grid-readonly task-grid-wrap ${fieldClass}">${html(displayTaskText(value)||"—")}</div>`;
     return `<div class="task-grid-text-cell" data-wrap-field="${field}">${body}<button type="button" class="task-grid-expand" onclick="openTaskTextViewer('${html(task.id)}','${field}')" aria-label="Xem toàn bộ ${WRAP_FIELD_LABELS[field].toLowerCase()}">Xem toàn bộ</button></div>`;
   }
   function conclusionCell(task){
@@ -1615,6 +1615,7 @@
     if(current&&!canAccessPage(current))switchPage(current);
     if(window.location.hash)routeFromHash();
   };
+  const PROGRESS_TRACKING_START=window.UBKT_PROGRESS_START||"2026-12";
   const ledgerYears=new Map();
   let ledgerScope="",ledgerYear=0,ledgerModel=null,ledgerReturn=null,ledgerCell=null,ledgerScroll=0;
   function progressMonth(value){
@@ -1670,12 +1671,14 @@
       const start=progressMonth(task.createdAt||task.date||task.created_at||taskCreatedDates.get(task))||currentMonth;
       const result=finalAssessment(task);
       const terminal=["Hoàn thành","Tạm dừng"].includes(result);
-      const end=terminal?((result==="Tạm dừng"?entry?.paused:"")||progressMonth(task.vpduAssessmentAt||task.updatedAt)||currentMonth):"";
+      const end=terminal?((result==="Tạm dừng"?entry?.paused:"")||progressMonth(task.vpduAssessmentAt||task.updatedAt)):"";
+      if(terminal&&(!end||end<PROGRESS_TRACKING_START))continue;
       if(!units.has(unit))units.set(unit,Array.from({length:12},()=>({tasks:[],reported:0,returned:0})));
       const months=units.get(unit);
       for(let index=0;index<12;index++){
         const period=year+"-"+String(index+1).padStart(2,"0");
         if(period>currentMonth)break;
+        if(period<PROGRESS_TRACKING_START)continue;
         const month=months[index],record=entry?.months.get(period);
         month.returned+=record?.returned||0;
         if((start&&start>period)||(end&&end<period))continue;
@@ -1734,7 +1737,8 @@
     const query=norm(logField("progressLedgerSearch").value);
     const totals=months.map(()=>({due:0,reported:0,returned:0}));
     function cell(month,index,unit){
-      if(model.year+"-"+String(index+1).padStart(2,"0")>model.current)return '<td></td>';
+      const period=model.year+"-"+String(index+1).padStart(2,"0");
+      if(period>model.current||period<PROGRESS_TRACKING_START)return '<td></td>';
       const {due,reported,returned}=month;
       const state=!due?"none":!reported?"missing":reported===due?"complete":"partial";
       const value=due?reported+"/"+due:"—",title=returned?` title="Có ${returned} lần trả lại"`:"";
