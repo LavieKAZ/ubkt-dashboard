@@ -151,3 +151,12 @@
     box-shadow: none;
   }
 }
+
+@media (max-width: 767px) {
+  body:has(.modal.open, .ax-modal:not([hidden]), .rg-overlay:not([hidden])) #moduleToast {
+    top: max(12px, env(safe-area-inset-top)) !important;
+    bottom: auto !important;
+    width: min(390px, calc(100% - 24px)) !important;
+    height: auto;
+  }
+}

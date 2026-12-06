@@ -67,8 +67,22 @@
       if(!el) return;
       el.classList.remove("db-online","db-offline","db-error","hidden");
       el.classList.add(cls);
-      el.textContent=text;
+      el.title=isAdminUser()?text:"";
+      if(cls==="db-online"){
+        clearTimeout(dbRetryTimer);dbRetryTimer=null;
+        el.textContent="Cập nhật lúc "+new Intl.DateTimeFormat("vi-VN",{hour:"2-digit",minute:"2-digit"}).format(new Date());
+      }else if(cls==="db-error"||!navigator.onLine){
+        el.textContent="Mất kết nối – đang thử lại";
+        if(!dbRetryTimer&&currentProfile)dbRetryTimer=setTimeout(retryDbConnection,15000);
+      }else{el.textContent=currentProfile?"Đang cập nhật":"Chờ đăng nhập";}
     }
+    let dbRetryTimer=null;
+    function retryDbConnection(){
+      clearTimeout(dbRetryTimer);dbRetryTimer=null;
+      if(currentProfile&&navigator.onLine&&!databaseLoading)void loadFromDatabase();
+    }
+    window.addEventListener("online",retryDbConnection);
+    window.addEventListener("offline",()=>updateDbStatus("CSDL: mất kết nối mạng","db-error"));
 
     function getSupabaseClient(){
       if(!isSupabaseConfigured()) return null;
@@ -1288,7 +1302,7 @@
   dashboard:"Tổng quan nhiệm vụ",
 
   tasks:"Quản lý nhiệm vụ",
-  roadmap:"Roadmap",
+  roadmap:"Lộ trình",
   resolutions:"Theo dõi 11 Nghị quyết",
   opinion:"Tổ Công tác 1374",
   conclusions:"Giám sát KL Thanh tra, Kiểm tra",
@@ -1301,7 +1315,7 @@
         dashboard:"Tổng quan",
 
         tasks:"Quản lý / Nhiệm vụ",
-        roadmap:"Quản lý / Roadmap",
+        roadmap:"Quản lý / Lộ trình",
         resolutions:"Theo dõi / Nghị quyết",
         opinion:"Nghiệp vụ / Tổ 1374",
         conclusions:"Nghiệp vụ / Kết luận",
@@ -3131,7 +3145,7 @@ function render(){
   const unitHtml=`<option value="">Tất cả đơn vị</option>`+
     units.map(u=>`<option value="${escapeHtml(u)}" ${filters.unit===u?"selected":""}>${escapeHtml(u)}</option>`).join("");
 
-  const epicHtml=`<option value="">Tất cả Epic / nhóm lớn</option>`+
+  const epicHtml=`<option value="">Tất cả Nhóm nhiệm vụ / nhóm lớn</option>`+
     epics.map(epic=>`<option value="${escapeHtml(epic)}" ${filters.epic===epic?"selected":""}>${escapeHtml(epic)}</option>`).join("");
 
   if(document.getElementById("dashboardQuickSearch")) dashboardQuickSearch.value=filters.keyword || "";
@@ -3418,7 +3432,7 @@ function taskHasNoDeadline(t){
       return `<article class="pm-kanban-card" draggable="${isAdminUser()?"true":"false"}" data-id="${taskId}" ondragstart="startTaskDrag(event)">
         <button type="button" class="pm-kanban-title" data-id="${taskId}" onclick="openDetailModal(this.dataset.id)">${escapeHtml(taskValue(t,"task","")||"Chưa có nội dung nhiệm vụ")}</button>
         <div class="pm-kanban-ref">${escapeHtml(taskDoc(t)||taskValue(t,"docFull","")||"Chưa có số văn bản")}</div>
-        ${epic?`<div class="pm-kanban-label">Epic · ${escapeHtml(epic)}</div>`:""}
+        ${epic?`<div class="pm-kanban-label">Nhóm nhiệm vụ · ${escapeHtml(epic)}</div>`:""}
         ${sprint?`<div class="pm-kanban-sprint">${escapeHtml(sprint)}</div>`:""}
         <div class="pm-kanban-meta">
           <span>${escapeHtml(taskUnit(t)||"Chưa phân công")}</span>
@@ -3460,12 +3474,12 @@ function taskHasNoDeadline(t){
         : 0;
       const sprintBanner=project&&projectMetadata(project,"projectType","kanban")==="scrum"
         ? `<div class="pm-kanban-sprint-banner ${activeSprint?"is-active":"is-empty"}">
-            <span>${activeSprint?"SPRINT ĐANG HOẠT ĐỘNG":"SCRUM PROJECT"}</span>
-            <b>${escapeHtml(activeSprint?.name||"Chưa bắt đầu Sprint")}</b>
-            <small>${activeSprint?`${escapeHtml(fmt(activeSprint.startDate))} – ${escapeHtml(fmt(activeSprint.endDate))} · ${sprintAssigned} nhiệm vụ`:"Mở Chỉnh sửa dự án để tạo và bắt đầu Sprint."}</small>
-            ${activeSprint?`<div class="pm-sprint-scope-switch" role="group" aria-label="Phạm vi nhiệm vụ Sprint">
-              <button type="button" aria-pressed="${kanbanSprintScope==="active"}" onclick="setKanbanSprintScope('active')">Sprint hiện tại</button>
-              <button type="button" aria-pressed="${kanbanSprintScope==="all"}" onclick="setKanbanSprintScope('all')">Tất cả / Backlog</button>
+            <span>${activeSprint?"ĐỢT ĐANG THỰC HIỆN":"NHÓM NHIỆM VỤ"}</span>
+            <b>${escapeHtml(activeSprint?.name||"Chưa bắt đầu Đợt")}</b>
+            <small>${activeSprint?`${escapeHtml(fmt(activeSprint.startDate))} – ${escapeHtml(fmt(activeSprint.endDate))} · ${sprintAssigned} nhiệm vụ`:"Mở Chỉnh sửa dự án để tạo và bắt đầu Đợt."}</small>
+            ${activeSprint?`<div class="pm-sprint-scope-switch" role="group" aria-label="Phạm vi nhiệm vụ Đợt">
+              <button type="button" aria-pressed="${kanbanSprintScope==="active"}" onclick="setKanbanSprintScope('active')">Đợt hiện tại</button>
+              <button type="button" aria-pressed="${kanbanSprintScope==="all"}" onclick="setKanbanSprintScope('all')">Tất cả nhiệm vụ</button>
             </div>`:""}
           </div>`
         : "";
@@ -3554,7 +3568,7 @@ function taskHasNoDeadline(t){
       }
       const grouped=new Map();
       data.forEach(t=>{
-        const key=String(taskValue(t,"epic","")||"").trim() || taskGroup(t) || "Chưa gán Epic";
+        const key=String(taskValue(t,"epic","")||"").trim() || taskGroup(t) || "Chưa gán Nhóm nhiệm vụ";
         if(!grouped.has(key)) grouped.set(key,[]);
         grouped.get(key).push(t);
       });
@@ -3693,13 +3707,16 @@ function taskHasNoDeadline(t){
 
     function renderProjectManagerChrome(){
       const user=currentUser||{};
-      const name=String(user.name||user.username||"Quản trị hệ thống").trim();
+      const name=String(currentProfile?.full_name||user.name||user.username||"Quản trị hệ thống").trim();
       const role=String(user.role||"Người dùng hệ thống").trim();
       const initials=name.split(/\s+/).filter(Boolean).slice(-2).map(part=>part.charAt(0)).join("").toUpperCase()||"QT";
       [["pmSidebarUser",name],["pmHeaderUser",name],["pmSidebarRole",role],["pmHeaderRole",role],["pmSidebarAvatar",initials],["pmHeaderAvatar",initials]].forEach(([id,value])=>{
         const el=document.getElementById(id);
         if(el)el.textContent=value;
       });
+      avatarButton.title=name+" · "+role;
+      const sidebarAvatar=document.getElementById("pmSidebarAvatar");
+      if(sidebarAvatar)sidebarAvatar.title=avatarButton.title;
       avatarButton.disabled=!isAdminUser();
       if(avatarButton.disabled)setAvatarMenu(false);
       const alertDot=document.getElementById("pmAlertDot");
@@ -3800,7 +3817,7 @@ function taskHasNoDeadline(t){
     function normalizeProjectSprints(value){
       return (Array.isArray(value)?value:[]).map((item,index)=>({
         id:String(item?.id||`sprint-${index+1}`),
-        name:String(item?.name||`Sprint ${index+1}`),
+        name:String(item?.name||`Đợt ${index+1}`),
         startDate:dateInputToISO(item?.startDate)||"",
         endDate:dateInputToISO(item?.endDate)||"",
         description:String(item?.description||""),
@@ -3932,7 +3949,7 @@ function taskHasNoDeadline(t){
       if(!container)return;
       const scheduled=projects.flatMap(project=>project.tasks.map(task=>({task,schedule:roadmapSchedule(task)}))).filter(item=>item.schedule);
       if(!scheduled.length){
-        container.innerHTML=`<div class="pm-empty-state"><b>Chưa đủ dữ liệu để vẽ Roadmap</b><span>Hãy bổ sung ngày ban hành và thời hạn trong biểu mẫu nhiệm vụ.</span><button type="button" class="btn btn-primary" onclick="openTaskModal()">Bổ sung nhiệm vụ</button></div>`;
+        container.innerHTML=`<div class="pm-empty-state"><b>Chưa đủ dữ liệu để vẽ Lộ trình</b><span>Hãy bổ sung ngày ban hành và thời hạn trong biểu mẫu nhiệm vụ.</span><button type="button" class="btn btn-primary" onclick="openTaskModal()">Bổ sung nhiệm vụ</button></div>`;
         return;
       }
       let minDate=new Date(Math.min(...scheduled.map(item=>item.schedule.start.getTime())));
@@ -5020,7 +5037,7 @@ async function saveBulkTasks(triggerButton){
           <span><b>Thời hạn</b>${escapeHtml(t.deadlineText || fmt(t.deadline) || "Chưa có")}</span>
           <span><b>Tiến độ</b>${taskProgressPercent(t)}%</span>
           <span><b>Đơn vị thực hiện</b>${escapeHtml(t.unit || "—")}</span>
-          <span><b>Epic / Sprint</b>${escapeHtml([t.epic,t.sprint].filter(Boolean).join(" · ") || "Chưa gán")}</span>
+          <span><b>Nhóm nhiệm vụ / Đợt</b>${escapeHtml([t.epic,t.sprint].filter(Boolean).join(" · ") || "Chưa gán")}</span>
         </div>
         <section class="pm-detail-copy"><b>Trích yếu văn bản</b><p>${escapeHtml(t.summary || "—")}</p></section>
         <section class="pm-detail-copy"><b>Nội dung kết luận</b><p>${escapeHtml(t.conclusion || "—")}</p></section>

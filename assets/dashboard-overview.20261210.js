@@ -76,7 +76,7 @@
       const open=group!=="done";
       // Lịch sắp đến hạn: chưa hoàn thành, không tạm dừng, có thời hạn ≤ 30 ngày tới (kể cả đã quá hạn)
       if(open&&group!=="paused"&&days!==null&&days<=UPCOMING_WINDOW_DAYS)s.upcoming.push({task,days,deadline,final});
-      // Tồn đọng: chưa hoàn thành hoặc có Note đỏ
+      // Tồn đọng: chưa hoàn thành hoặc có Ghi chú cần theo dõi
       if(open||flagged)s.backlog.push({task,days,deadline,final,group,flagged});
       sig.push(`${task.id}:${final}:${deadline}:${flagged?1:0}:${unitName}`);
     }
@@ -236,9 +236,9 @@
       const note=entry.flagged?String(taskValue(task,"redFlagNote","")||"").trim():"";
       return `<li class="dov-backlog-row${entry.flagged?" is-flagged":""}">
         <div class="dov-backlog-main">
-          <b class="dov-due-doc">${entry.flagged?`<span class="dov-flag" title="Có Note đỏ">${icon("flag")}</span>`:""}${esc(taskDoc(task)||"Chưa có số văn bản")}</b>
+          <b class="dov-due-doc">${entry.flagged?`<span class="dov-flag" title="Có Ghi chú cần theo dõi">${icon("flag")}</span>`:""}${esc(taskDoc(task)||"Chưa có số văn bản")}</b>
           <p class="dov-due-text" title="${esc(conclusionOf(task))}">${esc(conclusionOf(task)||"Chưa có nội dung kết luận")}</p>
-          ${note?`<p class="dov-red-note">Note đỏ: ${esc(note)}</p>`:""}
+          ${note?`<p class="dov-red-note">Ghi chú cần theo dõi: ${esc(note)}</p>`:""}
         </div>
         <span class="dov-backlog-unit">${esc(taskUnit(task)||"Chưa phân công")}</span>
         <span class="dov-backlog-due"><span>${entry.deadline?esc(fmt(entry.deadline)):"—"}</span><em class="dov-due-badge ${due.tone}">${esc(due.text)}</em></span>

@@ -235,7 +235,7 @@
   }
   function flagCell(task,index){
     const flagged=taskFlagged(task);
-    return `<div class="task-grid-row-index"><button type="button" class="task-row-open" onclick="openTaskRowViewer('${html(task.id)}')" title="Xem nhanh cả dòng" aria-label="Xem nhanh nhiệm vụ dòng ${index}"><span>${index}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>${canFlagTask()?`<button type="button" class="task-flag-button ${flagged?"is-active":""}" onclick="openTaskRedFlagModal('${html(task.id)}')" aria-pressed="${flagged}" title="${flagged?"Sửa Note đỏ":"Thêm Note đỏ"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4m0 1h10l-2 4 2 4H6"/></svg></button>`:""}</div>`;
+    return `<div class="task-grid-row-index"><button type="button" class="task-row-open" onclick="openTaskRowViewer('${html(task.id)}')" title="Xem nhanh cả dòng" aria-label="Xem nhanh nhiệm vụ dòng ${index}"><span>${index}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>${canFlagTask()?`<button type="button" class="task-flag-button ${flagged?"is-active":""}" onclick="openTaskRedFlagModal('${html(task.id)}')" aria-pressed="${flagged}" title="${flagged?"Sửa Ghi chú cần theo dõi":"Thêm Ghi chú cần theo dõi"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4m0 1h10l-2 4 2 4H6"/></svg></button>`:""}</div>`;
   }
   const WRAP_FIELD_LABELS={doc:"Số văn bản",conclusion:"Nội dung kết luận"};
   /** Ô chữ tự xuống dòng (Wrap Text). Nội dung dài được giới hạn số dòng; nút "Xem toàn bộ" chỉ hiện khi bị rút gọn. */
@@ -248,7 +248,7 @@
   }
   function conclusionCell(task){
     const note=String(taskValue(task,"redFlagNote","")||"").trim();
-    return `<div class="task-grid-conclusion-cell">${wrapTextCell(task,"conclusion",taskConclusion(task))}${taskFlagged(task)&&note?`<aside class="task-red-note"><b>NOTE ĐỎ</b><p>${html(note)}</p></aside>`:""}</div>`;
+    return `<div class="task-grid-conclusion-cell">${wrapTextCell(task,"conclusion",taskConclusion(task))}${taskFlagged(task)&&note?`<aside class="task-red-note"><b>GHI CHÚ CẦN THEO DÕI</b><p>${html(note)}</p></aside>`:""}</div>`;
   }
   function resultCell(task){
     const summary=taskProgressSummary(task);
@@ -317,8 +317,13 @@
       const safe=/^\s*[=+@-]|^[\t\r\n]/.test(text)?"'"+text:text;
       return '"'+safe.replaceAll('"','""')+'"';
     };
-    const lines=[cols.join(","),...taskGridPage().filtered.map(task=>cols.map(key=>quote(taskValue(task,key,""))).join(","))];
-    downloadText("ubkt_tanmy_tasks.csv","\uFEFF"+lines.join("\r\n"),"text/csv;charset=utf-8");
+    const rows=taskGridPage().filtered;
+    const lines=[cols.join(","),...rows.map(task=>cols.map(key=>quote(taskValue(task,key,""))).join(","))];
+    const tab=(gridState.sheet==="all"?"tat-ca":norm(gridState.sheet)).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"don-vi";
+    const now=new Date();const pad=n=>String(n).padStart(2,"0");
+    const stamp=String(now.getFullYear())+pad(now.getMonth()+1)+pad(now.getDate())+"-"+pad(now.getHours())+pad(now.getMinutes());
+    downloadText("nhiem-vu_"+tab+"_"+stamp+".csv","\uFEFF"+lines.join("\r\n"),"text/csv;charset=utf-8");
+    showModuleToast("Xuất CSV","Đã xuất "+rows.length+" dòng theo bộ lọc đang chọn.");
   };
 
   window.renderTaskListFull=function(){
@@ -336,7 +341,7 @@
       wrap.innerHTML=initialLoading
         ?`<div class="task-grid-skeleton" role="status" aria-live="polite"><span class="sr-only">Đang tải danh sách nhiệm vụ…</span>${'<i></i>'.repeat(6)}</div>`
         :`<div class="task-grid-empty"><div><b>Không có nhiệm vụ phù hợp</b><span>Thử thay đổi từ khóa hoặc bộ lọc đang chọn.</span></div></div>`;
-      updateTaskGridSearchUi(0,all.length);
+      updateTaskGridSearchUi(0);
       renderTaskGridPagination(0,1);
       clearTaskGridSelectionUi();
       window.requestAnimationFrame(window.syncTaskGridScrollbars);
@@ -352,7 +357,7 @@
       <td ${gridCellAttributes(task,"conclusion",sheetRow,2)}>${conclusionCell(task)}</td>
       <td ${gridCellAttributes(task,"unit",sheetRow,3)}>${unitCell(task)}</td><td ${gridCellAttributes(task,"deadline",sheetRow,4)}>${dateCell(task)}</td><td ${gridCellAttributes(task,"result",sheetRow,5)}>${resultCell(task)}</td><td ${gridCellAttributes(task,"self",sheetRow,6)}>${selfCell(task)}</td><td ${gridCellAttributes(task,"final",sheetRow,7)}>${finalCell(task)}</td>
     </tr>`;}).join("")}</tbody></table>`;
-    updateTaskGridSearchUi(filtered.length,all.length);
+    updateTaskGridSearchUi(filtered.length);
     renderTaskGridPagination(filtered.length,pageCount);
     restoreTaskGridSelection(rows[0],offset+2);
     window.requestAnimationFrame(()=>refreshTaskGridWrap(wrap));
@@ -450,7 +455,7 @@
     const meta=[field==="doc"?"":taskDoc(task),taskUnit(task),taskDeadline(task)?`Thời hạn ${fmt(taskDeadline(task))}`:""].filter(Boolean).join(" · ");
     document.getElementById("taskTextViewerTitle").textContent=WRAP_FIELD_LABELS[field]||"Nội dung";
     document.getElementById("taskTextViewerMeta").textContent=meta;
-    document.getElementById("taskTextViewerBody").innerHTML=`<div class="task-text-viewer-text">${html(value||"—")}</div>${field==="conclusion"&&taskFlagged(task)&&note?`<aside class="task-red-note"><b>NOTE ĐỎ</b><p>${html(note)}</p></aside>`:""}`;
+    document.getElementById("taskTextViewerBody").innerHTML=`<div class="task-text-viewer-text">${html(value||"—")}</div>${field==="conclusion"&&taskFlagged(task)&&note?`<aside class="task-red-note"><b>GHI CHÚ CẦN THEO DÕI</b><p>${html(note)}</p></aside>`:""}`;
     document.getElementById("taskTextViewerHint").textContent=canEditTaskCell(task,field)?"Chỉ để đọc. Nhấp đúp vào ô trong bảng để sửa.":"Chỉ để đọc.";
     document.getElementById("taskTextViewerAction").hidden=true;
     viewer.classList.remove("is-row-view");
@@ -471,7 +476,7 @@
     const row=(label,value,extra="")=>`<div class="task-row-field${extra}"><dt>${label}</dt><dd>${value}</dd></div>`;
     document.getElementById("taskTextViewerTitle").textContent=doc;
     document.getElementById("taskTextViewerMeta").textContent=[taskUnit(task),taskDeadline(task)?`Thời hạn ${fmt(taskDeadline(task))}`:"Chưa có thời hạn"].filter(Boolean).join(" · ");
-    document.getElementById("taskTextViewerBody").innerHTML=`${taskFlagged(task)&&note?`<aside class="task-red-note"><b>NOTE ĐỎ</b><p>${html(note)}</p></aside>`:""}<dl class="task-row-fields">
+    document.getElementById("taskTextViewerBody").innerHTML=`${taskFlagged(task)&&note?`<aside class="task-red-note"><b>GHI CHÚ CẦN THEO DÕI</b><p>${html(note)}</p></aside>`:""}<dl class="task-row-fields">
       ${row("Đơn vị thực hiện",html(taskUnit(task)||"—")+(coUnit?`<small>Phối hợp: ${html(coUnit)}</small>`:""))}
       ${row("Thời gian",html(taskDeadline(task)?fmt(taskDeadline(task)):"Chưa có thời hạn"))}
       ${row("Tự đánh giá của đơn vị",`<span class="task-final-chip ${statusTone(taskSelfAssessment(task))}">${html(taskSelfAssessment(task))}</span>`)}
@@ -504,10 +509,13 @@
     try{await navigator.clipboard.writeText(text);button.textContent="Đã sao chép";setTimeout(()=>{button.textContent="Sao chép";},1600);}
     catch(error){showModuleToast("Chưa sao chép được","Hãy bôi đen nội dung trong cửa sổ rồi nhấn Ctrl + C.");}
   };
-  window.updateTaskGridSearchUi=function(visible,total){
+  window.updateTaskGridSearchUi=function(visible){
     const count=document.getElementById("taskGridSearchCount");
     const clear=document.getElementById("taskGridSearchClear");
-    if(count)count.textContent=gridState.search?`${visible} kết quả phù hợp`:`${total} nhiệm vụ`;
+    const filtered=Boolean(gridState.search||gridState.month||gridState.assessment||Object.values(gridState.columns).some(Boolean));
+    if(count)count.textContent=visible+" "+(filtered?"kết quả phù hợp":"nhiệm vụ");
+    const csv=document.querySelector(".task-view-export");
+    if(csv)csv.textContent="Xuất CSV ("+visible+" dòng)";
     if(clear)clear.hidden=!gridState.search;
   };
   window.clearTaskGridSearch=function(){
@@ -1081,13 +1089,13 @@
 
   function createRedFlagModal(){
     if(document.getElementById("taskRedFlagModal"))return;
-    document.body.insertAdjacentHTML("beforeend",`<div id="taskRedFlagModal" class="modal task-red-flag-modal" role="dialog" aria-modal="true" aria-labelledby="taskRedFlagTitle"><form class="modal-card card" onsubmit="saveTaskRedFlag(event,this)"><div class="pm-modal-heading task-red-flag-heading"><div class="task-red-flag-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 21V4m0 1h10l-2 4 2 4H6"/></svg></div><div><div class="antd-modal-kicker">CẢNH BÁO QUẢN LÝ</div><h3 id="taskRedFlagTitle">Thêm Note đỏ</h3><p id="taskRedFlagDocument">—</p></div><button type="button" class="pm-modal-close" onclick="closeTaskRedFlagModal()" aria-label="Đóng">✕</button></div><div class="task-red-flag-body"><label>Nội dung cảnh báo <span>*</span><textarea id="taskRedFlagNote" rows="5" maxlength="2000" required placeholder="Nêu rõ nội dung cần ưu tiên, lý do trễ hạn hoặc yêu cầu đơn vị xử lý..."></textarea></label><p>Ghi chú này hiển thị trực tiếp dưới nội dung kết luận để đơn vị nhận việc nhìn thấy.</p></div><div class="task-red-flag-footer"><button id="taskRedFlagRemove" type="button" class="btn btn-ghost is-danger" onclick="removeTaskRedFlag()">Gỡ cảnh báo</button><div><button type="button" class="btn btn-ghost" onclick="closeTaskRedFlagModal()">Hủy</button><button type="submit" class="btn btn-primary">Lưu Note đỏ</button></div></div></form></div>`);
+    document.body.insertAdjacentHTML("beforeend",`<div id="taskRedFlagModal" class="modal task-red-flag-modal" role="dialog" aria-modal="true" aria-labelledby="taskRedFlagTitle"><form class="modal-card card" onsubmit="saveTaskRedFlag(event,this)"><div class="pm-modal-heading task-red-flag-heading"><div class="task-red-flag-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 21V4m0 1h10l-2 4 2 4H6"/></svg></div><div><div class="antd-modal-kicker">CẢNH BÁO QUẢN LÝ</div><h3 id="taskRedFlagTitle">Thêm Ghi chú cần theo dõi</h3><p id="taskRedFlagDocument">—</p></div><button type="button" class="pm-modal-close" onclick="closeTaskRedFlagModal()" aria-label="Đóng">✕</button></div><div class="task-red-flag-body"><label>Nội dung cảnh báo <span>*</span><textarea id="taskRedFlagNote" rows="5" maxlength="2000" required placeholder="Nêu rõ nội dung cần ưu tiên, lý do trễ hạn hoặc yêu cầu đơn vị xử lý..."></textarea></label><p>Ghi chú này hiển thị trực tiếp dưới nội dung kết luận để đơn vị nhận việc nhìn thấy.</p></div><div class="task-red-flag-footer"><button id="taskRedFlagRemove" type="button" class="btn btn-ghost is-danger" onclick="removeTaskRedFlag()">Gỡ cảnh báo</button><div><button type="button" class="btn btn-ghost" onclick="closeTaskRedFlagModal()">Hủy</button><button type="submit" class="btn btn-primary">Lưu Ghi chú cần theo dõi</button></div></div></form></div>`);
   }
   window.openTaskRedFlagModal=function(taskId){
     if(!canFlagTask())return;
     const task=tasks.find(item=>String(item.id)===String(taskId));if(!task)return;
     activeRedFlagTaskId=String(taskId);createRedFlagModal();
-    document.getElementById("taskRedFlagTitle").textContent=taskFlagged(task)?"Chỉnh sửa Note đỏ":"Thêm Note đỏ";
+    document.getElementById("taskRedFlagTitle").textContent=taskFlagged(task)?"Chỉnh sửa Ghi chú cần theo dõi":"Thêm Ghi chú cần theo dõi";
     document.getElementById("taskRedFlagDocument").textContent=`${taskDoc(task)||"Chưa có số văn bản"} · ${taskUnit(task)}`;
     document.getElementById("taskRedFlagNote").value=String(taskValue(task,"redFlagNote","")||"");
     document.getElementById("taskRedFlagRemove").hidden=!taskFlagged(task);
@@ -1098,13 +1106,13 @@
   async function persistTaskRedFlag(flagged,note,button){
     const task=tasks.find(item=>String(item.id)===activeRedFlagTaskId);if(!task)return false;
     const updated={...task,redFlag:flagged,redFlagNote:flagged?note:"",redFlagBy:flagged?(currentProfile?.full_name||currentProfile?.email||"Quản lý"):"",redFlagAt:flagged?new Date().toISOString():null,updatedAt:localTodayISO()};
-    const auditItem=createAuditEntry(flagged?"Cập nhật Note đỏ":"Gỡ Note đỏ",updated,flagged?note:"Đã bỏ cảnh báo quản lý");
-    setTaskGridSyncState("syncing",flagged?"Đang lưu Note đỏ...":"Đang gỡ cảnh báo...");
-    const result=await saveRecordsImmediately([{table:DB_TABLES.tasks,items:[updated]},{table:DB_TABLES.audit,items:[auditItem]}],button,flagged?"Đang lưu Note đỏ...":"Đang gỡ cảnh báo...");
-    if(!result.saved){setTaskGridSyncState("error","Note đỏ chưa được lưu");return false;}
+    const auditItem=createAuditEntry(flagged?"Cập nhật Ghi chú cần theo dõi":"Gỡ Ghi chú cần theo dõi",updated,flagged?note:"Đã bỏ cảnh báo quản lý");
+    setTaskGridSyncState("syncing",flagged?"Đang lưu Ghi chú cần theo dõi...":"Đang gỡ cảnh báo...");
+    const result=await saveRecordsImmediately([{table:DB_TABLES.tasks,items:[updated]},{table:DB_TABLES.audit,items:[auditItem]}],button,flagged?"Đang lưu Ghi chú cần theo dõi...":"Đang gỡ cảnh báo...");
+    if(!result.saved){setTaskGridSyncState("error","Ghi chú cần theo dõi chưa được lưu");return false;}
     Object.assign(task,updated);appendAuditEntry(auditItem);persistLocal(false);closeTaskRedFlagModal();render();
     setTaskGridSyncState("ready","Đã lưu và đồng bộ Dashboard");
-    showModuleToast(flagged?"Đã lưu Note đỏ":"Đã gỡ cảnh báo",flagged?"Dòng nhiệm vụ và nội dung cảnh báo đã được cập nhật cho đơn vị thực hiện.":"Nhiệm vụ đã trở về trạng thái bình thường.");
+    showModuleToast(flagged?"Đã lưu Ghi chú cần theo dõi":"Đã gỡ cảnh báo",flagged?"Dòng nhiệm vụ và nội dung cảnh báo đã được cập nhật cho đơn vị thực hiện.":"Nhiệm vụ đã trở về trạng thái bình thường.");
     return true;
   }
   window.saveTaskRedFlag=async function(event,form){event.preventDefault();const note=document.getElementById("taskRedFlagNote")?.value.trim()||"";if(!note)return;await persistTaskRedFlag(true,note,form.querySelector('button[type="submit"]'));};

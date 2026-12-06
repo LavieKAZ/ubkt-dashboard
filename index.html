@@ -14,11 +14,11 @@
   <link rel="stylesheet" href="./assets/resolution-tracker.20261206.css">
   <link rel="stylesheet" href="./assets/task-grid-final.20261208.css">
 <link rel="stylesheet" href="assets/task-workmode.20261207.css">
-  <link rel="stylesheet" href="./assets/task-approvals.20261208.css">
+  <link rel="stylesheet" href="./assets/task-approvals.20261210.css">
   <link rel="stylesheet" href="./assets/dashboard-overview.20261209.css">
   <link rel="stylesheet" href="./assets/auth-experience.20261208.css">
   <link rel="stylesheet" href="./assets/auth-register.20261208.css">
-  <link rel="stylesheet" href="./assets/ui-motion.20261208.css">
+  <link rel="stylesheet" href="./assets/ui-motion.20261210.css">
 </head>
 <body class="sidebar-collapsed">
   <!-- LANDING -->
@@ -212,7 +212,7 @@
               </div>
             </div>
             <div class="pm-header-tools flex gap-2 items-center flex-wrap justify-end">
-              <span id="dbStatusBadge" class="badge b-gray hidden sm:inline-flex">CSDL: đang kiểm tra</span>
+              <span id="dbStatusBadge" class="badge b-gray hidden sm:inline-flex">Đang cập nhật</span>
               <button type="button" class="pm-header-icon" onclick="openAlertsModal()" aria-label="Mở thông báo">
                 <svg viewBox="0 0 24 24"><path d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9a6 6 0 0 0-12 0v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"/></svg>
                 <span id="pmAlertDot"></span>
@@ -284,7 +284,7 @@
 
             <section id="dovBacklog" class="dov-card is-collapsed" aria-labelledby="dovBacklogTitle">
               <div class="dov-card-head">
-                <div><h3 id="dovBacklogTitle">Nhiệm vụ tồn đọng — cần theo dõi xử lý <span id="dovBacklogCount" class="dov-count"></span></h3><p>Nhiệm vụ chưa hoàn thành hoặc có Note đỏ; ưu tiên Note đỏ, trễ hạn, rồi theo thời hạn.</p></div>
+                <div><h3 id="dovBacklogTitle">Nhiệm vụ tồn đọng — cần theo dõi xử lý <span id="dovBacklogCount" class="dov-count"></span></h3><p>Nhiệm vụ chưa hoàn thành hoặc có Ghi chú cần theo dõi; ưu tiên Ghi chú cần theo dõi, trễ hạn, rồi theo thời hạn.</p></div>
                 <button id="dovBacklogToggle" type="button" class="dov-btn" aria-expanded="false" aria-controls="dovBacklogBody" onclick="toggleDashboardBacklog()">Mở rộng</button>
               </div>
               <div id="dovBacklogBody" hidden>
@@ -298,22 +298,22 @@
           <!-- TASKS PAGE -->
 
 
-          <!-- ROADMAP PAGE -->
+          <!-- LỘ TRÌNH PAGE -->
 <section id="page-roadmap" class="page hidden space-y-5 pm-management-page">
   <div class="pm-page-hero">
     <div>
-      <span class="pm-page-kicker">PORTFOLIO ROADMAP</span>
+      <span class="pm-page-kicker">LỘ TRÌNH THỰC HIỆN</span>
       <h3>Lộ trình thực hiện nhiệm vụ</h3>
-      <p>Biểu đồ Gantt theo Epic/dự án, lấy trực tiếp ngày văn bản, thời hạn và tiến độ của từng nhiệm vụ.</p>
+      <p>Biểu đồ Gantt theo Nhóm nhiệm vụ/dự án, lấy trực tiếp ngày văn bản, thời hạn và tiến độ của từng nhiệm vụ.</p>
     </div>
     <div class="flex flex-wrap gap-2">
-      <button type="button" class="btn btn-ghost" onclick="openTaskModal()" data-task-creator>+ Tạo Epic</button>
+      <button type="button" class="btn btn-ghost" onclick="openTaskModal()" data-task-creator>+ Tạo Nhóm nhiệm vụ</button>
       <button type="button" class="btn btn-primary" onclick="openTaskIntakeChooser()" data-task-creator>+ Tạo nhiệm vụ</button>
     </div>
   </div>
 
   <div class="pm-summary-grid">
-    <article><i class="is-blue"><svg viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v10H3z"/></svg></i><span><small>Epic / nhóm lớn</small><b id="pmRoadmapEpics">0</b></span></article>
+    <article><i class="is-blue"><svg viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v10H3z"/></svg></i><span><small>Nhóm nhiệm vụ / nhóm lớn</small><b id="pmRoadmapEpics">0</b></span></article>
     <article><i class="is-green"><svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg></i><span><small>Đã xếp thời gian</small><b id="pmRoadmapScheduled">0</b></span></article>
     <article><i class="is-amber"><svg viewBox="0 0 24 24"><path d="M12 4v8l5 3"/><circle cx="12" cy="12" r="9"/></svg></i><span><small>Chưa có thời hạn</small><b id="pmRoadmapUnscheduled">0</b></span></article>
     <article><i class="is-violet"><svg viewBox="0 0 24 24"><path d="M4 18h16M6 15V9M11 15V6M16 15v-3"/></svg></i><span><small>Tiến độ bình quân</small><b id="pmRoadmapAverage">0%</b></span></article>
@@ -330,7 +330,7 @@
           <option value="">Tất cả dự án</option>
         </select>
         <label class="pm-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="pmRoadmapSearch" oninput="managementRoadmapSearch=this.value;renderManagementRoadmap()" placeholder="Tìm nhiệm vụ..."></label>
-        <div class="pm-view-tabs" role="group" aria-label="Tỉ lệ thời gian Roadmap">
+        <div class="pm-view-tabs" role="group" aria-label="Tỉ lệ thời gian Lộ trình">
           <button id="pmRoadmapDayBtn" type="button" aria-pressed="false" onclick="setManagementRoadmapScale('day')">Ngày</button>
           <button id="pmRoadmapWeekBtn" type="button" aria-pressed="true" onclick="setManagementRoadmapScale('week')">Tuần</button>
           <button id="pmRoadmapMonthBtn" type="button" aria-pressed="false" onclick="setManagementRoadmapScale('month')">Tháng</button>
@@ -1511,12 +1511,12 @@
     </div>
   </div>
 
-  <script src="./assets/app-core.20261209.js"></script>
+  <script src="./assets/app-core.20261210.js"></script>
   <script src="./assets/resolution-tracker.20261001.js"></script>
-  <script src="./assets/task-grid-final.20261209.js"></script>
+  <script src="./assets/task-grid-final.20261210.js"></script>
 <script src="assets/task-workmode.20261207.js"></script>
   <script src="./assets/task-approvals.20261005tap1.js"></script>
-  <script src="./assets/dashboard-overview.20261209.js"></script>
+  <script src="./assets/dashboard-overview.20261210.js"></script>
   <script src="./assets/auth-experience.20261007perf1.js"></script>
   <script src="./assets/auth-register.20261006rg2.js"></script>
   <div id="moduleToast" class="module-toast" role="status" aria-live="polite" aria-atomic="true" data-tone="info">
