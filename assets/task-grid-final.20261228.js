@@ -461,7 +461,7 @@
     applyTaskGridViewClasses();
     renderTaskSheetTabs();
     renderTaskGridFilterOptions();
-    if(!rows.length){
+    if(!rows.length&&!canAddTasks()){
       const initialLoading=document.body.classList.contains("ubkt-initial-loading")&&!all.length;
       wrap.innerHTML=initialLoading
         ?`<div class="task-grid-skeleton" role="status" aria-live="polite"><span class="sr-only">Đang tải danh sách nhiệm vụ…</span>${'<i></i>'.repeat(6)}</div>`
@@ -475,10 +475,11 @@
     updateFreezeStatus();
     wrap.innerHTML=`<table class="task-excel-table freeze-${gridState.frozen}${hiddenGridColumns().map(index=>` hide-col-${index}`).join("")}" style="${tableGeometryStyle()}"><thead>${letterRowHtml()}<tr class="task-grid-column-row">
       ${headerCell("STT","flag","col-stt")}${headerCell("Số văn bản","doc","col-doc")}${headerCell("Nội dung kết luận","content","col-content")}${headerCell("Đơn vị thực hiện","unit","col-unit")}${headerCell("Thời gian","deadline","col-date")}${headerCell("Kết quả thực hiện","result","col-result")}${headerCell("Tình trạng thực hiện","self","col-self")}${headerCell("Kết quả thẩm định","final","col-final")}
-    </tr></thead><tbody>${rows.map(gridRowHtml).join("")}</tbody></table>`;
+    </tr></thead><tbody id="taskIntakeRows"></tbody><tbody class="task-grid-records">${rows.map(gridRowHtml).join("")}</tbody></table>`;
     updateTaskGridSearchUi(filtered.length);
     restoreTaskGridSelection(rows[0],2);
-    const body=wrap.querySelector('tbody');
+    const body=wrap.querySelector('.task-grid-records');
+    window.renderTaskIntake?.();
     let rendered=rows.length;
     const observer=new IntersectionObserver(entries=>{
       if(!entries.some(entry=>entry.isIntersecting))return;
