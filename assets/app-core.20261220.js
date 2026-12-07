@@ -3973,32 +3973,7 @@ async function saveBulkTasks(triggerButton){
   const rows = getValidBulkRows();
   const now = todayISO();
 
-  const newItems = rows.map((r,idx)=>({
-    id: Date.now() + idx + Math.random(),
-    group: r.group || "Thông báo kết luận",
-    type: norm(r.group || "thông báo kết luận"),
-    doc: r.doc,
-    date: "",
-    meet: "",
-    summary: r.conclusion.slice(0,500),
-    order: tasks.length + idx + 1,
-    conclusion: r.conclusion,
-    task: r.conclusion,
-    unit: r.unit,
-    coUnit: "",
-    owner: "",
-    deadline: r.deadline,
-    status: "chưa thực hiện",
-    result: "",
-    note: "",
-    horizon: "ngắn hạn",
-    sourceResolution: "Nhập hàng loạt",
-    sourceTable: "Nhập hàng loạt",
-    createdAt: now,
-    updatedAt: now,
-    is_deleted: false
-  }));
-
+  const newItems=rows.map((row,index)=>buildNewTask({...row,loaiNhiemVu:row.deadline?"co_thoi_han":"thuong_xuyen",order:index+1,sourceResolution:"Nhập nhiều nhiệm vụ cùng văn bản"}));
   const auditItems=newItems.map(item=>createAuditEntry("Nhập hàng loạt nhiệm vụ",item,"Thêm từ bảng nhập hàng loạt"));
   if(!(await verifyTaskCreatePermission()))return;
   const saveResult=await saveRecordsImmediately([
@@ -4055,8 +4030,7 @@ async function saveBulkTasks(triggerButton){
         <div><span>Kiểm soát</span><b>${escapeHtml(inStatus.value)} · ${progress}%</b><small>Hạn ${escapeHtml(formatDateInputValue(inDeadline.value)||"chưa xác định")}</small></div>`;
     }
 
-    function openTaskModal(){if(!canCreateTasks())return denyTaskCreation();editingTaskId=null;taskDocsAtOpen=new Map();savedTaskDocs.clear();
-      for(const task of tasks){const doc=norm(task.doc);if(!taskDocsAtOpen.has(doc))taskDocsAtOpen.set(doc,[]);taskDocsAtOpen.get(doc).push(task);}
+    function openTaskModal(){if(!canCreateTasks())return denyTaskCreation();editingTaskId=null;taskDocsAtOpen=taskDocumentSnapshot();savedTaskDocs.clear();
       document.getElementById("taskModalTitle").textContent="Tạo nhiệm vụ mới";clearTaskForm();dupWarning.classList.add("hidden");taskModal.classList.add("open");window.uxDraft?.capture("taskModal");setTaskFormStep(1);lockScroll();setTimeout(()=>inDoc?.focus(),80);return true;}
     function closeTaskModal(discard=false){if(window.uxDraft&&!uxDraft.close("taskModal",discard,closeTaskModal))return;taskModal.classList.remove("open");unlockScroll()}
     function clearTaskForm(){
@@ -4073,7 +4047,7 @@ async function saveBulkTasks(triggerButton){
 
     function formData(){
       const conclusion=inConclusion.value.trim();
-      return {id:Date.now(),group:inGroup.value,type:inType.value,doc:inDoc.value.trim(),date:readDateInput(inDate),meet:readDateInput(inMeet),summary:inSummary.value.trim()||conclusion.slice(0,500),order:Number(inOrder.value||1),conclusion,task:inTask.value.trim()||conclusion,unit:canonicalUnitValue(inUnit.value),coUnit:canonicalUnitValue(inCoUnit.value),owner:inOwner.value.trim(),loaiNhiemVu:document.getElementById("inTaskProgressType").value,deadline:inDeadline.disabled?"":readDateInput(inDeadline),status:inStatus.value,progress:Number(inProgress.value||0),priority:inPriority.value,result:inResult.value.trim(),note:inNote.value.trim(),horizon:inHorizon.value,sourceResolution:inSourceResolution.value.trim()};
+      return {group:inGroup.value,type:inType.value,doc:inDoc.value.trim(),date:readDateInput(inDate),meet:readDateInput(inMeet),summary:inSummary.value.trim()||conclusion.slice(0,500),order:Number(inOrder.value||1),conclusion,task:inTask.value.trim()||conclusion,unit:canonicalUnitValue(inUnit.value),coUnit:canonicalUnitValue(inCoUnit.value),owner:inOwner.value.trim(),loaiNhiemVu:document.getElementById("inTaskProgressType").value,deadline:inDeadline.disabled?"":inDeadline.value.trim(),status:inStatus.value,progress:Number(inProgress.value||0),priority:inPriority.value,result:inResult.value.trim(),note:inNote.value.trim(),horizon:inHorizon.value,sourceResolution:inSourceResolution.value.trim()};
     }
 
     const taskValidationFields=["inDoc","inTaskProgressType","inDeadline","inConclusion","inUnit"];
@@ -4092,18 +4066,61 @@ async function saveBulkTasks(triggerButton){
     taskModal.addEventListener("input",handleTaskFieldChange);
     taskModal.addEventListener("change",handleTaskFieldChange);
 
-    function validateTask(t){
-      const withDeadline=t.loaiNhiemVu==="co_thoi_han";
-      const invalidDeadline=withDeadline&&(!t.deadline||(t.date&&t.deadline<t.date));
-      const errors={
-        inDoc:t.doc?"":"Chưa nhập số, ký hiệu văn bản.",
-        inTaskProgressType:t.loaiNhiemVu?"":"Chưa chọn loại nhiệm vụ.",
-        inDeadline:invalidDeadline?(inDeadline.value.trim()?"Thời hạn không hợp lệ.":"Chưa nhập thời hạn."):"",
-        inConclusion:t.conclusion?"":"Chưa nhập nội dung kết luận.",
-        inUnit:t.unit?"":"Chưa chọn đơn vị thực hiện."
+    function taskDocumentSnapshot(){
+      const documents=new Map();
+      for(const task of tasks){
+        const key=norm(taskDoc(task));
+        if(!documents.has(key))documents.set(key,[]);
+        documents.get(key).push(task);
+      }
+      return documents;
+    }
+    function showTaskDuplicate(box,input,snapshot,onContinue){
+      const doc=input.value.trim(), matches=snapshot.get(norm(doc))||[];
+      box.classList.toggle("hidden",!matches.length);
+      if(!matches.length)return false;
+      box.innerHTML=`<div class="pm-duplicate-warning-head"><div><b>Văn bản số ${escapeHtml(doc)} đã có trong hệ thống</b><p>Thuộc nhóm <b>${escapeHtml(matches[0].group)}</b>, loại <b>${escapeHtml(matches[0].type)}</b>. Hiện có <b>${matches.length}</b> nhiệm vụ/nội dung theo dõi.</p></div><span>${matches.length} nhiệm vụ</span></div><details class="pm-duplicate-details"><summary>Xem các nhiệm vụ đã có trong văn bản này</summary><div>${matches.slice(0,3).map(task=>`<p>• ${escapeHtml(task.task||"Chưa có nội dung")}</p>`).join("")}</div></details><div class="pm-duplicate-actions"><button type="button" class="btn btn-primary">Tiếp tục thêm nhiệm vụ</button><button type="button" class="btn btn-ghost">Quay lại chỉnh sửa</button></div>`;
+      const [proceed,back]=box.querySelectorAll("button");
+      proceed.onclick=()=>{box.classList.add("hidden");onContinue(norm(doc));};
+      back.onclick=()=>{box.classList.add("hidden");input.focus();};
+      return true;
+    }
+    function validateTaskFields(fields){
+      const deadline=dateInputToISO(fields.deadline);
+      const withDeadline=fields.loaiNhiemVu==="co_thoi_han";
+      return {
+        doc:String(fields.doc||"").trim()?"":"Chưa nhập số, ký hiệu văn bản.",
+        conclusion:String(fields.conclusion||"").trim()?"":"Chưa nhập nội dung kết luận.",
+        unit:canonicalUnitValue(fields.unit)?"":"Chưa chọn đơn vị thực hiện.",
+        loaiNhiemVu:["co_thoi_han","thuong_xuyen"].includes(fields.loaiNhiemVu)?"":"Chưa chọn loại nhiệm vụ.",
+        deadline:!withDeadline?"":!String(fields.deadline||"").trim()?"Chưa nhập thời hạn.":
+          !deadline||(fields.date&&deadline<fields.date)?"Thời hạn không hợp lệ.":""
       };
-      taskValidationFields.forEach(id=>showTaskFieldError(id,errors[id]));
-      const first=taskValidationFields.find(id=>errors[id]);
+    }
+    let lastNewTaskId=0;
+    function buildNewTask(fields){
+      const conclusion=fields.conclusion.trim(),today=todayISO();
+      lastNewTaskId=Math.max(lastNewTaskId+1,Date.now());
+      const task={
+        id:lastNewTaskId,group:"Thông báo kết luận",type:"thông báo kết luận",doc:fields.doc.trim(),
+        date:fields.date||"",meet:fields.meet||"",summary:fields.summary||conclusion.slice(0,500),order:fields.order||1,
+        conclusion,task:fields.task||conclusion,unit:canonicalUnitValue(fields.unit),coUnit:fields.coUnit||"",owner:fields.owner||"",
+        loaiNhiemVu:fields.loaiNhiemVu,canRaSoatLoai:false,tinhTrangThucHien:"chua_trien_khai",
+        deadline:fields.loaiNhiemVu==="co_thoi_han"?dateInputToISO(fields.deadline):"",
+        status:"chưa thực hiện",progress:0,priority:fields.priority||"Trung bình",result:fields.result||"",note:fields.note||"",
+        horizon:fields.horizon||"ngắn hạn",sourceResolution:fields.sourceResolution||"",createdAt:today,updatedAt:today,
+        comments:[],attachments:[],activities:[],relations:[],notificationEvents:[]
+      };
+      recordTaskActivity(task,"create","Đã tạo nhiệm vụ.");
+      recordTaskNotification(task,"create","Nhiệm vụ mới được tạo",`${task.unit} · ${task.deadline?`hạn ${fmt(task.deadline)}`:"chưa đặt thời hạn"}`);
+      return task;
+    }
+
+    function validateTask(fields){
+      const errors=validateTaskFields(fields);
+      const names={inDoc:"doc",inTaskProgressType:"loaiNhiemVu",inDeadline:"deadline",inConclusion:"conclusion",inUnit:"unit"};
+      taskValidationFields.forEach(id=>showTaskFieldError(id,errors[names[id]]));
+      const first=taskValidationFields.find(id=>errors[names[id]]);
       if(first)document.getElementById(first).focus();
       return !first;
     }
@@ -4157,8 +4174,8 @@ async function saveBulkTasks(triggerButton){
         showModuleToast("Không sửa được nhiệm vụ đã có","Văn phòng Đảng ủy chỉ thêm nhiệm vụ mới; số văn bản, nội dung, đơn vị và thời hạn của nhiệm vụ cũ do Quản trị/UBKT điều chỉnh.");
         return;
       }
-      const t=formData();
-      if(!validateTask(t))return;
+      const fields=formData();
+      if(!validateTask(fields))return;
 
       if(editingTaskId!==null){
         const idx=tasks.findIndex(x=>String(x.id)===String(editingTaskId));
@@ -4167,7 +4184,7 @@ async function saveBulkTasks(triggerButton){
           return;
         }
         const old=tasks[idx];
-        const updated={...old,...t,id:old.id,sourceTable:old.sourceTable || t.sourceTable,updatedAt:todayISO()};
+        const updated={...old,...fields,deadline:dateInputToISO(fields.deadline),updatedAt:todayISO()};
         recordTaskActivity(updated,"edit","Đã chỉnh sửa thông tin nhiệm vụ.");
         const statusChanged=String(old.status||"")!==String(updated.status||"");
         recordTaskNotification(
@@ -4192,24 +4209,13 @@ async function saveBulkTasks(triggerButton){
         return;
       }
 
-      const doc=norm(t.doc);
-      const dup=taskDocsAtOpen.get(doc)||[];
-      if(dup.length&&!savedTaskDocs.has(doc)&&confirmedDuplicateDoc!==doc){
-        dupWarning.classList.remove("hidden");
-        dupWarning.innerHTML=`<div class="pm-duplicate-warning-head"><div><b>Văn bản số ${escapeHtml(t.doc)} đã có trong hệ thống</b><p>Thuộc nhóm <b>${escapeHtml(dup[0].group)}</b>, loại <b>${escapeHtml(dup[0].type)}</b>. Hiện có <b>${dup.length}</b> nhiệm vụ/nội dung theo dõi.</p></div><span>${dup.length} nhiệm vụ</span></div><details class="pm-duplicate-details"><summary>Xem các nhiệm vụ đã có trong văn bản này</summary><div>${dup.slice(0,3).map(x=>`<p>• ${escapeHtml(x.task||"Chưa có nội dung")}</p>`).join("")}</div></details><div class="pm-duplicate-actions"><button class="btn btn-primary" onclick="confirmedDuplicateDoc=norm(inDoc.value);saveTask(${addMore},this)">Tiếp tục thêm nhiệm vụ</button><button class="btn btn-ghost" onclick="confirmedDuplicateDoc='';dupWarning.classList.add('hidden');inDoc.focus()">Quay lại chỉnh sửa</button></div>`;
-        requestAnimationFrame(()=>{
-          const duplicateActions=dupWarning.querySelector(".pm-duplicate-actions");
-          (duplicateActions||dupWarning).scrollIntoView({behavior:window.uiMotion?.scrollBehavior()||"smooth",block:"end"});
-        });
-        return;
+      const doc=norm(fields.doc);
+      if(!savedTaskDocs.has(doc)&&confirmedDuplicateDoc!==doc&&showTaskDuplicate(dupWarning,inDoc,taskDocsAtOpen,key=>{
+        confirmedDuplicateDoc=key;void saveTask(addMore,triggerButton);
+      })){
+        dupWarning.scrollIntoView({block:"nearest"});return;
       }
-      t.comments=[];
-      t.attachments=[];
-      t.activities=[];
-      t.relations=[];
-      t.notificationEvents=[];
-      recordTaskActivity(t,"create","Đã tạo nhiệm vụ.");
-      recordTaskNotification(t,"create","Nhiệm vụ mới được tạo",`${t.unit||"Chưa phân công"} · ${t.deadline?`hạn ${fmt(t.deadline)}`:"chưa đặt thời hạn"}`);
+      const t=buildNewTask(fields);
       const auditItem=createAuditEntry("Thêm nhiệm vụ",t,`Trạng thái: ${t.status}`);
       if(!(await verifyTaskCreatePermission()))return;
       const saveResult=await saveRecordsImmediately([
