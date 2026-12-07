@@ -10,6 +10,13 @@ Tiếp tục trên nhánh `ux/nhap-kieu-excel` từ commit `325247e`. Bản vá 
 | 6 | Điều chỉnh nằm trong dòng thời gian, gộp theo `changed_at`, hiển thị ngày, giờ, vai trò và giá trị tiếng Việt. Có bộ lọc Điều chỉnh. |
 | 7 | Khung rà soát liệt kê từng dòng và tình trạng cập nhật, chọn chủ trì và cuộn tới đúng STT. |
 
+## Nghiệm thu bổ sung theo phụ lục cuộn dòng nhập
+
+- Áp `27b-sua-cuon-dong-nhap.diff` bằng `git apply --3way`. Giải quyết xung đột CSS với phần căn cột đã có và commit riêng tại `1d0a24f`. Dòng nhập có nền đặc theo bộ màu hệ thống, theo dõi chiều cao hàng tiêu đề bằng `ResizeObserver` và có bóng khi cuộn.
+- Kiểm tra cả chế độ thường và toàn màn hình tại `scrollTop = 1500`, `scrollLeft = 300` và khi cuộn dọc 2.000 px tới cuối chiều ngang. Kiểm tra lớp phủ tại ô Số văn bản và Nội dung, cùng việc cập nhật chiều cao sau khi thay đổi hàng tiêu đề.
+- Giữ thứ tự Tab và Excel từ mục B.3, hai ô vai trò trong cột D, nền vàng cho dòng chờ và các luồng lý do, nhật ký, khóa, rà soát. Thêm kiểm thử gộp trên mock và xác nhận thẻ đã xử lý biến mất, số nhóm giảm.
+- Chạy lại toàn bộ 9 bài PGlite, Playwright Phiếu 27B và hồi quy Phiếu 27. Đã tạo lại 10 ảnh nghiệm thu. Không chạy SQL lên CSDL thật và không merge.
+
 ## Tệp thay đổi
 
 - `assets/task-intake.20261228.js`, `assets/task-grid-final.20261228.js`, `assets/task-grid-final.20261228.css`, `assets/task-workmode.20261228.js` xử lý bảng nhập, thanh lý do, nhật ký và khung rà soát.

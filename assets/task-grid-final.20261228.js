@@ -455,6 +455,7 @@
     const scope=[currentProfile?.id,currentProfile?.role,currentProfile?.unit_name].join("|");
     if(gridLogScope!==scope){gridLogScope=scope;resetGridLogPreviews();}
     gridObserver?.disconnect();
+    wrap._headObserver?.disconnect();
     const filtered=filteredGridRows();
     const target=filtered.findIndex(task=>String(task.id)===gridState.selection?.taskId);
     const rows=filtered.slice(0,Math.max(GRID_BATCH_SIZE,target+1));
@@ -485,7 +486,8 @@
     void loadChangeIndicators(rows,wrap);
     const body=wrap.querySelector('.task-grid-records');
     const head=wrap.querySelector("thead"),syncStickyHeader=()=>wrap.style.setProperty("--grid-sticky-header",head.getBoundingClientRect().height+"px");
-    syncStickyHeader();wrap._headObserver?.disconnect();wrap._headObserver=new ResizeObserver(syncStickyHeader);wrap._headObserver.observe(head);
+    syncStickyHeader();wrap._headObserver=new ResizeObserver(syncStickyHeader);wrap._headObserver.observe(head);
+    wrap.classList.toggle("is-scrolled",wrap.scrollTop>0);
     if(!wrap._scrollShadow){wrap._scrollShadow=true;wrap.addEventListener("scroll",()=>wrap.classList.toggle("is-scrolled",wrap.scrollTop>0),{passive:true});}
     window.renderTaskIntake?.();
     let rendered=rows.length;

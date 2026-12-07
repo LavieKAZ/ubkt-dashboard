@@ -40,21 +40,27 @@ def paste(control, text):
 def run(browser):
     OUT.mkdir(parents=True, exist_ok=True)
     errors = []
-    for width in (1366, 1920):
-        page = visit(browser, "vpdu", width, errors)
+    for fullscreen in (False, True):
+        page = visit(browser, "vpdu", 1366, errors)
         page.evaluate("""()=>{
           const base=tasks[0];
           tasks.push(...Array.from({length: 215},(_,i)=>({...base,id:"visual-"+i,doc:"Mẫu "+(i+1)})));
           renderTaskListFull();
-          if(innerWidth===1920)toggleTaskGridWorkmode();
         }""")
+        if fullscreen:
+            page.evaluate("toggleTaskGridWorkmode()")
         rows = page.locator(".task-grid-records > tr")
         expect(rows).to_have_count(100)
-        if width==1920:
+        if fullscreen:
             assert page.locator(".task-sheet-appbar").bounding_box()["height"] <= 40
         grid=page.locator("#taskExcelGrid")
-        for x in (0,10000):
-            grid.evaluate("(el,x)=>el.scrollTo(x,2000)",x)
+        head=grid.locator("thead")
+        before=float(grid.evaluate("el=>parseFloat(el.style.getPropertyValue('--grid-sticky-header'))"))
+        head.evaluate("el=>el.rows[1].cells[0].style.paddingTop='40px'")
+        page.wait_for_function("""before => parseFloat(document.querySelector("#taskExcelGrid").style.getPropertyValue("--grid-sticky-header"))>before""",arg=before)
+        head.evaluate("el=>el.rows[1].cells[0].style.paddingTop=''")
+        for x,y in ((0,2000),(10000,2000),(300,1500)):
+            grid.evaluate("(el,xy)=>el.scrollTo(...xy)",[x,y])
             page.wait_for_function("""()=>{
               const grid=document.querySelector('#taskExcelGrid'), row=grid.querySelector('.task-intake-entry');
               const top=grid.getBoundingClientRect().top+grid.querySelector('thead').offsetHeight;
@@ -63,8 +69,9 @@ def run(browser):
                 return box.top>=top-1&&document.elementFromPoint(box.left+8,box.top+8)?.closest('tr')===row;
               });
             }""")
-        grid.evaluate("(el)=>el.scrollTo(0,1500)")
-        shot(page, "01-cuon-toan-man-hinh" if width==1920 else "07-cuon-che-do-thuong")
+            page.wait_for_function("""y=>{const el=document.querySelector("#taskExcelGrid");return Math.abs(el.scrollTop-y)<1 && el.classList.contains("is-scrolled");}""",arg=y)
+            if x==300: assert grid.evaluate("el=>el.scrollLeft") == 300
+        shot(page, "01-cuon-toan-man-hinh" if fullscreen else "07-cuon-che-do-thuong")
         page.context.close()
 
     page = visit(browser, "vpdu", 1920, errors)
@@ -182,9 +189,12 @@ def run(browser):
     page.context.close()
 
     page=visit(browser,"ubkt",1920,errors)
-    page.evaluate("""()=>{
+    page.evaluate("""async ()=>{
       const base={...tasks.find(task=>task.id==="demo-01"),doc:"928-TB/ĐU",result:"",latestProgressSummary:"",conclusion:"Tổ chức triển khai quán triệt theo kế hoạch chung.",vpduAssessment:"Chưa thẩm định",coUnits:[],coUnit:""};
-      tasks.push({...base,id:"review-one",unit:"Ban Xây dựng Đảng"},{...base,id:"review-two",unit:"UBND Phường"});
+      const examples=[{...base,id:"review-one",unit:"Ban Xây dựng Đảng"},{...base,id:"review-two",unit:"UBND Phường"}];
+      const {error}=await getSupabaseClient().from("ubkt_tasks").insert(examples.map(data=>({id:data.id,data})));
+      if(error)throw Error(error.message);
+      tasks.push(...examples);
       renderTaskListFull();
     }""")
     page.locator("#taskGridUnitSelect").select_option("review-duplicates")
@@ -203,6 +213,11 @@ def run(browser):
     for width in (1366,1920):
         page.set_viewport_size({"width":width,"height":900})
         shot(page, f"10-ra-soat-trung-chu-tri-{width}")
+    group_count=review.locator("section").count()
+    card.get_by_role("button",name="Gộp thành phối hợp").click()
+    expect(card).to_have_count(0)
+    expect(review.locator("section")).to_have_count(group_count-1)
+    assert page.evaluate("tasks.some(t=>t.id.startsWith('review-')&&t.mergedInto)")
     for width in (1280,1440):
         page.set_viewport_size({"width":width,"height":900})
         if width==1280:
