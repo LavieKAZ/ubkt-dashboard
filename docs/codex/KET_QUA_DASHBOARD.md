@@ -1,3 +1,23 @@
+# Phiếu 26B — Giao diện đơn vị phối hợp
+
+Nhánh `ux/phoi-hop` tiếp tục từ `5ba7965`, với ba commit cho Phần B, C và D. Giữ nguyên các migration và kiểm thử PGlite đã nghiệm thu. Chạy kiểm thử cơ sở dữ liệu trong PGlite cục bộ.
+
+- Phần B thêm bộ chọn nhiều đơn vị phối hợp cho nhập đơn, nhập nhiều, cột 5 khi dán Excel và hộp sửa vai trò. Hai biểu mẫu dùng chung hàm tạo dữ liệu. Khi đổi chủ trì, đơn vị chủ trì mới được bỏ khỏi danh sách phối hợp.
+- Phần C phân biệt chủ trì và phối hợp trên bảng, các tab đơn vị và nhật ký. Đơn vị phối hợp chỉ thấy thao tác ý kiến phối hợp. Với nhật ký cũ thiếu metadata đơn vị tác giả, nhãn vai trò được suy ra từ các trường còn có.
+- Phần D thêm số lượt phối hợp vào dashboard và liên kết mở danh sách theo vai trò. Tổng hợp, tỷ lệ và sổ theo dõi tiếp tục tính theo chủ trì. Bản chốt cũ thiếu số phối hợp hiển thị dấu gạch.
+
+## Kiểm thử
+
+- Playwright Phiếu 26B đạt kiểm tra bộ chọn, hai đường nhập, đổi chủ trì, quyền đơn vị, nhật ký, dashboard và tạo đủ bảy ảnh trong [docs/ux/p26](../ux/p26/).
+- Node và PGlite trả kết quả trùng nhau trên 10 mẫu cho `taskCoUnits` và `private.task_co_units`.
+- Playwright Phiếu 25 đạt hồi quy nhập đơn và nhập nhiều, dán Excel, kiểm tra trùng, nhật ký và ba màn hình khói.
+
+## Hạng mục còn vướng
+
+Admin và UBKT có thể lưu đổi vai trò bằng luồng cập nhật hiện tại. VPĐU có thể mở hộp sửa nhưng chính sách RLS hiện tại chặn ghi vào `ubkt_tasks`, và hệ thống chưa có RPC đổi vai trò cho VPĐU. Giao diện báo rõ quyền khi VPĐU bấm lưu. Kiểm duyệt tự động từ chối bổ sung migration cho thao tác này theo phạm vi Phiếu 26B. Nghiệm thu lưu đổi vai trò bằng tài khoản VPĐU cần phê duyệt migration riêng.
+
+---
+
 # Phiếu 25 — Nhập nhiều nhiệm vụ và cột Kết quả thực hiện
 
 Nhánh `ux/nhap-nhieu` lấy gốc từ `origin/ux/clip-3-4` tại `d71068b`. Ba phần có ba commit. Không chạy SQL, merge, đẩy nhánh hoặc sửa hai thư mục báo cáo chuyên biệt.

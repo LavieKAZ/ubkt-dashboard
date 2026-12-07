@@ -1,0 +1,49 @@
+[
+  {},
+  {
+    "coUnit": "Chưa xác định đơn vị"
+  },
+  {
+    "coUnit": "UBND phường"
+  },
+  {
+    "coUnit": "UBND; UBND phường, MTTQ; "
+  },
+  {
+    "unit": "UBND",
+    "coUnits": [
+      "UBND phường",
+      "HĐND",
+      "MTTQ"
+    ]
+  },
+  {
+    "coUnits": [],
+    "coUnit": "UBND"
+  },
+  {
+    "coUnits": null,
+    "coUnit": "UBND, Ban Xây dựng Đảng"
+  },
+  {
+    "coUnits": [
+      "Ủy ban MTTQ phường",
+      "MTTQ",
+      null,
+      7,
+      ""
+    ]
+  },
+  {
+    "unit": "VPĐU",
+    "coUnits": [
+      " VĂN PHÒNG ĐẢNG ỦY ",
+      "BCHQS",
+      "BCH Công an phường"
+    ]
+  },
+  {
+    "unit": "MTTQ",
+    "coUnit": "Ủy ban MTTQ phường; Chưa xác định đơn vị, HĐND"
+  }
+]

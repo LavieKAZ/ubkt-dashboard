@@ -121,7 +121,7 @@
 .dov-unit-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:-4px 0 12px;color:var(--dov-muted);font-size:13px}
 .dov-unit-legend span{display:inline-flex;align-items:center;gap:6px}
 .dov-unit-list{display:flex;flex-direction:column}
-.dov-unit-head,#appScreen #page-dashboard .dov-unit-row{display:grid;grid-template-columns:minmax(90px,1.25fr) minmax(65px,1.5fr) repeat(7,minmax(44px,1fr)) 44px;align-items:center;gap:14px}
+.dov-unit-head,#appScreen #page-dashboard .dov-unit-row{display:grid;grid-template-columns:minmax(90px,1.25fr) minmax(65px,1.5fr) repeat(7,minmax(44px,1fr)) 44px minmax(54px,1fr);align-items:center;gap:14px}
 .dov-unit-head{padding:0 10px 8px;border-bottom:1px solid var(--dov-line);color:var(--dov-muted);font-size:13px;font-weight:600}
 .dov-unit-head span:nth-child(n+3){text-align:right}
 .dov-unit-head .is-done{color:var(--ui-done)}.dov-unit-head .is-processing{color:var(--ui-hover)}.dov-unit-head .is-late{color:var(--ui-error)}
@@ -261,3 +261,8 @@ html>body{overflow-x:clip}
 .ux-page-title{display:flex;align-items:center;gap:6px}#dashboardPageHelp:not([hidden]){display:inline-grid;place-items:center;min-width:28px;padding:2px 7px}
 
 .is-closed-period #dovDailyBrief,.is-closed-period .dov-card-deadlines,.is-closed-period #dovBacklog {display:none}
+
+#appScreen #page-dashboard .dov-unit-row{cursor:default}
+.dov-unit-name,.dov-unit-partners{border:0;background:transparent;color:inherit;text-align:inherit;padding:0;cursor:pointer}
+.dov-unit-partners{color:var(--ui-primary)}
+.dov-unit-partners:hover,.dov-unit-name:hover{text-decoration:underline}
