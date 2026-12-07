@@ -19,3 +19,16 @@ body.task-workmode-on .ubkt-navbar-shell{display:none!important}
 .task-grid-workspace.is-workmode .task-grid-dock{flex:0 0 auto;position:static!important;left:auto!important;width:auto!important}
 .task-grid-workspace.is-workmode .task-grid-pagination{flex:0 0 auto}
 @media(max-width:640px){.task-wm-label{display:none}}
+
+.task-compact-unit{display:none}
+.task-sheet-app-actions{display:flex;gap:.4rem;align-items:center;white-space:nowrap}
+.task-sheet-app-actions button{flex:none;white-space:nowrap}
+@media(max-width:1440px){.task-sheet-app-actions .task-wm-label,.task-sheet-add-long{display:none}}
+.task-grid-workspace.is-workmode .task-sheet-appbar{height:40px;min-height:40px;box-sizing:border-box;display:flex;flex-direction:row;align-items:center;gap:8px;padding:3px 8px}
+.is-workmode .task-compact-unit:not([hidden]){display:block;max-width:180px;min-width:75px}
+.is-workmode .task-sheet-appbar :is(.task-workbook-identity,#taskWmFilterBtn,#taskGridSearchClear,.task-wm-label,.task-sheet-add-long),.is-workmode :is(.task-grid-toolbar,.task-sheet-footer,.task-scope-note){display:none!important}
+.is-workmode .task-sheet-app-actions{width:auto;overflow:visible}
+.is-workmode .task-sheet-app-actions button{min-height:30px;height:30px;padding:0 7px}
+.is-workmode .task-sheet-appbar .task-grid-search{flex:1;min-width:45px;max-width:none;min-height:30px;height:30px}
+.is-workmode .task-sheet-appbar .progress-ledger-switch{display:flex;gap:4px;margin:0;padding:0;white-space:nowrap}
+.is-workmode .progress-ledger-switch button{height:30px;min-height:0;padding:0 8px}

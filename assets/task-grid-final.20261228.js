@@ -34,7 +34,7 @@
     if(width<=1100)return 2;
     return 3;
   }
-  const gridState={search:"",month:"",assessment:"",sheet:"all",page:1,pageSize:30,density:"comfortable",selection:null,widths:loadColumnWidths(),frozen:frozenColumnCount(),columns:{flag:"",doc:"",content:"",unit:"",deadline:"",result:"",self:"",final:""}};
+  const gridState={search:"",month:"",assessment:"",sheet:"all",density:"comfortable",selection:null,widths:loadColumnWidths(),frozen:frozenColumnCount(),columns:{flag:"",doc:"",content:"",unit:"",deadline:"",result:"",self:"",final:""}};
   let progressLogs=[];
   let systemNotifications=[];
   let activeLogTaskId="";
@@ -398,17 +398,16 @@
   const gridSessionKey=()=>"ubkt.grid.session."+currentProfile?.id;
   function saveGridSession(){
     if(!currentProfile)return;
-    const {search,month,assessment,sheet,page,columns}=gridState;
-    try{sessionStorage.setItem(gridSessionKey(),JSON.stringify({search,month,assessment,sheet,page,columns}));}catch{}
+    const {search,month,assessment,sheet,columns}=gridState;
+    try{sessionStorage.setItem(gridSessionKey(),JSON.stringify({search,month,assessment,sheet,columns}));}catch{}
   }
   window.restoreTaskGridSession=function(){
-    Object.assign(gridState,{search:"",month:"",assessment:"",sheet:"all",page:1,selection:null});
+    Object.assign(gridState,{search:"",month:"",assessment:"",sheet:"all",selection:null});
     for(const key of Object.keys(gridState.columns))gridState.columns[key]="";
     try{
       const saved=JSON.parse(sessionStorage.getItem(gridSessionKey()));
       if(saved){
         for(const key of ["search","month","assessment","sheet"])if(typeof saved[key]==="string")gridState[key]=saved[key];
-        if(Number.isSafeInteger(saved.page)&&saved.page>0)gridState.page=saved.page;
         for(const key of Object.keys(gridState.columns))if(typeof saved.columns?.[key]==="string")gridState.columns[key]=saved.columns[key];
       }
     }catch{}
@@ -416,14 +415,8 @@
     const search=document.getElementById("taskCenterSearch");if(search)search.value=gridState.search;
   };
 
-  function taskGridPage(){
-    const filtered=filteredGridRows();
-    const pageCount=Math.max(1,Math.ceil(filtered.length/gridState.pageSize));
-    gridState.page=Math.min(Math.max(1,gridState.page),pageCount);
-    const offset=(gridState.page-1)*gridState.pageSize;
-    const rows=filtered.slice(offset,offset+gridState.pageSize);
-    return {filtered,pageCount,offset,rows};
-  }
+  const GRID_BATCH_SIZE=100;
+  let gridObserver;
 
   window.exportTaskGridCSV=function(){
     if(!taskRoleAccess().tools||activePageName()!=="tasks")return;
@@ -433,7 +426,7 @@
       const safe=/^\s*[=+@-]|^[\t\r\n]/.test(text)?"'"+text:text;
       return '"'+safe.replaceAll('"','""')+'"';
     };
-    const rows=taskGridPage().filtered;
+    const rows=filteredGridRows();
     const lines=[cols.join(","),...rows.map(task=>cols.map(key=>quote(taskValue(task,key,""))).join(","))];
     const tab=(gridState.sheet==="all"?"tat-ca":norm(gridState.sheet).replaceAll("đ","d")).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"don-vi";
     const now=new Date();const pad=n=>String(n).padStart(2,"0");
@@ -442,16 +435,29 @@
     showModuleToast("Xuất CSV","Đã xuất "+rows.length+" dòng theo bộ lọc đang chọn.");
   };
 
+  function gridRowHtml(task,index){
+    const sheetRow=index+2;
+    return `<tr class="${taskFlagged(task)?"is-flagged":""}" data-task-row="${sheetRow}">
+      <td ${gridCellAttributes(task,"stt",sheetRow,0)}>${flagCell(task,index+1)}</td>
+      <td ${gridCellAttributes(task,"doc",sheetRow,1)}>${wrapTextCell(task,"doc",taskDoc(task))}</td>
+      <td ${gridCellAttributes(task,"conclusion",sheetRow,2)}>${conclusionCell(task)}</td>
+      <td ${gridCellAttributes(task,"unit",sheetRow,3)}>${unitCell(task)}</td><td ${gridCellAttributes(task,"deadline",sheetRow,4)}>${dateCell(task)}</td><td ${gridCellAttributes(task,"result",sheetRow,5)}>${resultCell(task)}</td><td ${gridCellAttributes(task,"self",sheetRow,6)}>${selfCell(task)}</td><td ${gridCellAttributes(task,"final",sheetRow,7)}>${finalCell(task)}</td>
+    </tr>`;
+  }
+
   window.renderTaskListFull=function(){
     const wrap=document.getElementById("taskExcelGrid");
     if(!wrap)return;
     const scope=[currentProfile?.id,currentProfile?.role,currentProfile?.unit_name].join("|");
     if(gridLogScope!==scope){gridLogScope=scope;resetGridLogPreviews();}
-    const {filtered,pageCount,offset,rows}=taskGridPage();
+    gridObserver?.disconnect();
+    const filtered=filteredGridRows();
+    const target=filtered.findIndex(task=>String(task.id)===gridState.selection?.taskId);
+    const rows=filtered.slice(0,Math.max(GRID_BATCH_SIZE,target+1));
     saveGridSession();
     const all=activeTasks();
     const hint=document.getElementById("taskCenterHint");
-    if(hint)hint.textContent=`Trang ${gridState.page}/${pageCount} · ${filtered.length} nhiệm vụ phù hợp · Tổng quan dùng Kết quả thẩm định.`;
+    if(hint)hint.textContent=filtered.length+" nhiệm vụ phù hợp";
     applyTaskGridViewClasses();
     renderTaskSheetTabs();
     renderTaskGridFilterOptions();
@@ -461,7 +467,6 @@
         ?`<div class="task-grid-skeleton" role="status" aria-live="polite"><span class="sr-only">Đang tải danh sách nhiệm vụ…</span>${'<i></i>'.repeat(6)}</div>`
         :`<div class="task-grid-empty"><div><b>Không có nhiệm vụ phù hợp</b><span>Thử thay đổi từ khóa hoặc bộ lọc đang chọn.</span></div></div>`;
       updateTaskGridSearchUi(0);
-      renderTaskGridPagination(0,1);
       clearTaskGridSelectionUi();
       window.requestAnimationFrame(window.syncTaskGridScrollbars);
       return;
@@ -470,28 +475,36 @@
     updateFreezeStatus();
     wrap.innerHTML=`<table class="task-excel-table freeze-${gridState.frozen}${hiddenGridColumns().map(index=>` hide-col-${index}`).join("")}" style="${tableGeometryStyle()}"><thead>${letterRowHtml()}<tr class="task-grid-column-row">
       ${headerCell("STT","flag","col-stt")}${headerCell("Số văn bản","doc","col-doc")}${headerCell("Nội dung kết luận","content","col-content")}${headerCell("Đơn vị thực hiện","unit","col-unit")}${headerCell("Thời gian","deadline","col-date")}${headerCell("Kết quả thực hiện","result","col-result")}${headerCell("Tình trạng thực hiện","self","col-self")}${headerCell("Kết quả thẩm định","final","col-final")}
-    </tr></thead><tbody>${rows.map((task,index)=>{const sheetRow=offset+index+2;return `<tr class="${taskFlagged(task)?"is-flagged":""}" data-task-row="${sheetRow}">
-      <td ${gridCellAttributes(task,"stt",sheetRow,0)}>${flagCell(task,offset+index+1)}</td>
-      <td ${gridCellAttributes(task,"doc",sheetRow,1)}>${wrapTextCell(task,"doc",taskDoc(task))}</td>
-      <td ${gridCellAttributes(task,"conclusion",sheetRow,2)}>${conclusionCell(task)}</td>
-      <td ${gridCellAttributes(task,"unit",sheetRow,3)}>${unitCell(task)}</td><td ${gridCellAttributes(task,"deadline",sheetRow,4)}>${dateCell(task)}</td><td ${gridCellAttributes(task,"result",sheetRow,5)}>${resultCell(task)}</td><td ${gridCellAttributes(task,"self",sheetRow,6)}>${selfCell(task)}</td><td ${gridCellAttributes(task,"final",sheetRow,7)}>${finalCell(task)}</td>
-    </tr>`;}).join("")}</tbody></table>`;
+    </tr></thead><tbody>${rows.map(gridRowHtml).join("")}</tbody></table>`;
     updateTaskGridSearchUi(filtered.length);
-    renderTaskGridPagination(filtered.length,pageCount);
-    restoreTaskGridSelection(rows[0],offset+2);
+    restoreTaskGridSelection(rows[0],2);
+    const body=wrap.querySelector('tbody');
+    let rendered=rows.length;
+    const observer=new IntersectionObserver(entries=>{
+      if(!entries.some(entry=>entry.isIntersecting))return;
+      observer.disconnect();
+      const batch=filtered.slice(rendered,rendered+GRID_BATCH_SIZE);
+      body.insertAdjacentHTML('beforeend',batch.map((task,index)=>gridRowHtml(task,rendered+index)).join(''));
+      rendered+=batch.length;
+      loadGridLogPreviews(batch,wrap).catch(()=>{});
+      refreshTaskGridWrap(wrap);
+      if(rendered<filtered.length)observer.observe(body.lastElementChild);
+    },{root:wrap,rootMargin:'0px 0px 400px'});
+    gridObserver=observer;
+    if(rendered<filtered.length)observer.observe(body.lastElementChild);
     loadGridLogPreviews(rows,wrap).catch(()=>{});
     window.requestAnimationFrame(()=>refreshTaskGridWrap(wrap));
     window.requestAnimationFrame(window.syncTaskGridScrollbars);
   };
 
-  window.setTaskGridFilter=function(key,value){gridState[key]=String(value||"");gridState.page=1;renderTaskListFull();};
+  window.setTaskGridFilter=function(key,value){gridState[key]=String(value||"");renderTaskListFull();};
   window.queueTaskGridSearch=function(value){
     window.clearTimeout(taskGridSearchTimer);
     taskGridSearchTimer=window.setTimeout(()=>setTaskGridFilter("search",value),300);
   };
   window.setTaskGridColumnFilter=function(key,value){
     if(!(key in gridState.columns))return;
-    gridState.columns[key]=String(value||"");gridState.page=1;renderTaskListFull();
+    gridState.columns[key]=String(value||"");renderTaskListFull();
   };
   /* ---------- Wrap Text: tự bọc chữ theo độ rộng cột, giới hạn số dòng, hiện "Xem toàn bộ" khi bị rút gọn ---------- */
   /** Số đo của ô sửa: số dòng tối đa (biến CSS --tg-wrap-lines), chiều cao dòng, phần đệm và viền. */
@@ -650,20 +663,9 @@
   window.clearTaskGridSearch=function(){
     window.clearTimeout(taskGridSearchTimer);
     gridState.search="";
-    gridState.page=1;
+
     const input=document.getElementById("taskCenterSearch");
     if(input){input.value="";input.focus();}
-    renderTaskListFull();
-  };
-  window.setTaskGridPage=function(page){
-    gridState.page=Math.max(1,Number(page)||1);
-    renderTaskListFull();
-    document.getElementById("taskExcelGrid")?.scrollTo?.({top:0,behavior:window.uiMotion?.scrollBehavior()||"smooth"});
-  };
-  window.setTaskGridPageSize=function(value){
-    const size=Number(value);
-    gridState.pageSize=[20,30,50].includes(size)?size:30;
-    gridState.page=1;
     renderTaskListFull();
   };
   /* ---------- Tùy chọn hiển thị: chiều cao dòng, cỡ chữ, chế độ tập trung (lưu riêng trên trình duyệt) ---------- */
@@ -803,16 +805,6 @@
     cell.focus({preventScroll:true});
     return true;
   }
-  /** Chuyển trang rồi chọn ô ở dòng đầu (hoặc cuối) trang mới, giữ nguyên cột. */
-  function moveToPage(page,col,atEnd){
-    const pageCount=Math.max(1,Math.ceil(filteredGridRows().length/gridState.pageSize));
-    if(page<1||page>pageCount)return false;
-    gridState.page=page;
-    renderTaskListFull();
-    const bounds=pageRowBounds();if(!bounds)return false;
-    const grid=document.getElementById("taskExcelGrid");if(grid&&!atEnd)grid.scrollTop=0;
-    return focusGridCell(gridCellAt(atEnd?bounds.last:bounds.first,col));
-  }
   /** Mở ô để sửa (Enter / F2 / nhấn đúp). Ô chỉ đọc thì không làm gì. */
   function enterTaskGridCell(cell){
     if(!cell)return;
@@ -886,8 +878,11 @@
     }
     if(["Tab","Home","End","PageUp","PageDown"].includes(key)&&!inGrid)return;
     if(key==="Enter"||key==="F2"){event.preventDefault();enterTaskGridCell(gridCellAt(row,col));return;}
-    if(key==="PageDown"){event.preventDefault();moveToPage(gridState.page+1,col,false);return;}
-    if(key==="PageUp"){event.preventDefault();moveToPage(gridState.page-1,col,false);return;}
+    if(key==="PageUp"||key==="PageDown"){
+      event.preventDefault();
+      focusGridCell(gridCellAt(Math.max(bounds.first,Math.min(bounds.last,row+(key==="PageUp"?-12:12))),col));
+      return;
+    }
     if(key==="Home"){event.preventDefault();focusGridCell(gridCellAt(ctrl?bounds.first:row,firstCol));return;}
     if(key==="End"){event.preventDefault();focusGridCell(gridCellAt(ctrl?bounds.last:row,lastCol));return;}
     if(key==="Tab"){
@@ -901,12 +896,10 @@
     if(key==="ArrowRight")col=ctrl?lastCol:stepCol(col,1);
     if(key==="ArrowUp"){
       if(ctrl)row=bounds.first;
-      else if(row<=bounds.first){moveToPage(gridState.page-1,col,true);return;}
       else row-=1;
     }
     if(key==="ArrowDown"){
       if(ctrl)row=bounds.last;
-      else if(row>=bounds.last){moveToPage(gridState.page+1,col,false);return;}
       else row+=1;
     }
     focusGridCell(gridCellAt(row,col));
@@ -1036,13 +1029,6 @@
     }
     paintSheetTabNav();
   }
-  window.renderTaskGridPagination=function(total,pageCount){
-    const host=document.getElementById("taskGridPagination");if(!host)return;
-    if(!total){host.innerHTML="";return;}
-    const start=(gridState.page-1)*gridState.pageSize+1;
-    const end=Math.min(total,gridState.page*gridState.pageSize);
-    host.innerHTML=`<div><b>${start}–${end}</b><span>trong ${total} nhiệm vụ</span></div><div class="task-grid-page-actions"><label>Hiển thị <select onchange="setTaskGridPageSize(this.value)">${[20,30,50].map(size=>`<option value="${size}" ${size===gridState.pageSize?"selected":""}>${size} dòng</option>`).join("")}</select></label><button type="button" onclick="setTaskGridPage(${gridState.page-1})" ${gridState.page<=1?"disabled":""}>‹ Trước</button><span>Trang ${gridState.page}/${pageCount}</span><button type="button" onclick="setTaskGridPage(${gridState.page+1})" ${gridState.page>=pageCount?"disabled":""}>Sau ›</button></div>`;
-  };
   /* ---------- Thanh cuộn ngang tự vẽ: luôn hiện, kéo chuột được ----------
      Trước đây dùng thanh cuộn có sẵn của trình duyệt: trên máy Mac nó tự ẩn (chỉ còn dải xám),
      và khi lướt trackpad thì hiện 2 lằn (thanh của bảng + thanh ở đáy). Nay bảng ẩn thanh ngang
@@ -1124,7 +1110,7 @@
     scheduleTaskGridDock();
   };
   window.resetTaskGridFilters=function(){
-    Object.assign(gridState,{search:"",month:"",assessment:"",type:"",assignment:"",sheet:"all",page:1});
+    Object.assign(gridState,{search:"",month:"",assessment:"",type:"",assignment:"",sheet:"all"});
     Object.keys(gridState.columns).forEach(key=>gridState.columns[key]="");
     ["taskCenterSearch","taskGridMonthFilter","taskGridAssessmentFilter","taskGridTypeFilter","taskGridRoleFilter"].forEach(id=>{const element=document.getElementById(id);if(element)element.value="";});
     renderTaskListFull();
@@ -1133,7 +1119,7 @@
   /** Mở Tab Nhiệm vụ với bộ lọc có sẵn. options: {assessment, sheet, taskId}. Các bộ lọc khác được xóa để kết quả khớp số liệu trên Dashboard. */
   window.openTaskGridView=function(options={}){
     if(ledgerYearFromHash())switchProgressLedger(false);
-    Object.assign(gridState,{search:"",month:"",type:options.type||"",assignment:"",assessment:String(options.assessment||""),sheet:String(options.sheet||"all"),page:1,selection:null});
+    Object.assign(gridState,{search:"",month:"",type:options.type||"",assignment:"",assessment:String(options.assessment||""),sheet:String(options.sheet||"all"),selection:null});
     Object.keys(gridState.columns).forEach(key=>gridState.columns[key]="");
     gridState.columns.unit=options.role||"";
     const search=document.getElementById("taskCenterSearch");if(search)search.value="";
@@ -1141,19 +1127,21 @@
       const taskId=String(options.taskId);
       const index=filteredGridRows().findIndex(task=>String(task.id)===taskId);
       if(index>=0){
-        gridState.page=Math.floor(index/gridState.pageSize)+1;
         gridState.selection={taskId,field:"doc",row:index+2,col:1};
       }
     }
     switchPage("tasks");
     window.scrollTo?.({top:0,behavior:"auto"});
   };
-  window.setTaskGridSheet=function(unit){gridState.sheet=unit||"all";gridState.columns.unit=unit==="all"?"":"both";gridState.page=1;renderTaskListFull();};
+  window.setTaskGridSheet=function(unit){gridState.sheet=unit||"all";gridState.columns.unit=unit==="all"?"":"both";renderTaskListFull();};
   window.renderTaskSheetTabs=function(){
     const tabs=document.getElementById("taskSheetTabs");
     if(!tabs||!isOversightUser())return;
     const all=activeTasks();
     const items=[{key:"all",label:"Tất cả nhiệm vụ",count:all.length},...uniqueUnits().map(unit=>({key:unit,label:unit,count:all.filter(task=>taskUnit(task)===unit).length}))];
+    const select=document.getElementById("taskGridUnitSelect");
+    select.innerHTML=items.map(({key,label,count})=>`<option value="${html(key)}">${html(key==="all"?"Tất cả đơn vị":label)} · ${count}</option>`).join("");
+    select.value=gridState.sheet;
     tabs.innerHTML=items.map(item=>`<button type="button" class="task-sheet-tab ${gridState.sheet===item.key?"is-active":""}" aria-pressed="${gridState.sheet===item.key}" onclick="setTaskGridSheet('${html(item.key).replace(/'/g,"&#39;")}')">${html(item.label)} <small>${item.count}</small></button>`).join("");
     window.requestAnimationFrame(revealActiveSheetTab);
   };

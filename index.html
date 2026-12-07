@@ -12,8 +12,8 @@
   <link rel="stylesheet" href="./assets/tailwind-compiled.20261206.css">
   <link rel="stylesheet" href="./assets/project-manager-v3.20261209.css">
   <link rel="stylesheet" href="./assets/resolution-tracker.20261206.css">
-  <link rel="stylesheet" href="./assets/task-grid-final.20261221.css">
-<link rel="stylesheet" href="assets/task-workmode.20261207.css">
+  <link rel="stylesheet" href="./assets/task-grid-final.20261228.css">
+<link rel="stylesheet" href="assets/task-workmode.20261228.css">
   <link rel="stylesheet" href="./assets/task-approvals.20261210.css">
   <link rel="stylesheet" href="./assets/dashboard-overview.20261221.css">
   <link rel="stylesheet" href="./assets/auth-experience.20261213.css">
@@ -344,14 +344,15 @@
         <span class="task-workbook-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9h16M9 4v16"/></svg></span>
         <div><b>Danh sách nhiệm vụ</b><span id="taskGridSyncState" data-state="ready">Dữ liệu Tổng quan được liên kết trực tiếp</span></div>
       </div>
+      <select id="taskGridUnitSelect" class="task-compact-unit" data-task-oversight aria-label="Đơn vị" onchange="setTaskGridSheet(this.value)"></select>
       <div class="task-sheet-app-actions">
         <span id="taskWmCount" class="task-wm-count" aria-live="polite"></span>
-        <button type="button" onclick="refreshTaskGridData(this)" title="Tải lại dữ liệu mới nhất"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>Làm mới</button>
+        <button type="button" onclick="refreshTaskGridData(this)" title="Làm mới" aria-label="Làm mới"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg><span class="task-wm-label">Làm mới</span></button>
         <button id="taskWmFilterBtn" type="button" class="task-wm-btn" onclick="toggleTaskGridToolbar()" aria-pressed="false" aria-controls="taskGridToolbar" title="Hiện, ẩn thanh tìm kiếm và bộ lọc (Ctrl F)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span class="task-wm-label">Tìm, lọc</span><i id="taskWmFilterDot" class="task-wm-dot" hidden></i></button>
         <button id="taskGridSearchClear" type="button" class="task-grid-search-clear" onclick="resetTaskGridFilters()" hidden>Xóa lọc</button>
-        <button id="taskWmFullBtn" type="button" class="task-wm-btn" onclick="toggleTaskGridWorkmode()" aria-pressed="false" title="Mở bảng toàn màn hình để làm việc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="task-wm-label">Toàn màn hình</span></button>
+        <button id="taskWmFullBtn" type="button" class="task-wm-btn" onclick="toggleTaskGridWorkmode()" aria-pressed="false" aria-label="Toàn màn hình" title="Mở bảng toàn màn hình để làm việc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="task-wm-label">Toàn màn hình</span></button>
         <div class="task-view-menu">
-          <button id="taskGridViewButton" type="button" onclick="toggleTaskGridViewPanel()" aria-haspopup="true" aria-expanded="false" aria-controls="taskGridViewPanel" title="Chiều cao dòng, cỡ chữ, chế độ tập trung"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Hiển thị<i id="taskGridViewSummary" class="task-view-dot" hidden></i></button>
+          <button id="taskGridViewButton" type="button" onclick="toggleTaskGridViewPanel()" aria-haspopup="true" aria-expanded="false" aria-controls="taskGridViewPanel" title="Hiển thị cột" aria-label="Hiển thị cột"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="task-wm-label">Hiển thị</span><i id="taskGridViewSummary" class="task-view-dot" hidden></i></button>
           <div id="taskGridViewPanel" class="task-view-panel" role="group" aria-label="Tùy chọn hiển thị bảng" hidden>
             <fieldset class="task-view-group"><legend>Chiều cao dòng</legend>
               <div class="task-view-segment">
@@ -374,8 +375,8 @@
       </div>
     </div>
     <div class="progress-ledger-switch" role="group" aria-label="Chế độ xem nhiệm vụ">
-      <button class="progress-button" id="progressLedgerSwitchList" type="button" aria-pressed="true" onclick="switchProgressLedger(false)">Danh sách nhiệm vụ</button>
-      <button class="progress-button" id="progressLedgerSwitchBook" type="button" aria-pressed="false" onclick="switchProgressLedger(true)">Sổ theo dõi tiến độ</button>
+      <button class="progress-button" id="progressLedgerSwitchList" type="button" aria-pressed="true" onclick="switchProgressLedger(false)">Danh sách</button>
+      <button class="progress-button" id="progressLedgerSwitchBook" type="button" aria-pressed="false" onclick="switchProgressLedger(true)">Sổ theo dõi</button>
     </div>
     <section id="progressLedger" aria-label="Sổ theo dõi tiến độ" hidden>
       <div class="progress-ledger-controls">
@@ -420,7 +421,6 @@
         <div class="task-sheet-footer-status"><span><i></i>Đã liên kết Tổng quan</span><span id="taskGridFreezeStatus">Cố định 3 cột đầu</span></div>
       </div>
     </div>
-    <div id="taskGridPagination" class="task-grid-pagination" aria-label="Phân trang nhiệm vụ"></div>
   </div>
 </section>
 
@@ -1400,8 +1400,8 @@
   <script src="./assets/task-progress.20261221.js"></script>
   <link rel="stylesheet" href="./assets/task-progress.20261218.css">
   <script src="./assets/resolution-tracker.20261217.js"></script>
-  <script src="./assets/task-grid-final.20261221.js"></script>
-<script src="assets/task-workmode.20261207.js"></script>
+  <script src="./assets/task-grid-final.20261228.js"></script>
+<script src="assets/task-workmode.20261228.js"></script>
   <script src="./assets/task-approvals.20261221.js"></script>
   <script src="./assets/dashboard-overview.20261221.js"></script>
   <script src="./assets/auth-experience.20261217.js"></script>
