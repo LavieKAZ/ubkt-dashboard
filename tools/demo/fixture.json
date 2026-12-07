@@ -35,7 +35,7 @@
           "conclusion": "Chuẩn bị nội dung hội nghị triển khai nhiệm vụ quý IV.",
           "summary": "Chuẩn bị nội dung hội nghị triển khai nhiệm vụ quý IV.",
           "unit": "Ban Xây dựng Đảng",
-          "coUnit": "Ủy ban MTTQ phường",
+          "coUnit": "UBND Phường; MTTQ",
           "loaiNhiemVu": "co_thoi_han",
           "deadline": "2026-12-18",
           "vpduAssessment": "Chưa thẩm định",
@@ -51,7 +51,11 @@
             "2026-10": true,
             "2026-11": true,
             "2026-12": true
-          }
+          },
+          "coUnits": [
+            "UBND Phường",
+            "MTTQ"
+          ]
         },
         "created_at": "2026-10-05T02:00:00Z",
         "updated_at": "2026-10-05T02:00:00Z"
@@ -71,7 +75,7 @@
           "conclusion": "Tổng hợp ý kiến đối với dự thảo chương trình công tác.",
           "summary": "Tổng hợp ý kiến đối với dự thảo chương trình công tác.",
           "unit": "Ủy ban MTTQ phường",
-          "coUnit": "",
+          "coUnit": "UBND Phường; HĐND",
           "loaiNhiemVu": "co_thoi_han",
           "deadline": "2026-12-19",
           "vpduAssessment": "Chưa thẩm định",
@@ -86,7 +90,11 @@
           "kyDaBaoCao": {
             "2026-10": true,
             "2026-11": true
-          }
+          },
+          "coUnits": [
+            "UBND Phường",
+            "HĐND"
+          ]
         },
         "created_at": "2026-10-05T02:00:00Z",
         "updated_at": "2026-10-05T02:00:00Z"
@@ -106,7 +114,7 @@
           "conclusion": "Rà soát tiến độ thực hiện các kết luận đã ban hành.",
           "summary": "Rà soát tiến độ thực hiện các kết luận đã ban hành.",
           "unit": "Đảng ủy Công an phường",
-          "coUnit": "",
+          "coUnit": "UBND Phường; MTTQ",
           "loaiNhiemVu": "co_thoi_han",
           "deadline": "2026-12-20",
           "vpduAssessment": "Chưa thẩm định",
@@ -121,7 +129,11 @@
           "kyDaBaoCao": {
             "2026-10": true,
             "2026-11": true
-          }
+          },
+          "coUnits": [
+            "UBND Phường",
+            "MTTQ"
+          ]
         },
         "created_at": "2026-10-05T02:00:00Z",
         "updated_at": "2026-10-05T02:00:00Z"
@@ -141,14 +153,18 @@
           "conclusion": "Lập danh mục tài liệu phục vụ hội nghị chuyên đề.",
           "summary": "Lập danh mục tài liệu phục vụ hội nghị chuyên đề.",
           "unit": "Ban Chỉ huy Quân sự phường",
-          "coUnit": "",
+          "coUnit": "UBND Phường; VPĐU",
           "loaiNhiemVu": "co_thoi_han",
           "deadline": "2026-12-21",
           "vpduAssessment": "Chưa thẩm định",
           "status": "đang thực hiện",
           "tinhTrangThucHien": "dang_thuc_hien",
           "progress": 65,
-          "result": ""
+          "result": "",
+          "coUnits": [
+            "UBND Phường",
+            "VPĐU"
+          ]
         },
         "created_at": "2026-10-05T02:00:00Z",
         "updated_at": "2026-10-05T02:00:00Z"
@@ -168,7 +184,7 @@
           "conclusion": "Chuẩn bị báo cáo kết quả tổ chức hội nghị.",
           "summary": "Chuẩn bị báo cáo kết quả tổ chức hội nghị.",
           "unit": "Hội đồng nhân dân phường",
-          "coUnit": "",
+          "coUnit": "Chưa xác định đơn vị",
           "loaiNhiemVu": "co_thoi_han",
           "deadline": "2026-12-22",
           "vpduAssessment": "Chưa thẩm định",
@@ -195,7 +211,7 @@
           "conclusion": "Rà soát hồ sơ đảng viên theo danh mục của cấp ủy.",
           "summary": "Rà soát hồ sơ đảng viên theo danh mục của cấp ủy.",
           "unit": "Văn phòng Đảng ủy",
-          "coUnit": "",
+          "coUnit": "Chưa xác định đơn vị",
           "loaiNhiemVu": "co_thoi_han",
           "deadline": "2026-12-23",
           "vpduAssessment": "Chưa thẩm định",
@@ -222,7 +238,7 @@
           "conclusion": "Đối chiếu sổ theo dõi và hồ sơ lưu trữ.",
           "summary": "Đối chiếu sổ theo dõi và hồ sơ lưu trữ.",
           "unit": "Ban Xây dựng Đảng",
-          "coUnit": "",
+          "coUnit": "UBND Phường",
           "loaiNhiemVu": "co_thoi_han",
           "deadline": "2026-12-24",
           "vpduAssessment": "Chưa thẩm định",
@@ -1598,6 +1614,17 @@
         "author_role": "vpdu",
         "author_position": "Chuyên viên",
         "content": "Đề nghị tổng hợp hồ sơ hội nghị."
+      },
+      {
+        "id": "demo-partner-log",
+        "task_id": "demo-01",
+        "entry_type": "phoi_hop",
+        "ky_bao_cao": "2026-12",
+        "created_at": "2026-12-13T02:00:00Z",
+        "author_id": "demo-unit",
+        "author_role": "unit",
+        "author_name": "UBND Phường",
+        "content": "Đã phối hợp đối chiếu hồ sơ và tổng hợp số liệu."
       }
     ],
     "task_update_requests": [],

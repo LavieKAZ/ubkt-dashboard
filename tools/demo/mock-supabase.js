@@ -99,7 +99,7 @@
   function canSeeTask(fixture, task) {
     if (role !== "unit") return true;
     const unit = canonical(profile(fixture).unit_name);
-    return [task?.data?.unit, task?.data?.coUnit].some(value => canonical(value) === unit);
+    return [task?.data?.unit, ...(Array.isArray(task?.data?.coUnits)?task.data.coUnits:String(task?.data?.coUnit||"").split(/[;,]/))].some(value => canonical(value) === unit);
   }
   function canRead(fixture, table, row) {
     if (!active) return false;
