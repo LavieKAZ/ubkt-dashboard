@@ -1,3 +1,128 @@
+# Phiếu 26B — Giao diện đơn vị phối hợp
+
+Nhánh `ux/phoi-hop` tiếp tục từ `5ba7965`, với ba commit cho Phần B, C và D. Giữ nguyên các migration và kiểm thử PGlite đã nghiệm thu. Chạy kiểm thử cơ sở dữ liệu trong PGlite cục bộ.
+
+- Phần B thêm bộ chọn nhiều đơn vị phối hợp cho nhập đơn, nhập nhiều, cột 5 khi dán Excel và hộp sửa vai trò. Hai biểu mẫu dùng chung hàm tạo dữ liệu. Khi đổi chủ trì, đơn vị chủ trì mới được bỏ khỏi danh sách phối hợp.
+- Phần C phân biệt chủ trì và phối hợp trên bảng, các tab đơn vị và nhật ký. Đơn vị phối hợp chỉ thấy thao tác ý kiến phối hợp. Với nhật ký cũ thiếu metadata đơn vị tác giả, nhãn vai trò được suy ra từ các trường còn có.
+- Phần D thêm số lượt phối hợp vào dashboard và liên kết mở danh sách theo vai trò. Tổng hợp, tỷ lệ và sổ theo dõi tiếp tục tính theo chủ trì. Bản chốt cũ thiếu số phối hợp hiển thị dấu gạch.
+
+## Kiểm thử
+
+- Playwright Phiếu 26B đạt kiểm tra bộ chọn, hai đường nhập, đổi chủ trì, quyền đơn vị, nhật ký, dashboard và tạo đủ bảy ảnh trong [docs/ux/p26](../ux/p26/).
+- Node và PGlite trả kết quả trùng nhau trên 10 mẫu cho `taskCoUnits` và `private.task_co_units`.
+- Playwright Phiếu 25 đạt hồi quy nhập đơn và nhập nhiều, dán Excel, kiểm tra trùng, nhật ký và ba màn hình khói.
+
+## Hạng mục còn vướng
+
+Admin và UBKT có thể lưu đổi vai trò bằng luồng cập nhật hiện tại. VPĐU có thể mở hộp sửa nhưng chính sách RLS hiện tại chặn ghi vào `ubkt_tasks`, và hệ thống chưa có RPC đổi vai trò cho VPĐU. Giao diện báo rõ quyền khi VPĐU bấm lưu. Kiểm duyệt tự động từ chối bổ sung migration cho thao tác này theo phạm vi Phiếu 26B. Nghiệm thu lưu đổi vai trò bằng tài khoản VPĐU cần phê duyệt migration riêng.
+
+---
+
+# Phiếu 25 — Nhập nhiều nhiệm vụ và cột Kết quả thực hiện
+
+Nhánh `ux/nhap-nhieu` lấy gốc từ `origin/ux/clip-3-4` tại `d71068b`. Ba phần có ba commit. Không chạy SQL, merge, đẩy nhánh hoặc sửa hai thư mục báo cáo chuyên biệt.
+
+## Phần A — Dữ liệu dùng chung
+
+Hai biểu mẫu dùng chung hàm tạo nhiệm vụ và hàm kiểm tra trường. Dữ liệu mới luôn có loại nhiệm vụ, tình trạng chưa triển khai và trạng thái chưa thực hiện. Dùng danh sách số văn bản tại thời điểm mở biểu mẫu để kiểm tra trùng.
+
+## Phần B — Nhập nhiều nhiệm vụ cùng văn bản
+
+Biểu mẫu dùng một số văn bản cho cả bảng. Rời ô số văn bản để kiểm tra trùng. Các dòng trống được bỏ qua. Dòng có dữ liệu được kiểm tra từng ô và nút lưu đếm số dòng đang nhập. Khi dán Excel, thứ tự cột là nội dung, loại nhiệm vụ, thời hạn rồi đơn vị chủ trì. Lưu thành công đóng biểu mẫu, ghi nhật ký kiểm toán, chọn và tô dòng đầu tiên mới lưu.
+
+## Phần C — Cột F và Nhật ký
+
+Cột F là nút mở Nhật ký và phân biệt nhật ký mới nhất, kết quả đã ghi nhận và chưa có báo cáo. Nhóm kết quả cũ xuất hiện ở cuối, giữ nguyên nội dung và xuống dòng, sử dụng ngày cập nhật khi có. Nhóm này không tính vào số lần báo cáo. CSV tiếp tục đọc trường `result`.
+
+## Kiểm thử nghiệm thu
+
+Chạy máy chủ cục bộ ở cổng 8777, sau đó chạy `python tools/demo/test_p25.py` với Playwright và Chromium đã cài. Kiểm thử đọc lại bản ghi đã lưu vào bộ nhớ của mock và so sánh cả hai đường nhập. Hai bộ dữ liệu trùng nhau sau khi bỏ mã, thứ tự, nguồn và thời gian, cho cả nhiệm vụ có thời hạn và thường xuyên. Đã thử dán Excel, ngày sai, đơn vị không khớp, trùng số văn bản, lưu hai dòng cùng lúc, khóa hạn, mở Nhật ký và lọc nhóm kết quả cũ. Kiểm thử khói với VPĐU, UBKT và màn hình đăng nhập thường không ghi nhận lỗi ứng dụng. Không dùng phiên Supabase thật.
+
+| Hạng mục | Kết quả |
+|---|---|
+| Hai hộp nhập và chọn cách nhập không còn chữ nhỏ giải thích | Đạt |
+| Một hàng nút lưu | Đạt |
+| Lỗi dưới ô, focus lỗi đầu tiên | Đạt |
+| Lưu N nhiệm vụ đếm đúng số dòng có dữ liệu | Đạt |
+| Cột F mở bằng toàn ô, không còn nút Mở nhật ký riêng | Đạt |
+| Hai đường nhập không tạo nhiệm vụ thiếu loại | Đạt |
+
+## Ảnh nghiệm thu 1920×1080
+
+1. [Chọn cách nhập](../ux/p25/01-chon-cach-nhap.png)
+2. [Biểu mẫu nhập nhiều trống](../ux/p25/02-nhap-nhieu-trong.png)
+3. [Lỗi dưới ô và hạn bị khóa](../ux/p25/03-nhap-nhieu-loi.png)
+4. [Cảnh báo trùng số văn bản](../ux/p25/04-nhap-nhieu-trung.png)
+5. [Ba trạng thái cột F](../ux/p25/05-cot-F.png)
+6. [Nhật ký chỉ có kết quả cũ](../ux/p25/06-nhat-ky-ket-qua-cu.png)
+7. [Nhật ký có mục mới và kết quả cũ](../ux/p25/07-nhat-ky-ca-hai.png)
+
+---
+
+# Phiếu 24 — Clip giới thiệu hệ thống và hướng dẫn đơn vị
+
+Nhánh `ux/clip-3-4` lấy gốc từ `origin/tools/clip-kit` tại `d445021`. Hai clip sử dụng nguyên 21 đoạn lời đọc và MP3 được giao. Bộ dựng thêm phần đệm đầu, cuối và ghép âm thanh theo quy trình sẵn có. Không chạy SQL, merge, đẩy nhánh hoặc sửa hai thư mục báo cáo chuyên biệt.
+
+## Phần A — Bộ demo và giao diện đơn vị
+
+Bộ demo có bảy đơn vị trên Tổng quan UBKT. UBND phường có tám nhiệm vụ, gồm hai nhiệm vụ chưa có hạn, ba nhiệm vụ có hạn trong tháng 12/2026, một nhiệm vụ phối hợp và hai thông báo chuông. Đã thử mở đăng ký trực tiếp, nhập ngày Việt Nam và kiểm tra ngày không hợp lệ trong luồng báo cáo và gia hạn.
+
+## Phần B — Quay
+
+`tools/clip/director_3_4.py` tách ngữ cảnh theo clip và vai trò, chụp 1920×1080 với tiếng Việt và múi giờ Việt Nam. Tập lệnh ghi ảnh có tiền tố `c3_` và `c4_` vào bộ siêu dữ liệu đang có. Có chuỗi gõ cho báo cáo, minh chứng, gia hạn, phản hồi và đính chính.
+
+## Phần C — Dựng và kiểm tra
+
+| Clip | Luồng hình (giây) | Luồng tiếng (giây) | Lệch (giây) | Ảnh nghiệm thu |
+|---|---:|---:|---:|---|
+| 3 · Giới thiệu hệ thống | 134,166667 | 134,165333 | 0,001333 | [Lưới 12 khung](../ux/p24/clip-3-12-khung.jpg) |
+| 4 · Hướng dẫn đơn vị | 134,299023 | 134,293333 | 0,005690 | [Lưới 12 khung](../ux/p24/clip-4-12-khung.jpg) |
+
+MP4 nằm trong thư mục bàn giao `Clip huong dan VPDU` bên ngoài kho. Mỗi lưới lấy 12 mẫu cách đều tại trung điểm các khoảng thời gian của luồng hình cuối bằng FFmpeg. Không đưa MP4 hoặc thư mục làm việc của bộ dựng vào commit.
+
+| Hạng mục | Kết quả |
+|---|---|
+| Chú thích tối đa chín từ, một khoanh vùng và một chú thích mỗi lúc | Đạt |
+| Mốc bấm, gõ và đổi ảnh bám cụm từ lời đọc | Đạt theo mốc ước lượng `Scene.T` của bộ dựng |
+| Hai khung xem trước mỗi cảnh, rà thêm bộ chọn tháng khi đang mở | Đạt |
+| Bỏ chữ nhỏ thuộc phạm vi phiếu, ngày và tháng hiển thị tiếng Việt | Đạt |
+| Quét hai tên đơn vị bị loại khỏi phạm vi phiếu | Không có kết quả trong `tools/demo`, `assets`, `index.html` |
+| Hình và tiếng lệch dưới 0,1 giây | Đạt cả hai clip |
+| Đối chiếu bộ dựng clip 1, 2 | Mã bộ dựng và cảnh cũ giữ nguyên. Dựng lại 2-05 từ hai phiên bản mã với cùng bộ ảnh và âm thanh, khung giữa có cùng SHA-256. |
+
+---
+
+# Phiếu 23 — Chuẩn bị quay clip VPĐU
+
+Nhánh `ux/clip-vpdu` lấy gốc từ `origin/production-2026-10-03-1506` tại `2dbc685` (PR #28). Ba phần có ba commit. Tài sản giao diện đã sửa dùng hậu tố `.20261218`. Không chạy SQL, merge, đẩy nhánh hoặc sửa hai thư mục báo cáo chuyên biệt.
+
+## A — Biểu mẫu thêm nhiệm vụ
+
+Bỏ mô tả, khung giải thích, trợ giúp dưới ô và dòng ghi chú trường bắt buộc. Giữ nhãn, dấu sao và nhãn không bắt buộc của kết quả. Kiểm tra tại ô, đặt focus vào lỗi đầu tiên và gỡ lỗi khi sửa. Với nhiệm vụ thường xuyên, thời hạn vẫn hiện dưới dạng ô khóa, trống, có dấu gạch. So trùng theo danh sách tại thời điểm mở biểu mẫu. Sau khi đã lưu và tiếp tục cùng số trong phiên đó, biểu mẫu tiếp nhận lần nhập tiếp theo.
+
+## B — Thẩm định
+
+Dùng hộp thoại trong ứng dụng để chốt Không hoàn thành. Quay lại khôi phục giá trị trước đó; sau khi chốt có Hoàn tác. Thẩm định thường xuyên và Báo cáo tiến độ chọn kỳ trong 12 tháng gần nhất bằng nhãn tiếng Việt. Thẩm định tháng dùng lựa chọn Đạt và Chưa đạt. Đã thay các lời gọi hộp thoại trình duyệt còn sót ngoài vendor để đáp ứng điều kiện nghiệm thu.
+
+## C — Bộ trình diễn
+
+[Hướng dẫn và ví dụ Playwright Python](../../tools/demo/README.md). Có 36 nhiệm vụ ở 6 đơn vị và 8 văn bản giả định, gồm hai nhiệm vụ của 905-TB/ĐU, ba hồ sơ đề nghị kết thúc kèm báo cáo minh chứng và PDF mẫu. Client giả cập nhật dữ liệu trong bộ nhớ của trang, trì hoãn thao tác ghi 250 ms, hiển thị thời điểm 15/12/2026 09:00 và chỉ khởi tạo trên máy cục bộ khi được Playwright nạp. Trang thường không tải tệp trình diễn.
+
+Playwright đã chạy qua VPĐU, UBKT, đơn vị và màn hình đăng nhập giả lập. Kiểm tra thêm nối tiếp cùng văn bản, thời hạn lỗi và bị khóa, phục hồi khi hủy chốt, chốt và hoàn tác, thẩm định tháng, ghi báo cáo trong bộ nhớ và truy cập PDF mẫu. Không ghi nhận lỗi Console ứng dụng trên luồng demo và màn hình đăng nhập của trang thường cục bộ. Kiểm thử cô lập yêu cầu mạng bên ngoài, không kiểm tra phiên Supabase thật.
+
+## Ảnh nghiệm thu
+
+1. [Biểu mẫu trống](../ux/p23/01-them-nhiem-vu.png)
+2. [Lỗi tại ô bắt buộc](../ux/p23/02-loi-bat-buoc.png)
+3. [Cảnh báo trùng 905-TB/ĐU](../ux/p23/03-trung-van-ban.png)
+4. [Hộp thoại chốt Không hoàn thành](../ux/p23/04-chot-khong-hoan-thanh.png)
+5. [Hộp thẩm định theo tháng](../ux/p23/05-tham-dinh-thang.png)
+6. [Bảng sau thẩm định và nút Hoàn tác](../ux/p23/06-bang-sau-tham-dinh.png)
+
+Cả sáu ảnh chụp ở 1920×1080 bằng dữ liệu giả lập.
+
+---
+
 # Phiếu 22 — Khung nhật ký và Sổ theo dõi tiến độ
 
 Nhánh `ux/nhat-ky` lấy gốc từ `origin/ux/tien-do` tại `337ff10`. Thực hiện theo bốn phần A–D, mỗi phần một commit. Tài sản sửa đổi dùng hậu tố `.20261217`. Không sửa hai thư mục báo cáo chuyên biệt, chạy SQL, merge hoặc đẩy nhánh.

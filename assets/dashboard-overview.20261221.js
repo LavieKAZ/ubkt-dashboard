@@ -52,11 +52,15 @@
   function summarizeDashboard(source){
     const s={recurring:0,reported:0,extended:0,stale:0,returned:0,total:0,done:0,processing:0,processingOnly:0,unappraised:0,late:0,overdue:0,paused:0,noDeadline:0,flagged:0,units:new Map(),upcoming:[],backlog:[],signature:""};
     const sig=[];
+    function unitRecord(name){
+      if(!s.units.has(name))s.units.set(name,{name,total:0,done:0,processing:0,unappraised:0,late:0,overdue:0,paused:0,extended:0,stale:0,returned:0,partners:0});
+      return s.units.get(name);
+    }
     for(const task of source){
       if(isDeleted(task))continue;
       const unitName=taskUnit(task)||"Chưa phân công";
-      let unit=s.units.get(unitName);
-      if(!unit){unit={name:unitName,total:0,done:0,processing:0,unappraised:0,late:0,overdue:0,paused:0,extended:0,stale:0,returned:0};s.units.set(unitName,unit);}
+      const unit=unitRecord(unitName);
+      for(const partner of taskCoUnits(task))unitRecord(partner).partners++;
       if(taskProgress.staleDays(task)){s.stale++;unit.stale++;}
       const returned=Number(task.soLanTraLai)||0;s.returned+=returned;unit.returned+=returned;
       if(task.lichSuGiaHan?.length){s.extended++;unit.extended++;}
@@ -162,7 +166,7 @@
   }
 
   /* ---------------- C2. Tiến độ theo đơn vị ---------------- */
-  const unitSortKeys={name:u=>u.name,done:u=>u.done,processing:u=>u.processing+u.unappraised,overdue:u=>u.overdue,late:u=>u.late,extended:u=>u.extended,stale:u=>u.stale||0,returned:u=>u.returned,pct:u=>u.total?u.done/u.total:0};
+  const unitSortKeys={name:u=>u.name,done:u=>u.done,processing:u=>u.processing+u.unappraised,overdue:u=>u.overdue,late:u=>u.late,extended:u=>u.extended,stale:u=>u.stale||0,returned:u=>u.returned,partners:u=>u.partners??0,pct:u=>u.total?u.done/u.total:0};
   let unitSort="overdue", unitSortDirection=-1;
   function sortedUnits(s){
     const value=unitSortKeys[unitSort];
@@ -187,15 +191,16 @@
       const processing=u.processing+u.unappraised;
       const processingTitle=u.unappraised?`Đang xử lý ${processing}, gồm ${u.unappraised} chưa thẩm định`:"Đang xử lý";
       const paused=u.paused?` · ${u.paused} tạm dừng`:"";
-      return `<button type="button" class="dov-unit-row" data-unit="${esc(u.name)}" onclick="openTaskGridView({sheet:this.dataset.unit})" aria-label="${esc(u.name)}: ${u.done} hoàn thành, ${processing} đang xử lý, ${u.late} trễ hạn trên ${u.total} nhiệm vụ. Mở sheet đơn vị">
-        <span class="dov-unit-name"><b>${esc(u.name)}</b><small>${u.total} nhiệm vụ${paused}</small></span>
+      return `<div class="dov-unit-row">
+        <button type="button" class="dov-unit-name" data-unit="${esc(u.name)}" onclick="openTaskGridView({sheet:this.dataset.unit})" ${s.historical?"disabled":""}><b>${esc(u.name)}</b><small>${u.total} nhiệm vụ${paused}</small></button>
         <span class="dov-unit-bar" aria-hidden="true">${bar}</span>
         ${num(u.done,"is-done","Hoàn thành")}${num(processing,"is-processing","Đang xử lý",processingTitle)}${num(u.overdue,"is-late is-overdue","Quá hạn","Quá hạn theo ngày")}${num(u.late,"is-late","Trễ hạn (VPĐU)","Trễ hạn / Không hoàn thành theo VPĐU")}
         ${num(u.extended,"","Đã gia hạn")}${num(u.stale??"—","","Chưa cập nhật")}${num(u.returned,"","Trả lại")}<span class="dov-unit-pct"><b>${pct(u.done,u.total)}%</b></span>
-      </button>`;
+        ${s.historical?num("—","","Phối hợp"):`<button type="button" class="dov-unit-partners" data-unit="${esc(u.name)}" onclick="openTaskGridView({sheet:this.dataset.unit,role:'partner'})" aria-label="Phối hợp · ${esc(u.name)}: ${u.partners}">${num(u.partners,"","Phối hợp")}</button>`}
+      </div>`;
     }).join("");
     const title=(key,label)=>`<button type="button" data-sort="${key}" onclick="sortDashboardUnits(this.dataset.sort)" aria-pressed="${key===unitSort}">${label}${key===unitSort?(unitSortDirection<0?" ↓":" ↑"):""}</button>`;
-    const head=`<div class="dov-unit-head">${title("name","Đơn vị")}<span>Tiến độ</span>${title("done","Hoàn thành")}${title("processing","Đang xử lý")}${title("overdue","Quá hạn")}${title("late","Trễ hạn (VPĐU)")}${title("extended","Đã gia hạn")}${title("stale","Chưa cập nhật")}${title("returned","Trả lại")}${title("pct","Tỷ lệ")}</div>`;
+    const head=`<div class="dov-unit-head">${title("name","Đơn vị")}<span>Tiến độ</span>${title("done","Hoàn thành")}${title("processing","Đang xử lý")}${title("overdue","Quá hạn")}${title("late","Trễ hạn (VPĐU)")}${title("extended","Đã gia hạn")}${title("stale","Chưa cập nhật")}${title("returned","Trả lại")}${title("pct","Tỷ lệ")}${title("partners","Phối hợp")}</div>`;
     const legend=SEGMENTS.map(seg=>`<span><i class="dov-dot is-${seg.key}" aria-hidden="true"></i>${esc(seg.label)}</span>`).join("");
     return `<div class="dov-unit-legend">${legend}</div><div class="dov-unit-list">${head}${rows}</div>`;
   }
@@ -352,7 +357,7 @@
     if(record)document.querySelectorAll("#dovKpis button").forEach(button=>button.disabled=true);
     paint("dovOverall",renderOverall(s));
     paint("dovUnits",renderUnits(s));
-    if(record)document.querySelectorAll("#dovOverall button,.dov-unit-row").forEach(button=>button.disabled=true);
+    if(record)document.querySelectorAll("#dovOverall button,.dov-unit-row button").forEach(button=>button.disabled=true);
     paintDeadlines(s);
     const count=document.getElementById("dovBacklogCount");
     if(count)count.textContent=s.backlog.length?String(s.backlog.length):"";
