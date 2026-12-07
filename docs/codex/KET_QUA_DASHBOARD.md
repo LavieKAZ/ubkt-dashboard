@@ -1,3 +1,44 @@
+# Phiếu 25 — Nhập nhiều nhiệm vụ và cột Kết quả thực hiện
+
+Nhánh `ux/nhap-nhieu` lấy gốc từ `origin/ux/clip-3-4` tại `d71068b`. Ba phần có ba commit. Không chạy SQL, merge, đẩy nhánh hoặc sửa hai thư mục báo cáo chuyên biệt.
+
+## Phần A — Dữ liệu dùng chung
+
+Hai biểu mẫu dùng chung hàm tạo nhiệm vụ và hàm kiểm tra trường. Dữ liệu mới luôn có loại nhiệm vụ, tình trạng chưa triển khai và trạng thái chưa thực hiện. Dùng danh sách số văn bản tại thời điểm mở biểu mẫu để kiểm tra trùng.
+
+## Phần B — Nhập nhiều nhiệm vụ cùng văn bản
+
+Biểu mẫu dùng một số văn bản cho cả bảng. Rời ô số văn bản để kiểm tra trùng. Các dòng trống được bỏ qua. Dòng có dữ liệu được kiểm tra từng ô và nút lưu đếm số dòng đang nhập. Khi dán Excel, thứ tự cột là nội dung, loại nhiệm vụ, thời hạn rồi đơn vị chủ trì. Lưu thành công đóng biểu mẫu, ghi nhật ký kiểm toán, chọn và tô dòng đầu tiên mới lưu.
+
+## Phần C — Cột F và Nhật ký
+
+Cột F là nút mở Nhật ký và phân biệt nhật ký mới nhất, kết quả đã ghi nhận và chưa có báo cáo. Nhóm kết quả cũ xuất hiện ở cuối, giữ nguyên nội dung và xuống dòng, sử dụng ngày cập nhật khi có. Nhóm này không tính vào số lần báo cáo. CSV tiếp tục đọc trường `result`.
+
+## Kiểm thử nghiệm thu
+
+Chạy máy chủ cục bộ ở cổng 8777, sau đó chạy `python tools/demo/test_p25.py` với Playwright và Chromium đã cài. Kiểm thử đọc lại bản ghi đã lưu vào bộ nhớ của mock và so sánh cả hai đường nhập. Hai bộ dữ liệu trùng nhau sau khi bỏ mã, thứ tự, nguồn và thời gian, cho cả nhiệm vụ có thời hạn và thường xuyên. Đã thử dán Excel, ngày sai, đơn vị không khớp, trùng số văn bản, lưu hai dòng cùng lúc, khóa hạn, mở Nhật ký và lọc nhóm kết quả cũ. Kiểm thử khói với VPĐU, UBKT và màn hình đăng nhập thường không ghi nhận lỗi ứng dụng. Không dùng phiên Supabase thật.
+
+| Hạng mục | Kết quả |
+|---|---|
+| Hai hộp nhập và chọn cách nhập không còn chữ nhỏ giải thích | Đạt |
+| Một hàng nút lưu | Đạt |
+| Lỗi dưới ô, focus lỗi đầu tiên | Đạt |
+| Lưu N nhiệm vụ đếm đúng số dòng có dữ liệu | Đạt |
+| Cột F mở bằng toàn ô, không còn nút Mở nhật ký riêng | Đạt |
+| Hai đường nhập không tạo nhiệm vụ thiếu loại | Đạt |
+
+## Ảnh nghiệm thu 1920×1080
+
+1. [Chọn cách nhập](../ux/p25/01-chon-cach-nhap.png)
+2. [Biểu mẫu nhập nhiều trống](../ux/p25/02-nhap-nhieu-trong.png)
+3. [Lỗi dưới ô và hạn bị khóa](../ux/p25/03-nhap-nhieu-loi.png)
+4. [Cảnh báo trùng số văn bản](../ux/p25/04-nhap-nhieu-trung.png)
+5. [Ba trạng thái cột F](../ux/p25/05-cot-F.png)
+6. [Nhật ký chỉ có kết quả cũ](../ux/p25/06-nhat-ky-ket-qua-cu.png)
+7. [Nhật ký có mục mới và kết quả cũ](../ux/p25/07-nhat-ky-ca-hai.png)
+
+---
+
 # Phiếu 24 — Clip giới thiệu hệ thống và hướng dẫn đơn vị
 
 Nhánh `ux/clip-3-4` lấy gốc từ `origin/tools/clip-kit` tại `d445021`. Hai clip sử dụng nguyên 21 đoạn lời đọc và MP3 được giao. Bộ dựng thêm phần đệm đầu, cuối và ghép âm thanh theo quy trình sẵn có. Không chạy SQL, merge, đẩy nhánh hoặc sửa hai thư mục báo cáo chuyên biệt.

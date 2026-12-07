@@ -259,14 +259,57 @@
     const note=String(taskValue(task,"redFlagNote","")||"").trim();
     return `<div class="task-grid-conclusion-cell">${wrapTextCell(task,"conclusion",taskConclusion(task))}${taskFlagged(task)&&note?`<aside class="task-red-note"><b>Ghi chú cần theo dõi</b><p>${html(note)}</p></aside>`:""}</div>`;
   }
-  function resultCell(task){
-    const summary=String(taskProgressSummary(task)||"").split(/\r?\n/).slice(0,2).join("\n");
-    const at=taskValue(task,"latestProgressAt","");
-    const unit=task.latestProgressUnit||taskUnit(task);
-    const prefix=at?`${fmt(String(at).slice(0,10))} · ${unit}: `:"";
+  const gridLogPreviews=new Map();
+  const pendingGridLogs=new Set();
+  let gridLogScope="",gridLogGeneration=0;
+  function resetGridLogPreviews(){
+    gridLogPreviews.clear();pendingGridLogs.clear();gridLogGeneration++;
+  }
+  function resultCellContent(task){
+    const id=String(task.id),entry=gridLogPreviews.get(id);
+    const summary=entry?displayTaskText(entry.content):displayTaskText(task.latestProgressSummary);
+    const date=entry?.created_at||task.latestProgressAt;
+    const unit=entry?(entry.author_role==="unit"&&entry.entry_type==="phoi_hop"?task.coUnit:
+      entry.author_role==="unit"?taskUnit(task):logRoles[entry.author_role]||taskUnit(task)):task.latestProgressUnit||taskUnit(task);
+    const legacy=displayTaskText(task.result);
     const stale=taskProgress.staleDays(task);
-    return `<div class="task-grid-result-log">${stale?`<span class="badge b-yellow">Chưa cập nhật ${stale} ngày</span>`:""}
-      <button class="task-progress-result" type="button" data-task-id="${html(task.id)}" onclick="openTaskLogModal(this.dataset.taskId)">${html(summary?prefix+summary:"Mở nhật ký")}</button></div>`;
+    const stamp=logStamp(date);
+    const meta=summary||entry?[stamp?stamp.day+"/"+stamp.month+"/"+stamp.year:"—",unit].filter(Boolean).join(" · "):legacy?"Kết quả đã ghi nhận":"";
+    return `${stale?`<span class="badge b-yellow">Chưa cập nhật ${stale} ngày</span>`:""}
+      ${meta?`<span class="grid-result-meta">${html(meta)}</span>`:""}
+      <span class="${meta?"grid-result-summary":"grid-result-empty"}">${html(summary||legacy||"Chưa có báo cáo")}</span>`;
+  }
+  function resultCell(task){
+    return `<button class="task-progress-result" type="button" data-task-id="${html(task.id)}" onclick="openTaskLogModal(this.dataset.taskId)">${resultCellContent(task)}</button>`;
+  }
+  async function loadGridLogPreviews(rows,wrap){
+    const profile=currentProfile?.id;
+    const client=getSupabaseClient();
+    if(!profile||!databaseReady||!client)return;
+    const batch=rows.map(task=>String(task.id)).filter(id=>!gridLogPreviews.has(id)&&!pendingGridLogs.has(id));
+    if(!batch.length)return;
+    const generation=gridLogGeneration,newest=new Map();
+    batch.forEach(id=>pendingGridLogs.add(id));
+    try{
+      for(let offset=0;;offset+=1000){
+        const {data,error}=await client.from("task_progress_logs")
+          .select("id,task_id,entry_type,author_role,created_at,content").in("task_id",batch)
+          .order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+999);
+        if(error||generation!==gridLogGeneration||profile!==currentProfile?.id)return;
+        for(const item of data||[]){
+          const id=String(item.task_id);
+          if(!newest.has(id))newest.set(id,item);
+        }
+        if(!data||data.length<1000||newest.size===batch.length)break;
+      }
+      for(const id of batch)gridLogPreviews.set(id,newest.get(id)||null);
+      for(const button of wrap.querySelectorAll(".task-progress-result")){
+        const task=rows.find(item=>String(item.id)===button.dataset.taskId);
+        if(task)button.innerHTML=resultCellContent(task);
+      }
+    }finally{
+      if(generation===gridLogGeneration)batch.forEach(id=>pendingGridLogs.delete(id));
+    }
   }
   function selfCell(task){
     const value=taskProgress.states[taskProgress.state(task)];
@@ -370,6 +413,8 @@
   window.renderTaskListFull=function(){
     const wrap=document.getElementById("taskExcelGrid");
     if(!wrap)return;
+    const scope=[currentProfile?.id,currentProfile?.role,currentProfile?.unit_name].join("|");
+    if(gridLogScope!==scope){gridLogScope=scope;resetGridLogPreviews();}
     const {filtered,pageCount,offset,rows}=taskGridPage();
     saveGridSession();
     const all=activeTasks();
@@ -402,6 +447,7 @@
     updateTaskGridSearchUi(filtered.length);
     renderTaskGridPagination(filtered.length,pageCount);
     restoreTaskGridSelection(rows[0],offset+2);
+    loadGridLogPreviews(rows,wrap).catch(()=>{});
     window.requestAnimationFrame(()=>refreshTaskGridWrap(wrap));
     window.requestAnimationFrame(window.syncTaskGridScrollbars);
   };
@@ -473,7 +519,7 @@
         <div id="taskTextViewerBody" class="task-text-viewer-body" tabindex="0"></div>
         <footer class="task-text-viewer-foot">
           <span id="taskTextViewerHint"></span>
-          <div><button type="button" class="task-text-viewer-btn" onclick="copyTaskTextViewer(this)">Sao chép</button><button id="taskTextViewerAction" type="button" class="task-text-viewer-btn" hidden>Mở nhật ký</button><button type="button" class="task-text-viewer-btn is-primary" onclick="closeTaskTextViewer()">Đóng</button></div>
+          <div><button type="button" class="task-text-viewer-btn" onclick="copyTaskTextViewer(this)">Sao chép</button><button id="taskTextViewerAction" type="button" class="task-text-viewer-btn" hidden>Nhật ký tiến độ</button><button type="button" class="task-text-viewer-btn is-primary" onclick="closeTaskTextViewer()">Đóng</button></div>
         </footer>
       </section>
     </div>`);
@@ -661,7 +707,7 @@
     try{
       const loaded=await loadFromDatabase();
       if(!loaded)throw new Error("Chưa kết nối được cơ sở dữ liệu");
-      invalidateProgressLedger();
+      invalidateProgressLedger();resetGridLogPreviews();renderTaskListFull();
       setTaskGridSyncState("ready",`Đã đồng bộ lúc ${new Intl.DateTimeFormat("vi-VN",{hour:"2-digit",minute:"2-digit"}).format(new Date())}`);
       showModuleToast("Đã làm mới bảng nhiệm vụ","Dữ liệu mới nhất từ hệ thống đã được tải và Tổng quan vẫn liên kết theo thẩm định VPĐU.");
     }catch(error){setTaskGridSyncState("error","Đồng bộ chưa thành công");showModuleToast("Chưa làm mới được dữ liệu",error.message||"Vui lòng thử lại.");}
@@ -1248,7 +1294,7 @@
         try{
           setTaskGridSyncState("syncing","Đang nhận thay đổi mới...");
           const [loaded]=await Promise.all([legacyLoadFromDatabase(),loadTaskGridCollections().catch(()=>{})]);
-          if(loaded){if(activeLogTaskId){await loadTaskLogs(activeLogTaskId);renderTaskLogHistory();}persistLocal(false);render();setTaskGridSyncState("ready","Vừa nhận dữ liệu mới");}
+          if(loaded){resetGridLogPreviews();if(activeLogTaskId){await loadTaskLogs(activeLogTaskId);renderTaskLogHistory();}persistLocal(false);render();setTaskGridSyncState("ready","Vừa nhận dữ liệu mới");}
         }catch(error){setTaskGridSyncState("error","Mất kết nối cập nhật trực tiếp");console.warn("Task grid realtime refresh failed",error);}
       },220);
     };
@@ -1317,7 +1363,7 @@
         <div id="taskLogToolbar" class="progress-drawer-bar">
           <button id="taskLogPrimary" class="progress-button is-primary" type="button" onclick="setProgressLogMode('report')"></button>
           <button id="taskDirectiveButton" class="progress-button" type="button" onclick="setProgressLogMode('chi_dao')" hidden>Ý kiến chỉ đạo</button>
-          <select id="taskLogFilter" class="progress-button" aria-label="Loại mục" onchange="renderTaskLogHistory()"><option value="">Tất cả loại mục</option>${Object.entries(logTypes).map(([key,label])=>`<option value="${key}">${label}</option>`).join("")}</select>
+          <select id="taskLogFilter" class="progress-button" aria-label="Loại mục" onchange="renderTaskLogHistory()"><option value="">Tất cả loại mục</option><option value="legacy_result">Kết quả đã ghi nhận</option>${Object.entries(logTypes).map(([key,label])=>`<option value="${key}">${label}</option>`).join("")}</select>
         </div>
         <div class="progress-drawer-scroll" id="taskLogScroll">
       <form id="taskProgressLogForm" class="task-progress-form" novalidate onsubmit="submitTaskProgressLog(event,this)">
@@ -1469,7 +1515,8 @@
   }
   function renderLogMetrics(task,rows){
     const reports=rows.filter(entry=>reportTypes.has(logType(entry)));
-    const latest=[task.latestProgressAt,...reports.map(entry=>entry.created_at)].map(logStamp).filter(Boolean)
+    const fallback=!rows.some(entry=>entry.id!=="legacy-note")&&displayTaskText(task.result)?task.updatedAt:null;
+    const latest=[task.latestProgressAt,fallback,...reports.map(entry=>entry.created_at)].map(logStamp).filter(Boolean)
       .map(t=>t.year+"-"+t.month+"-"+t.day).sort().at(-1);
     const days=latest?Math.max(0,Math.round((Date.parse(todayISO())-Date.parse(latest))/86400000)):null;
     const returned=Math.max(Number(task.soLanTraLai)||0,rows.filter(entry=>logType(entry)==="tra_lai").length);
@@ -1526,7 +1573,18 @@
         ${own?`<button type="button" data-log-id="${html(entry.id)}" onclick="setProgressLogMode('dinh_chinh',this.dataset.logId)">Đính chính</button>`:""}
         ${key==="chi_dao"&&entry.author_id&&isUnitUser()?'<button type="button" onclick="setProgressLogMode(\'phan_hoi\')">Phản hồi</button>':""}
         </div></div></article>`;
-    }).join("")||'<p class="progress-log-empty">Chưa có mục nhật ký.</p>';
+    }).join("");
+    const legacy=displayTaskText(t.result);
+    if(legacy&&(!filter||filter==="legacy_result")){
+      const originalDate=t.updatedAt?fmt(t.updatedAt):"—";
+      host.insertAdjacentHTML("beforeend",`<h4 class="progress-log-month">Trước khi áp dụng Nhật ký tiến độ</h4>
+        <article class="task-progress-entry is-gia_han progress-legacy-result">
+          <time>${html(originalDate)}</time><span class="progress-log-axis" aria-hidden="true"><i></i></span>
+          <div class="progress-log-content"><header><b class="progress-log-tag">Kết quả đã ghi nhận</b><span>${html(taskUnit(t))}</span></header><p>${html(legacy)}</p></div>
+        </article>`);
+    }
+    if(!host.firstElementChild)host.innerHTML='<p class="progress-log-empty">Chưa có mục nhật ký.</p>';
+
   };
   function validateProgressFields(reporting){
     const messages={taskLogPeriod:"Chưa chọn kỳ báo cáo.",taskLogContent:logMode==="dinh_chinh"?"Chưa nhập lý do đính chính.":"Chưa nhập nội dung."};
@@ -1572,7 +1630,7 @@
         van_ban_so:reportDetails?value("taskLogRefNumber"):null,van_ban_ngay:reportDetails?dateInputToISO(value("taskLogRefDate"))||null:null,van_ban_trich_yeu:reportDetails?value("taskLogRefSummary"):null,
         corrects_log_id:correctionId||null,evidence_path:file?uploadedEvidence.path:null,evidence_name:file?.name||null
       }});
-      progressLogs=progressLogs.filter(item=>item.id!==entry.id);progressLogs.unshift(entry);
+      progressLogs=progressLogs.filter(item=>item.id!==entry.id);progressLogs.unshift(entry);gridLogPreviews.set(String(task.id),entry);
       if(status)task.tinhTrangThucHien=status;
       if(entry_type==="cap_nhat")Object.assign(task,{latestProgressSummary:entry.content,latestProgressAt:entry.created_at,latestProgressAuthor:entry.author_name,latestProgressUnit:currentProfile.unit_name,lastReportedPeriod:period,kyDaBaoCao:{...task.kyDaBaoCao,[period]:true}});
       progressSaving=false;resetProgressForm(task);
