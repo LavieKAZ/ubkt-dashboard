@@ -498,3 +498,5 @@ div.task-grid-wrap+.task-grid-expand{margin-left:-8px}
 #taskIntakeDetails label{display:block;margin:8px 0}
 
 .task-intake-duplicate td{background:#fff0be;color:#523608;padding:6px 8px!important}.task-intake-duplicate button{margin-left:8px}
+
+.task-core-adjust td{padding:8px;background:#fff3cc}.task-core-adjust form{display:flex;align-items:center;gap:8px}.task-core-adjust :is(input,button){padding:4px 8px;margin-right:6px;border:1px solid #8ba4bc;border-radius:4px;background:#fff}.task-core-history article{padding:8px;border-bottom:1px solid #dbe3ec}.task-core-history time{display:block}.task-core-lock{margin-right:4px}.task-core-clock{margin-left:8px}

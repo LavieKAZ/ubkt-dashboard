@@ -1,0 +1,131 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+
+const { PGlite } = await import(process.env.PGLITE_MODULE ? pathToFileURL(process.env.PGLITE_MODULE).href : '@electric-sql/pglite');
+const db = new PGlite();
+const read = file => readFileSync(new URL('../migrations/' + file, import.meta.url), 'utf8').replaceAll('\r\n','\n');
+const logs = read('20261002090000_task_grid_rbac_and_weekly_reminders.sql');
+const canonical = read('20260731050231_canonical_units_and_unit_scope.sql');
+const scope = read('20261005120000_vpdu_scope_and_update_review.sql');
+const role = read('20261005090000_task_role_scope.sql');
+const previous = read('20261207090000_tien_do_nhat_ky.sql');
+const migration = read('20261208090000_don_vi_phoi_hop.sql');
+function definition(sql, start, end = ';\n') {
+  const a = sql.indexOf(start), b = sql.indexOf(end, a + start.length);
+  assert(a >= 0 && b > a, start);
+  return sql.slice(a, b + end.trimEnd().length);
+}
+const fn = (sql, name) => definition(sql, 'create or replace function private.' + name + '(', '$$;\n');
+const policy = (sql, name) => definition(sql, 'create policy ' + name + '\n');
+const [vpdu, lead, ubnd, mttq, hdnd, military, inactive, pending] =
+  Array.from({ length: 8 }, (_, i) => '10000000-0000-0000-0000-00000000000' + (i + 1));
+
+async function as(uid, sql, params = [], roleName = 'authenticated') {
+  await db.query("select set_config('test.user', $1, false)", [uid]);
+  await db.exec(roleName === 'anon' ? 'set role anon' : 'set role authenticated');
+  try { return (await db.query(sql, params)).rows; }
+  finally { await db.exec('reset role'); }
+}
+const assignment = 'Được giao phối hợp thực hiện nhiệm vụ';
+const directive = 'Có ý kiến chỉ đạo';
+const recipients = async (id, title) => (await db.query(
+  'select recipient_id from public.system_notifications where action_page=$1 and title=$2 order by recipient_id',
+  ['#nhiem-vu/' + id,title]
+)).rows.map(row => row.recipient_id);
+
+try {
+  await db.exec(`
+    create schema auth; create schema private; create schema storage;
+    create role anon; create role authenticated;
+    grant usage on schema auth,private,storage to authenticated;
+    grant usage on schema private to anon;
+    create function auth.uid() returns uuid language sql stable as
+      $$ select nullif(current_setting('test.user', true),'')::uuid $$;
+    create function storage.foldername(name text) returns text[] language sql immutable as
+      $$ select string_to_array(name, '/') $$;
+    create table auth.users(id uuid primary key);
+    create table public.user_profiles(id uuid primary key, full_name text, position_title text, role text, approval_status text, is_active boolean, unit_name text);
+    create table public.ubkt_tasks(id text primary key, data jsonb not null, created_at timestamptz default now(), updated_at timestamptz default now());
+    create table public.ubkt_audit_logs(id text primary key, data jsonb not null);
+    create table public.task_update_requests(id uuid primary key default gen_random_uuid(), task_id text, requested_by uuid,
+      unit_name text, status text, proposed_data jsonb, review_note text, reviewed_by uuid, reviewed_at timestamptz);
+    create table storage.objects(bucket_id text, name text, owner_id text);
+    alter table public.ubkt_tasks enable row level security;
+    alter table public.task_update_requests enable row level security;
+    alter table storage.objects enable row level security;
+    grant select on public.ubkt_tasks to authenticated;
+    grant insert on public.task_update_requests to authenticated;
+    grant select,insert on storage.objects to authenticated;
+  `);
+  for (const [id, roleName, unit, approval = 'approved', active = true] of [
+    [vpdu,'vpdu',null],[lead,'unit','Ban Xây dựng Đảng'],[ubnd,'unit','UBND Phường'],
+    [mttq,'unit','MTTQ'],[hdnd,'unit','HĐND'],[military,'unit','BCHQS'],
+    [inactive,'unit','BCHQS','approved',false],[pending,'unit','UBND Phường','pending']
+  ]) {
+    await db.query('insert into auth.users values($1)',[id]);
+    await db.query("insert into public.user_profiles values($1,'Tài khoản mẫu','Chuyên viên',$2,$3,$4,$5)",
+      [id,roleName,approval,active,unit]);
+  }
+  await db.exec([
+    fn(logs,'is_admin'),fn(role,'is_full_admin'),fn(scope,'normalize_unit_name'),
+    fn(canonical,'is_approved_unit'),fn(canonical,'current_unit'),
+    policy(canonical,'ubkt_tasks_read_assigned_or_admin'),policy(canonical,'task_update_requests_submit_assigned'),
+    logs.slice(logs.indexOf('create table if not exists public.task_progress_logs'),logs.indexOf('insert into storage.buckets')),
+    logs.slice(logs.indexOf('create table if not exists public.system_notifications'),logs.indexOf('grant select, update(read_at) on public.system_notifications'))+'grant select, update(read_at) on public.system_notifications to authenticated;',
+    policy(logs,'task_evidence_read_scope'),policy(logs,'task_evidence_insert_scope'),
+    fn(read('20261003113000_task_grid_v3_performance.sql'),'sync_task_progress_snapshot'),
+    'create trigger sync_task_progress_snapshot_after_insert after insert on public.task_progress_logs for each row execute function private.sync_task_progress_snapshot();'
+  ].join('\n'));
+  await db.exec(previous);
+  const initial = [
+    ['multi',{unit:'Ban Xây dựng Đảng',coUnits:['UBND phường','Ủy ban MTTQ phường'],doc:'901-TB/ĐU',
+      conclusion:'K'.repeat(225),deadline:'2026-12-09',loaiNhiemVu:'co_thoi_han'}],
+    ['placeholder',{unit:'Ban Xây dựng Đảng',coUnit:'Chưa xác định đơn vị'}],
+    ['legacy',{unit:'Ban Xây dựng Đảng',coUnit:'UBND Phường'}],
+    ['empty',{unit:'Ban Xây dựng Đảng',coUnits:[],coUnit:'UBND Phường'}]
+  ];
+  for (const [id,data] of initial) await db.query('insert into public.ubkt_tasks(id,data) values($1,$2)',[id,data]);
+  const original = (await db.query('select id,data from public.ubkt_tasks order by id')).rows;
+  await db.exec(migration);
+  assert.deepEqual((await db.query('select id,data from public.ubkt_tasks order by id')).rows,original);
+  assert.deepEqual(await recipients('multi',assignment),[]);
+
+
+  await db.exec('grant update on public.ubkt_tasks to authenticated');
+  await db.exec(definition(role,'create or replace function public.vpdu_set_task_assessment(','$$;\n'));
+  await db.exec('grant execute on function public.vpdu_set_task_assessment(text,text) to authenticated');
+  await db.exec(read('20261228090000_vpdu_sua_va_luu_vet.sql'));
+
+  const update=(actor,id,delta)=>as(actor,
+    'update public.ubkt_tasks set data=data||$2::jsonb where id=$1 returning data',[id,delta]);
+  const count=async(id,field)=>(await db.query(
+    'select count(*)::int n from public.task_change_logs where task_id=$1 and field=$2',[id,field])).rows[0].n;
+  await update(vpdu,'multi',{conclusion:'Kết luận đã điều chỉnh'});
+  assert.equal(await count('multi','conclusion'),1);
+  await assert.rejects(()=>update(vpdu,'multi',{status:'hoàn thành'}),/chỉ được điều chỉnh/);
+  await assert.rejects(()=>update(vpdu,'multi',{mergedInto:'legacy'}),/chỉ được điều chỉnh/);
+  await as(vpdu,"select public.vpdu_set_task_assessment('empty','Hoàn thành')");
+  await assert.rejects(()=>update(vpdu,'empty',{conclusion:'Không cho sửa'}),/đã thẩm định hoàn thành/);
+  await as(lead,'select public.report_task_progress($1)',[{task_id:'multi',entry_type:'cap_nhat',content:'Đơn vị đã cập nhật'}]);
+  await assert.rejects(()=>update(vpdu,'multi',{deadline:'2026-12-31'}),/nhập lý do/);
+  await assert.rejects(()=>update(vpdu,'multi',{coUnits:['MTTQ']}),/nhập lý do/);
+  const [saved]=await update(vpdu,'multi',{deadline:'2026-12-31',_changeReason:'Điều chỉnh lịch triển khai'});
+  assert.equal(saved.data._changeReason,undefined);
+  assert.equal(await count('multi','deadline'),1);
+  const readLog=actor=>as(actor,"select changed_role,reason from public.task_change_logs where task_id='multi' and field='deadline'");
+  for(const actor of [vpdu,lead,ubnd,mttq]){
+    assert.deepEqual(await readLog(actor),[{changed_role:'vpdu',reason:'Điều chỉnh lịch triển khai'}]);
+  }
+  assert.deepEqual(await readLog(hdnd),[]);
+  assert.deepEqual(await recipients('multi','Điều chỉnh thông tin nhiệm vụ'),[lead,ubnd,mttq]);
+  await assert.rejects(()=>as(vpdu,"delete from public.task_change_logs"),/permission denied/);
+  assert.deepEqual(await update(lead,'placeholder',{deadline:'2026-12-31'}),[]);
+  await as(lead,"select public.unit_set_task_deadline('placeholder','2026-12-31')");
+  assert.equal(await count('placeholder','deadline'),1);
+  await update(vpdu,'multi',{coUnits:['MTTQ','UBND Phường','HĐND']});
+  assert.deepEqual(await recipients('multi',assignment),[hdnd]);
+  console.log('Đạt quyền VPĐU, khóa hoàn thành, lý do, thông báo, lưu vết, phạm vi đọc và hai RPC cũ.');
+} finally {
+  await db.close();
+}

@@ -116,10 +116,18 @@
   }
 
   async function writeExisting(task,updates){
-    const updated={...task,...updates,updatedAt:todayISO()};
-    const {error}=await getSupabaseClient().from(DB_TABLES.tasks).update({data:updated,updated_at:new Date().toISOString()}).eq("id",String(task.id));
+    const client=getSupabaseClient(),id=String(task.id);
+    const existing=await client.from(DB_TABLES.tasks).select("data,updated_at").eq("id",id).maybeSingle();
+    if(existing.error)throw existing.error;
+    if(!existing.data)throw Error("Không tìm thấy nhiệm vụ để điều chỉnh.");
+    const updated={...existing.data.data,...updates,updatedAt:todayISO()};
+    let request=client.from(DB_TABLES.tasks).update({data:updated,updated_at:new Date().toISOString()}).eq("id",id);
+    if(existing.data.updated_at)request=request.eq("updated_at",existing.data.updated_at);
+    const {data,error}=await request.select("data").maybeSingle();
     if(error)throw error;
-    Object.assign(task,updated);
+    if(!data)throw Error("Nhiệm vụ vừa thay đổi, vui lòng làm mới danh sách.");
+    Object.assign(task,data.data);
+    delete task._changeReason;
   }
   window.writeTaskCoreChanges=writeExisting;
 
@@ -405,6 +413,7 @@
     }finally{saving=false;updateValidity();}
   }
 
+  window.parseGridTaskDeadline=deadlineFields;
   window.renderTaskIntake=redraw;
   window.openGridTaskIntake=(values={})=>{
     if(!canAddTasks())return denyTaskCreation();
