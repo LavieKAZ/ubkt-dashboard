@@ -1,3 +1,34 @@
+# Phiếu 27B — Chỉnh sửa sau nghiệm thu
+
+Tiếp tục trên nhánh `ux/nhap-kieu-excel` từ commit `325247e`. Bản vá `.p27b.patch` chỉ chứa thay đổi sau commit đó. Mục B.3 của phiếu 27 gốc cũng được sửa trực tiếp để khớp thứ tự mới. Tệp phiếu gốc nằm ngoài kho.
+
+| Mục | Kết quả |
+|---|---|
+| 1–3 | Dòng nhập và dòng chờ khớp cột. Tab và Excel đi theo Số văn bản → Nội dung → Chủ trì → Phối hợp → Thời hạn. Dòng nhập giữ nền đặc khi cuộn, mọi dòng chờ có nền vàng và nút Tách nằm trong ô D. |
+| 4 | Một khóa ở STT. Khóa VPĐU áp dụng khi `vpduAssessment = "Hoàn thành"` và loại nhiệm vụ khác `thuong_xuyen`. |
+| 5 | Thanh lý do có giá trị cũ/mới, Lưu và Hủy. Enter lưu, Esc hủy và khôi phục ô. |
+| 6 | Điều chỉnh nằm trong dòng thời gian, gộp theo `changed_at`, hiển thị ngày, giờ, vai trò và giá trị tiếng Việt. Có bộ lọc Điều chỉnh. |
+| 7 | Khung rà soát liệt kê từng dòng và tình trạng cập nhật, chọn chủ trì và cuộn tới đúng STT. |
+
+## Tệp thay đổi
+
+- `assets/task-intake.20261228.js`, `assets/task-grid-final.20261228.js`, `assets/task-grid-final.20261228.css`, `assets/task-workmode.20261228.js` xử lý bảng nhập, thanh lý do, nhật ký và khung rà soát.
+- `supabase/migrations/20261228090000_vpdu_sua_va_luu_vet.sql` và `supabase/tests/vpdu-sua-luu-vet.pglite.mjs` cập nhật điều kiện khóa và ca thường xuyên.
+- `tools/demo/mock-supabase.js`, `tools/demo/test_p27.py`, `tools/demo/test_p27b.py` và [10 ảnh nghiệm thu](../../tools/demo/out/p27b/) bàn giao kiểm thử. Ảnh 01 và ảnh 07 của chế độ thường được chụp sau khi cuộn dọc 1.500 px.
+- `docs/codex/KET_QUA_DASHBOARD.md` ghi kết quả.
+
+## Kiểm thử
+
+| Kiểm thử | Kết quả |
+|---|---|
+| PGlite mới và hồi quy | Đạt cả 9 tệp, gồm phạm vi VPĐU, đăng ký, chỉ mục audit, QĐ225, Điều 32, nhật ký, phối hợp, đối chiếu 12 mẫu và lưu vết. Ca mới xác nhận VPĐU sửa được nhiệm vụ thường xuyên đã có kết quả Hoàn thành. |
+| Playwright Phiếu 27B | Đạt thứ tự Tab, ánh xạ dán Excel, màu dòng chờ, cuộn dọc 2.000 px và ngang tới cột cuối ở hai chế độ, Esc và Enter, gộp nhiều trường trong nhật ký, khóa và cuộn tới STT. |
+| Playwright Phiếu 27 và kiểm thử khói | Đạt luồng nhập, phối hợp và các màn hình Tổng quan, Sổ theo dõi, bảng tài khoản đơn vị. |
+
+Một số bài PGlite cũ cần chuyển đường dẫn URL hoặc chuẩn hóa CRLF trong bản sao tạm trên Windows, như lần nghiệm thu Phiếu 27. Kiểm thử trình duyệt dùng dữ liệu mock cục bộ. Việc áp dụng migration và đối chiếu dữ liệu thật thuộc bước nghiệm thu triển khai.
+
+---
+
 # Phiếu 27 — Nhập kiểu Excel và lưu vết chỉnh sửa
 
 - Nền: `origin/production-2026-10-03-1506` tại `28ff33c`, sau khi fetch. Nhánh bàn giao `ux/nhap-kieu-excel`, năm commit theo phần A–E.

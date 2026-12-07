@@ -44,7 +44,7 @@ begin
     if new.id is distinct from old.id or (new.data - allowed) is distinct from (old.data - allowed) then
       raise exception 'VPĐU chỉ được điều chỉnh thông tin giao nhiệm vụ.';
     end if;
-    if old.data->>'vpduAssessment'='Hoàn thành' and (new.data-'_changeReason'-'updatedAt') is distinct from (old.data-'_changeReason'-'updatedAt') then
+    if old.data->>'vpduAssessment'='Hoàn thành' and old.data->>'loaiNhiemVu' is distinct from 'thuong_xuyen' and (new.data-'_changeReason'-'updatedAt') is distinct from (old.data-'_changeReason'-'updatedAt') then
       raise exception 'Nhiệm vụ đã thẩm định hoàn thành, liên hệ UBKT để điều chỉnh';
     end if;
     if reason is null and (

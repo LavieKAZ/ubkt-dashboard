@@ -106,6 +106,9 @@ try {
   await assert.rejects(()=>update(vpdu,'multi',{status:'hoàn thành'}),/chỉ được điều chỉnh/);
   await assert.rejects(()=>update(vpdu,'multi',{mergedInto:'legacy'}),/chỉ được điều chỉnh/);
   await as(vpdu,"select public.vpdu_set_task_assessment('empty','Hoàn thành')");
+  await db.query("insert into public.ubkt_tasks(id,data) values($1,$2)",['recurring-done',{unit:'Ban Xây dựng Đảng',loaiNhiemVu:'thuong_xuyen',vpduAssessment:'Hoàn thành'}]);
+  await update(vpdu,'recurring-done',{conclusion:'Nội dung thường xuyên đã điều chỉnh'});
+  assert.equal(await count('recurring-done','conclusion'),1);
   await assert.rejects(()=>update(vpdu,'empty',{conclusion:'Không cho sửa'}),/đã thẩm định hoàn thành/);
   await as(lead,'select public.report_task_progress($1)',[{task_id:'multi',entry_type:'cap_nhat',content:'Đơn vị đã cập nhật'}]);
   await assert.rejects(()=>update(vpdu,'multi',{deadline:'2026-12-31'}),/nhập lý do/);

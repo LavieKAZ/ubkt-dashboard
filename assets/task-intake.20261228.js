@@ -1,5 +1,5 @@
 (()=>{
-  const columns=[["doc","Số văn bản"],["conclusion","Nội dung kết luận"],["deadline","Thời hạn"],["unit","Chủ trì"],["partners","Phối hợp"]];
+  const columns=[["doc","Số văn bản"],["conclusion","Nội dung kết luận"],["unit","Chủ trì"],["partners","Phối hợp"],["deadline","Thời hạn"]];
   const details=[["date","Ngày ban hành","date"],["meet","Ngày họp","date"],["group","Nhóm"],["type","Loại văn bản"],["summary","Tóm tắt"],["order","STT nội dung","number"],["task","Nhiệm vụ"],["owner","Đầu mối"],["priority","Ưu tiên"],["result","Kết quả"],["note","Ghi chú"],["horizon","Kỳ hạn"],["sourceResolution","Nguồn"]];
   const fresh=(values={})=>({doc:"",conclusion:"",deadline:"",unit:"",partners:"",coUnits:[],highlight:[],...values});
   const byId=id=>document.getElementById(id);
@@ -142,7 +142,7 @@
     if(!anchor)return;
     const notice=make("tr"),cell=make("td");
     cell.colSpan=8;notice.className="task-intake-duplicate";
-    const lead=unitName(row.unit),number=target.id==null?pending.indexOf(target)+1:tasks.indexOf(target)+1;
+    const lead=unitName(row.unit),number=target.id==null?pending.indexOf(target)+1:taskGridRowNumber(target.id);
     cell.append(make("span","Nội dung này đã giao cho "+taskUnitLabel(unitName(target.unit))+" chủ trì (dòng "+number+")."));
     async function choose(parallel){
       if(saving)return;
@@ -198,7 +198,9 @@
     const tr=make("tr");
     tr.className=isEntry?"task-intake-entry":"task-intake-pending";
     tr.intakeRow=row;
-    tr.append(make("td",isEntry?"+":""));
+    const index=make("td",isEntry?"+":"");
+    const cells=new Map();
+    tr.append(index);
     for(const [key,label] of columns){
       const cell=make("td"),control=input(row,key,label);
       control.placeholder=label;
@@ -234,7 +236,7 @@
         };
         control.addEventListener("focus",populate);
         control.addEventListener("input",populate);
-        cell.addEventListener("focusout",event=>{if(!cell.contains(event.relatedTarget))menu.hidden=true;});
+
         control.onkeydown=event=>{
           if(event.ctrlKey||event.metaKey)return;
           if(!menu.hidden&&["ArrowDown","ArrowUp"].includes(event.key)){
@@ -258,7 +260,8 @@
             }
           });
         }
-        cell.append(menu);
+        const controls=make("div");controls.className="task-intake-field";controls.append(control,menu);cell.append(controls);
+        controls.addEventListener("focusout",event=>{if(!controls.contains(event.relatedTarget))menu.hidden=true;});
       }
       if(key==="partners"){
         const chips=make("div");
@@ -292,17 +295,18 @@
         refresh();
         cell.append(hint);
       }
-      cell.prepend(control);
-      tr.append(cell);
+      if(!control.parentNode)cell.prepend(control);
+      if(key==="partners")cells.get("unit").append(...cell.childNodes);
+      else{cells.set(key,cell);tr.append(cell);}
     }
-    const extra=make("td");
-    extra.colSpan=2;
+
     const expand=button("⋯",()=>openDetails(row));
     expand.title="Mở chi tiết dòng (F2)";
     expand.setAttribute("aria-label","Mở chi tiết dòng");
-    extra.append(expand);
+    expand.tabIndex=-1;
+    index.append(expand);
     if(row.splitRows){
-      extra.append(button("Tách: mỗi đơn vị tự thực hiện",()=>{
+      cells.get("unit").append(button("Tách: mỗi đơn vị tự thực hiện",()=>{
         const group=crypto.randomUUID(),[first,...rest]=row.splitRows;
         const at=pending.indexOf(row);
         pending.splice(at,1,{...row,coUnits:first.coUnits,highlight:first.highlight,splitRows:null,giaoSongSong:group},
@@ -311,7 +315,7 @@
         redraw();
       }));
     }
-    tr.append(extra);
+    tr.append(make("td"),make("td"),make("td"));
     tr.addEventListener("keydown",event=>{
       if(event.defaultPrevented)return;
       const key=event.target.dataset.intakeField;
@@ -322,7 +326,7 @@
       if(event.key.toLowerCase()==="z"&&(event.ctrlKey||event.metaKey)&&undo&&isEntry){
         event.preventDefault();entry=undo;undo=null;redraw(entry,key);
       }
-      if(event.key==="Enter"&&((event.ctrlKey||event.metaKey)||key==="partners")){
+      if(event.key==="Enter"&&((event.ctrlKey||event.metaKey)||key==="deadline")){
         event.preventDefault();void save(isEntry?[row]:pending);
       }
     });
@@ -350,7 +354,7 @@
   }
 
   function openDetails(row){
-    reviewer=null;expanded=row;
+    reviewer=null;panel.classList.remove("task-duplicate-review");expanded=row;
     renderDetails();
     panel.querySelector("[data-intake-field]")?.focus();
   }
@@ -444,7 +448,7 @@
   }
 
 
-  window.openTaskDuplicateReview=()=>{
+  window.openTaskDuplicateReview=async()=>{
     if(!isFullOversightUser())return;
     const candidates=tasks.filter(task=>!task.mergedInto&&!task.giaoSongSong&&String(task.is_deleted)!=="true");
     const groups=[];
@@ -456,46 +460,73 @@
     }
     const duplicates=groups.filter(group=>group.length>1);
     reviewer=true;expanded=null;panel.hidden=false;
-    panel.replaceChildren(make("h3","Rà soát trùng chủ trì"),button("Đóng",()=>{
-      reviewer=null;panel.hidden=true;
-      const select=byId("taskGridUnitSelect");if(select)select.selectedIndex=0;
-    }));
-    if(!duplicates.length)panel.append(make("p","Không có nhóm trùng chủ trì."));
-    for(const group of duplicates){
-      const section=make("section"),select=make("select");
-      select.setAttribute("aria-label","Chọn dòng chủ trì");
-      section.append(make("h4",taskDoc(group[0])),make("p",group[0].conclusion||group[0].task));
-      for(const task of group){
-        const option=make("option","Dòng "+(tasks.indexOf(task)+1)+" · "+taskUnitLabel(unitName(task.unit)));
-        option.value=task.id;select.append(option);
-      }
+    panel.classList.add("task-duplicate-review");
+    const header=make("header");
+    const title=make("div");
+    const close=button("×",()=>{
+      reviewer=null;panel.hidden=true;panel.classList.remove("task-duplicate-review");
+      const select=byId("taskGridUnitSelect");
+      if(select){select.selectedIndex=0;select.focus();}
+    });
+    close.setAttribute("aria-label","Đóng");
+    title.append(make("h3","Rà soát trùng chủ trì"),make("p",duplicates.length+" nhóm"));
+    header.append(title,close);
+    const body=make("div");body.className="task-duplicate-review-body";
+    panel.replaceChildren(header,body);
+    if(!duplicates.length){body.append(make("p","Không còn nhiệm vụ trùng chủ trì."));return;}
+    const ids=duplicates.flat().map(task=>String(task.id));
+    const loaded=await getSupabaseClient().from("task_progress_logs").select("task_id").in("task_id",ids);
+    if(!panel.contains(body))return;
+    const progressed=new Set((loaded.data||[]).map(log=>String(log.task_id)));
+    const hasUpdate=task=>[task.result,task.latestProgressSummary].some(value=>String(value||"").trim())||
+      Boolean(task.vpduAssessment&&task.vpduAssessment!=="Chưa thẩm định")||progressed.has(String(task.id));
+    if(loaded.error)body.append(make("p","Chưa kiểm tra được nhật ký tiến độ."));
+    for(const [index,group] of duplicates.entries()){
+      const section=make("section"),list=make("ul");
+      const first=group[0],content=first.conclusion||first.task;
+      const description=make("p",content);description.title=content;
+      description.className="task-duplicate-description";
+      section.append(make("h4",taskDoc(first)),description,list);
+      const blocked=group.some(hasUpdate);
+      let picked=null;
       const status=make("p");status.setAttribute("role","status");
-      const resolve=async lead=>{
+      async function resolve(lead){
         if(saving)return;
         saving=true;
+        merge.disabled=true;parallel.disabled=true;
         try{
-          if(lead){
-            const extras=group.filter(task=>String(task.id)!==lead);
-            const {data,error}=await getSupabaseClient().from("task_progress_logs").select("task_id").in("task_id",extras.map(task=>String(task.id)));
-            if(error)throw error;
-            const blocked=extras.find(task=>String(task.result||task.latestProgressSummary||"").trim()||
-              (task.vpduAssessment&&task.vpduAssessment!=="Chưa thẩm định")||
-              data?.some(log=>String(log.task_id)===String(task.id)));
-            if(blocked){status.textContent="Dòng "+(tasks.indexOf(blocked)+1)+" đã có cập nhật, chỉ giữ dạng giao song song";return;}
-          }
           const {data,error}=await getSupabaseClient().rpc("resolve_task_lead_duplicates",{p_ids:group.map(task=>String(task.id)),p_lead:lead});
           if(error)throw error;
           for(const record of data||[]){
             const task=tasks.find(task=>String(task.id)===String(record.id));
             if(task)Object.assign(task,record.data);
           }
-          persistLocal(false);render();openTaskDuplicateReview();
+          persistLocal(false);render();
+          if(reviewer)void openTaskDuplicateReview();
         }catch(error){status.textContent=error.message||"Chưa lưu được kết quả rà soát.";}
-        finally{saving=false;}
-      };
-      section.append(select,button("Gộp thành phối hợp",()=>void resolve(select.value)),
-        button("Xác nhận giao song song",()=>void resolve(null)),status);
-      panel.append(section);
+        finally{saving=false;parallel.disabled=false;merge.disabled=!picked||blocked||!!loaded.error;}
+      }
+      const merge=button("Gộp thành phối hợp",()=>void resolve(picked));
+      merge.className="btn btn-primary";merge.disabled=true;
+      const parallel=button("Xác nhận giao song song",()=>void resolve(null));
+      parallel.className="btn btn-ghost";
+      for(const task of group){
+        const number=taskGridRowNumber(task.id),item=make("li"),choice=make("label"),radio=make("input");
+        radio.type="radio";radio.name="review-lead-"+index;radio.value=task.id;
+        radio.disabled=hasUpdate(task)||Boolean(loaded.error);
+        if(hasUpdate(task))choice.title="Dòng đã có cập nhật, chỉ giữ dạng giao song song.";
+        radio.onchange=()=>{picked=String(task.id);merge.disabled=blocked||!!loaded.error;};
+        choice.append(radio,"Chủ trì");
+        const jump=button("Dòng "+number,()=>highlightTaskGridRow(task.id));
+        jump.className="task-duplicate-jump";
+        item.append(choice,jump,make("span",taskUnitLabel(unitName(task.unit))),make("small",hasUpdate(task)?"Đã có cập nhật":"Chưa cập nhật"));
+        list.append(item);
+      }
+      if(blocked)status.textContent="Nhóm có dòng đã cập nhật, chỉ giữ dạng giao song song.";
+      const buttons=make("div");buttons.className="task-duplicate-actions";
+      buttons.append(merge,parallel);
+      section.append(buttons,status);
+      body.append(section);
     }
   };
   window.parseGridTaskDeadline=deadlineFields;

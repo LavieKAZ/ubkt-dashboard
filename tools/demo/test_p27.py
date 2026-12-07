@@ -81,10 +81,10 @@ def run(browser):
     assert page.evaluate("tasks.find(task=>task.doc==='927-TB/ĐU').loaiNhiemVu")== "thuong_xuyen"
     shot(page, "03-giu-so-van-ban")
 
-    paste(doc, "\tTổ chức quán triệt nội dung triển khai\t31/12\tBan Xây dựng Đảng\n"
-               "\tTổ chức quán triệt nội dung triển khai\t31/12\tUBND phường\n"
-               "\tTổ chức quán triệt nội dung triển khai\t31/12\tMTTQ\n"
-               "\tTổng hợp kết quả báo cáo kỳ tiếp theo\tTX\tUBND phường")
+    paste(doc, "\tTổ chức quán triệt nội dung triển khai\tBan Xây dựng Đảng\t\t31/12\n"
+               "\tTổ chức quán triệt nội dung triển khai\tUBND phường\t\t31/12\n"
+               "\tTổ chức quán triệt nội dung triển khai\tMTTQ\t\t31/12\n"
+               "\tTổng hợp kết quả báo cáo kỳ tiếp theo\tUBND phường\t\tTX")
     staged = page.locator(".task-intake-pending")
     expect(staged).to_have_count(2)
     expect(staged.first.locator(".is-highlighted")).to_have_count(2)
@@ -127,11 +127,10 @@ def run(browser):
     clock=row.get_by_role("button",name="Lịch sử chỉnh sửa")
     expect(clock).to_be_visible()
     clock.click()
-    expect(page.get_by_role("heading",name="Điều chỉnh thông tin nhiệm vụ")).to_be_visible()
-    expect(page.locator(".task-core-history")).to_contain_text("Điều chỉnh theo lịch triển khai")
+    expect(page.locator(".task-progress-entry.is-core_change")).to_contain_text("Điều chỉnh theo lịch triển khai")
     shot(page, "08-lich-su-chinh-sua")
     page.evaluate("closeTaskLogModal(true);tasks.find(t=>t.id==='demo-01').vpduAssessment='Hoàn thành';renderTaskListFull()")
-    expect(row.locator(".task-core-lock")).to_have_count(4)
+    expect(row.locator(".task-core-lock")).to_have_count(1)
     shot(page, "09-o-bi-khoa")
     page.context.close()
 

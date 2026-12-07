@@ -151,11 +151,11 @@
               const next=structuredClone(payload);
               if(table==="ubkt_tasks"&&next.data){
                 const core=["doc","conclusion","summary","task","unit","coUnits","coUnit","loaiNhiemVu","deadline","date","group","giaoSongSong","mergedInto"];
-                const reason=next.data._changeReason;
+                const reason=next.data._changeReason,changedAt=iso();
                 delete next.data._changeReason;
                 for(const field of core){
                   if(JSON.stringify(row.data[field])===JSON.stringify(next.data[field]))continue;
-                  source(fixture,"task_change_logs").push({id:demoId(),task_id:row.id,changed_role:role,changed_at:iso(),field,
+                  source(fixture,"task_change_logs").push({id:demoId(),task_id:row.id,changed_role:role,changed_at:changedAt,field,
                     old_value:row.data[field]??null,new_value:next.data[field]??null,reason:reason??null});
                 }
               }
