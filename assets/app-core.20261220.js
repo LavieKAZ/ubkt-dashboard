@@ -3710,287 +3710,175 @@ function chooseBulkTaskInput(){
   setTimeout(()=>openBulkTaskModal(),80);
 }
 
-let bulkTaskRows = [];
+const bulkTaskModal=document.getElementById("bulkTaskModal");
+const bulkTaskDoc=document.getElementById("bulkTaskDoc");
+const bulkTaskDuplicate=document.getElementById("bulkTaskDuplicate");
+const bulkTaskBody=document.getElementById("bulkTaskTableBody");
+const bulkTaskSave=document.getElementById("bulkTaskSave");
+const bulkKeys=["conclusion","loaiNhiemVu","deadline","unit"];
+let bulkTaskRows=[],bulkTaskDocuments=new Map(),bulkApprovedDoc="",bulkTaskSaving=false;
 
-function emptyBulkTaskRow(){
-  return {
-    group: "Thông báo kết luận",
-    doc: "",
-    conclusion: "",
-    unit: "",
-    deadline: "",
-    status: "chưa thực hiện"
-  };
+function emptyBulkTaskRow(){return {conclusion:"",loaiNhiemVu:"",deadline:"",unit:""};}
+function activeBulkTaskRow(row){return row.unmappedPaste||bulkKeys.some(key=>row[key].trim());}
+function updateBulkTaskCount(){
+  bulkTaskSave.textContent="Lưu "+bulkTaskRows.filter(activeBulkTaskRow).length+" nhiệm vụ";
 }
-
 function openBulkTaskModal(){
   if(!canCreateTasks()){denyTaskCreation();return;}
-  const modal = document.getElementById("bulkTaskModal");
-  if(!modal){
-    showModuleToast("Chưa tìm thấy giao diện nhập hàng loạt. Kiểm tra lại Bước 1.","");
-    return;
-  }
-
-  bulkTaskRows = [
-    emptyBulkTaskRow(),
-    emptyBulkTaskRow(),
-    emptyBulkTaskRow()
-  ];
-
+  bulkTaskRows=Array.from({length:3},emptyBulkTaskRow);
+  bulkTaskDocuments=taskDocumentSnapshot();
+  bulkTaskDoc.value="";bulkApprovedDoc="";
+  bulkTaskDuplicate.classList.add("hidden");
+  setBulkFieldError(bulkTaskDoc);
   renderBulkTaskRows();
-  showBulkTaskAlert("", "");
-  modal.classList.add("open");
-  lockScroll();
+  bulkTaskModal.classList.add("open");lockScroll();bulkTaskDoc.focus();
 }
-
 function closeBulkTaskModal(){
-  const modal = document.getElementById("bulkTaskModal");
-  if(modal) modal.classList.remove("open");
-  unlockScroll();
+  if(bulkTaskSaving||!bulkTaskModal.classList.contains("open"))return;
+  bulkTaskModal.classList.remove("open");unlockScroll();
 }
-
-function bulkTaskOptions(value){
-  const options = [
-    "Thông báo kết luận",
-    "Công văn chỉ đạo",
-    "Nghị quyết",
-    "Chương trình làm việc",
-    "Kết luận kiểm tra",
-    "Kết luận thanh tra",
-    "Văn bản khác"
-  ];
-
-  return options.map(x=>`
-    <option value="${escapeHtml(x)}" ${x===value ? "selected" : ""}>${escapeHtml(x)}</option>
-  `).join("");
+function setBulkFieldError(control,message=""){
+  const error=control.nextElementSibling;
+  error.textContent=message;error.hidden=!message;
+  if(message){control.setAttribute("aria-invalid","true");control.setAttribute("aria-describedby",error.id);}
+  else{control.removeAttribute("aria-invalid");control.removeAttribute("aria-describedby");}
+  const row=control.closest("tr");
+  row?.classList.toggle("has-error",Boolean(row.querySelector('[aria-invalid="true"]')));
 }
-
-function bulkStatusOptions(value){
-  const options = [
-    "đang thực hiện",
-    "hoàn thành",
-    "quá hạn",
-    "chưa thực hiện"
-  ];
-
-  return options.map(x=>`
-    <option value="${escapeHtml(x)}" ${x===value ? "selected" : ""}>${escapeHtml(x)}</option>
-  `).join("");
-}
-
-function bulkUnitOptions(value,blankLabel){
-  return organizationUnitOptions(value,blankLabel);
-}
-
 function renderBulkTaskRows(){
-  const body = document.getElementById("bulkTaskTableBody");
-  if(!body) return;
-
-  body.innerHTML = bulkTaskRows.map((r,i)=>`
-    <tr class="border-t border-slate-100 hover:bg-blue-50/30">
-      <td class="p-2 text-center font-bold text-slate-500">${i+1}</td>
-      <td class="p-2">
-        <input class="field" value="${escapeHtml(r.doc)}" onchange="updateBulkTaskCell(${i}, 'doc', this.value)" placeholder="VD: 89-TB/VPĐU">
-      </td>
-      <td class="p-2">
-        <textarea class="field" rows="4" onchange="updateBulkTaskCell(${i}, 'conclusion', this.value)" placeholder="Nội dung kết luận hoặc yêu cầu cần thực hiện">${escapeHtml(r.conclusion||r.task||r.summary)}</textarea>
-      </td>
-      <td class="p-2">
-        <select class="field" onchange="updateBulkTaskCell(${i}, 'unit', this.value)">
-          ${bulkUnitOptions(r.unit,"Chọn đơn vị thực hiện")}
-        </select>
-      </td>
-      <td class="p-2">
-        <input class="field date-input-vi" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off" value="${escapeHtml(formatDateInputValue(r.deadline))}" onchange="updateBulkTaskCell(${i}, 'deadline', dateInputToISO(this.value));this.value=formatDateInputValue(this.value)">
-      </td>
-      <td class="p-2 text-center">
-        <button onclick="removeBulkTaskRow(${i})" class="icon-btn icon-delete" title="Xóa dòng">✕</button>
-      </td>
-    </tr>
-  `).join("");
+  bulkTaskBody.innerHTML=bulkTaskRows.map((row,i)=>{
+    const disabled=row.loaiNhiemVu==="thuong_xuyen", number=i+1;
+    const cell=(key,label,control)=>`<td>${control.replace("FIELD",`class="field${key==="deadline"?" date-input-vi":""}" data-field="${key}" aria-label="${label}, dòng ${number}"`)}<span id="bulk-${key}-${number}-error" class="bulk-error" hidden></span></td>`;
+    return `<tr data-row="${i}"><th scope="row">${number}</th>
+      ${cell("conclusion","Nội dung kết luận",`<textarea FIELD rows="2" placeholder="Nội dung kết luận">${escapeHtml(row.conclusion)}</textarea>`)}
+      ${cell("loaiNhiemVu","Loại nhiệm vụ",`<select FIELD><option value="">Chọn loại</option><option value="co_thoi_han" ${row.loaiNhiemVu==="co_thoi_han"?"selected":""}>Có thời hạn</option><option value="thuong_xuyen" ${disabled?"selected":""}>Thường xuyên</option></select>`)}
+      ${cell("deadline","Thời hạn",`<input FIELD data-inline-date type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="${disabled?"—":"dd/mm/yyyy"}" value="${escapeHtml(row.deadline)}" ${disabled?"disabled":""}>`)}
+      ${cell("unit","Đơn vị chủ trì",`<select FIELD>${organizationUnitOptions(row.unit,"Chọn đơn vị chủ trì")}</select>`)}
+      <td><button type="button" class="icon-btn bulk-task-remove" aria-label="Xóa dòng ${number}" onclick="removeBulkTaskRow(${i})">×</button></td></tr>`;
+  }).join("");
+  updateBulkTaskCount();
 }
-
-function updateBulkTaskCell(index, key, value){
-  if(!bulkTaskRows[index]) return;
-  bulkTaskRows[index][key] = value;
+bulkTaskBody.addEventListener("input",event=>{
+  const control=event.target,key=control.dataset.field;
+  if(!key)return;
+  const tr=control.closest("tr"),row=bulkTaskRows[Number(tr.dataset.row)];
+  row[key]=control.value;
+  if(key==="loaiNhiemVu"||key==="unit")row.unmappedPaste=false;
+  setBulkFieldError(control);
+  if(key==="loaiNhiemVu"){
+    const deadline=tr.querySelector('[data-field="deadline"]');
+    deadline.disabled=row.loaiNhiemVu==="thuong_xuyen";
+    deadline.placeholder=deadline.disabled?"—":"dd/mm/yyyy";
+    if(deadline.disabled)row.deadline=deadline.value="";
+    setBulkFieldError(deadline);
+  }
+  updateBulkTaskCount();
+});
+bulkTaskDoc.addEventListener("input",()=>{
+  bulkApprovedDoc="";bulkTaskDuplicate.classList.add("hidden");setBulkFieldError(bulkTaskDoc);
+});
+function warnBulkDuplicate(){
+  if(!bulkTaskDoc.value.trim()||bulkApprovedDoc===norm(bulkTaskDoc.value))return false;
+  if(!bulkTaskDuplicate.classList.contains("hidden"))return true;
+  return showTaskDuplicate(bulkTaskDuplicate,bulkTaskDoc,bulkTaskDocuments,key=>{
+    bulkApprovedDoc=key;bulkTaskBody.querySelector("textarea")?.focus();
+  });
 }
+bulkTaskDoc.addEventListener("blur",()=>{if(!bulkTaskSaving)warnBulkDuplicate();});
 
 function addBulkTaskRow(){
-  bulkTaskRows.push(emptyBulkTaskRow());
-  renderBulkTaskRows();
+  bulkTaskRows.push(emptyBulkTaskRow());renderBulkTaskRows();
+  bulkTaskBody.lastElementChild.querySelector("textarea").focus();
 }
-
 function removeBulkTaskRow(index){
   bulkTaskRows.splice(index,1);
-  if(!bulkTaskRows.length) bulkTaskRows.push(emptyBulkTaskRow());
+  if(!bulkTaskRows.length)bulkTaskRows.push(emptyBulkTaskRow());
   renderBulkTaskRows();
-  validateBulkTasks(false);
 }
-
-function showBulkTaskAlert(type, html){
-  const el = document.getElementById("bulkTaskAlert");
-  if(!el) return;
-
-  if(!html){
-    el.className = "hidden rounded-2xl border border-slate-200 p-3 mb-4 text-sm";
-    el.innerHTML = "";
-    return;
+function validateBulkRows(rows){
+  const doc=bulkTaskDoc.value.trim();
+  setBulkFieldError(bulkTaskDoc,validateTaskFields({doc}).doc);
+  for(const tr of bulkTaskBody.rows){
+    const row=bulkTaskRows[Number(tr.dataset.row)],errors=activeBulkTaskRow(row)?validateTaskFields({...row,doc}):{};
+    for(const control of tr.querySelectorAll("[data-field]"))setBulkFieldError(control,errors[control.dataset.field]);
   }
-
-  const colorClass =
-    type === "error"
-      ? "bg-red-50 border-red-200 text-red-700"
-      : type === "success"
-        ? "bg-green-50 border-green-200 text-green-700"
-        : "bg-yellow-50 border-yellow-200 text-yellow-800";
-
-  el.className = `rounded-2xl border p-3 mb-4 text-sm ${colorClass}`;
-  el.innerHTML = html;
+  const first=bulkTaskModal.querySelector('[aria-invalid="true"]');
+  first?.focus();
+  return !first&&rows.length>0;
 }
-
-function normalizeBulkDate(value){
-  const v = String(value || "").trim();
-  if(!v) return "";
-
-  // Chuẩn lưu nội bộ/API: yyyy-mm-dd
-  if(/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
-
-  // Dạng dd/mm/yyyy
-  const m = v.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})$/);
-  if(m){
-    const d = m[1].padStart(2,"0");
-    const mo = m[2].padStart(2,"0");
-    return `${m[3]}-${mo}-${d}`;
+const bulkPasteColumns="Nội dung kết luận | Loại nhiệm vụ | Thời hạn | Đơn vị chủ trì";
+function parseBulkTaskPaste(text){
+  if(!text.trim())return;
+  const cells=[];
+  let row=[], cell="", quoted=false;
+  for(let i=0;i<text.length;i++){
+    const char=text[i];
+    if(char==='"'&&(quoted||!cell)){
+      if(quoted&&text[i+1]==='"'){cell+='"';i++;}
+      else quoted=!quoted;
+    }else if(!quoted&&(char==="\t"||char==="\n"||char==="\r")){
+      row.push(cell);cell="";
+      if(char!=="\t"){
+        cells.push(row);row=[];
+        if(char==="\r"&&text[i+1]==="\n")i++;
+      }
+    }else cell+=char;
   }
-
-  return v;
-}
-
-function getValidBulkRows(){
-  return bulkTaskRows
-    .map((r,idx)=>({
-      ...r,
-      _row: idx + 1,
-      doc: String(r.doc || "").trim(),
-      conclusion: String(r.conclusion || r.task || r.summary || "").trim(),
-      unit: canonicalUnitValue(r.unit),
-      deadline: normalizeBulkDate(r.deadline),
-      status: "chưa thực hiện"
-    }))
-    .filter(r=>{
-      return r.doc || r.conclusion || r.unit || r.deadline;
-    });
-}
-
-function validateBulkTasks(showSuccess=true){
-  const rows = getValidBulkRows();
-  const errors = [];
-  const warnings = [];
-
-  rows.forEach(r=>{
-    if(!r.doc) errors.push(`Dòng ${r._row}: thiếu số văn bản.`);
-    if(!r.conclusion) errors.push(`Dòng ${r._row}: thiếu nội dung kết luận.`);
-    if(!r.unit) errors.push(`Dòng ${r._row}: chưa chọn đơn vị thực hiện trong danh mục.`);
-
-    const existed = tasks.some(t=>
-      norm(taskDoc(t)) === norm(r.doc) &&
-      norm(taskValue(t,"conclusion","")||taskValue(t,"task","")) === norm(r.conclusion)
-    );
-
-    if(existed){
-      warnings.push(`Dòng ${r._row}: có khả năng trùng nhiệm vụ đã tồn tại.`);
-    }
+  cells.push([...row,cell]);
+  bulkTaskRows=cells.filter(columns=>columns.some(value=>value.trim())).map(([conclusion,type="",date="",unit=""])=>{
+    const loaiNhiemVu={"co thoi han":"co_thoi_han","thuong xuyen":"thuong_xuyen"}[norm(type.trim())]||"";
+    const canonical=canonicalUnitValue(unit);
+    return {conclusion:conclusion.trim(),loaiNhiemVu,deadline:loaiNhiemVu==="thuong_xuyen"?"":formatDateInputValue(date)||date.trim(),unit:canonical,unmappedPaste:Boolean((unit.trim()&&!canonical)||(type.trim()&&!loaiNhiemVu))};
   });
-
-  if(!rows.length){
-    showBulkTaskAlert("error", "Chưa có dòng dữ liệu nào để kiểm tra.");
-    return false;
-  }
-
-  if(errors.length){
-    showBulkTaskAlert("error", `<b>Cần bổ sung trước khi lưu:</b><br>${errors.map(escapeHtml).join("<br>")}`);
-    return false;
-  }
-
-  if(warnings.length){
-    showBulkTaskAlert("warning", `<b>Cảnh báo:</b><br>${warnings.map(escapeHtml).join("<br>")}`);
-    return true;
-  }
-
-  if(showSuccess){
-    showBulkTaskAlert("success", `Dữ liệu hợp lệ. Có thể lưu ${rows.length} nhiệm vụ.`);
-  }
-
-  return true;
+  while(bulkTaskRows.length<3)bulkTaskRows.push(emptyBulkTaskRow());
+  renderBulkTaskRows();
+  validateBulkRows(bulkTaskRows.filter(activeBulkTaskRow));
 }
-
+document.getElementById("bulkTaskTable").addEventListener("paste",event=>{
+  const text=event.clipboardData?.getData("text/plain");
+  if(!text||bulkTaskSaving||(!text.includes("\t")&&event.target.matches("textarea,input")))return;
+  event.preventDefault();parseBulkTaskPaste(text);
+});
 async function pasteBulkTaskFromClipboard(){
   try{
-    const text = await navigator.clipboard.readText();
-
-    if(!text.trim()){
-      showBulkTaskAlert("error", "Chưa có dữ liệu sao chép từ Excel.");
-      return;
-    }
-
-    parseBulkTaskPaste(text);
-  }catch(e){
-    showBulkTaskAlert(
-      "warning",
-      "Đề nghị chọn bảng rồi nhấn Ctrl+V."
-    );
+    const text=await navigator.clipboard.readText();
+    if(text.trim())parseBulkTaskPaste(text);
+    else showModuleToast("Chưa có dữ liệu sao chép từ Excel.","");
+  }catch{
+    taskProgress.dialog("Dán từ Excel",'<textarea class="field" name="data" rows="6" required placeholder="'+bulkPasteColumns+'"></textarea>',fields=>parseBulkTaskPaste(fields.get("data")),"Dán");
   }
 }
-
-function parseBulkTaskPaste(text){
-  const lines = String(text || "")
-    .split(/\r?\n/)
-    .map(x=>x.trim())
-    .filter(Boolean);
-
-  const parsed = lines.map(line=>{
-    const cols = line.split("\t");
-
-    return {
-      group: "Thông báo kết luận",
-      doc: cols[0] || "",
-      conclusion: cols[1] || "",
-      unit: cols[2] || "",
-      deadline: normalizeBulkDate(cols[3] || ""),
-      status: "chưa thực hiện"
-    };
-  });
-
-  bulkTaskRows = parsed.length ? parsed : [emptyBulkTaskRow()];
-  renderBulkTaskRows();
-  validateBulkTasks(false);
-}
-
-async function saveBulkTasks(triggerButton){
-  if(!canCreateTasks()){denyTaskCreation();return;}
-  if(!validateBulkTasks(false)) return;
-
-  const rows = getValidBulkRows();
-  const now = todayISO();
-
-  const newItems=rows.map((row,index)=>buildNewTask({...row,loaiNhiemVu:row.deadline?"co_thoi_han":"thuong_xuyen",order:index+1,sourceResolution:"Nhập nhiều nhiệm vụ cùng văn bản"}));
-  const auditItems=newItems.map(item=>createAuditEntry("Nhập hàng loạt nhiệm vụ",item,"Thêm từ bảng nhập hàng loạt"));
-  if(!(await verifyTaskCreatePermission()))return;
-  const saveResult=await saveRecordsImmediately([
-    {table:DB_TABLES.tasks,items:newItems},
-    {table:DB_TABLES.audit,items:auditItems}
-  ],triggerButton,`Đang lưu ${newItems.length} nhiệm vụ...`);
-  if(!saveResult.saved)return;
-
-  [...newItems].reverse().forEach(item=>{
-    tasks.unshift(item);
-  });
-  [...auditItems].reverse().forEach(appendAuditEntry);
-
-  persistLocal(false);
-  render();
-  closeBulkTaskModal();
-  showModuleToast("Đã lưu danh sách nhiệm vụ",`${newItems.length} nhiệm vụ đã được đồng bộ vào hệ thống.`);
+async function saveBulkTasks(){
+  if(bulkTaskSaving||!canCreateTasks())return;
+  const rows=bulkTaskRows.filter(activeBulkTaskRow),doc=bulkTaskDoc.value.trim();
+  if(!validateBulkRows(rows)){
+    if(!rows.length&&doc)bulkTaskBody.querySelector("textarea")?.focus();
+    return;
+  }
+  if(warnBulkDuplicate()){bulkTaskDuplicate.querySelector("button")?.focus();return;}
+  bulkTaskSaving=true;
+  const controls=[...bulkTaskModal.querySelectorAll("input,textarea,select,button")].filter(control=>!control.disabled);
+  controls.forEach(control=>control.disabled=true);
+  bulkTaskSave.textContent="Đang lưu…";
+  let saved=false,newItems=[];
+  try{
+    if(!await verifyTaskCreatePermission())return;
+    newItems=rows.map((row,index)=>buildNewTask({...row,doc,order:index+1,sourceResolution:"Nhập nhiều nhiệm vụ cùng văn bản"}));
+    const audits=newItems.map(task=>createAuditEntry("Nhập nhiều nhiệm vụ cùng văn bản",task,"Đã thêm nhiệm vụ"));
+    const result=await saveRecordsImmediately([{table:DB_TABLES.tasks,items:newItems},{table:DB_TABLES.audit,items:audits}]);
+    if(!result.saved)return;
+    tasks.unshift(...newItems);audits.forEach(appendAuditEntry);
+    persistLocal(false);saved=true;
+  }finally{
+    bulkTaskSaving=false;controls.forEach(control=>control.disabled=false);updateBulkTaskCount();
+  }
+  if(!saved)return;
+  closeBulkTaskModal();render();
+  window.openTaskGridView?.({taskId:newItems[0].id});
+  const row=document.querySelector(`td[data-task-id="${newItems[0].id}"]`)?.closest("tr");
+  row?.classList.add("bulk-task-saved");row?.scrollIntoView({block:"nearest"});
+  if(row)setTimeout(()=>row.classList.remove("bulk-task-saved"),1500);
+  showModuleToast(`Đã lưu ${newItems.length} nhiệm vụ của văn bản ${doc}.`,"");
 }
     let taskWizardStep=1;
 

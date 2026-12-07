@@ -413,3 +413,34 @@ div.task-grid-wrap+.task-grid-expand{margin-left:-8px}
 #taskModal .field[aria-invalid=true]{border-color:var(--ui-error)!important}
 #taskModal #inDeadline:disabled{background:var(--ui-page);color:var(--ui-muted)}
 #taskModal .task-create-footer{justify-content:flex-end}
+
+.bulk-task-card{display:flex;flex-direction:column;max-height:90vh;width:min(1280px,96vw)}
+.bulk-task-head,.bulk-task-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 24px}
+.bulk-task-head{border-bottom:1px solid var(--ui-border)}
+.bulk-task-head h3{font-size:20px;font-weight:700;color:var(--ui-heading)}
+.bulk-task-body{padding:20px 24px;overflow:auto}
+.bulk-task-doc{display:block;max-width:420px;margin-bottom:16px;font-weight:600}
+.bulk-task-doc .field{display:block;width:100%;margin-top:6px}
+#bulkTaskDuplicate{margin-bottom:16px;padding:12px;border:1px solid var(--ui-warning);border-radius:12px}
+.bulk-task-table-wrap{overflow:auto;border:1px solid var(--ui-border);border-radius:12px}
+.bulk-task-table{width:100%;min-width:820px;border-collapse:collapse;table-layout:fixed;text-align:left}
+.bulk-task-table th,.bulk-task-table td{padding:12px 8px;border-bottom:1px solid var(--ui-border);vertical-align:top}
+.bulk-task-table thead{background:var(--ui-page)}
+.bulk-task-table th:first-child{width:48px;text-align:center}
+.bulk-task-table th:nth-child(3){width:180px}
+.bulk-task-table th:nth-child(4){width:155px}
+.bulk-task-table th:nth-child(5){width:240px}
+.bulk-task-table th:nth-child(6){width:54px}
+.bulk-task-table tr>th:first-child{border-left:3px solid transparent}
+.bulk-task-table tr.has-error>th:first-child{border-left-color:var(--ui-error)}
+.bulk-task-table .field{width:100%;min-width:0}
+.bulk-task-table textarea{resize:vertical}
+.bulk-task-remove{width:36px;height:36px}
+.bulk-required,.bulk-error{color:var(--ui-error)}
+.bulk-error{display:block;font-size:12.5px;font-weight:400;margin-top:4px}
+.bulk-error[hidden]{display:none}
+#bulkTaskModal .field[aria-invalid=true]{border-color:var(--ui-error)!important}
+.bulk-task-footer{border-top:1px solid var(--ui-border);flex-wrap:wrap}
+.bulk-task-footer>div{display:flex;gap:8px;flex-wrap:wrap}
+#taskExcelGrid tr.bulk-task-saved>td{background:var(--ui-selected)!important}
+
