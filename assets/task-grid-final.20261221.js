@@ -324,8 +324,8 @@
   }
   window.editTaskRoles=id=>{
     const task=tasks.find(row=>String(row.id)===String(id));
-    if(!task||!isOversightUser())return;
-    const fields='<label>Đơn vị chủ trì <span aria-hidden="true">*</span><select class="field" name="lead" required>'+organizationUnitOptions(taskUnit(task))+'</select></label><div>Đơn vị phối hợp<div data-role-picker></div></div>';
+    if(!task||!isFullOversightUser())return;
+    const fields='<label>Đơn vị chủ trì<select class="field" name="lead" required>'+organizationUnitOptions(taskUnit(task))+'</select></label><div>Đơn vị phối hợp<div data-role-picker></div></div>';
     const box=taskProgress.dialog("Sửa vai trò đơn vị",fields,async data=>{
       if(!isFullOversightUser())throw Error("Tài khoản VPĐU chưa có quyền lưu thay đổi đơn vị trên hệ thống.");
       const unit=canonicalUnitValue(data.get("lead"));
@@ -350,7 +350,7 @@
   }
   function unitCell(task){
     const markup=unitRoleMarkup(task);
-    return isOversightUser()?`<button type="button" class="task-unit-role-button" data-task-roles="${html(task.id)}" onclick="editTaskRoles(this.dataset.taskRoles)">${markup}</button>`:markup;
+    return isFullOversightUser()?`<button type="button" class="task-unit-role-button" data-task-roles="${html(task.id)}" onclick="editTaskRoles(this.dataset.taskRoles)">${markup}</button>`:markup;
   }
   function dateCell(task){
     const value=taskDeadline(task);
