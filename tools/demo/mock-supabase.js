@@ -105,7 +105,7 @@
     if (!active) return false;
     if (table === "ubkt_tasks") return canSeeTask(fixture, row);
     if (table === "system_notifications" && row.unit_name) return role === "unit" && canonical(row.unit_name) === canonical(profile(fixture).unit_name);
-    if (role === "unit" && table === "task_progress_logs") {
+    if (role === "unit" && ["task_progress_logs","task_change_logs"].includes(table)) {
       return canSeeTask(fixture, fixture.tables.ubkt_tasks.find(task => task.id === row.task_id));
     }
     if (role === "unit" && table === "task_update_requests") return canonical(row.unit_name) === canonical(profile(fixture).unit_name);
@@ -147,7 +147,20 @@
             });
           } else {
             result = rows.filter(row => canRead(fixture, table, row) && matching(row));
-            if (operation === "update") result.forEach(row => Object.assign(row, structuredClone(payload)));
+            if (operation === "update") result.forEach(row => {
+              const next=structuredClone(payload);
+              if(table==="ubkt_tasks"&&next.data){
+                const core=["doc","conclusion","summary","task","unit","coUnits","coUnit","loaiNhiemVu","deadline","date","group","giaoSongSong","mergedInto"];
+                const reason=next.data._changeReason;
+                delete next.data._changeReason;
+                for(const field of core){
+                  if(JSON.stringify(row.data[field])===JSON.stringify(next.data[field]))continue;
+                  source(fixture,"task_change_logs").push({id:demoId(),task_id:row.id,changed_role:role,changed_at:iso(),field,
+                    old_value:row.data[field]??null,new_value:next.data[field]??null,reason:reason??null});
+                }
+              }
+              Object.assign(row,next);
+            });
             else for (const row of result) rows.splice(rows.indexOf(row), 1);
           }
           if (!returnRows) return ok(null);
@@ -202,6 +215,21 @@
       if (name === "admin_list_user_accounts") return ok(source(fixture, "user_profiles"));
       await pauseWrite();
       const tasks = source(fixture, "ubkt_tasks");
+      if(name==="resolve_task_lead_duplicates"){
+        if(role!=="ubkt")throw Error("Chỉ Quản trị và UBKT được rà soát trùng chủ trì.");
+        const selected=tasks.filter(item=>args.p_ids.includes(item.id));
+        const lead=selected.find(item=>item.id===args.p_lead);
+        if(lead){
+          const extras=selected.filter(item=>item!==lead);
+          const units=extras.flatMap(item=>[item.data.unit,...(item.data.coUnits||[])]);
+          lead.data.coUnits=[...new Set([...(lead.data.coUnits||[]),...units])].filter(unit=>unit!==lead.data.unit);
+          lead.data.coUnit=lead.data.coUnits.join("; ");
+          extras.forEach(item=>{item.data.mergedInto=lead.id;});
+        }else{
+          const id=demoId();selected.forEach(item=>{item.data.giaoSongSong=id;});
+        }
+        return ok(selected);
+      }
       const row = tasks.find(item => item.id === String(args.p_task_id ?? args.p_entry?.task_id));
       if (name === "review_task_types") {
         const reviewed = tasks.filter(item => args.p_ids.includes(item.id) && item.data.canRaSoatLoai);

@@ -97,7 +97,7 @@
       const ws=workspace();if(ws&&ws.classList.contains("is-toolbar-collapsed"))setToolbar(true,false);
       return;
     }
-    if(event.key==="Escape"&&isWorkmode()&&!document.fullscreenElement&&!modalOpen()){exitWorkmode();}
+    if(event.key==="Escape"&&!event.target.closest?.("#taskIntakeRows")&&isWorkmode()&&!document.fullscreenElement&&!modalOpen()){exitWorkmode();}
   },true);
   document.addEventListener("fullscreenchange",()=>{
     if(!document.fullscreenElement&&usedNativeFullscreen&&isWorkmode()){usedNativeFullscreen=false;exitWorkmode();}

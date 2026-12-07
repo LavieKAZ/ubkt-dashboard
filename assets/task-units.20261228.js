@@ -63,7 +63,7 @@ const PARTNER_ALIASES={"ủy ban mttq phường":"MTTQ","hđnd phường":"HĐND
       if(!event.composedPath().includes(host))host.partnerPicker?.close();
     }
   });
-  root.mountTaskPartnerPicker=(host,lead,initial=[],{compact=false,onChange}={})=>{
+  root.mountTaskPartnerPicker=(host,lead,initial=[],{compact=false,onChange,exclude=[]}={})=>{
     if(host.partnerPicker){host.partnerPicker.set(initial);return host.partnerPicker;}
     const make=(tag,cls,text)=>{const node=document.createElement(tag);node.className=cls||"";if(text)node.textContent=text;return node;};
     const snapshot=make("input","partner-picker-state");snapshot.tabIndex=-1;snapshot.setAttribute("aria-hidden","true");
@@ -77,7 +77,7 @@ const PARTNER_ALIASES={"ủy ban mttq phường":"MTTQ","hđnd phường":"HĐND
     const clean=selection=>taskRoleFields(lead.value,selection).coUnits;
     function options(){
       const query=norm(search.value);
-      list.replaceChildren(...ORGANIZATION_UNITS.filter(({value})=>norm(taskUnitLabel(value)).includes(query)).map(({value})=>{
+      list.replaceChildren(...ORGANIZATION_UNITS.filter(({value})=>!exclude.includes(value)&&norm(taskUnitLabel(value)).includes(query)).map(({value})=>{
         const label=make("label","partner-picker-option"),check=make("input");
         check.type="checkbox";check.value=value;check.checked=values.includes(value);check.disabled=value===lead.value;
         label.append(check,make("span","",taskUnitLabel(value)+(check.disabled?" · đang chủ trì":"")));

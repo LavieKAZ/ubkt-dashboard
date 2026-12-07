@@ -1089,10 +1089,10 @@
       return canonicalUnitName(value);
     }
 
-    function organizationUnitOptions(selected="",blankLabel="Chọn đơn vị"){
+    function organizationUnitOptions(selected="",blankLabel="Chọn đơn vị",units=ORGANIZATION_UNITS){
       const canonicalSelected=canonicalUnitValue(selected);
       return `<option value="">${escapeHtml(blankLabel)}</option>`+
-        ORGANIZATION_UNITS.map(unit=>`
+        units.map(unit=>`
           <option value="${escapeHtml(unit.value)}" ${unit.value===canonicalSelected?"selected":""}>${escapeHtml(unit.label)}</option>
         `).join("");
     }
@@ -1101,7 +1101,6 @@
       [
         ["registerUnit","Chọn đơn vị trong danh mục"],
         ["completeUnit","Chọn đơn vị trong danh mục"],
-        ["inUnit","Chọn đơn vị chủ trì"],
         ["userEditUnit","Chọn đơn vị được cấp quyền"]
       ].forEach(([id,blankLabel])=>{
         const select=document.getElementById(id);
@@ -1722,6 +1721,7 @@ function filtered(){
   }
 
   return tasks.filter(t=>{
+    if(taskValue(t,"mergedInto",""))return false;
     if(taskValue(t,"is_deleted",false)===true || String(taskValue(t,"is_deleted","")).toLowerCase()==="true"){
       return false;
     }
@@ -3125,6 +3125,7 @@ function render(){
 
     function renderFilters(){
   const activeTasks = tasks.filter(t=>{
+    if(taskValue(t,"mergedInto",""))return false;
     const deleted=taskValue(t,"is_deleted",false);
     return !(deleted===true || String(deleted).toLowerCase()==="true");
   });
@@ -3462,6 +3463,7 @@ function taskHasNoDeadline(t){
 
     function activeManagementTasks(){
       return tasks.filter(t=>{
+        if(taskValue(t,"mergedInto",""))return false;
         const deleted=taskValue(t,"is_deleted",false);
         return !(deleted===true||String(deleted).toLowerCase()==="true");
       });
@@ -4432,6 +4434,7 @@ function normalizeConclusion(raw){
     : (Array.isArray(tasks) ? tasks : []);
 
   const activeTasks = allTasks.filter(t=>{
+    if(taskValue(t,"mergedInto",""))return false;
     const deleted = taskValue(t,"is_deleted",false);
     return !(deleted===true || String(deleted).toLowerCase()==="true");
   });

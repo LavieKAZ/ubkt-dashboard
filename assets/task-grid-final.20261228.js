@@ -166,6 +166,7 @@
   function activeTasks(){
     return tasks.filter(task=>{
       const deleted=taskValue(task,"is_deleted",false);
+      if(taskValue(task,"mergedInto",""))return false;
       return !(deleted===true||String(deleted).toLowerCase()==="true");
     });
   }
@@ -329,14 +330,14 @@
   window.editTaskRoles=id=>{
     const task=tasks.find(row=>String(row.id)===String(id));
     if(!task||!canEditTaskCell(task,"unit"))return;
-    const fields='<label>Đơn vị chủ trì<select class="field" name="lead" required>'+organizationUnitOptions(taskUnit(task))+'</select></label><div>Đơn vị phối hợp<div data-role-picker></div></div>';
+    const fields='<label>Đơn vị chủ trì<select class="field" name="lead" required>'+organizationUnitOptions(taskUnit(task),"Chọn đơn vị",ORGANIZATION_UNITS.filter(item=>item.value!=="TTCT"))+'</select></label><div>Đơn vị phối hợp<div data-role-picker></div></div>';
     const box=taskProgress.dialog("Sửa vai trò đơn vị",fields,async data=>{
       const unit=canonicalUnitValue(data.get("lead"));
       if(!unit)throw Error("Chưa chọn đơn vị chủ trì.");
       const changes=taskRoleFields(unit,picker.get());
       setTimeout(()=>void adjustTaskCore(task,changes),0);
     });
-    const picker=mountTaskPartnerPicker(box.querySelector("[data-role-picker]"),box.querySelector('[name="lead"]'),taskCoUnits(task));
+    const picker=mountTaskPartnerPicker(box.querySelector("[data-role-picker]"),box.querySelector('[name="lead"]'),taskCoUnits(task),{exclude:["TTCT"]});
   };
   function unitRoleMarkup(task){
     const unit=taskUnit(task),partners=taskCoUnits(task).map(taskUnitLabel);
@@ -360,7 +361,7 @@
     if(isUnitUser()&&value&&!taskProgress.partner(task))return `<span>${html(fmt(value))}${hint}</span> <button class="btn btn-ghost" type="button" onclick="openTaskExtension('${html(task.id)}')">Đề nghị gia hạn</button>`;
     if(extension&&!isOversightUser())return `<span>${html(fmt(value))}${hint}</span>`;
     if(taskProgress.partner(task)||!canEditTaskCell(task,"deadline"))return `<div class="task-grid-readonly task-grid-date" title="Chỉ Quản trị/UBKT hoặc đơn vị chủ trì được chỉnh sửa mục này.">${html(fmt(value))}</div>`;
-    return `<input class="task-grid-cell-input date-input-vi" placeholder="Thời hạn" value="${html(taskProgress.type(task)==="thuong_xuyen"?"Thường xuyên":formatDateInputValue(value))}" onblur="commitTaskGridDeadline('${html(task.id)}',this)">`;
+    return `<input class="task-grid-cell-input date-input-vi" placeholder="Thời hạn" value="${html(taskProgress.type(task)==="thuong_xuyen"?"Thường xuyên":formatDateInputValue(value))}" onblur="commitTaskGridDeadline('${html(task.id)}',this)">${hint}`;
   }
   function finalCell(task){
     if(taskProgress.type(task)==="thuong_xuyen"){
@@ -420,14 +421,14 @@
 
   window.exportTaskGridCSV=function(){
     if(!taskRoleAccess().tools||activePageName()!=="tasks")return;
-    const cols=["sourceTable","doc","group","summary","order","task","unit","deadline","deadlineText","status","result","recommendation","note","updatedAt"];
+    const cols=["sourceTable","doc","group","summary","order","task","unit","deadline","loaiNhiemVu","deadlineText","status","result","recommendation","note","updatedAt"];
     const quote=value=>{
       const text=String(value??"");
       const safe=/^\s*[=+@-]|^[\t\r\n]/.test(text)?"'"+text:text;
       return '"'+safe.replaceAll('"','""')+'"';
     };
     const rows=filteredGridRows();
-    const lines=[cols.join(","),...rows.map(task=>cols.map(key=>quote(taskValue(task,key,""))).join(","))];
+    const lines=[cols.join(","),...rows.map(task=>cols.map(key=>quote(key==="loaiNhiemVu"?(taskProgress.type(task)==="thuong_xuyen"?"Thường xuyên":"Có thời hạn"):taskValue(task,key,""))).join(","))];
     const tab=(gridState.sheet==="all"?"tat-ca":norm(gridState.sheet).replaceAll("đ","d")).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"don-vi";
     const now=new Date();const pad=n=>String(n).padStart(2,"0");
     const stamp=String(now.getFullYear())+pad(now.getMonth()+1)+pad(now.getDate())+"-"+pad(now.getHours())+pad(now.getMinutes());
@@ -480,6 +481,7 @@
     restoreTaskGridSelection(rows[0],2);
     void loadChangeIndicators(rows,wrap);
     const body=wrap.querySelector('.task-grid-records');
+    wrap.style.setProperty("--grid-sticky-header",wrap.querySelector("thead").offsetHeight+"px");
     window.renderTaskIntake?.();
     let rendered=rows.length;
     const observer=new IntersectionObserver(entries=>{
@@ -1144,6 +1146,7 @@
     const items=[{key:"all",label:"Tất cả nhiệm vụ",count:all.length},...uniqueUnits().map(unit=>({key:unit,label:unit,count:all.filter(task=>taskUnit(task)===unit).length}))];
     const select=document.getElementById("taskGridUnitSelect");
     select.innerHTML=items.map(({key,label,count})=>`<option value="${html(key)}">${html(key==="all"?"Tất cả đơn vị":label)} · ${count}</option>`).join("");
+    if(isFullOversightUser())select.add(new Option("Rà soát trùng chủ trì","review-duplicates"));
     select.value=gridState.sheet;
     tabs.innerHTML=items.map(item=>`<button type="button" class="task-sheet-tab ${gridState.sheet===item.key?"is-active":""}" aria-pressed="${gridState.sheet===item.key}" onclick="setTaskGridSheet('${html(item.key).replace(/'/g,"&#39;")}')">${html(item.label)} <small>${item.count}</small></button>`).join("");
     window.requestAnimationFrame(revealActiveSheetTab);

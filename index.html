@@ -344,7 +344,7 @@
         <span class="task-workbook-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9h16M9 4v16"/></svg></span>
         <div><b>Danh sách nhiệm vụ</b><span id="taskGridSyncState" data-state="ready">Dữ liệu Tổng quan được liên kết trực tiếp</span></div>
       </div>
-      <select id="taskGridUnitSelect" class="task-compact-unit" data-task-oversight aria-label="Đơn vị" onchange="setTaskGridSheet(this.value)"></select>
+      <select id="taskGridUnitSelect" class="task-compact-unit" hidden data-admin-only data-task-oversight aria-label="Đơn vị" onchange="this.value==='review-duplicates'?openTaskDuplicateReview():setTaskGridSheet(this.value)"></select>
       <div class="task-sheet-app-actions">
         <span id="taskWmCount" class="task-wm-count" aria-live="polite"></span>
         <button type="button" onclick="refreshTaskGridData(this)" title="Làm mới" aria-label="Làm mới"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg><span class="task-wm-label">Làm mới</span></button>
@@ -1318,7 +1318,7 @@
     </div>
   </div>
 
-  <script src="./assets/task-units.20261221.js"></script>
+  <script src="./assets/task-units.20261228.js"></script>
   <script src="./assets/app-core.20261228.js"></script>
   <script src="./assets/task-progress.20261221.js"></script>
   <link rel="stylesheet" href="./assets/task-progress.20261218.css">
@@ -1327,7 +1327,7 @@
   <script src="./assets/task-intake.20261228.js"></script>
 <script src="assets/task-workmode.20261228.js"></script>
   <script src="./assets/task-approvals.20261221.js"></script>
-  <script src="./assets/dashboard-overview.20261221.js"></script>
+  <script src="./assets/dashboard-overview.20261228.js"></script>
   <script src="./assets/auth-experience.20261217.js"></script>
   <script src="./assets/auth-register.20261006rg2.js"></script>
   <div id="moduleToast" class="module-toast" role="status" aria-live="polite" aria-atomic="true" data-tone="info">

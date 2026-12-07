@@ -110,4 +110,55 @@ for each row execute function private.guard_task_core_update();
 create trigger log_task_core_changes after update on public.ubkt_tasks
 for each row execute function private.log_task_core_changes();
 
+create function public.resolve_task_lead_duplicates(p_ids text[], p_lead text default null)
+returns setof public.ubkt_tasks
+language plpgsql security definer set search_path = '' as $$
+declare
+  selected_count integer;
+  document_count integer;
+  unit_count integer;
+  group_id text;
+  lead_unit text;
+  partners text[];
+begin
+  if not private.is_full_admin() then raise exception 'Chỉ Quản trị và UBKT được rà soát trùng chủ trì.'; end if;
+  if coalesce(cardinality(p_ids),0)<2 then raise exception 'Cần chọn ít nhất hai dòng.'; end if;
+  perform 1 from public.ubkt_tasks where id=any(p_ids) order by id for update;
+  select count(*),count(distinct regexp_replace(lower(coalesce(data->>'doc',data->>'docFull','')),'[^[:alnum:]]','','g')),
+    count(distinct private.normalize_unit_name(data->>'unit'))
+  into selected_count,document_count,unit_count
+  from public.ubkt_tasks where id=any(p_ids) and nullif(data->>'mergedInto','') is null
+    and nullif(data->>'giaoSongSong','') is null and coalesce(data->>'is_deleted','false')<>'true';
+  if selected_count<>cardinality(p_ids) or document_count<>1 or unit_count<2 then
+    raise exception 'Nhóm đã thay đổi, vui lòng làm mới danh sách.';
+  end if;
+  if p_lead is null then
+    group_id := gen_random_uuid()::text;
+    return query update public.ubkt_tasks set data=data||jsonb_build_object('giaoSongSong',group_id),updated_at=now()
+      where id=any(p_ids) returning *;
+    return;
+  end if;
+  if not p_lead=any(p_ids) then raise exception 'Dòng chủ trì phải thuộc nhóm.'; end if;
+  if exists(
+    select 1 from public.ubkt_tasks t where t.id=any(p_ids) and t.id<>p_lead and
+      (nullif(btrim(coalesce(t.data->>'result','')),'') is not null
+        or nullif(btrim(coalesce(t.data->>'latestProgressSummary','')),'') is not null
+        or coalesce(t.data->>'vpduAssessment','Chưa thẩm định')<>'Chưa thẩm định'
+        or exists(select 1 from public.task_progress_logs p where p.task_id=t.id))
+  ) then
+    raise exception 'Dòng đã có cập nhật, chỉ giữ dạng giao song song.';
+  end if;
+  select private.normalize_unit_name(data->>'unit') into lead_unit from public.ubkt_tasks where id=p_lead;
+  select coalesce(array_agg(distinct selected.unit order by selected.unit),'{}') into partners
+  from public.ubkt_tasks t cross join lateral unnest(array[private.normalize_unit_name(t.data->>'unit')]||private.task_co_units(t.data)) as selected(unit)
+  where t.id=any(p_ids) and selected.unit<>lead_unit;
+  return query update public.ubkt_tasks set data=case when id=p_lead then
+      data||jsonb_build_object('coUnits',partners,'coUnit',array_to_string(partners,'; '))
+      else data||jsonb_build_object('mergedInto',p_lead) end,updated_at=now()
+    where id=any(p_ids) returning *;
+end;
+$$;
+revoke all on function public.resolve_task_lead_duplicates(text[],text) from public, anon, authenticated;
+grant execute on function public.resolve_task_lead_duplicates(text[],text) to authenticated;
+
 commit;

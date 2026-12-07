@@ -4,7 +4,7 @@
   const fresh=(values={})=>({doc:"",conclusion:"",deadline:"",unit:"",partners:"",coUnits:[],highlight:[],...values});
   const byId=id=>document.getElementById(id);
   const wrap=byId("taskExcelGrid"), actions=byId("taskIntakeActions"), panel=byId("taskIntakeDetails");
-  let entry=fresh(), pending=[], undo=null, expanded=null, saving=false;
+  let entry=fresh(), pending=[], undo=null, expanded=null, saving=false, reviewer=null;
   const unitOptions=()=>ORGANIZATION_UNITS.map(({value})=>value).filter(value=>value!=="TTCT");
   const unitName=value=>unitOptions().includes(value)?value:unitOptions().find(unit=>norm(taskUnitLabel(unit))===norm(value))||
     unitOptions().find(unit=>unit===canonicalUnitValue(value))||taskCoUnits({coUnits:[value]}).find(unit=>unit!=="TTCT")||"";
@@ -175,6 +175,25 @@
     primary.focus();
   }
 
+  function parseClipboard(text){
+    const rows=[[]];
+    let quoted=false,field="";
+    for(let index=0;index<text.length;index++){
+      const char=text[index];
+      if(char==='"'&&(quoted||!field)){
+        if(quoted&&text[index+1]==='"'){field+='"';index++;}
+        else quoted=!quoted;
+      }else if(!quoted&&(char==="\t"||char==="\n"||char==="\r")){
+        rows.at(-1).push(field);field="";
+        if(char!=="\t"){
+          if(char==="\r"&&text[index+1]==="\n")index++;
+          rows.push([]);
+        }
+      }else field+=char;
+    }
+    rows.at(-1).push(field);
+    return rows.filter(row=>row.some(value=>value.trim()));
+  }
   function renderRow(row,isEntry){
     const tr=make("tr");
     tr.className=isEntry?"task-intake-entry":"task-intake-pending";
@@ -183,6 +202,7 @@
     for(const [key,label] of columns){
       const cell=make("td"),control=input(row,key,label);
       control.placeholder=label;
+      if(key==="deadline")control.addEventListener("blur",()=>{if(row.deadline){control.title=errors(row).deadline;control.setAttribute("aria-invalid",String(Boolean(control.title)));}});
       if(key==="deadline"||key==="unit"||key==="partners"){
         const menu=make("div");
         menu.className="task-intake-menu";
@@ -230,7 +250,13 @@
           }
         };
         if(key==="unit"){
-          control.addEventListener("blur",()=>{if(readUnits(control.value).units.length>1&&setRoles(row,key,control.value))redraw();});
+          control.addEventListener("blur",()=>{
+            if(readUnits(control.value).units.length>1&&setRoles(row,key,control.value)){
+              control.value=row.unit;
+              const sibling=tr.querySelector('[data-intake-field="partners"]');
+              requestAnimationFrame(()=>{if(tr.contains(document.activeElement))redraw(row,document.activeElement.dataset.intakeField||sibling.dataset.intakeField);});
+            }
+          });
         }
         cell.append(menu);
       }
@@ -243,6 +269,7 @@
             else row.coUnits=row.coUnits.filter(value=>value!==unit);
             redraw(row,key);
           });
+          chip.tabIndex=-1;
           chip.classList.toggle("is-highlighted",row.highlight.includes(unit));
           chips.append(chip);
         }
@@ -290,7 +317,7 @@
       const key=event.target.dataset.intakeField;
       if(event.key==="F2"){event.preventDefault();openDetails(row);}
       if(event.key==="Escape"&&isEntry){
-        event.preventDefault();undo=entry;entry=fresh();if(expanded===row)expanded=entry;redraw(entry,"doc");
+        event.preventDefault();event.stopPropagation();undo=entry;entry=fresh();if(expanded===row)expanded=entry;redraw(entry,"doc");
       }
       if(event.key.toLowerCase()==="z"&&(event.ctrlKey||event.metaKey)&&undo&&isEntry){
         event.preventDefault();entry=undo;undo=null;redraw(entry,key);
@@ -309,10 +336,9 @@
       const start=columns.findIndex(([key])=>key===event.target.dataset.intakeField);
       if(start<0)return;
       event.preventDefault();
-      for(const line of text.trimEnd().split(/\r?\n/)){
-        if(!line.trim())continue;
+      for(const line of parseClipboard(text)){
         const item=fresh();
-        line.split("\t").forEach((value,index)=>{const key=columns[index+start]?.[0];if(key)item[key]=value.trim();});
+        line.forEach((value,index)=>{const key=columns[index+start]?.[0];if(key)item[key]=value.trim();});
         item.doc||=entry.doc;
         setRoles(item,"unit",item.unit);
         setRoles(item,"partners",item.partners);
@@ -324,7 +350,7 @@
   }
 
   function openDetails(row){
-    expanded=row;
+    reviewer=null;expanded=row;
     renderDetails();
     panel.querySelector("[data-intake-field]")?.focus();
   }
@@ -346,6 +372,10 @@
       panel.append(group);
     }
     panel.append(button("Lưu",()=>void save(row===entry?[row]:pending)));
+    const check=make("section"),history=make("section");
+    check.append(make("h4","Kiểm tra trùng"),make("p",tasks.some(task=>duplicate(row,task))?"Có nhiệm vụ cùng nội dung và khác chủ trì.":"Không phát hiện trùng chủ trì."));
+    history.append(make("h4","Lịch sử chỉnh sửa"),make("p","Chưa có lịch sử."));
+    panel.append(check,history);
   }
 
   function updateValidity(){
@@ -377,7 +407,7 @@
       if(pending.includes(expanded))expanded=null;
       pending=[];redraw();
     }));
-    renderDetails();
+    if(!reviewer)renderDetails();
     updateValidity();
     if(focusRow&&key){
       [...body.rows].find(row=>row.intakeRow===focusRow)?.querySelector('[data-intake-field="'+key+'"]')?.focus();
@@ -413,6 +443,61 @@
     }finally{saving=false;updateValidity();}
   }
 
+
+  window.openTaskDuplicateReview=()=>{
+    if(!isFullOversightUser())return;
+    const candidates=tasks.filter(task=>!task.mergedInto&&!task.giaoSongSong&&String(task.is_deleted)!=="true");
+    const groups=[];
+    for(const item of candidates){
+      const matches=groups.filter(group=>group.some(task=>duplicate(task,item)));
+      if(!matches.length){groups.push([item]);continue;}
+      for(const group of matches)groups.splice(groups.indexOf(group),1);
+      groups.push([item,...matches.flat()]);
+    }
+    const duplicates=groups.filter(group=>group.length>1);
+    reviewer=true;expanded=null;panel.hidden=false;
+    panel.replaceChildren(make("h3","Rà soát trùng chủ trì"),button("Đóng",()=>{
+      reviewer=null;panel.hidden=true;
+      const select=byId("taskGridUnitSelect");if(select)select.selectedIndex=0;
+    }));
+    if(!duplicates.length)panel.append(make("p","Không có nhóm trùng chủ trì."));
+    for(const group of duplicates){
+      const section=make("section"),select=make("select");
+      select.setAttribute("aria-label","Chọn dòng chủ trì");
+      section.append(make("h4",taskDoc(group[0])),make("p",group[0].conclusion||group[0].task));
+      for(const task of group){
+        const option=make("option","Dòng "+(tasks.indexOf(task)+1)+" · "+taskUnitLabel(unitName(task.unit)));
+        option.value=task.id;select.append(option);
+      }
+      const status=make("p");status.setAttribute("role","status");
+      const resolve=async lead=>{
+        if(saving)return;
+        saving=true;
+        try{
+          if(lead){
+            const extras=group.filter(task=>String(task.id)!==lead);
+            const {data,error}=await getSupabaseClient().from("task_progress_logs").select("task_id").in("task_id",extras.map(task=>String(task.id)));
+            if(error)throw error;
+            const blocked=extras.find(task=>String(task.result||task.latestProgressSummary||"").trim()||
+              (task.vpduAssessment&&task.vpduAssessment!=="Chưa thẩm định")||
+              data?.some(log=>String(log.task_id)===String(task.id)));
+            if(blocked){status.textContent="Dòng "+(tasks.indexOf(blocked)+1)+" đã có cập nhật, chỉ giữ dạng giao song song";return;}
+          }
+          const {data,error}=await getSupabaseClient().rpc("resolve_task_lead_duplicates",{p_ids:group.map(task=>String(task.id)),p_lead:lead});
+          if(error)throw error;
+          for(const record of data||[]){
+            const task=tasks.find(task=>String(task.id)===String(record.id));
+            if(task)Object.assign(task,record.data);
+          }
+          persistLocal(false);render();openTaskDuplicateReview();
+        }catch(error){status.textContent=error.message||"Chưa lưu được kết quả rà soát.";}
+        finally{saving=false;}
+      };
+      section.append(select,button("Gộp thành phối hợp",()=>void resolve(select.value)),
+        button("Xác nhận giao song song",()=>void resolve(null)),status);
+      panel.append(section);
+    }
+  };
   window.parseGridTaskDeadline=deadlineFields;
   window.renderTaskIntake=redraw;
   window.openGridTaskIntake=(values={})=>{
@@ -423,5 +508,17 @@
     redraw(entry,"doc");
     wrap.scrollTo({top:0,left:0});
   };
-  window.openGridTaskDetails=id=>openDetailModal(id);
+  window.openGridTaskDetails=id=>{
+    const task=tasks.find(item=>String(item.id)===String(id));
+    if(!task||!isOversightUser())return openDetailModal(id);
+    reviewer=true;expanded=null;panel.hidden=false;
+    panel.replaceChildren(make("h3","Chi tiết nhiệm vụ"),button("Đóng",()=>{reviewer=null;panel.hidden=true;}));
+    for(const [key,label] of [...columns,...details]){
+      const value=key==="partners"?taskCoUnits(task).map(taskUnitLabel).join(", "):
+        key==="deadline"&&taskProgress.type(task)==="thuong_xuyen"?"Thường xuyên":task[key];
+      panel.append(make("h4",label),make("p",String(value??"—")));
+    }
+    panel.append(make("h4","Kiểm tra trùng"),make("p",tasks.some(candidate=>duplicate(task,candidate))?"Có nhiệm vụ cùng nội dung và khác chủ trì.":"Không phát hiện trùng chủ trì."),
+      make("h4","Lịch sử chỉnh sửa"),button("Xem Nhật ký",()=>{reviewer=null;panel.hidden=true;openTaskLogModal(id);}));
+  };
 })();

@@ -125,6 +125,25 @@ try {
   assert.equal(await count('placeholder','deadline'),1);
   await update(vpdu,'multi',{coUnits:['MTTQ','UBND Phường','HĐND']});
   assert.deepEqual(await recipients('multi',assignment),[hdnd]);
+  const admin='10000000-0000-0000-0000-000000000009';
+  await db.query("insert into public.user_profiles(id,role,approval_status,is_active) values($1,'ubkt','approved',true)",[admin]);
+  for(const [id,unit,doc] of [['merge-lead','Ban Xây dựng Đảng','M1'],['merge-extra','HĐND','M1'],
+      ['parallel-lead','Ban Xây dựng Đảng','M2'],['parallel-extra','HĐND','M2']]){
+    await db.query('insert into public.ubkt_tasks(id,data) values($1,$2)',[id,{unit,doc,conclusion:'Triển khai kế hoạch'}]);
+  }
+  const resolve=(actor,ids,lead)=>as(actor,'select id,data from public.resolve_task_lead_duplicates($1,$2)',[ids,lead]);
+  await assert.rejects(()=>resolve(vpdu,['merge-lead','merge-extra'],'merge-lead'),/Chỉ Quản trị/);
+  const merged=await resolve(admin,['merge-lead','merge-extra'],'merge-lead');
+  assert.deepEqual(merged.find(row=>row.id==='merge-lead').data.coUnits,['HĐND']);
+  assert.equal(merged.find(row=>row.id==='merge-extra').data.mergedInto,'merge-lead');
+  assert.equal(await count('merge-extra','mergedInto'),1);
+  await db.query("update public.ubkt_tasks set data=data||'{\"result\":\"Đã cập nhật\"}'::jsonb where id='parallel-extra'");
+  await assert.rejects(()=>resolve(admin,['parallel-lead','parallel-extra'],'parallel-lead'),/đã có cập nhật/);
+  const parallel=await resolve(admin,['parallel-lead','parallel-extra'],null);
+  assert(parallel[0].data.giaoSongSong);
+  assert.equal(parallel[0].data.giaoSongSong,parallel[1].data.giaoSongSong);
+  assert.equal(await count('parallel-lead','giaoSongSong'),1);
+  console.log('Đạt rà soát: gộp giữ dòng gốc, chặn gộp dòng đã cập nhật, đánh dấu song song và lưu vết.');
   console.log('Đạt quyền VPĐU, khóa hoàn thành, lý do, thông báo, lưu vết, phạm vi đọc và hai RPC cũ.');
 } finally {
   await db.close();

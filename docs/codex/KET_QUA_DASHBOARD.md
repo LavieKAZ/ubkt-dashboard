@@ -1,3 +1,49 @@
+# Phiếu 27 — Nhập kiểu Excel và lưu vết chỉnh sửa
+
+- Nền: `origin/production-2026-10-03-1506` tại `28ff33c`, sau khi fetch. Nhánh bàn giao `ux/nhap-kieu-excel`, năm commit theo phần A–E.
+- Bản vá nhị phân `.p27.patch` nằm ngoài thư mục kho. Ảnh dùng mock cục bộ nằm trong [tools/demo/out/p27](../../tools/demo/out/p27/). Không chạy SQL lên CSDL thật, merge hoặc đẩy nhánh.
+- Khóa hoàn thành lấy từ `data.vpduAssessment === "Hoàn thành"`. Thẩm định định kỳ tiếp tục sử dụng dữ liệu theo tháng của `taskProgress`.
+
+## Tệp thay đổi
+
+| Tệp | Thay đổi |
+|---|---|
+| `index.html` | Thanh công cụ, vùng nhập, khung dòng và các tham chiếu tài sản mới |
+| `assets/task-grid-final.20261228.js`, `assets/task-grid-final.20261228.css` | Cuộn liên tục, lọc, phân quyền ô, lý do và lịch sử |
+| `assets/task-workmode.20261228.js`, `assets/task-workmode.20261228.css` | Thanh công cụ toàn màn hình và bố cục thường |
+| `assets/app-core.20261228.js`, `assets/task-intake.20261228.js` | Bộ kiểm tra và tạo nhiệm vụ dùng chung, nhập bảng, Excel, phát hiện trùng |
+| `assets/task-units.20261228.js`, `assets/dashboard-overview.20261228.js` | Danh mục chọn vai trò và lọc kết quả gộp |
+| `supabase/migrations/20261228090000_vpdu_sua_va_luu_vet.sql`, `supabase/rollbacks/20261228090000_vpdu_sua_va_luu_vet.rollback.sql` | Quyền VPĐU, lưu vết, thông báo và RPC rà soát |
+| `supabase/tests/vpdu-sua-luu-vet.pglite.mjs`, `supabase/tests/task-co-units-parity.pglite.mjs` | Ca kiểm thử quyền, nhật ký và cập nhật đường dẫn tài sản cho đối chiếu phối hợp |
+| `tools/demo/mock-supabase.js`, `tools/demo/test_p27.py`, `tools/demo/out/p27/*.png` | Mock, kiểm thử trình duyệt và 12 ảnh |
+| `docs/codex/KET_QUA_DASHBOARD.md` | Báo cáo này |
+
+## Kiểm thử
+
+| Ca | Kết quả |
+|---|---|
+| VPĐU sửa kết luận, ghi đúng một mục | Đạt |
+| VPĐU sửa khóa ngoài danh sách hoặc đặt `mergedInto` | Bị chặn |
+| VPĐU sửa nhiệm vụ có `vpduAssessment = "Hoàn thành"` | Bị chặn |
+| Đổi hạn hoặc bớt phối hợp sau khi đơn vị cập nhật, thiếu lý do | Bị chặn |
+| Đổi hạn có lý do | Đạt, có log, thông báo cho chủ trì và các đơn vị phối hợp; `_changeReason` được bỏ khỏi dữ liệu |
+| Đơn vị cập nhật trực tiếp và RPC `unit_set_task_deadline` | Cập nhật trực tiếp bị chặn, RPC chạy và ghi log |
+| RPC `vpdu_set_task_assessment` | Đạt |
+| Đọc log bằng tài khoản chủ trì, phối hợp và đơn vị ngoài phạm vi | Đạt |
+| Rà soát gộp và giữ dòng gốc, chặn gộp dòng đã cập nhật, đánh dấu song song | Đạt |
+| PGlite cũ | Đạt tám tệp gồm phạm vi VPĐU, đăng ký, chỉ mục audit, QĐ225, Điều 32, nhật ký, đơn vị phối hợp và đối chiếu 12 mẫu |
+| Playwright `tools/demo/test_p27.py` | Đạt nhập, dán, gộp/tách, cảnh báo, lý do, lịch sử, khóa, rà soát và 12 ảnh |
+| Kiểm thử khói giao diện | Đạt mở Tổng quan, Sổ theo dõi và bảng của tài khoản đơn vị |
+
+Ba bài PGlite cũ dùng đường dẫn URL không tương thích Windows nên được chạy trên bản sao tạm với `fileURLToPath()`. Bài Điều 32 được chạy với migration LF trong bản sao tạm để đối chiếu văn bản nguyên văn. Dùng PGlite 0.2.17 cho bộ test cũ thông thường và 0.6.2 cho hai bài dùng `pgcrypto`.
+
+## Điểm còn vướng khi bàn giao
+
+- Số liệu 7 nhóm, 21 dòng lấy từ phiếu. Rà soát thật và áp dụng migration do Claude thực hiện sau khi được duyệt. Kiểm thử trình duyệt dùng dữ liệu giả lập, không đo thời gian phản hồi với dữ liệu thật.
+- Các kịch bản Playwright Phiếu 25 và 26 gọi thẳng hộp nhập cũ đã được thay bằng dòng nhập. Phiếu 27 kiểm tra luồng thay thế, đồng thời bộ kiểm thử SQL của Phiếu 26 vẫn đạt.
+
+---
+
 # Phiếu 26B — Giao diện đơn vị phối hợp
 
 Nhánh `ux/phoi-hop` tiếp tục từ `5ba7965`, với ba commit cho Phần B, C và D. Giữ nguyên các migration và kiểm thử PGlite đã nghiệm thu. Chạy kiểm thử cơ sở dữ liệu trong PGlite cục bộ.
