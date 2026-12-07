@@ -38,6 +38,7 @@
 
   /* ---------------- Tổng hợp số liệu (một vòng duy nhất) ---------------- */
   function isDeleted(task){
+    if(taskValue(task,"mergedInto",""))return true;
     const value=taskValue(task,"is_deleted",false);
     return value===true||String(value).toLowerCase()==="true";
   }

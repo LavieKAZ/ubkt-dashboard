@@ -12,8 +12,8 @@
   <link rel="stylesheet" href="./assets/tailwind-compiled.20261206.css">
   <link rel="stylesheet" href="./assets/project-manager-v3.20261209.css">
   <link rel="stylesheet" href="./assets/resolution-tracker.20261206.css">
-  <link rel="stylesheet" href="./assets/task-grid-final.20261221.css">
-<link rel="stylesheet" href="assets/task-workmode.20261207.css">
+  <link rel="stylesheet" href="./assets/task-grid-final.20261228.css">
+<link rel="stylesheet" href="assets/task-workmode.20261228.css">
   <link rel="stylesheet" href="./assets/task-approvals.20261210.css">
   <link rel="stylesheet" href="./assets/dashboard-overview.20261221.css">
   <link rel="stylesheet" href="./assets/auth-experience.20261213.css">
@@ -217,7 +217,7 @@
                 <svg viewBox="0 0 24 24"><path d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9a6 6 0 0 0-12 0v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"/></svg>
                 <span id="pmAlertDot"></span>
               </button>
-              <button id="headerTaskBtn" onclick="openTaskIntakeChooser()" class="btn btn-primary"><span class="header-task-label-full">+ Tạo nhiệm vụ</span><span class="header-task-label-short">+ Tạo</span></button>
+              <button id="headerTaskBtn" onclick="openGridTaskIntake()" class="btn btn-primary"><span class="header-task-label-full">+ Tạo nhiệm vụ</span><span class="header-task-label-short">+ Tạo</span></button>
               <div class="pm-header-user">
                 <div class="pm-avatar-control">
                   <button id="pmHeaderAvatar" type="button" class="pm-user-avatar" aria-label="Menu tài khoản" aria-expanded="false" aria-controls="pmAvatarMenu" disabled>QT</button>
@@ -246,7 +246,7 @@
               </div>
               <div class="dov-header-actions">
                 <button type="button" class="dov-btn" onclick="refreshTaskGridData(this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg><span>Làm mới</span></button>
-                <button type="button" class="dov-btn is-primary" onclick="openTaskIntakeChooser()" data-admin-only data-task-creator><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Thêm nhiệm vụ</span></button>
+                <button type="button" class="dov-btn is-primary" onclick="openGridTaskIntake()" data-admin-only data-task-creator><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Thêm nhiệm vụ</span></button>
               </div>
             </header>
 
@@ -344,14 +344,15 @@
         <span class="task-workbook-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9h16M9 4v16"/></svg></span>
         <div><b>Danh sách nhiệm vụ</b><span id="taskGridSyncState" data-state="ready">Dữ liệu Tổng quan được liên kết trực tiếp</span></div>
       </div>
+      <select id="taskGridUnitSelect" class="task-compact-unit" hidden data-admin-only data-task-oversight aria-label="Đơn vị" onchange="this.value==='review-duplicates'?openTaskDuplicateReview():setTaskGridSheet(this.value)"></select>
       <div class="task-sheet-app-actions">
         <span id="taskWmCount" class="task-wm-count" aria-live="polite"></span>
-        <button type="button" onclick="refreshTaskGridData(this)" title="Tải lại dữ liệu mới nhất"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>Làm mới</button>
+        <button type="button" onclick="refreshTaskGridData(this)" title="Làm mới" aria-label="Làm mới"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg><span class="task-wm-label">Làm mới</span></button>
         <button id="taskWmFilterBtn" type="button" class="task-wm-btn" onclick="toggleTaskGridToolbar()" aria-pressed="false" aria-controls="taskGridToolbar" title="Hiện, ẩn thanh tìm kiếm và bộ lọc (Ctrl F)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span class="task-wm-label">Tìm, lọc</span><i id="taskWmFilterDot" class="task-wm-dot" hidden></i></button>
         <button id="taskGridSearchClear" type="button" class="task-grid-search-clear" onclick="resetTaskGridFilters()" hidden>Xóa lọc</button>
-        <button id="taskWmFullBtn" type="button" class="task-wm-btn" onclick="toggleTaskGridWorkmode()" aria-pressed="false" title="Mở bảng toàn màn hình để làm việc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="task-wm-label">Toàn màn hình</span></button>
+        <button id="taskWmFullBtn" type="button" class="task-wm-btn" onclick="toggleTaskGridWorkmode()" aria-pressed="false" aria-label="Toàn màn hình" title="Mở bảng toàn màn hình để làm việc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="task-wm-label">Toàn màn hình</span></button>
         <div class="task-view-menu">
-          <button id="taskGridViewButton" type="button" onclick="toggleTaskGridViewPanel()" aria-haspopup="true" aria-expanded="false" aria-controls="taskGridViewPanel" title="Chiều cao dòng, cỡ chữ, chế độ tập trung"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Hiển thị<i id="taskGridViewSummary" class="task-view-dot" hidden></i></button>
+          <button id="taskGridViewButton" type="button" onclick="toggleTaskGridViewPanel()" aria-haspopup="true" aria-expanded="false" aria-controls="taskGridViewPanel" title="Hiển thị cột" aria-label="Hiển thị cột"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="task-wm-label">Hiển thị</span><i id="taskGridViewSummary" class="task-view-dot" hidden></i></button>
           <div id="taskGridViewPanel" class="task-view-panel" role="group" aria-label="Tùy chọn hiển thị bảng" hidden>
             <fieldset class="task-view-group"><legend>Chiều cao dòng</legend>
               <div class="task-view-segment">
@@ -370,12 +371,12 @@
             <label class="task-view-switch"><input id="taskGridFocusToggle" type="checkbox" role="switch" onchange="setTaskGridView('focus',this.checked)"><span class="task-view-switch-track" aria-hidden="true"></span><span><b>Chế độ tập trung</b><small id="taskGridFocusHint">Ẩn cột Đơn vị, Thời gian, Tự đánh giá</small></span></label>
           </div>
         </div>
-        <button type="button" class="task-sheet-add" onclick="openTaskIntakeChooser()" data-admin-only data-task-creator><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Thêm<span class="task-sheet-add-long"> nhiệm vụ</span></button>
+        <button type="button" class="task-sheet-add" onclick="openGridTaskIntake()" data-admin-only data-task-creator><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Thêm<span class="task-sheet-add-long"> nhiệm vụ</span></button>
       </div>
     </div>
     <div class="progress-ledger-switch" role="group" aria-label="Chế độ xem nhiệm vụ">
-      <button class="progress-button" id="progressLedgerSwitchList" type="button" aria-pressed="true" onclick="switchProgressLedger(false)">Danh sách nhiệm vụ</button>
-      <button class="progress-button" id="progressLedgerSwitchBook" type="button" aria-pressed="false" onclick="switchProgressLedger(true)">Sổ theo dõi tiến độ</button>
+      <button class="progress-button" id="progressLedgerSwitchList" type="button" aria-pressed="true" onclick="switchProgressLedger(false)">Danh sách</button>
+      <button class="progress-button" id="progressLedgerSwitchBook" type="button" aria-pressed="false" onclick="switchProgressLedger(true)">Sổ theo dõi</button>
     </div>
     <section id="progressLedger" aria-label="Sổ theo dõi tiến độ" hidden>
       <div class="progress-ledger-controls">
@@ -404,6 +405,8 @@
       </div>
     </div>
     <div id="taskExcelGrid" class="task-excel-wrap" aria-live="polite"></div>
+    <div id="taskIntakeActions" hidden></div>
+    <aside id="taskIntakeDetails" aria-label="Chi tiết dòng nhiệm vụ" hidden></aside>
     <div id="taskGridDockSpacer" class="task-grid-dock-spacer" aria-hidden="true"></div>
     <div id="taskGridDock" class="task-grid-dock">
       <div id="taskGridBottomScrollbar" class="task-grid-hscroll" role="scrollbar" aria-controls="taskExcelGrid" aria-orientation="horizontal" aria-label="Thanh cuộn ngang bảng nhiệm vụ" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
@@ -420,7 +423,6 @@
         <div class="task-sheet-footer-status"><span><i></i>Đã liên kết Tổng quan</span><span id="taskGridFreezeStatus">Cố định 3 cột đầu</span></div>
       </div>
     </div>
-    <div id="taskGridPagination" class="task-grid-pagination" aria-label="Phân trang nhiệm vụ"></div>
   </div>
 </section>
 
@@ -1112,85 +1114,6 @@
   <div id="conclusionViewModal" class="modal"></div>
   <div id="conclusionProgressModal" class="modal"></div>
 
-  <!-- TASK MODAL -->
-  <div id="taskIntakeChooserModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="taskIntakeTitle">
-    <div class="modal-card card w-full max-w-4xl pm-filament-modal pm-intake-modal">
-      <header class="bulk-task-head"><h3 id="taskIntakeTitle">Chọn cách nhập nhiệm vụ</h3><button type="button" class="icon-btn" aria-label="Đóng" onclick="closeTaskIntakeChooser()">×</button></header>
-      <div class="p-5 grid md:grid-cols-2 gap-4">
-        <button type="button" class="tool-card text-left soft" onclick="chooseSingleTaskInput()">
-          <svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 3h9l3 3v15H6zM9 12h6m-3-3v6"/></svg><h4 class="font-extrabold text-lg">Nhập một nhiệm vụ</h4>
-        </button>
-        <button type="button" class="tool-card text-left soft" onclick="chooseBulkTaskInput()">
-          <svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 5h16v14H4zM4 10h16M4 15h16m-9-10v14"/></svg><h4 class="font-extrabold text-lg">Nhập nhiều nhiệm vụ cùng văn bản</h4>
-        </button>
-      </div>
-    </div>
-  </div>
-  <div id="bulkTaskModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="bulkTaskTitle">
-    <div class="modal-card card w-full max-w-7xl pm-filament-modal bulk-task-card">
-      <header class="bulk-task-head"><h3 id="bulkTaskTitle">Nhập nhiều nhiệm vụ cùng văn bản</h3><button type="button" class="icon-btn" aria-label="Đóng" onclick="closeBulkTaskModal()">×</button></header>
-      <div class="bulk-task-body">
-        <label class="bulk-task-doc">Số, ký hiệu văn bản <span class="bulk-required">*</span><input id="bulkTaskDoc" class="field" placeholder="Ví dụ: 181-TB/ĐU" autocomplete="off"><span id="bulkTaskDocError" class="bulk-error" hidden></span></label>
-        <div id="bulkTaskDuplicate" class="hidden pm-duplicate-warning" role="alert"></div>
-        <div id="bulkTaskTable" class="bulk-task-table-wrap" tabindex="0" aria-label="Bảng nhập nhiệm vụ">
-          <table class="bulk-task-table"><thead><tr><th>STT</th><th>Nội dung kết luận <span class="bulk-required">*</span></th><th>Loại nhiệm vụ <span class="bulk-required">*</span></th><th>Thời hạn</th><th>Đơn vị chủ trì <span class="bulk-required">*</span></th><th>Đơn vị phối hợp</th><th aria-label="Xóa dòng"></th></tr></thead><tbody id="bulkTaskTableBody"></tbody></table>
-        </div>
-      </div>
-      <footer class="bulk-task-footer"><div><button type="button" onclick="addBulkTaskRow()" class="btn btn-ghost">+ Thêm dòng</button><button type="button" onclick="pasteBulkTaskFromClipboard()" title="Nội dung kết luận | Loại nhiệm vụ | Thời hạn | Đơn vị chủ trì" class="btn btn-ghost">Dán từ Excel</button></div><div><button type="button" onclick="closeBulkTaskModal()" class="btn btn-ghost">Hủy</button><button id="bulkTaskSave" type="button" onclick="saveBulkTasks()" class="btn btn-primary">Lưu 0 nhiệm vụ</button></div></footer>
-    </div>
-  </div>
-  <div id="dashboardPeriodDetailModal" class="modal">
-  <div class="modal-card card rounded-[2rem] w-full max-w-5xl">
-    <div class="p-5 border-b border-slate-200 flex items-start justify-between gap-3">
-      <div>
-        <h3 id="dashboardPeriodDetailTitle" class="text-xl font-extrabold">Chi tiết kỳ báo cáo</h3>
-        <p id="dashboardPeriodDetailSub" class="text-sm text-slate-500 mt-1"></p>
-      </div>
-
-      <button onclick="closeDashboardPeriodDetail()" class="icon-btn" title="Đóng">✕</button>
-    </div>
-
-    <div id="dashboardPeriodDetailBody" class="p-5 space-y-4"></div>
-  </div>
-</div>
-  <div id="taskModal" class="modal">
-    <div class="modal-card card w-full pm-filament-modal task-create-modal">
-      <div class="pm-modal-heading task-create-heading">
-        <div class="pm-modal-heading-icon task-create-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><path d="M4 4h16v16H4z"/></svg></div>
-        <div><div class="antd-modal-kicker">THÊM NHIỆM VỤ</div><h3 id="taskModalTitle">Tạo nhiệm vụ mới</h3></div>
-        <button type="button" onclick="closeTaskModal()" class="pm-modal-close" aria-label="Đóng biểu mẫu">✕</button>
-      </div>
-
-      <div id="taskWizardBody" class="task-create-body">
-        <div class="task-create-grid">
-          <label class="task-create-field">Số, ký hiệu văn bản <span>*</span><input id="inDoc" class="field" placeholder="Ví dụ: 181-TB/ĐU" autocomplete="off"><span id="inDocError" class="task-field-error" hidden></span></label>
-          <label class="task-create-field">Loại nhiệm vụ <span aria-hidden="true">*</span><select id="inTaskProgressType" class="field" onchange="syncTaskTypeForm()" required><option value="">Chọn loại nhiệm vụ</option><option value="co_thoi_han">Có thời hạn</option><option value="thuong_xuyen">Thường xuyên</option></select><span id="inTaskProgressTypeError" class="task-field-error" hidden></span></label>
-          <label class="task-create-field">Thời hạn thực hiện <span id="taskDeadlineRequired" aria-hidden="true" hidden>*</span><input id="inDeadline" class="field date-input-vi" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off"><span id="inDeadlineError" class="task-field-error" hidden></span></label>
-          <label class="task-create-field task-create-span-2">Nội dung kết luận <span>*</span><textarea id="inConclusion" class="field" rows="7" placeholder="Nhập đầy đủ nội dung kết luận hoặc yêu cầu cần thực hiện"></textarea><span id="inConclusionError" class="task-field-error" hidden></span></label>
-          <label class="task-create-field task-create-span-2">Đơn vị chủ trì <span>*</span><select id="inUnit" class="field"><option value="">Chọn đơn vị được giao nhiệm vụ</option></select><span id="inUnitError" class="task-field-error" hidden></span></label>
-          <div class="task-create-field task-create-span-2">Đơn vị phối hợp<div id="inPartners"></div></div>
-          <label class="task-create-field task-create-span-2 task-create-result-field" for="inResult">Kết quả thực hiện <em>Không bắt buộc</em><textarea id="inResult" class="field task-create-result" rows="3" maxlength="5000" placeholder="Nhập kết quả đã thực hiện (nếu có)"></textarea></label>
-        </div>
-
-        <div class="task-create-legacy-fields" hidden aria-hidden="true">
-          <input id="inGroup" value="Thông báo kết luận">
-          <input id="inType" value="thông báo kết luận"><input id="inDate"><input id="inMeet"><textarea id="inSummary"></textarea>
-          <input id="inOrder" type="number" value="1"><input id="inPriority" value="Trung bình">
-          <input id="inHorizon" value="ngắn hạn"><input id="inSourceResolution">
-          <input id="inOwner"><textarea id="inTask"></textarea>
-          <input id="inStatus" value="chưa thực hiện">
-          <input id="inProgress" type="number" value="0"><output id="inProgressValue">0%</output><textarea id="inNote"></textarea>
-          <aside id="taskWizardReview"></aside>
-        </div>
-        <div id="dupWarning" class="hidden rounded-xl border border-yellow-200 bg-yellow-50 p-4 pm-duplicate-warning" role="alert"></div>
-      </div>
-      <div class="task-create-footer">
-        <div><button type="button" onclick="clearTaskForm()" class="btn btn-ghost">Nhập lại</button><button type="button" onclick="closeTaskModal()" class="btn btn-ghost">Đóng</button><button type="button" onclick="saveTask(false,this)" class="btn btn-primary">Lưu nhiệm vụ</button><button type="button" onclick="saveTask(true,this)" class="btn btn-ghost task-create-save-more">Lưu và thêm nhiệm vụ cùng văn bản</button></div>
-      </div>
-    </div>
-  </div>
-
-
   <!-- DETAIL / UPDATE PROGRESS MODAL -->
   <div id="detailModal" class="modal">
     <div class="modal-card card w-full max-w-6xl antd-progress-modal pm-filament-modal">
@@ -1395,15 +1318,16 @@
     </div>
   </div>
 
-  <script src="./assets/task-units.20261221.js"></script>
-  <script src="./assets/app-core.20261221.js"></script>
+  <script src="./assets/task-units.20261228.js"></script>
+  <script src="./assets/app-core.20261228.js"></script>
   <script src="./assets/task-progress.20261221.js"></script>
   <link rel="stylesheet" href="./assets/task-progress.20261218.css">
   <script src="./assets/resolution-tracker.20261217.js"></script>
-  <script src="./assets/task-grid-final.20261221.js"></script>
-<script src="assets/task-workmode.20261207.js"></script>
+  <script src="./assets/task-grid-final.20261228.js"></script>
+  <script src="./assets/task-intake.20261228.js"></script>
+<script src="assets/task-workmode.20261228.js"></script>
   <script src="./assets/task-approvals.20261221.js"></script>
-  <script src="./assets/dashboard-overview.20261221.js"></script>
+  <script src="./assets/dashboard-overview.20261228.js"></script>
   <script src="./assets/auth-experience.20261217.js"></script>
   <script src="./assets/auth-register.20261006rg2.js"></script>
   <div id="moduleToast" class="module-toast" role="status" aria-live="polite" aria-atomic="true" data-tone="info">

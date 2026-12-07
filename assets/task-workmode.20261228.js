@@ -24,9 +24,23 @@
   function refreshGrid(){window.requestAnimationFrame(()=>window.dispatchEvent(new Event("resize")));}
 
   function isWorkmode(){const ws=workspace();return !!(ws&&ws.classList.contains("is-workmode"));}
+  function placeToolbar(on){
+    const bar=workspace().querySelector(".task-sheet-appbar");
+    const actions=bar.querySelector(".task-sheet-app-actions");
+    const search=workspace().querySelector(".task-grid-search");
+    const switcher=workspace().querySelector(".progress-ledger-switch");
+    if(on){
+      bar.prepend(switcher);
+      bar.insertBefore(search,actions);
+    }else{
+      bar.after(switcher);
+      workspace().querySelector(".task-grid-search-shell").prepend(search);
+    }
+  }
   function enterWorkmode(){
     const ws=workspace();if(!ws||isWorkmode())return;
     ws.classList.add("is-workmode");document.body.classList.add("task-workmode-on");
+    placeToolbar(true);
     updateWmButton(true);
     usedNativeFullscreen=false;
     const root=document.documentElement;
@@ -38,6 +52,7 @@
   function exitWorkmode(){
     const ws=workspace();if(!ws||!isWorkmode())return;
     ws.classList.remove("is-workmode");document.body.classList.remove("task-workmode-on");
+    placeToolbar(false);
     updateWmButton(false);
     if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});
     usedNativeFullscreen=false;
@@ -47,6 +62,8 @@
     const btn=$("taskWmFullBtn");if(!btn)return;
     btn.setAttribute("aria-pressed",on?"true":"false");
     btn.title=on?"Thu nhỏ bảng (Esc)":"Mở bảng toàn màn hình để làm việc";
+    btn.setAttribute("aria-label",on?"Thoát toàn màn hình":"Toàn màn hình");
+    if(on)btn.title="Thoát toàn màn hình";
     const label=btn.querySelector(".task-wm-label");if(label)label.textContent=on?"Thu nhỏ":"Toàn màn hình";
     const icon=btn.querySelector("svg");
     if(icon)icon.innerHTML=on?'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>':'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>';
@@ -80,7 +97,7 @@
       const ws=workspace();if(ws&&ws.classList.contains("is-toolbar-collapsed"))setToolbar(true,false);
       return;
     }
-    if(event.key==="Escape"&&isWorkmode()&&!document.fullscreenElement&&!modalOpen()){exitWorkmode();}
+    if(event.key==="Escape"&&!event.target.closest?.("#taskIntakeRows,.task-core-adjust")&&isWorkmode()&&!document.fullscreenElement&&!modalOpen()){exitWorkmode();}
   },true);
   document.addEventListener("fullscreenchange",()=>{
     if(!document.fullscreenElement&&usedNativeFullscreen&&isWorkmode()){usedNativeFullscreen=false;exitWorkmode();}

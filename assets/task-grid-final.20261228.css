@@ -23,8 +23,8 @@
 .task-sheet-footer-status{display:flex;flex:0 0 auto;align-items:center;gap:14px;padding:0 14px;border-left:1px solid var(--grid-border);color:var(--ui-muted);font-size:10.5px;font-weight:750;white-space:nowrap}.task-sheet-footer-status span:first-child{display:flex;align-items:center;gap:6px}.task-sheet-footer-status i{width:7px;height:7px;border-radius:50%;background:var(--ui-done);box-shadow:0 0 0 3px var(--ui-border)}
 .task-excel-wrap{overflow:auto;max-height:calc(100vh - 332px);min-height:360px;background:var(--ui-surface);position:relative;scrollbar-gutter:stable}
 .task-excel-table{border-collapse:separate;border-spacing:0;min-width:1690px;width:100%;table-layout:fixed;color:var(--ui-heading);font-size:.96rem}
-.task-excel-table th{position:sticky;top:25px;z-index:4;overflow:visible;background:var(--ui-page);color:var(--ui-heading);text-align:left;font-size:.84rem;line-height:1.35;letter-spacing:0;font-weight:850;padding:.78rem .68rem;border-right:1px solid var(--grid-border);border-bottom:1px solid var(--ui-border)}
-.task-excel-table .task-grid-letter-row th{position:sticky;top:0;z-index:6;height:25px;padding:3px 6px;background:var(--ui-page);color:var(--ui-muted);text-align:center;font-size:10px;line-height:18px;font-weight:800;user-select:none}.task-excel-table .task-grid-letter-row th.is-active-col{background:var(--ui-border);color:var(--ui-hover);box-shadow:inset 0 -2px 0 var(--ui-primary)}
+.task-excel-table th{position:sticky;top:25px;z-index:8;overflow:visible;background:var(--ui-page);color:var(--ui-heading);text-align:left;font-size:.84rem;line-height:1.35;letter-spacing:0;font-weight:850;padding:.78rem .68rem;border-right:1px solid var(--grid-border);border-bottom:1px solid var(--ui-border)}
+.task-excel-table .task-grid-letter-row th{position:sticky;top:0;z-index:10;height:25px;padding:3px 6px;background:var(--ui-page);color:var(--ui-muted);text-align:center;font-size:10px;line-height:18px;font-weight:800;user-select:none}.task-excel-table .task-grid-letter-row th.is-active-col{background:var(--ui-border);color:var(--ui-hover);box-shadow:inset 0 -2px 0 var(--ui-primary)}
 .task-excel-table td{vertical-align:top;padding:.78rem;border-right:1px solid var(--grid-border);border-bottom:1px solid var(--grid-border);background:var(--ui-surface);line-height:1.62}
 .task-excel-table tbody tr:hover td{background:var(--ui-selected)}
 /* [Univer] Cố định cột: điện thoại 1 cột, máy tính bảng 2 cột, máy tính 3 cột. Vị trí tính theo độ rộng thật (--tg-left-*) */
@@ -477,3 +477,76 @@ div.task-grid-wrap+.task-grid-expand{margin-left:-8px}
 .task-unit-roles>span:nth-child(2){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .progress-drawer-chips .task-role-chip.is-lead{background:#E6F1FB;color:#0C447C}
 .progress-drawer-chips .task-role-chip.is-partner{background:#E1F5EE;color:#085041}
+
+#taskIntakeDetails :is(input,textarea){width:100%;color:inherit;background:var(--ui-surface);border:1px solid var(--ui-border);border-radius:4px;padding:5px 6px;min-width:0}
+.task-intake-menu{position:absolute;top:100%;left:3px;min-width:190px;background:var(--ui-surface);color:var(--ui-heading);padding:4px;box-shadow:var(--ui-shadow);z-index:15}
+.task-intake-menu:not([hidden]){display:grid}
+#taskIntakeDetails button{padding:3px 8px;border:1px solid var(--ui-border);background:var(--ui-surface);border-radius:4px}
+.task-intake-menu button{text-align:left}
+.task-intake-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+#taskIntakeActions:not([hidden]){display:flex;gap:8px;padding:8px}
+#taskIntakeDetails{position:fixed;right:0;top:40px;bottom:0;width:min(360px,100vw);overflow:auto;z-index:49;background:var(--ui-surface);color:var(--ui-heading);padding:14px;box-shadow:var(--ui-shadow)}
+#taskIntakeDetails label{display:block;margin:8px 0}
+
+.task-intake-duplicate button{margin-left:8px}
+
+.task-core-adjust form{display:flex;align-items:center;gap:8px}.task-core-adjust :is(input,button){padding:4px 8px;margin-right:6px;border:1px solid var(--ui-border);border-radius:4px;background:var(--ui-surface)}.task-core-lock{margin-right:4px}.task-core-clock{margin-left:8px}
+
+#taskIntakeDetails section{border-bottom:1px solid var(--ui-border);padding:10px 0}#taskIntakeDetails section select{width:100%;margin:6px 0}#taskIntakeDetails section button{margin:0 4px 4px 0}
+
+#taskIntakeRows td:first-child,.freeze-2 #taskIntakeRows td:nth-child(2),.freeze-3 #taskIntakeRows td:nth-child(2),.freeze-3 #taskIntakeRows td:nth-child(3){position:sticky}
+#taskIntakeRows td:first-child{text-align:center;font-weight:700}
+#taskIntakeRows .task-intake-duplicate td{position:relative;left:auto;text-align:left}
+
+.task-intake-field{position:relative}.task-intake-field+.task-intake-field{margin-top:4px}
+#taskIntakeRows .task-intake-field .task-intake-menu{left:0}
+#taskIntakeRows tr>td:first-child button{display:block;margin:4px auto}
+[data-core-locked]:not([data-grid-field=doc]),[data-core-locked]:not([data-grid-field=doc]) :is(div,span,b){color:var(--ui-muted)}
+[data-core-locked][data-grid-field=doc] .task-grid-readonly{color:var(--ui-text)}
+
+.task-core-adjust form{gap:12px;width:max-content;min-height:40px}
+.task-core-adjust form input{width:360px;max-width:28vw;margin:0}
+.task-core-adjust form button{margin:0}
+.task-core-adjust form .btn-primary{background:var(--ui-primary);color:var(--ui-surface)}
+.task-progress-entry.is-core_change .progress-log-tag{background:#ede9fe;color:#6b21a8}
+.task-progress-entry.is-core_change .progress-log-axis i{background:#a855f7}
+
+#taskIntakeDetails.task-duplicate-review{top:var(--task-review-top,70px);width:min(550px,100vw);padding:0;display:flex;flex-direction:column;overflow:hidden;border-left:1px solid var(--ui-border);border-radius:14px 0 0 0}
+#taskIntakeDetails.task-duplicate-review[hidden]{display:none}
+.is-workmode #taskIntakeDetails.task-duplicate-review{top:40px}
+#taskIntakeDetails.task-duplicate-review header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:17px 20px;border-bottom:1px solid var(--ui-border);background:var(--ui-page)}
+#taskIntakeDetails.task-duplicate-review header h3{font-size:19px;font-weight:750}
+#taskIntakeDetails.task-duplicate-review header p{color:var(--ui-muted);margin-top:3px}
+#taskIntakeDetails.task-duplicate-review header button{font-size:19px;min-width:34px;line-height:1.3}
+.task-duplicate-review-body{padding:14px 16px;overflow:auto}
+#taskIntakeDetails.task-duplicate-review section{border:1px solid var(--ui-border);border-radius:10px;padding:12px;margin-bottom:10px}
+.task-duplicate-description{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin:4px 0 8px}
+.task-duplicate-review ul{padding:0;margin:0;list-style:none}
+.task-duplicate-review li{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--ui-border)}
+#taskIntakeDetails.task-duplicate-review li label{display:flex;align-items:center;gap:4px;margin:0;white-space:nowrap}
+#taskIntakeDetails.task-duplicate-review input[type=radio]{width:auto}
+.task-duplicate-review li small,.task-duplicate-review [role=status]{color:var(--ui-muted)}
+.task-duplicate-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#taskIntakeDetails .task-duplicate-actions .btn-primary:not(:disabled){background:var(--ui-primary,#2563eb);color:var(--ui-surface)}
+#taskIntakeDetails .task-duplicate-actions button:disabled{opacity:.55;cursor:not-allowed}
+.task-excel-table tr.task-duplicate-target td{background:color-mix(in srgb,var(--ui-warning) 15%,var(--ui-surface))!important}
+/* ===== Phiếu 27B – Dòng nhập trên bảng: dính, nền đặc, đúng màu hệ thống ===== */
+#taskIntakeRows td{position:relative;overflow:visible;padding:6px 8px;vertical-align:top;background:var(--ui-surface);border-bottom:1px solid var(--ui-border)}
+#taskIntakeRows tr.task-intake-entry>td{position:sticky;top:var(--grid-sticky-header,77px);z-index:5;background:color-mix(in srgb,var(--ui-primary) 6%,var(--ui-surface))!important;box-shadow:inset 0 -1px 0 var(--ui-border)}
+.task-excel-table.freeze-1 #taskIntakeRows tr.task-intake-entry>td:nth-child(1),
+.task-excel-table.freeze-2 #taskIntakeRows tr.task-intake-entry>td:nth-child(-n+2),
+.task-excel-table.freeze-3 #taskIntakeRows tr.task-intake-entry>td:nth-child(-n+3){z-index:7}
+.task-excel-table #taskIntakeRows tr.task-intake-entry>td:nth-child(n):focus-within{z-index:9}
+.is-scrolled #taskIntakeRows tr.task-intake-entry>td{box-shadow:inset 0 -1px 0 var(--ui-border),0 8px 10px -8px color-mix(in srgb,var(--ui-heading) 22%,transparent)}
+#taskIntakeRows tr.task-intake-pending>td{background:color-mix(in srgb,var(--ui-warning) 10%,var(--ui-surface))!important}
+#taskIntakeRows :is(input,textarea){width:100%;min-width:0;min-height:34px;padding:6px 9px;border:1px solid var(--ui-border);border-radius:var(--ui-control-radius);background:var(--ui-surface);color:var(--ui-text);font:inherit;font-size:.9rem;line-height:1.4;outline:0;box-shadow:none}
+#taskIntakeRows ::placeholder{color:var(--ui-muted)}
+#taskIntakeRows :is(input,textarea):focus{border-color:var(--ui-primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--ui-primary) 14%,transparent)}
+#taskIntakeRows button,#taskIntakeActions button{min-height:32px;padding:0 12px;border:1px solid var(--ui-border);border-radius:var(--ui-control-radius);background:var(--ui-surface);color:var(--ui-heading);font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}
+#taskIntakeRows button:hover,#taskIntakeActions button:hover{border-color:var(--ui-primary);color:var(--ui-primary)}
+#taskIntakeActions button:first-child{background:var(--ui-primary);border-color:var(--ui-primary);color:var(--ui-on-primary,var(--ui-surface))}
+.task-intake-menu{top:calc(100% + 4px);left:0;z-index:30;min-width:220px;padding:4px;border:1px solid var(--ui-border);border-radius:var(--ui-card-radius);background:var(--ui-surface);box-shadow:var(--ui-shadow)}
+.task-intake-menu button{display:block;width:100%;min-height:32px;border:0!important;border-radius:6px;background:transparent;text-align:left}
+.task-intake-menu button:is(:hover,.is-active){background:var(--ui-selected)!important;color:var(--ui-heading)}
+.task-intake-chips .is-highlighted{background:color-mix(in srgb,var(--ui-warning) 22%,var(--ui-surface))!important;box-shadow:inset 0 0 0 1px var(--ui-warning)}
+.task-intake-duplicate>td,.task-core-adjust>td{padding:8px 12px!important;background:color-mix(in srgb,var(--ui-warning) 12%,var(--ui-surface))!important;color:var(--ui-heading);border-bottom:1px solid var(--ui-border)}
