@@ -315,10 +315,26 @@
     const value=taskProgress.states[taskProgress.state(task)];
     return `<span class="task-final-chip ${statusTone(value)}">${html(value)}</span>${taskProgress.partner(task)?'<span class="task-final-chip">Phối hợp</span>':""}`;
   }
+  window.editTaskRoles=id=>{
+    const task=tasks.find(row=>String(row.id)===String(id));
+    if(!task||!isOversightUser())return;
+    const fields='<label>Đơn vị chủ trì <span aria-hidden="true">*</span><select class="field" name="lead" required>'+organizationUnitOptions(taskUnit(task))+'</select></label><div>Đơn vị phối hợp<div data-role-picker></div></div>';
+    const box=taskProgress.dialog("Sửa vai trò đơn vị",fields,async data=>{
+      if(!isFullOversightUser())throw Error("Tài khoản VPĐU chưa có quyền lưu thay đổi đơn vị trên hệ thống.");
+      const unit=canonicalUnitValue(data.get("lead"));
+      if(!unit)throw Error("Chưa chọn đơn vị chủ trì.");
+      const updated={...task,...taskRoleFields(unit,picker.get()),updatedAt:todayISO()};
+      const audit=createAuditEntry("Sửa vai trò đơn vị",updated,
+        [taskUnit(task)+" → "+unit,taskCoUnits(task).join("; ")+" → "+updated.coUnits.join("; ")].join(" · "));
+      const result=await saveRecordsImmediately([{table:DB_TABLES.tasks,items:[updated]},{table:DB_TABLES.audit,items:[audit]}]);
+      if(!result.saved)throw Error("Chưa lưu được vai trò đơn vị.");
+      Object.assign(task,updated);appendAuditEntry(audit);persistLocal(false);render();
+    });
+    const picker=mountTaskPartnerPicker(box.querySelector("[data-role-picker]"),box.querySelector('[name="lead"]'),taskCoUnits(task));
+  };
   function unitCell(task){
     const unit=taskUnit(task);
-    if(!canEditTaskField("unit"))return `<div class="task-grid-readonly task-grid-unit" title="Chỉ Quản trị/UBKT được chỉnh sửa mục này.">${html(unit)}</div>`;
-    return `<select class="task-grid-cell-select" onchange="updateTaskGridField('${html(task.id)}','unit',this.value,this)">${uniqueUnits().map(value=>`<option ${value===unit?"selected":""}>${html(value)}</option>`).join("")}</select>`;
+    return isOversightUser()?`<button type="button" class="btn btn-ghost" data-task-roles="${html(task.id)}" onclick="editTaskRoles(this.dataset.taskRoles)">${html(unit||"—")}</button>`:html(unit||"—");
   }
   function dateCell(task){
     const value=taskDeadline(task);

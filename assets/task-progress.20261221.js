@@ -4,7 +4,7 @@
   const state=t=>t.tinhTrangThucHien||({"hoàn thành":"de_nghi_ket_thuc","đang thực hiện":"dang_thuc_hien"}[String(t.status).toLowerCase()]||"chua_trien_khai");
   const month=()=>todayISO().slice(0,7);
   const manager=()=>["admin","vpdu"].includes(currentProfile?.role);
-  const partner=t=>isUnitUser()&&canonicalUnitValue(t.unit)!==canonicalUnitValue(currentProfile.unit_name)&&canonicalUnitValue(t.coUnit)===canonicalUnitValue(currentProfile.unit_name);
+  const partner=t=>isUnitUser()&&canonicalUnitValue(t.unit)!==canonicalUnitValue(currentProfile.unit_name)&&taskCoUnits(t).includes(canonicalUnitValue(currentProfile.unit_name));
   const get=id=>tasks.find(t=>String(t.id)===String(id));
   const esc=value=>{const span=document.createElement("span");span.textContent=String(value??"");return span.innerHTML.replaceAll('"','&quot;');};
   async function rpc(name,args){
@@ -29,7 +29,7 @@
       catch(e){error.textContent=e.message||"Chưa lưu được thay đổi.";error.hidden=false;}
       finally{save.disabled=false;save.textContent=button;form.querySelector('[type="button"]').disabled=false;}
     };
-    document.body.append(box);box.showModal();
+    document.body.append(box);box.showModal();return box;
   }
   function ask(title,message,action){
     return new Promise(resolve=>{

@@ -216,7 +216,7 @@
           const assignedUnit=canonicalUnitValue(currentProfile?.unit_name);
           tasks = remoteTasks.filter(task=>
             canonicalUnitValue(task?.unit)===assignedUnit
-            || canonicalUnitValue(task?.coUnit)===assignedUnit
+            || taskCoUnits(task).includes(assignedUnit)
           );
           taskUpdateRequests = remoteRequests.data || [];
           loadedCollections.add("tasks");
@@ -948,7 +948,7 @@
           <div>
             <span class="badge ${badge}">${label}</span>
             <h4>${escapeHtml(task?.task||task?.summary||`Nhiệm vụ ${request.task_id}`)}</h4>
-            <p>${escapeHtml(task?.code||request.task_id||"—")} · ${escapeHtml(request.unit_name||profile?.unit_name||"Chưa xác định đơn vị")}</p>
+            <p>${escapeHtml(task?.code||request.task_id||"—")} · ${escapeHtml(request.unit_name||profile?.unit_name||"—")}</p>
           </div>
           <dl>
             <div><dt>Người gửi</dt><dd>${escapeHtml(profile?.full_name||profile?.email||"Tài khoản đơn vị")}</dd></div>
@@ -1069,8 +1069,8 @@
       "Ban Xây dựng Đảng":["ban xay dung dang","ban xdd","ban xd dang","ban x d dang"],
       "BCHQS":["bchqs","ban chi huy quan su","ban chi huy quan su phuong","bchqs - ban chi huy quan su","quan su"],
       "Đảng uỷ - BCH Công an phường":["dang uy - bch cong an phuong","bch cong an phuong","bch cong an","cong an phuong","cong an"],
-      "HĐND":["hdnd","hoi dong nhan dan"],
-      "MTTQ":["mttq","uy ban mttq","uy ban mttq viet nam","uy ban mttq viet nam phuong","uy ban mat tran to quoc viet nam phuong"],
+      "HĐND":["hdnd","hdnd phuong","hoi dong nhan dan","hoi dong nhan dan phuong"],
+      "MTTQ":["mttq","uy ban mttq","uy ban mttq phuong","uy ban mttq viet nam","uy ban mttq viet nam phuong","uy ban mat tran to quoc viet nam phuong"],
       "UBKT":["ubkt","uy ban kiem tra","uy ban kiem tra dang uy"],
       "UBND Phường":["ubnd","ubnd phuong","uy ban nhan dan","uy ban nhan dan phuong"],
       "VPĐU":["vpdu","van phong dang uy","van phong dang uy phuong"]
@@ -1102,7 +1102,6 @@
         ["registerUnit","Chọn đơn vị trong danh mục"],
         ["completeUnit","Chọn đơn vị trong danh mục"],
         ["inUnit","Chọn đơn vị chủ trì"],
-        ["inCoUnit","Không có / chưa phân công"],
         ["userEditUnit","Chọn đơn vị được cấp quyền"]
       ].forEach(([id,blankLabel])=>{
         const select=document.getElementById(id);
@@ -1116,7 +1115,7 @@
       [tasks,opinions,conclusions].forEach(list=>{
         if(!Array.isArray(list)) return;
         list.forEach(item=>{
-          ["unit","coUnit","entity"].forEach(key=>{
+          ["unit","entity"].forEach(key=>{
             if(item && item[key]) item[key]=normalizeUnitName(item[key]);
           });
         });
@@ -1472,7 +1471,7 @@ function taskValue(t, key, fallback=""){
 
 function normalizeUnitName(unitName){
   const raw=String(unitName ?? "").replace(/\s+/g," ").trim();
-  if(!raw) return "Chưa xác định đơn vị";
+  if(!raw||norm(raw)==="chua xac dinh don vi") return "";
   // Tên thuộc danh mục (kể cả tên cũ như "Quân sự", "Công an", "UBND") → giá trị chuẩn; tên khác giữ nguyên để không mất dữ liệu.
   return canonicalUnitName(raw)||raw;
 }
@@ -1482,7 +1481,7 @@ function taskStatus(t){
 }
 
 function taskUnit(t){
-  return normalizeUnitName(taskValue(t,"unit", taskValue(t,"coUnit", "Chưa xác định đơn vị")));
+  return normalizeUnitName(taskValue(t,"unit",""));
 }
 
 function taskGroup(t){
@@ -3652,7 +3651,7 @@ function taskHasNoDeadline(t){
       inConclusion.value=t.conclusion || "";
       inTask.value=t.task || "";
       inUnit.value=canonicalUnitValue(t.unit);
-      inCoUnit.value=canonicalUnitValue(t.coUnit);
+      mountTaskPartnerPicker(document.getElementById("inPartners"),inUnit,taskCoUnits(t));
       inOwner.value=t.owner || "";
       writeDateInput(inDeadline,t.deadline || "");document.getElementById("inTaskProgressType").value=taskProgress.type(t);syncTaskTypeForm();
       inResult.value=t.result || "";
@@ -3718,8 +3717,8 @@ const bulkTaskSave=document.getElementById("bulkTaskSave");
 const bulkKeys=["conclusion","loaiNhiemVu","deadline","unit"];
 let bulkTaskRows=[],bulkTaskDocuments=new Map(),bulkApprovedDoc="",bulkTaskSaving=false;
 
-function emptyBulkTaskRow(){return {conclusion:"",loaiNhiemVu:"",deadline:"",unit:""};}
-function activeBulkTaskRow(row){return row.unmappedPaste||bulkKeys.some(key=>row[key].trim());}
+function emptyBulkTaskRow(){return {conclusion:"",loaiNhiemVu:"",deadline:"",unit:"",coUnits:[]};}
+function activeBulkTaskRow(row){return row.unmappedPaste||row.partnerError||row.coUnits.length||bulkKeys.some(key=>row[key].trim());}
 function updateBulkTaskCount(){
   bulkTaskSave.textContent="Lưu "+bulkTaskRows.filter(activeBulkTaskRow).length+" nhiệm vụ";
 }
@@ -3754,8 +3753,13 @@ function renderBulkTaskRows(){
       ${cell("loaiNhiemVu","Loại nhiệm vụ",`<select FIELD><option value="">Chọn loại</option><option value="co_thoi_han" ${row.loaiNhiemVu==="co_thoi_han"?"selected":""}>Có thời hạn</option><option value="thuong_xuyen" ${disabled?"selected":""}>Thường xuyên</option></select>`)}
       ${cell("deadline","Thời hạn",`<input FIELD data-inline-date type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="${disabled?"—":"dd/mm/yyyy"}" value="${escapeHtml(row.deadline)}" ${disabled?"disabled":""}>`)}
       ${cell("unit","Đơn vị chủ trì",`<select FIELD>${organizationUnitOptions(row.unit,"Chọn đơn vị chủ trì")}</select>`)}
+      <td><div class="bulk-task-partners"></div><span id="bulk-partners-${number}-error" class="bulk-error" hidden></span></td>
       <td><button type="button" class="icon-btn bulk-task-remove" aria-label="Xóa dòng ${number}" onclick="removeBulkTaskRow(${i})">×</button></td></tr>`;
   }).join("");
+  [...bulkTaskBody.rows].forEach((tr,i)=>{
+    const row=bulkTaskRows[i],host=tr.querySelector(".bulk-task-partners");
+    mountTaskPartnerPicker(host,tr.querySelector('[data-field="unit"]'),row.coUnits,{compact:true,onChange:values=>{row.coUnits=values;row.partnerError="";setBulkFieldError(host);updateBulkTaskCount();}});
+  });
   updateBulkTaskCount();
 }
 bulkTaskBody.addEventListener("input",event=>{
@@ -3801,12 +3805,13 @@ function validateBulkRows(rows){
   for(const tr of bulkTaskBody.rows){
     const row=bulkTaskRows[Number(tr.dataset.row)],errors=activeBulkTaskRow(row)?validateTaskFields({...row,doc}):{};
     for(const control of tr.querySelectorAll("[data-field]"))setBulkFieldError(control,errors[control.dataset.field]);
+    setBulkFieldError(tr.querySelector(".bulk-task-partners"),row.partnerError);
   }
   const first=bulkTaskModal.querySelector('[aria-invalid="true"]');
-  first?.focus();
+  if(first?.partnerPicker)first.partnerPicker.focus();else first?.focus();
   return !first&&rows.length>0;
 }
-const bulkPasteColumns="Nội dung kết luận | Loại nhiệm vụ | Thời hạn | Đơn vị chủ trì";
+const bulkPasteColumns="Nội dung kết luận | Loại nhiệm vụ | Thời hạn | Đơn vị chủ trì | Đơn vị phối hợp";
 function parseBulkTaskPaste(text){
   if(!text.trim())return;
   const cells=[];
@@ -3825,10 +3830,13 @@ function parseBulkTaskPaste(text){
     }else cell+=char;
   }
   cells.push([...row,cell]);
-  bulkTaskRows=cells.filter(columns=>columns.some(value=>value.trim())).map(([conclusion,type="",date="",unit=""])=>{
+  bulkTaskRows=cells.filter(columns=>columns.some(value=>value.trim())).map(([conclusion,type="",date="",unit="",partners=""])=>{
     const loaiNhiemVu={"co thoi han":"co_thoi_han","thuong xuyen":"thuong_xuyen"}[norm(type.trim())]||"";
     const canonical=canonicalUnitValue(unit);
-    return {conclusion:conclusion.trim(),loaiNhiemVu,deadline:loaiNhiemVu==="thuong_xuyen"?"":formatDateInputValue(date)||date.trim(),unit:canonical,unmappedPaste:Boolean((unit.trim()&&!canonical)||(type.trim()&&!loaiNhiemVu))};
+    const entered=partners.split(";").map(value=>value.trim()).filter(Boolean);
+    const coUnits=entered.map(canonicalUnitValue);
+    const partnerError=coUnits.includes("")?"Đơn vị phối hợp không có trong danh mục.":"";
+    return {coUnits:taskRoleFields(canonical,coUnits).coUnits,partnerError,conclusion:conclusion.trim(),loaiNhiemVu,deadline:loaiNhiemVu==="thuong_xuyen"?"":formatDateInputValue(date)||date.trim(),unit:canonical,unmappedPaste:Boolean((unit.trim()&&!canonical)||(type.trim()&&!loaiNhiemVu))};
   });
   while(bulkTaskRows.length<3)bulkTaskRows.push(emptyBulkTaskRow());
   renderBulkTaskRows();
@@ -3923,7 +3931,8 @@ async function saveBulkTasks(){
     function closeTaskModal(discard=false){if(window.uxDraft&&!uxDraft.close("taskModal",discard,closeTaskModal))return;taskModal.classList.remove("open");unlockScroll()}
     function clearTaskForm(){
       clearTaskFieldErrors();
-      ["inDoc","inDate","inMeet","inSummary","inConclusion","inTask","inUnit","inCoUnit","inOwner","inDeadline","inResult","inNote","inSourceResolution"].forEach(id=>{const el=document.getElementById(id);if(el)el.value=""});
+      mountTaskPartnerPicker(document.getElementById("inPartners"),inUnit,[]);
+      ["inDoc","inDate","inMeet","inSummary","inConclusion","inTask","inUnit","inOwner","inDeadline","inResult","inNote","inSourceResolution"].forEach(id=>{const el=document.getElementById(id);if(el)el.value=""});
       document.getElementById("inTaskProgressType").value="";syncTaskTypeForm();
       inGroup.value="Thông báo kết luận";inType.value="thông báo kết luận";
       inOrder.value="1";inStatus.value="chưa thực hiện";inHorizon.value="ngắn hạn";
@@ -3935,7 +3944,7 @@ async function saveBulkTasks(){
 
     function formData(){
       const conclusion=inConclusion.value.trim();
-      return {group:inGroup.value,type:inType.value,doc:inDoc.value.trim(),date:readDateInput(inDate),meet:readDateInput(inMeet),summary:inSummary.value.trim()||conclusion.slice(0,500),order:Number(inOrder.value||1),conclusion,task:inTask.value.trim()||conclusion,unit:canonicalUnitValue(inUnit.value),coUnit:canonicalUnitValue(inCoUnit.value),owner:inOwner.value.trim(),loaiNhiemVu:document.getElementById("inTaskProgressType").value,deadline:inDeadline.disabled?"":inDeadline.value.trim(),status:inStatus.value,progress:Number(inProgress.value||0),priority:inPriority.value,result:inResult.value.trim(),note:inNote.value.trim(),horizon:inHorizon.value,sourceResolution:inSourceResolution.value.trim()};
+      return {group:inGroup.value,type:inType.value,doc:inDoc.value.trim(),date:readDateInput(inDate),meet:readDateInput(inMeet),summary:inSummary.value.trim()||conclusion.slice(0,500),order:Number(inOrder.value||1),conclusion,task:inTask.value.trim()||conclusion,...taskRoleFields(canonicalUnitValue(inUnit.value),document.getElementById("inPartners").partnerPicker.get()),owner:inOwner.value.trim(),loaiNhiemVu:document.getElementById("inTaskProgressType").value,deadline:inDeadline.disabled?"":inDeadline.value.trim(),status:inStatus.value,progress:Number(inProgress.value||0),priority:inPriority.value,result:inResult.value.trim(),note:inNote.value.trim(),horizon:inHorizon.value,sourceResolution:inSourceResolution.value.trim()};
     }
 
     const taskValidationFields=["inDoc","inTaskProgressType","inDeadline","inConclusion","inUnit"];
@@ -3992,7 +4001,7 @@ async function saveBulkTasks(){
       const task={
         id:lastNewTaskId,group:"Thông báo kết luận",type:"thông báo kết luận",doc:fields.doc.trim(),
         date:fields.date||"",meet:fields.meet||"",summary:fields.summary||conclusion.slice(0,500),order:fields.order||1,
-        conclusion,task:fields.task||conclusion,unit:canonicalUnitValue(fields.unit),coUnit:fields.coUnit||"",owner:fields.owner||"",
+        conclusion,task:fields.task||conclusion,...taskRoleFields(canonicalUnitValue(fields.unit),fields.coUnits||[]),owner:fields.owner||"",
         loaiNhiemVu:fields.loaiNhiemVu,canRaSoatLoai:false,tinhTrangThucHien:"chua_trien_khai",
         deadline:fields.loaiNhiemVu==="co_thoi_han"?dateInputToISO(fields.deadline):"",
         status:"chưa thực hiện",progress:0,priority:fields.priority||"Trung bình",result:fields.result||"",note:fields.note||"",

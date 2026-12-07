@@ -225,7 +225,7 @@
     document.getElementById("taskApprovalReviewId").value=request.id;
     const status=document.getElementById("tapModalStatus");status.textContent=label;status.className=`tap-status ${tone}`;
     document.getElementById("tapModalTitle").textContent=taskDocText(task,request);
-    document.getElementById("tapModalSubtitle").textContent=`${request.unit_name||"Chưa xác định đơn vị"} · ${requesterName(request)} · gửi lúc ${formatTime(request.created_at)||"—"}`;
+    document.getElementById("tapModalSubtitle").textContent=`${request.unit_name||"—"} · ${requesterName(request)} · gửi lúc ${formatTime(request.created_at)||"—"}`;
     document.getElementById("taskApprovalReviewBody").innerHTML=`
       <section class="tap-section">
         <h4>Nội dung nhiệm vụ</h4>

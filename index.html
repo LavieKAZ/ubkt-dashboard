@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="./assets/tailwind-compiled.20261206.css">
   <link rel="stylesheet" href="./assets/project-manager-v3.20261209.css">
   <link rel="stylesheet" href="./assets/resolution-tracker.20261206.css">
-  <link rel="stylesheet" href="./assets/task-grid-final.20261220.css">
+  <link rel="stylesheet" href="./assets/task-grid-final.20261221.css">
 <link rel="stylesheet" href="assets/task-workmode.20261207.css">
   <link rel="stylesheet" href="./assets/task-approvals.20261210.css">
   <link rel="stylesheet" href="./assets/dashboard-overview.20261216.css">
@@ -1133,7 +1133,7 @@
         <label class="bulk-task-doc">Số, ký hiệu văn bản <span class="bulk-required">*</span><input id="bulkTaskDoc" class="field" placeholder="Ví dụ: 181-TB/ĐU" autocomplete="off"><span id="bulkTaskDocError" class="bulk-error" hidden></span></label>
         <div id="bulkTaskDuplicate" class="hidden pm-duplicate-warning" role="alert"></div>
         <div id="bulkTaskTable" class="bulk-task-table-wrap" tabindex="0" aria-label="Bảng nhập nhiệm vụ">
-          <table class="bulk-task-table"><thead><tr><th>STT</th><th>Nội dung kết luận <span class="bulk-required">*</span></th><th>Loại nhiệm vụ <span class="bulk-required">*</span></th><th>Thời hạn</th><th>Đơn vị chủ trì <span class="bulk-required">*</span></th><th aria-label="Xóa dòng"></th></tr></thead><tbody id="bulkTaskTableBody"></tbody></table>
+          <table class="bulk-task-table"><thead><tr><th>STT</th><th>Nội dung kết luận <span class="bulk-required">*</span></th><th>Loại nhiệm vụ <span class="bulk-required">*</span></th><th>Thời hạn</th><th>Đơn vị chủ trì <span class="bulk-required">*</span></th><th>Đơn vị phối hợp</th><th aria-label="Xóa dòng"></th></tr></thead><tbody id="bulkTaskTableBody"></tbody></table>
         </div>
       </div>
       <footer class="bulk-task-footer"><div><button type="button" onclick="addBulkTaskRow()" class="btn btn-ghost">+ Thêm dòng</button><button type="button" onclick="pasteBulkTaskFromClipboard()" title="Nội dung kết luận | Loại nhiệm vụ | Thời hạn | Đơn vị chủ trì" class="btn btn-ghost">Dán từ Excel</button></div><div><button type="button" onclick="closeBulkTaskModal()" class="btn btn-ghost">Hủy</button><button id="bulkTaskSave" type="button" onclick="saveBulkTasks()" class="btn btn-primary">Lưu 0 nhiệm vụ</button></div></footer>
@@ -1167,7 +1167,8 @@
           <label class="task-create-field">Loại nhiệm vụ <span aria-hidden="true">*</span><select id="inTaskProgressType" class="field" onchange="syncTaskTypeForm()" required><option value="">Chọn loại nhiệm vụ</option><option value="co_thoi_han">Có thời hạn</option><option value="thuong_xuyen">Thường xuyên</option></select><span id="inTaskProgressTypeError" class="task-field-error" hidden></span></label>
           <label class="task-create-field">Thời hạn thực hiện <span id="taskDeadlineRequired" aria-hidden="true" hidden>*</span><input id="inDeadline" class="field date-input-vi" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off"><span id="inDeadlineError" class="task-field-error" hidden></span></label>
           <label class="task-create-field task-create-span-2">Nội dung kết luận <span>*</span><textarea id="inConclusion" class="field" rows="7" placeholder="Nhập đầy đủ nội dung kết luận hoặc yêu cầu cần thực hiện"></textarea><span id="inConclusionError" class="task-field-error" hidden></span></label>
-          <label class="task-create-field task-create-span-2">Đơn vị thực hiện <span>*</span><select id="inUnit" class="field"><option value="">Chọn đơn vị được giao nhiệm vụ</option></select><span id="inUnitError" class="task-field-error" hidden></span></label>
+          <label class="task-create-field task-create-span-2">Đơn vị chủ trì <span>*</span><select id="inUnit" class="field"><option value="">Chọn đơn vị được giao nhiệm vụ</option></select><span id="inUnitError" class="task-field-error" hidden></span></label>
+          <div class="task-create-field task-create-span-2">Đơn vị phối hợp<div id="inPartners"></div></div>
           <label class="task-create-field task-create-span-2 task-create-result-field" for="inResult">Kết quả thực hiện <em>Không bắt buộc</em><textarea id="inResult" class="field task-create-result" rows="3" maxlength="5000" placeholder="Nhập kết quả đã thực hiện (nếu có)"></textarea></label>
         </div>
 
@@ -1176,7 +1177,7 @@
           <input id="inType" value="thông báo kết luận"><input id="inDate"><input id="inMeet"><textarea id="inSummary"></textarea>
           <input id="inOrder" type="number" value="1"><input id="inPriority" value="Trung bình">
           <input id="inHorizon" value="ngắn hạn"><input id="inSourceResolution">
-          <input id="inCoUnit"><input id="inOwner"><textarea id="inTask"></textarea>
+          <input id="inOwner"><textarea id="inTask"></textarea>
           <input id="inStatus" value="chưa thực hiện">
           <input id="inProgress" type="number" value="0"><output id="inProgressValue">0%</output><textarea id="inNote"></textarea>
           <aside id="taskWizardReview"></aside>
@@ -1394,13 +1395,14 @@
     </div>
   </div>
 
-  <script src="./assets/app-core.20261220.js"></script>
-  <script src="./assets/task-progress.20261219.js"></script>
+  <script src="./assets/task-units.20261221.js"></script>
+  <script src="./assets/app-core.20261221.js"></script>
+  <script src="./assets/task-progress.20261221.js"></script>
   <link rel="stylesheet" href="./assets/task-progress.20261218.css">
   <script src="./assets/resolution-tracker.20261217.js"></script>
-  <script src="./assets/task-grid-final.20261220.js"></script>
+  <script src="./assets/task-grid-final.20261221.js"></script>
 <script src="assets/task-workmode.20261207.js"></script>
-  <script src="./assets/task-approvals.20261215.js"></script>
+  <script src="./assets/task-approvals.20261221.js"></script>
   <script src="./assets/dashboard-overview.20261216.js"></script>
   <script src="./assets/auth-experience.20261217.js"></script>
   <script src="./assets/auth-register.20261006rg2.js"></script>
