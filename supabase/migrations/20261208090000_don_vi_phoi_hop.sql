@@ -11,8 +11,13 @@ returns text[] language sql stable security definer set search_path = '' as $$
     where jsonb_typeof(d->'coUnits') is distinct from 'array'
   ), units as (
     select private.normalize_unit_name(
-      case when lower(regexp_replace(btrim(value), '\s+', ' ', 'g')) = 'ủy ban mttq phường'
-        then 'MTTQ' else value end
+      case lower(regexp_replace(btrim(value), '\s+', ' ', 'g'))
+        when 'ủy ban mttq phường' then 'MTTQ'
+        when 'hđnd phường' then 'HĐND'
+        when 'hội đồng nhân dân phường' then 'HĐND'
+        when 'đảng ủy công an phường' then 'Đảng uỷ - BCH Công an phường'
+        when 'đảng uỷ công an phường' then 'Đảng uỷ - BCH Công an phường'
+        else value end
     ) as unit
     from names
   )

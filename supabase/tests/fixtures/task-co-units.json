@@ -45,5 +45,17 @@
   {
     "unit": "MTTQ",
     "coUnit": "Ủy ban MTTQ phường; Chưa xác định đơn vị, HĐND"
+  },
+  {
+    "unit": "UBND Phường",
+    "coUnits": [
+      "Hội đồng nhân dân phường",
+      "Ủy ban MTTQ phường",
+      "Đảng ủy Công an phường"
+    ]
+  },
+  {
+    "unit": "HĐND",
+    "coUnit": "HĐND phường; Ban Chỉ huy Quân sự phường"
   }
 ]

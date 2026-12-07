@@ -17,12 +17,12 @@ try {
   await db.exec('create schema private');
   await db.exec(sqlFunction('../migrations/20261005120000_vpdu_scope_and_update_review.sql','normalize_unit_name'));
   await db.exec(sqlFunction('../migrations/20261208090000_don_vi_phoi_hop.sql','task_co_units'));
-  assert.equal(fixtures.length,10);
+  assert.ok(fixtures.length>=10);
   for(const task of fixtures){
     const {rows:[{units}]}=await db.query('select private.task_co_units($1) as units',[task]);
     assert.deepEqual(frontend.taskCoUnits(task),units,JSON.stringify(task));
   }
-  console.log('Đạt: taskCoUnits và private.task_co_units trùng nhau trên 10 mẫu.');
+  console.log(`Đạt: taskCoUnits và private.task_co_units trùng nhau trên ${fixtures.length} mẫu.`);
 } finally {
   await db.close();
 }

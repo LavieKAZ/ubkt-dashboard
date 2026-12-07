@@ -1,4 +1,5 @@
 ((root)=>{
+const PARTNER_ALIASES={"ủy ban mttq phường":"MTTQ","hđnd phường":"HĐND","hội đồng nhân dân phường":"HĐND","đảng ủy công an phường":"Đảng uỷ - BCH Công an phường","đảng uỷ công an phường":"Đảng uỷ - BCH Công an phường"};
   const aliases = {
   "ban xây dựng đảng": "Ban Xây dựng Đảng",
   "ban xdd": "Ban Xây dựng Đảng",
@@ -46,7 +47,7 @@
   function taskCoUnits(task){
     const raw=Array.isArray(task?.coUnits)?task.coUnits:String(task?.coUnit??"").split(/[;,]/);
     const lead=sqlUnit(task?.unit);
-    return [...new Set(raw.map(value=>sqlUnit(typeof value==="string"&&value.replace(/^ +| +$/g,"").toLowerCase().replace(/\s+/g," ")==="ủy ban mttq phường"?"MTTQ":value)).filter(unit=>unit&&unit!==lead))].sort();
+    return [...new Set(raw.map(value=>sqlUnit(typeof value==="string"&&PARTNER_ALIASES[value.replace(/^ +| +$/g,"").toLowerCase().replace(/\s+/g," ")]||value)).filter(unit=>unit&&unit!==lead))].sort();
   }
   if(typeof module==="object"&&module.exports){module.exports={taskCoUnits};return;}
   root.taskCoUnits=taskCoUnits;
