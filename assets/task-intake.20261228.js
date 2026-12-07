@@ -81,6 +81,92 @@
     return true;
   }
 
+  const normalized=value=>String(value??"").toLocaleLowerCase("vi").replace(/[^\p{L}\p{N}\p{M}]/gu,"");
+  function dice(first,second){
+    const a=normalized(first),b=normalized(second);
+    if(a===b)return a?1:0;
+    if(a.length<2||b.length<2)return 0;
+    const counts=new Map();
+    for(let i=0;i<a.length-1;i++){
+      const pair=a.slice(i,i+2);
+      counts.set(pair,(counts.get(pair)||0)+1);
+    }
+    let shared=0;
+    for(let i=0;i<b.length-1;i++){
+      const pair=b.slice(i,i+2),count=counts.get(pair)||0;
+      if(count){shared++;counts.set(pair,count-1);}
+    }
+    return 2*shared/(a.length+b.length-2);
+  }
+  function duplicate(a,b){
+    return a!==b&&!b.mergedInto&&!b.deletedAt&&!(a.giaoSongSong&&a.giaoSongSong===b.giaoSongSong)&&
+      normalized(taskDoc(a))===normalized(taskDoc(b))&&unitName(a.unit)&&unitName(b.unit)&&
+      unitName(a.unit)!==unitName(b.unit)&&dice(a.conclusion||a.task,b.conclusion||b.task)>=.9;
+  }
+  window.taskCoreDuplicate=duplicate;
+
+  function stage(item){
+    const original=pending.find(row=>duplicate(row,item));
+    if(!original){pending.push(item);return;}
+    original.splitRows??=[fresh({...original})];
+    original.splitRows.push(item);
+    const additions=[unitName(item.unit),...item.coUnits].filter(Boolean);
+    original.coUnits=taskCoUnits({unit:unitName(original.unit),coUnits:[...original.coUnits,...additions]});
+    original.highlight=[...new Set([...original.highlight,...additions])];
+  }
+
+  async function writeExisting(task,updates){
+    const updated={...task,...updates,updatedAt:todayISO()};
+    const {error}=await getSupabaseClient().from(DB_TABLES.tasks).update({data:updated,updated_at:new Date().toISOString()}).eq("id",String(task.id));
+    if(error)throw error;
+    Object.assign(task,updated);
+  }
+  window.writeTaskCoreChanges=writeExisting;
+
+  function discard(row,keepDoc=true){
+    if(row===entry){entry=fresh({doc:keepDoc?entry.doc:""});undo=null;}
+    else pending=pending.filter(item=>item!==row);
+    if(expanded===row)expanded=null;
+  }
+
+  function showDuplicate(row,target,rows){
+    const anchor=[...byId("taskIntakeRows").rows].find(candidate=>candidate.intakeRow===row);
+    if(!anchor)return;
+    const notice=make("tr"),cell=make("td");
+    cell.colSpan=8;notice.className="task-intake-duplicate";
+    const lead=unitName(row.unit),number=target.id==null?pending.indexOf(target)+1:tasks.indexOf(target)+1;
+    cell.append(make("span","Nội dung này đã giao cho "+taskUnitLabel(unitName(target.unit))+" chủ trì (dòng "+number+")."));
+    async function choose(parallel){
+      if(saving)return;
+      saving=true;
+      try{
+        if(parallel){
+          const group=target.giaoSongSong||crypto.randomUUID();
+          if(target.id==null)target.giaoSongSong=group;else await writeExisting(target,{giaoSongSong:group});
+          row.giaoSongSong=group;
+        }else{
+          const current=taskCoUnits({...target,unit:unitName(target.unit)});
+          if(current.includes(lead))showModuleToast("Đơn vị phối hợp đã có","");
+          const roles=taskRoleFields(unitName(target.unit),[...current,lead,...row.coUnits]);
+          if(target.id==null)Object.assign(target,roles);else if(!current.includes(lead)||roles.coUnits.length!==current.length)await writeExisting(target,roles);
+          discard(row);
+        }
+        persistLocal(false);
+        render();
+        redraw();
+      }catch(error){showModuleToast("Chưa lưu được",error.message||"Vui lòng thử lại.");return;}
+      finally{saving=false;updateValidity();}
+      const remaining=rows.filter(item=>parallel||item!==row);
+      if(remaining.length)await save(remaining);
+    }
+    const primary=button("Thêm "+taskUnitLabel(lead)+" làm phối hợp",()=>void choose(false));
+    cell.append(primary,button("Mỗi đơn vị tự thực hiện",()=>void choose(true)));
+    notice.append(cell);
+    anchor.nextElementSibling?.classList.contains("task-intake-duplicate")&&anchor.nextElementSibling.remove();
+    anchor.after(notice);
+    primary.focus();
+  }
+
   function renderRow(row,isEntry){
     const tr=make("tr");
     tr.className=isEntry?"task-intake-entry":"task-intake-pending";
@@ -154,6 +240,23 @@
         }
         cell.append(chips);
       }
+      if(key==="unit"||key==="partners"){
+        const hint=make("div");
+        hint.className="task-intake-chips";
+        const pattern=key==="unit"?/chủ trì\s+([^.;\n]+)/i:/phối hợp (?:với|cùng)\s+([^.;\n]+)/i;
+        const refresh=()=>{
+          const phrase=row.conclusion.match(pattern)?.[1]||"";
+          hint.replaceChildren();
+          if(!phrase||(key==="unit"&&row.unit))return;
+          const candidate=unitOptions().find(unit=>[unit,taskUnitLabel(unit)].some(label=>norm(phrase).startsWith(norm(label))));
+          if(candidate&&!row.coUnits.includes(candidate))hint.append(button("Gợi ý: "+taskUnitLabel(candidate),()=>{
+            setRoles(row,key,candidate);redraw(row,key);
+          }));
+        };
+        tr.querySelector('textarea')?.addEventListener("input",refresh);
+        refresh();
+        cell.append(hint);
+      }
       cell.prepend(control);
       tr.append(cell);
     }
@@ -163,6 +266,16 @@
     expand.title="Mở chi tiết dòng (F2)";
     expand.setAttribute("aria-label","Mở chi tiết dòng");
     extra.append(expand);
+    if(row.splitRows){
+      extra.append(button("Tách: mỗi đơn vị tự thực hiện",()=>{
+        const group=crypto.randomUUID(),[first,...rest]=row.splitRows;
+        const at=pending.indexOf(row);
+        pending.splice(at,1,{...row,coUnits:first.coUnits,highlight:first.highlight,splitRows:null,giaoSongSong:group},
+          ...rest.map(item=>({...item,giaoSongSong:group})));
+        if(expanded===row)expanded=null;
+        redraw();
+      }));
+    }
     tr.append(extra);
     tr.addEventListener("keydown",event=>{
       if(event.defaultPrevented)return;
@@ -195,7 +308,7 @@
         item.doc||=entry.doc;
         setRoles(item,"unit",item.unit);
         setRoles(item,"partners",item.partners);
-        pending.push(item);
+        stage(item);
       }
       redraw();
     });
@@ -268,6 +381,10 @@
     rows.forEach(row=>{row.showErrors=true;setRoles(row,"unit",row.unit);setRoles(row,"partners",row.partners);});
     updateValidity();
     if(rows.some(row=>Object.values(errors(row)).some(Boolean)))return;
+    for(const row of rows){
+      const target=[...tasks,...pending,...rows].find(candidate=>duplicate(row,candidate));
+      if(target){showDuplicate(row,target,rows);return;}
+    }
     saving=true;
     updateValidity();
     try{
