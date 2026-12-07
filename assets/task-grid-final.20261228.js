@@ -484,7 +484,9 @@
     restoreTaskGridSelection(rows[0],2);
     void loadChangeIndicators(rows,wrap);
     const body=wrap.querySelector('.task-grid-records');
-    wrap.style.setProperty("--grid-sticky-header",wrap.querySelector("thead").offsetHeight+"px");
+    const head=wrap.querySelector("thead"),syncStickyHeader=()=>wrap.style.setProperty("--grid-sticky-header",head.getBoundingClientRect().height+"px");
+    syncStickyHeader();wrap._headObserver?.disconnect();wrap._headObserver=new ResizeObserver(syncStickyHeader);wrap._headObserver.observe(head);
+    if(!wrap._scrollShadow){wrap._scrollShadow=true;wrap.addEventListener("scroll",()=>wrap.classList.toggle("is-scrolled",wrap.scrollTop>0),{passive:true});}
     window.renderTaskIntake?.();
     let rendered=rows.length;
     const observer=new IntersectionObserver(entries=>{
