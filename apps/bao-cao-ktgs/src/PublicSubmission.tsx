@@ -206,6 +206,18 @@ export default function PublicSubmission() {
   ))
 
   function nextStep() {
+    if (stage === 'info') {
+      const missing = [
+        !unit && 'chọn Đơn vị trong danh sách gợi ý',
+        sender.ho_ten.trim().length < 2 && 'nhập Họ và tên người lập báo cáo',
+        sender.chuc_vu.trim().length < 2 && (position === 'Khác' ? 'nhập Chức danh khác' : 'chọn Chức danh'),
+      ].filter(Boolean)
+      if (missing.length) {
+        setNotice(`Vui lòng ${missing.join(', ')}.`)
+        if (!unit) setPickerOpen(true)
+        return
+      }
+    }
     if (numbersMissing) {
       setValidateNumbers(true)
       requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -270,8 +282,14 @@ export default function PublicSubmission() {
             onKeyDown={e => { if (e.key === 'Escape') setPickerOpen(false) }}>
             <Field label="Đơn vị" type="search" value={search} autoComplete="off"
               aria-expanded={pickerOpen} aria-controls="unit-options" onFocus={() => setPickerOpen(true)}
-              onChange={e => { setSearch(e.target.value); setUnit(null); setDraft(null); setPickerOpen(true); setNotice('') }} />
-            {pickerOpen && <div className="unit-options" id="unit-options">
+              onChange={e => {
+                const typed = e.target.value
+                const exact = units.filter(u => normalize(unitName(u)) === normalize(typed.trim()))
+                if (exact.length === 1 && period) { choose(exact[0]); return }
+                setSearch(typed); setUnit(null); setDraft(null); setPickerOpen(true); setNotice('')
+              }} />
+            {pickerOpen && <div className="unit-options" id="unit-options" onPointerDown={e => e.preventDefault()}
+              onMouseDown={e => e.preventDefault()}>
               {groups.map(group => <div key={group.name} role="group" aria-label={group.name}>
                 <div className="unit-group-label">{group.name}</div>
                 {group.items.map(u => <button type="button" key={u.id} className={u.cap_tren ? 'child-option' : ''}
@@ -292,6 +310,7 @@ export default function PublicSubmission() {
           </div>
           {position === 'Khác' && <Field label="Chức danh khác" required maxLength={200}
             value={sender.chuc_vu} onChange={e => updateSender('chuc_vu', e.target.value)} />}
+          {notice && <p className="alert err" role="alert">{notice}</p>}
         </section>}
         {stage !== 'info' && stage !== 'preview' && unit && draft && <ReportForm
           mode="public" stage={stage} validateNumbers={validateNumbers} draft={draft} onDraftChange={saveDraft} unit={unit} period={period} catalog={catalog} />}
@@ -314,7 +333,7 @@ export default function PublicSubmission() {
           {step > 0 && <button disabled={busy} onClick={() => go(step - 1)}><Icon name="back" />Quay lại</button>}
           {stage === 'preview'
             ? <button key="submit" className="primary" disabled={busy} type="submit" form="submit-report"><Icon name="check" />Nộp báo cáo</button>
-            : <button key="next" type="button" className="primary" disabled={!unit || sender.ho_ten.trim().length < 2 || sender.chuc_vu.trim().length < 2}
+            : <button key="next" type="button" className="primary" disabled={busy}
               onClick={nextStep}><Icon name="next" />Tiếp theo</button>}
         </div></div>
       </>}
