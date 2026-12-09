@@ -617,7 +617,6 @@
     return viewer;
   }
   window.openTaskTextViewer=function(taskId,field){
-    const link=document.querySelector(".ux-copy-task-link");if(link)link.hidden=true;
     const task=tasks.find(item=>String(item.id)===String(taskId));if(!task)return;
     const viewer=ensureTaskTextViewer();
     const value=field==="doc"?taskDoc(task):taskConclusion(task);
@@ -628,7 +627,7 @@
     document.getElementById("taskTextViewerBody").innerHTML=`<div class="task-text-viewer-text">${html(value||"—")}</div>${field==="conclusion"&&taskFlagged(task)&&note?`<aside class="task-red-note"><b>Ghi chú cần theo dõi</b><p>${html(note)}</p></aside>`:""}`;
     document.getElementById("taskTextViewerHint").textContent=canEditTaskCell(task,field)?"Chỉ để đọc. Nhấp đúp vào ô trong bảng để sửa.":"Chỉ để đọc.";
     document.getElementById("taskTextViewerAction").hidden=true;
-    viewer.classList.remove("is-row-view");
+    viewer.classList.remove("is-row-view");viewer.querySelectorAll(".trv-foot-left,.trv-foot-actions").forEach(el=>el.remove());
     viewer.dataset.copyText=value||"";
     textViewerReturnFocus=document.querySelector(`#taskExcelGrid td[data-task-id="${CSS.escape(String(task.id))}"][data-grid-field="${field}"]`)||document.activeElement;
     if(!viewer.classList.contains("open")){viewer.classList.add("open");lockScroll();}
@@ -638,35 +637,71 @@
   /** Xem nhanh cả dòng: mọi cột của một nhiệm vụ trong một khung đọc, không cần kéo ngang (rất hữu ích trên điện thoại). */
   window.openTaskRowViewer=function(taskId){
     const task=tasks.find(item=>String(item.id)===String(taskId));if(!task)return;
-    const viewer=ensureTaskTextViewer();
-    let link=viewer.querySelector(".ux-copy-task-link");
-    if(!link){link=document.createElement("button");link.className="btn btn-ghost ux-copy-task-link";link.type="button";link.textContent="Sao chép liên kết";viewer.querySelector("footer").prepend(link);}
-    link.hidden=false;
-    link.onclick=async()=>{
-      const linkUrl=new URL(location.pathname,location.origin);linkUrl.hash=uxItemHash("nhiem-vu",taskId);
+    const viewer=ensureTaskTextViewer(),foot=viewer.querySelector("footer");
+    viewer.querySelector(".ux-copy-task-link")?.remove();
+    const directive=typeof taskSource==="function"&&taskSource(task)==="directive";
+    const data=directive&&typeof directiveFields==="function"?directiveFields(task):{};
+    const doc=taskDoc(task)||"Chưa có số văn bản",conclusion=taskConclusion(task)||"—";
+    const deadline=taskDeadline(task),recurring=taskProgress.type(task)==="thuong_xuyen";
+    const partners=taskCoUnits(task).map(taskUnitLabel);
+    const summary=taskProgressSummary(task);
+    const author=String(taskValue(task,"latestProgressAuthor","")||"").split("|||")[0];
+    const at=taskValue(task,"latestProgressAt","");
+    const note=String(taskValue(task,"redFlagNote","")||"").trim();
+    const returned=Number(task.soLanTraLai)||0;
+    const final=finalAssessment(task);
+    const vnDate=value=>/^\d{4}-\d{2}-\d{2}/.test(value||"")?String(value).slice(0,10).split("-").reverse().join("/"):(value||"");
+    const stamp=value=>{const d=new Date(value);return Number.isFinite(+d)?d.toLocaleDateString("vi-VN",{day:"2-digit",month:"2-digit",year:"numeric"})+" "+d.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"}):"";};
+    let due="";
+    if(!recurring&&deadline&&final!=="Hoàn thành"){
+      const days=Math.round((new Date(deadline+"T00:00:00")-new Date(new Date().toDateString()))/864e5);
+      due=days<0?`<span class="trv-due is-late">Quá hạn ${-days} ngày</span>`:days===0?'<span class="trv-due is-soon">Đến hạn hôm nay</span>':days<=7?`<span class="trv-due is-soon">Còn ${days} ngày</span>`:`<span class="trv-due">Còn ${days} ngày</span>`;
+    }
+    const stateTone=final==="Hoàn thành"?"is-done":/Trễ|Không hoàn thành/.test(final)?"is-late":"is-open";
+    const field=(label,value,wide="")=>`<div class="trv-field${wide}"><dt>${label}</dt><dd>${value}</dd></div>`;
+    document.getElementById("taskTextViewerTitle").textContent=doc;
+    document.getElementById("taskTextViewerMeta").innerHTML=`<span class="trv-chip ${directive?"is-directive":"is-conclusion"}">${directive?"Chỉ đạo TTĐU":"Thông báo kết luận"}</span><span class="trv-chip ${stateTone}">${html(final||"Chưa thẩm định")}</span>${directive&&(data.coQuanBanHanh||data.ngayVanBan)?`<span class="trv-sub">${html([data.coQuanBanHanh,vnDate(data.ngayVanBan),data.soDen?"Số đến "+data.soDen:""].filter(Boolean).join(" · "))}</span>`:""}`;
+    document.getElementById("taskTextViewerBody").innerHTML=`
+      ${taskFlagged(task)&&note?`<aside class="task-red-note"><b>Ghi chú cần theo dõi</b><p>${html(note)}</p></aside>`:""}
+      <section class="trv-content">
+        <h4>${directive?"Ý kiến chỉ đạo":"Nội dung kết luận"}</h4>
+        ${directive?`<p class="trv-trich">${html(data.trichYeu||"—")}</p><p class="trv-by">${html([typeof directorLabel==="function"?directorLabel(data.nguoiChiDao):data.nguoiChiDao,vnDate(data.ngayButPhe)].filter(Boolean).join(" · "))}</p>`:""}
+        <div class="trv-text">${html(conclusion)}</div>
+      </section>
+      <section class="trv-block">
+        <h4>Phân công</h4>
+        <dl class="trv-grid">
+          ${field("Đơn vị chủ trì",html(taskUnit(task)||"Chưa xác định"))}
+          ${field("Đơn vị phối hợp",partners.length?partners.map(name=>`<span class="trv-tag">${html(name)}</span>`).join(""):'<span class="is-muted">Không có</span>')}
+          ${field("Thời hạn",recurring?"Thường xuyên":deadline?`${html(fmt(deadline))}${due}`:'<span class="is-muted">Chưa có thời hạn</span>')}
+          ${field("Loại nhiệm vụ",recurring?"Thường xuyên, thẩm định theo tháng":"Có thời hạn")}
+        </dl>
+      </section>
+      <section class="trv-block">
+        <h4>Tiến độ thực hiện</h4>
+        <dl class="trv-grid">
+          ${field("Tình trạng thực hiện",selfCell(task))}
+          ${field("Kết quả thẩm định",recurring?finalCell(task):html(final||"Chưa thẩm định"))}
+          ${returned?field("Số lần trả lại",String(returned)):""}
+          ${field("Kết quả thực hiện",summary?`<div class="trv-result">${html(summary)}</div><small>${html([author||"Đã có báo cáo",at?stamp(at):""].filter(Boolean).join(" · "))}</small>`:'<span class="is-muted">Chưa có cập nhật</span>'," is-wide")}
+        </dl>
+      </section>`;
+    document.getElementById("taskTextViewerHint").textContent="";
+    let extra=foot.querySelector(".trv-foot-left");
+    if(!extra){extra=document.createElement("div");extra.className="trv-foot-left";foot.prepend(extra);}
+    const linkUrl=new URL(location.pathname,location.origin);linkUrl.hash=uxItemHash("nhiem-vu",taskId);
+    extra.innerHTML=`<button type="button" class="trv-ghost" data-trv="link"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Sao chép liên kết</button><button type="button" class="trv-ghost" data-trv="copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Sao chép nội dung</button>`;
+    extra.querySelector('[data-trv="link"]').onclick=async()=>{
       try{await navigator.clipboard.writeText(linkUrl.href);showModuleToast("Đã sao chép liên kết","");}
       catch{taskProgress.dialog("Sao chép liên kết nhiệm vụ",'<label>Liên kết<input class="field" readonly autofocus value="'+html(linkUrl.href)+'"></label>',()=>{},"Đóng");}
     };
-    const doc=taskDoc(task)||"Chưa có số văn bản";const conclusion=taskConclusion(task)||"Chưa có nội dung kết luận";
-    const coUnit=taskCoUnits(task).map(taskUnitLabel).join(", ");
-    const summary=taskProgressSummary(task);const author=String(taskValue(task,"latestProgressAuthor","")||"").split("|||")[0];const at=taskValue(task,"latestProgressAt","");
-    const note=String(taskValue(task,"redFlagNote","")||"").trim();
-    const row=(label,value,extra="")=>`<div class="task-row-field${extra}"><dt>${label}</dt><dd>${value}</dd></div>`;
-    document.getElementById("taskTextViewerTitle").textContent=doc;
-    document.getElementById("taskTextViewerMeta").textContent=[taskUnit(task),taskDeadline(task)?`Thời hạn ${fmt(taskDeadline(task))}`:"Chưa có thời hạn"].filter(Boolean).join(" · ");
-    document.getElementById("taskTextViewerBody").innerHTML=`${taskFlagged(task)&&note?`<aside class="task-red-note"><b>Ghi chú cần theo dõi</b><p>${html(note)}</p></aside>`:""}<dl class="task-row-fields">
-      ${row("Đơn vị thực hiện",html(taskUnit(task)||"—")+(coUnit?`<small>Phối hợp: ${html(coUnit)}</small>`:""))}
-      ${row("Thời gian",html(taskDeadline(task)?fmt(taskDeadline(task)):"Chưa có thời hạn"))}
-      ${row("Tình trạng thực hiện",selfCell(task))}
-      ${row("Kết quả thẩm định",taskProgress.type(task)==="thuong_xuyen"?finalCell(task):html(finalAssessment(task)))}
-      ${row("Kết quả thực hiện",summary?`<div class="task-text-viewer-text">${html(summary)}</div><small>${html(author||"Đã có báo cáo")}${at?` · ${html(relativeLogTime(at))}`:""}</small>`:`<span class="is-muted">Chưa có cập nhật</span>`," is-wide")}
-      ${row("Nội dung kết luận",`<div class="task-text-viewer-text">${html(conclusion)}</div>`," is-wide")}
-    ${row("Trả lại",html(Number(task.soLanTraLai)||0))}</dl><div class="task-progress-actions">${taskProgress.manager()?`<button class="btn btn-ghost" type="button" onclick="pauseProgressTask('${html(task.id)}')">Tạm dừng</button>`:""}${isUnitUser()&&!taskProgress.partner(task)&&taskProgress.type(task)==="co_thoi_han"&&taskDeadline(task)?`<button class="btn btn-ghost" type="button" onclick="openTaskExtension('${html(task.id)}')">Đề nghị gia hạn</button>`:""}</div>`;
-    document.getElementById("taskTextViewerHint").textContent="";
-    const action=document.getElementById("taskTextViewerAction");action.hidden=false;
-    action.onclick=()=>{window.closeTaskTextViewer();window.openTaskLogModal(task.id);};
+    extra.querySelector('[data-trv="copy"]').onclick=event=>copyTaskTextViewer(event.currentTarget);
+    let right=foot.querySelector(".trv-foot-actions");
+    if(!right){right=document.createElement("div");right.className="trv-foot-actions";foot.append(right);}
+    right.innerHTML=`${taskProgress.manager()?`<button class="task-text-viewer-btn" type="button" onclick="pauseProgressTask('${html(task.id)}')">Tạm dừng</button>`:""}${isUnitUser()&&!taskProgress.partner(task)&&taskProgress.type(task)==="co_thoi_han"&&deadline?`<button class="task-text-viewer-btn" type="button" onclick="openTaskExtension('${html(task.id)}')">Đề nghị gia hạn</button>`:""}<button class="task-text-viewer-btn is-primary" type="button" data-trv="log">Nhật ký tiến độ</button>`;
+    right.querySelector('[data-trv="log"]').onclick=()=>{window.closeTaskTextViewer();window.openTaskLogModal(task.id);};
     viewer.classList.add("is-row-view");
-    viewer.dataset.copyText=[doc,conclusion,`Đơn vị: ${taskUnit(task)}`,`Thời gian: ${taskDeadline(task)?fmt(taskDeadline(task)):"—"}`,`Kết quả: ${summary||"—"}`,`Tự đánh giá: ${taskSelfAssessment(task)}`,`Đánh giá VPĐU: ${finalAssessment(task)}`].join("\n");
+    viewer.dataset.copyText=[doc,directive?`Trích yếu: ${data.trichYeu||"—"}`:"",conclusion,`Đơn vị chủ trì: ${taskUnit(task)||"—"}`,partners.length?`Đơn vị phối hợp: ${partners.join(", ")}`:"",`Thời hạn: ${recurring?"Thường xuyên":deadline?fmt(deadline):"—"}`,`Kết quả: ${summary||"—"}`,`Kết quả thẩm định: ${final||"—"}`].filter(Boolean).join("\n");
     textViewerReturnFocus=document.querySelector(`#taskExcelGrid td[data-task-id="${CSS.escape(String(task.id))}"][data-grid-field="stt"]`)||document.activeElement;
     if(!viewer.classList.contains("open")){viewer.classList.add("open");lockScroll();}
     document.getElementById("taskTextViewerBody").scrollTop=0;
