@@ -12,6 +12,9 @@
   const UPCOMING_WINDOW_DAYS=30;
   const UPCOMING_PREVIEW=5;
   const BACKLOG_PAGE=50;
+  const DASHBOARD_SOURCE_KEY="ubkt.dashboard.source.v1";
+  let dashboardSource="all";
+  try{dashboardSource=localStorage.getItem(DASHBOARD_SOURCE_KEY)||"all";}catch{}
 
   /* Màu thống nhất: xanh lá hoàn thành · xanh dương đang xử lý · vàng chưa thẩm định · đỏ trễ hạn · xám tạm dừng */
   const SEGMENTS=[
@@ -59,6 +62,7 @@
     }
     for(const task of source){
       if(isDeleted(task))continue;
+      if(dashboardSource!=="all"&&typeof taskSource==="function"&&taskSource(task)!==dashboardSource)continue;
       const unitName=taskUnit(task)||"Chưa phân công";
       const unit=unitRecord(unitName);
       for(const partner of taskCoUnits(task))unitRecord(partner).partners++;
@@ -261,7 +265,7 @@
   let backlogQuery="";let backlogTimer=null;let backlogLimit=BACKLOG_PAGE;
   function renderBacklog(s){
     const query=norm(backlogQuery);
-    const rows=query?s.backlog.filter(entry=>norm(`${taskDoc(entry.task)} ${conclusionOf(entry.task)} ${taskUnit(entry.task)}`).includes(query)):s.backlog;
+    const rows=query?s.backlog.filter(entry=>{const data=typeof directiveFields==="function"?directiveFields(entry.task):{};return norm(`${taskDoc(entry.task)} ${conclusionOf(entry.task)} ${taskUnit(entry.task)} ${Object.values(data).join(" ")}`).includes(query);}):s.backlog;
     if(!rows.length)return emptyState(query?"Không tìm thấy nhiệm vụ phù hợp":"Không có nhiệm vụ tồn đọng",query?"Thử từ khóa khác.":"Tất cả nhiệm vụ đã hoàn thành.","compact");
     const shown=rows.slice(0,backlogLimit);
     const body=shown.map(entry=>{
@@ -344,6 +348,7 @@
       return;
     }
     paintPeriodControls();
+    renderDashboardSourceSwitcher();
     const record=snapshots.find(row=>row.ky===snapshotKey);
     const s=record?snapshotSummary(record):summarizeDashboard(Array.isArray(tasks)?tasks:[]);
     page.classList.toggle("is-closed-period",!!record);
@@ -365,6 +370,13 @@
     if(!document.getElementById("dovBacklogBody")?.hidden)paint("dovBacklogList",renderBacklog(s));
   }
   window.renderDashboardOverview=renderDashboardOverview;
+  function renderDashboardSourceSwitcher(){
+    const el=document.getElementById("dashboardSourceSwitcher");if(!el)return;
+    const source=Array.isArray(tasks)?tasks.filter(task=>!isDeleted(task)):[];
+    const items=[{key:"conclusion",label:"Kết luận"},{key:"directive",label:"Chỉ đạo TTĐU"},{key:"all",label:"Tất cả"}];
+    el.innerHTML=items.map(item=>{const count=item.key==="all"?source.length:source.filter(task=>typeof taskSource!=="function"||taskSource(task)===item.key).length;return `<button type="button" class="task-source-toggle ${dashboardSource===item.key?"is-active":""}" aria-pressed="${dashboardSource===item.key}" onclick="setDashboardSource('${item.key}')">${item.label} · ${count}</button>`;}).join("");
+  }
+  window.setDashboardSource=function(value){dashboardSource=["conclusion","directive","all"].includes(value)?value:"all";window.currentTaskSource=dashboardSource;try{localStorage.setItem(DASHBOARD_SOURCE_KEY,dashboardSource);}catch{};renderDashboardOverview();};
 
   /* ---------------- Tương tác ---------------- */
   window.toggleDashboardBacklog=function(force){

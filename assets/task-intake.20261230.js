@@ -1,10 +1,13 @@
 (()=>{
   const columns=[["doc","Số văn bản"],["conclusion","Nội dung kết luận"],["unit","Chủ trì"],["partners","Phối hợp"],["deadline","Thời hạn"]];
+  const directiveColumns=[["doc","Số, ký hiệu văn bản đến"],["coQuanBanHanh","Cơ quan ban hành"],["ngayVanBan","Ngày văn bản"],["soDen","Số đến"],["trichYeu","Trích yếu"],["nguoiChiDao","Người chỉ đạo"],["ngayButPhe","Ngày bút phê"],["conclusion","Ý kiến chỉ đạo"],["unit","Chủ trì"],["partners","Phối hợp"],["deadline","Thời hạn"]];
   const details=[["date","Ngày ban hành","date"],["meet","Ngày họp","date"],["group","Nhóm"],["type","Loại văn bản"],["summary","Tóm tắt"],["order","STT nội dung","number"],["task","Nhiệm vụ"],["owner","Đầu mối"],["priority","Ưu tiên"],["result","Kết quả"],["note","Ghi chú"],["horizon","Kỳ hạn"],["sourceResolution","Nguồn"]];
-  const fresh=(values={})=>({doc:"",conclusion:"",deadline:"",unit:"",partners:"",coUnits:[],highlight:[],...values});
+  const fresh=(values={})=>({doc:"",conclusion:"",deadline:"",unit:"",partners:"",coUnits:[],highlight:[],coQuanBanHanh:"",ngayVanBan:"",soDen:"",trichYeu:"",nguoiChiDao:"",ngayButPhe:"",...values});
   const byId=id=>document.getElementById(id);
   const wrap=byId("taskExcelGrid"), actions=byId("taskIntakeActions"), panel=byId("taskIntakeDetails");
   let entry=fresh(), pending=[], undo=null, expanded=null, saving=false, reviewer=null;
+  const directiveMode=()=>window.currentTaskSource==="directive";
+  const isDirective=row=>row?(row.source?row.source==="directive":directiveMode()):directiveMode();
   const unitOptions=()=>ORGANIZATION_UNITS.map(({value})=>value).filter(value=>value!=="TTCT");
   const unitName=value=>unitOptions().includes(value)?value:unitOptions().find(unit=>norm(taskUnitLabel(unit))===norm(value))||
     unitOptions().find(unit=>unit===canonicalUnitValue(value))||taskCoUnits({coUnits:[value]}).find(unit=>unit!=="TTCT")||"";
@@ -28,10 +31,14 @@
   }
 
   function fields(row){
-    return {...row,...deadlineFields(row.deadline),unit:unitName(row.unit),coUnits:taskCoUnits({unit:unitName(row.unit),coUnits:[...row.coUnits,...readUnits(row.partners).units]})};
+    const value={...row,...deadlineFields(row.deadline),unit:unitName(row.unit),coUnits:taskCoUnits({unit:unitName(row.unit),coUnits:[...row.coUnits,...readUnits(row.partners).units]})};
+    delete value.source;
+    if(isDirective(row))Object.assign(value,{group:typeof taskSources!=="undefined"?taskSources.DIRECTIVE:"Ý kiến chỉ đạo của TTĐU",type:"Ý kiến chỉ đạo",summary:row.trichYeu,task:row.conclusion,date:row.ngayButPhe,sourceResolution:"Ý kiến chỉ đạo của TTĐU",nguoiChiDao:typeof normalizeDirector==="function"?normalizeDirector(row.nguoiChiDao):row.nguoiChiDao});
+    return value;
   }
   function errors(row){
     const result=validateTaskFields(fields(row));
+    if(isDirective(row)&&typeof validateSourceFields==="function")Object.assign(result,validateSourceFields({...row,group:"Ý kiến chỉ đạo của TTĐU"},todayISO()));
     if(readUnits(row.partners).unknown.length)result.partners="Đơn vị phối hợp không hợp lệ";
     if(!fields(row).deadline&&fields(row).loaiNhiemVu==="co_thoi_han")result.deadline=row.deadline?"Ngày không hợp lệ":"Chưa nhập thời hạn";
     return result;
@@ -106,6 +113,7 @@
   window.taskCoreDuplicate=duplicate;
 
   function stage(item){
+    item.source??=directiveMode()?"directive":"conclusion";
     const original=pending.find(row=>duplicate(row,item));
     if(!original){pending.push(item);return;}
     original.splitRows??=[fresh({...original})];
@@ -194,7 +202,70 @@
     rows.at(-1).push(field);
     return rows.filter(row=>row.some(value=>value.trim()));
   }
+  function pastDate(value){
+    const raw=String(value??"").trim(),today=todayISO();
+    const iso=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(raw),local=/^(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{4}))?$/.exec(raw);
+    if(!iso&&!local)return "";
+    const [y,m,d]=iso?[iso[1],iso[2],iso[3]]:[local[3]||today.slice(0,4),local[2],local[1]];
+    const date=[y,m.padStart(2,"0"),d.padStart(2,"0")].join("-"),parsed=new Date(date);
+    return Number.isFinite(+parsed)&&parsed.toISOString().slice(0,10)===date?date:"";
+  }
+  const viDate=value=>/^\d{4}-\d{2}-\d{2}$/.test(value||"")?value.split("-").reverse().join("/"):(value||"");
+  const directorText=value=>(typeof directorLabel==="function"&&directorLabel(value))||value||"";
+  const toDirector=value=>(typeof normalizeDirector==="function"&&normalizeDirector(value))||"";
+  const directivePaste=["doc","coQuanBanHanh","trichYeu","nguoiChiDao","ngayButPhe","conclusion","unit","partners","deadline"];
+  function renderDirectiveRow(row,isEntry){
+    if(isEntry&&!row.ngayButPhe)row.ngayButPhe=todayISO();
+    const tr=renderBaseRow(row,isEntry),cellB=tr.children[1],cellC=tr.children[2];
+    const doc=cellB.querySelector('[data-intake-field="doc"]');
+    doc.placeholder="Số, ký hiệu văn bản đến";doc.setAttribute("aria-label","Số, ký hiệu văn bản đến");
+    const agency=input(row,"coQuanBanHanh","Cơ quan ban hành");agency.placeholder="Cơ quan ban hành";cellB.append(agency);
+    const text=cellC.querySelector('[data-intake-field="conclusion"]');
+    text.placeholder="Nội dung chỉ đạo";text.setAttribute("aria-label","Ý kiến chỉ đạo");
+    const abstract=input(row,"trichYeu","Trích yếu");abstract.placeholder="Trích yếu văn bản đến";
+    const pair=make("div");pair.className="task-intake-pair";
+    const field=make("div");field.className="task-intake-field";
+    const director=make("input");director.type="text";director.dataset.intakeField="nguoiChiDao";
+    director.setAttribute("aria-label","Người chỉ đạo");director.placeholder="Người chỉ đạo";director.value=directorText(row.nguoiChiDao);
+    const menu=make("div");menu.className="task-intake-menu task-director-menu";menu.hidden=true;
+    menu.addEventListener("mousedown",event=>event.preventDefault());
+    const choose=key=>{row.nguoiChiDao=key;director.value=directorText(key);menu.hidden=true;updateValidity();};
+    for(const item of window.taskSources?.DIRECTORS||[]){
+      const option=button(item.aliases[0]+" · "+item.label,()=>{choose(item.key);date.focus();});option.tabIndex=-1;menu.append(option);
+    }
+    director.addEventListener("focus",()=>{menu.hidden=false;});
+    director.addEventListener("input",()=>{row.nguoiChiDao=director.value;const key=toDirector(director.value);if(key&&director.value.trim().length<=3)choose(key);else updateValidity();});
+    director.addEventListener("blur",()=>{menu.hidden=true;const key=toDirector(director.value);if(key)choose(key);});
+    field.append(director,menu);
+    const date=make("input");date.type="text";date.inputMode="numeric";date.dataset.intakeField="ngayButPhe";
+    date.setAttribute("aria-label","Ngày bút phê");date.placeholder="Ngày bút phê";date.value=viDate(row.ngayButPhe);
+    date.addEventListener("input",()=>{row.ngayButPhe=pastDate(date.value)||date.value;updateValidity();});
+    date.addEventListener("blur",()=>{const iso=pastDate(date.value);if(iso){row.ngayButPhe=iso;date.value=viDate(iso);updateValidity();}});
+    pair.append(field,date);
+    cellC.prepend(abstract,pair);
+    tr.addEventListener("paste",event=>{
+      const text=event.clipboardData.getData("text/plain");
+      if(!text.includes("\t")&&!/\r?\n.+/.test(text))return;
+      const begin=directivePaste.indexOf(event.target.dataset.intakeField);
+      if(begin<0)return;
+      event.preventDefault();event.stopImmediatePropagation();
+      for(const line of parseClipboard(text)){
+        const item=fresh({doc:row.doc,coQuanBanHanh:row.coQuanBanHanh,trichYeu:row.trichYeu,nguoiChiDao:row.nguoiChiDao,ngayButPhe:row.ngayButPhe});
+        line.forEach((value,i)=>{const key=directivePaste[begin+i];if(key&&String(value).trim())item[key]=String(value).trim();});
+        item.nguoiChiDao=toDirector(item.nguoiChiDao)||item.nguoiChiDao;
+        item.ngayButPhe=pastDate(item.ngayButPhe)||item.ngayButPhe;
+        if(item.partners){setRoles(item,"partners",item.partners);item.partners="";}
+        stage(item);
+      }
+      redraw();
+    },true);
+    return tr;
+  }
   function renderRow(row,isEntry){
+    if(isEntry)row.source=directiveMode()?"directive":"conclusion";
+    return isDirective(row)?renderDirectiveRow(row,isEntry):renderBaseRow(row,isEntry);
+  }
+  function renderBaseRow(row,isEntry){
     const tr=make("tr");
     tr.className=isEntry?"task-intake-entry":"task-intake-pending";
     tr.intakeRow=row;
@@ -363,13 +434,23 @@
     if(!expanded)return;
     const row=expanded;
     const title=make("h3","Chi tiết nhiệm vụ");
-    panel.replaceChildren(title,button("Đóng",()=>{expanded=null;panel.hidden=true;}));
-    for(const [key,label,type] of [...columns,...details]){
+    const close=button("Đóng",()=>{expanded=null;panel.hidden=true;});close.setAttribute("aria-label","Đóng");close.title="Đóng";panel.replaceChildren(title,close);
+    for(const [key,label,type] of [...(isDirective(row)?directiveColumns:columns),...(isDirective(row)?[]:details)]){
       const group=make("label",label);
       const control=input(row,key,label,type);
+      if(key==="nguoiChiDao"){
+        control.value=directorText(row.nguoiChiDao);
+        control.addEventListener("input",()=>{row.nguoiChiDao=toDirector(control.value)||control.value;});
+        control.addEventListener("blur",()=>{control.value=directorText(row.nguoiChiDao);});
+      }
+      if(key==="ngayButPhe"||key==="ngayVanBan"){
+        control.value=viDate(row[key]);control.placeholder="dd/mm/yyyy";
+        control.addEventListener("input",()=>{row[key]=pastDate(control.value)||control.value;});
+        control.addEventListener("blur",()=>{if(pastDate(control.value))control.value=viDate(row[key]);});
+      }
       control.addEventListener("input",()=>{
         wrap.querySelectorAll("tr.task-intake-entry,tr.task-intake-pending").forEach(tr=>{
-          if(tr.intakeRow===row){const peer=tr.querySelector('[data-intake-field="'+key+'"]');if(peer)peer.value=control.value;}
+          if(tr.intakeRow===row){const peer=tr.querySelector('[data-intake-field="'+key+'"]');if(peer)peer.value=key==="nguoiChiDao"?directorText(row[key]):(key==="ngayButPhe"||key==="ngayVanBan")?viDate(row[key]):control.value;}
         });
       });
       group.append(control);
@@ -437,7 +518,7 @@
       if(!result.saved)return;
       tasks.push(...items);
       audits.forEach(audit=>appendAuditEntry(audit));
-      if(rows.includes(entry)){entry=fresh({doc:entry.doc});undo=null;}
+      if(rows.includes(entry)){const keep=isDirective(entry)?{doc:entry.doc,coQuanBanHanh:entry.coQuanBanHanh,ngayVanBan:entry.ngayVanBan,soDen:entry.soDen,trichYeu:entry.trichYeu,nguoiChiDao:entry.nguoiChiDao,ngayButPhe:entry.ngayButPhe}:{doc:entry.doc};entry=fresh(keep);undo=null;}
       pending=pending.filter(row=>!rows.includes(row));
       if(rows.includes(expanded))expanded=null;
       persistLocal(false);
@@ -544,9 +625,10 @@
     if(!task||!isOversightUser())return openDetailModal(id);
     reviewer=true;expanded=null;panel.hidden=false;
     panel.replaceChildren(make("h3","Chi tiết nhiệm vụ"),button("Đóng",()=>{reviewer=null;panel.hidden=true;}));
-    for(const [key,label] of [...columns,...details]){
+    const taskDetails=typeof taskSource==="function"&&taskSource(task)==="directive"?directiveColumns:[...columns,...details];
+    for(const [key,label] of taskDetails){
       const value=key==="partners"?taskCoUnits(task).map(taskUnitLabel).join(", "):
-        key==="deadline"&&taskProgress.type(task)==="thuong_xuyen"?"Thường xuyên":task[key];
+        key==="deadline"&&taskProgress.type(task)==="thuong_xuyen"?"Thường xuyên":key==="nguoiChiDao"&&typeof directorLabel==="function"?directorLabel(task[key]):task[key];
       panel.append(make("h4",label),make("p",String(value??"—")));
     }
     panel.append(make("h4","Kiểm tra trùng"),make("p",tasks.some(candidate=>duplicate(task,candidate))?"Có nhiệm vụ cùng nội dung và khác chủ trì.":"Không phát hiện trùng chủ trì."),
