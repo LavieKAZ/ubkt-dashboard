@@ -5,7 +5,9 @@
   const fresh=(values={})=>({doc:"",conclusion:"",deadline:"",unit:"",partners:"",coUnits:[],highlight:[],coQuanBanHanh:"",ngayVanBan:"",soDen:"",trichYeu:"",nguoiChiDao:"",ngayButPhe:"",...values});
   const byId=id=>document.getElementById(id);
   const wrap=byId("taskExcelGrid"), actions=byId("taskIntakeActions"), panel=byId("taskIntakeDetails");
-  let entry=fresh(), pending=[], undo=null, expanded=null, saving=false, reviewer=null;
+  let entry=fresh(), pending=[], undo=null, expanded=null, saving=false, reviewer=null, entryOpen=false;
+  const entryEmpty=()=>!["doc","conclusion","unit","partners","deadline","coQuanBanHanh","trichYeu"].some(key=>String(entry[key]||"").trim())&&!entry.coUnits.length;
+  function closeEntry(){entryOpen=false;if(expanded===entry){expanded=null;panel.hidden=true;}redraw();}
   const directiveMode=()=>window.currentTaskSource==="directive";
   const isDirective=row=>row?(row.source?row.source==="directive":directiveMode()):directiveMode();
   const unitOptions=()=>ORGANIZATION_UNITS.map(({value})=>value).filter(value=>value!=="TTCT");
@@ -269,7 +271,7 @@
     const tr=make("tr");
     tr.className=isEntry?"task-intake-entry":"task-intake-pending";
     tr.intakeRow=row;
-    const index=make("td",isEntry?"+":"");
+    const index=make("td");
     const cells=new Map();
     tr.append(index);
     for(const [key,label] of columns){
@@ -376,6 +378,10 @@
     expand.setAttribute("aria-label","Mở chi tiết dòng");
     expand.tabIndex=-1;
     index.append(expand);
+    if(isEntry){
+      const close=button("×",closeEntry);close.className="task-intake-close";close.title="Đóng dòng nhập (Esc)";close.setAttribute("aria-label","Đóng dòng nhập");close.tabIndex=-1;
+      index.prepend(close);
+    }
     if(row.splitRows){
       cells.get("unit").append(button("Tách: mỗi đơn vị tự thực hiện",()=>{
         const group=crypto.randomUUID(),[first,...rest]=row.splitRows;
@@ -392,7 +398,9 @@
       const key=event.target.dataset.intakeField;
       if(event.key==="F2"){event.preventDefault();openDetails(row);}
       if(event.key==="Escape"&&isEntry){
-        event.preventDefault();event.stopPropagation();undo=entry;entry=fresh();if(expanded===row)expanded=entry;redraw(entry,"doc");
+        event.preventDefault();event.stopPropagation();
+        if(entryEmpty()){closeEntry();return;}
+        undo=entry;entry=fresh();if(expanded===row)expanded=entry;redraw(entry,"doc");
       }
       if(event.key.toLowerCase()==="z"&&(event.ctrlKey||event.metaKey)&&undo&&isEntry){
         event.preventDefault();entry=undo;undo=null;redraw(entry,key);
@@ -487,7 +495,8 @@
     body.replaceChildren();
     actions.hidden=!canAddTasks()||!pending.length;
     if(!canAddTasks())return;
-    body.append(renderRow(entry,true),...pending.map(row=>renderRow(row,false)));
+    wrap.classList.toggle("has-intake-entry",entryOpen);
+    body.append(...(entryOpen?[renderRow(entry,true)]:[]),...pending.map(row=>renderRow(row,false)));
     actions.replaceChildren(button("",()=>void save(pending)),button("Bỏ các dòng chờ lưu",()=>{
       if(pending.includes(expanded))expanded=null;
       pending=[];redraw();
@@ -614,7 +623,7 @@
   window.renderTaskIntake=redraw;
   window.openGridTaskIntake=(values={})=>{
     if(!canAddTasks())return denyTaskCreation();
-    Object.assign(entry,values);
+    Object.assign(entry,values);entryOpen=true;
     if(activePageName()!=="tasks")switchPage("tasks");
     if(document.getElementById("page-tasks").classList.contains("is-progress-ledger"))switchProgressLedger(false);
     redraw(entry,"doc");

@@ -1420,7 +1420,8 @@
   async function loadTaskGridCollections(){
     if(!getSupabaseClient())return;
     const client=getSupabaseClient();
-    const notificationsResult=await client.from("system_notifications").select("id,category,title,body,action_page,read_at,created_at").order("created_at",{ascending:false}).limit(100);
+    let notificationsResult=await client.from("system_notifications").select("id,category,title,body,action_page,read_at,created_at,dismissed_at").order("created_at",{ascending:false}).limit(100);
+    if(notificationsResult.error)notificationsResult=await client.from("system_notifications").select("id,category,title,body,action_page,read_at,created_at").order("created_at",{ascending:false}).limit(100);
     if(!notificationsResult.error)systemNotifications=notificationsResult.data||[];
   }
   async function loadChangeIndicators(rows,wrap){
@@ -2141,21 +2142,151 @@
   routeFromHash();
 
   const legacyBuildWorkflowNotifications=buildWorkflowNotifications;
+  const noticeAction=item=>item.action_page?.startsWith("#nhiem-vu/")?"openDirectiveNotice("+JSON.stringify(item.id).replace(/"/g,"&quot;")+")"
+    :item.task_id?uxNotificationAction("nhiem-vu",item.task_id):item.request_id&&canReviewTaskUpdates()?uxNotificationAction("de-nghi",item.request_id)
+    :"closeAlertsModal();switchPage(&quot;"+(["tasks","approvals","dashboard"].includes(item.action_page)?item.action_page:"tasks")+"&quot;)";
   buildWorkflowNotifications=function(){
-    const dbItems=systemNotifications.map(item=>({id:`system-${item.id}`,category:item.category||"system",icon:"task",title:item.title,body:item.body,detail:item.read_at?"Đã xem":"Chưa xem",status:item.read_at?"recorded":"pending",statusLabel:item.read_at?"Đã xem":"Mới",tone:item.read_at?"is-neutral":"is-pending",time:item.created_at,actionLabel:"Mở bảng nhiệm vụ",action:item.action_page?.startsWith("#nhiem-vu/")?'openDirectiveNotice('+JSON.stringify(item.id).replace(/"/g,"&quot;")+')':item.task_id?uxNotificationAction("nhiem-vu",item.task_id):item.request_id&&canReviewTaskUpdates()?uxNotificationAction("de-nghi",item.request_id):"closeAlertsModal();switchPage(&quot;"+(["tasks","approvals","dashboard"].includes(item.action_page)?item.action_page:"tasks")+"&quot;)"}));
+    const dbItems=systemNotifications.filter(item=>!item.dismissed_at).map(item=>({id:`system-${item.id}`,category:item.category||"system",icon:"task",title:item.title,body:item.body,detail:item.read_at?"Đã xem":"Chưa xem",status:item.read_at?"recorded":"pending",statusLabel:item.read_at?"Đã xem":"Mới",tone:item.read_at?"is-neutral":"is-pending",time:item.created_at,actionLabel:"Mở bảng nhiệm vụ",action:noticeAction(item)}));
     return [...dbItems,...legacyBuildWorkflowNotifications()].sort((a,b)=>(Date.parse(b.time||"")||0)-(Date.parse(a.time||"")||0));
   };
-  const legacyOpenAlertsModal=openAlertsModal;
-  openAlertsModal=function(){
-    legacyOpenAlertsModal();
-    const unread=systemNotifications.filter(item=>!item.read_at);
-    if(unread.length&&databaseReady){
-      const readAt=new Date().toISOString();
-      getSupabaseClient().from("system_notifications").update({read_at:readAt}).in("id",unread.map(item=>item.id)).then(({error})=>{
-        if(!error){unread.forEach(item=>item.read_at=readAt);}
-      });
+
+  /* ===== Trung tâm thông báo (chuông) ===== */
+  const noticeUserKey=()=>currentProfile?.id||currentProfile?.email||currentUser?.username||"local";
+  const noticeHiddenKey=()=>`ubkt_notice_hidden_${noticeUserKey()}`;
+  const noticeReadKey=()=>`ubkt_notification_read_${noticeUserKey()}`;
+  const noticeLastRead=()=>{try{return Date.parse(localStorage.getItem(noticeReadKey())||"")||0;}catch{return 0;}};
+  const noticeHidden=()=>{try{return new Set(JSON.parse(localStorage.getItem(noticeHiddenKey())||"[]"));}catch{return new Set();}};
+  const saveNoticeHidden=set=>{try{localStorage.setItem(noticeHiddenKey(),JSON.stringify([...set].slice(-600)));}catch{}};
+  let noticeFilter="all";
+  function noticeItems(){
+    const hidden=noticeHidden(),lastRead=noticeLastRead();
+    const system=systemNotifications.filter(item=>!item.dismissed_at).map(item=>({key:"s:"+item.id,dbId:item.id,category:item.category||"task-updates",
+      title:item.title,body:item.body,time:item.created_at,unread:!item.read_at,todo:false,action:noticeAction(item)}));
+    const workflow=legacyBuildWorkflowNotifications().filter(item=>!hidden.has(item.id)).map(item=>{
+      const todo=item.category!=="project-activity"&&item.status==="pending";
+      return {key:"w:"+item.id,legacyId:item.id,category:item.category,title:item.title,body:item.body||item.detail||"",time:item.time,
+        unread:!todo&&(Date.parse(item.time||"")||0)>lastRead,todo,action:item.action||""};
+    });
+    return [...system,...workflow].sort((a,b)=>(Date.parse(b.time||"")||0)-(Date.parse(a.time||"")||0));
+  }
+  const noticeCount=()=>noticeItems().filter(item=>item.unread||item.todo).length;
+  function noticeWhen(value){
+    const time=Date.parse(value||"");if(!time)return "";
+    const diff=(Date.now()-time)/60000,date=new Date(time),hm=date.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"});
+    if(diff<1)return "Vừa xong";if(diff<60)return Math.floor(diff)+" phút trước";
+    const today=new Date();today.setHours(0,0,0,0);
+    if(time>=+today)return hm;if(time>=+today-864e5)return "Hôm qua "+hm;
+    return date.toLocaleDateString("vi-VN",{day:"2-digit",month:"2-digit",year:"numeric"});
+  }
+  function noticeGroup(value){
+    const time=Date.parse(value||"")||0,today=new Date();today.setHours(0,0,0,0);
+    return time>=+today?"Hôm nay":time>=+today-864e5?"Hôm qua":time>=+today-6*864e5?"7 ngày qua":"Trước đó";
+  }
+  const NOTICE_ICONS={accounts:'<path d="M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1"/><circle cx="9.5" cy="7" r="3.5"/><path d="M19 8v6M22 11h-6"/>',
+    "task-updates":'<path d="M9 5h10M9 12h10M9 19h10"/><path d="m3.5 5 1 1 2-2M3.5 12l1 1 2-2M3.5 19l1 1 2-2"/>',
+    "project-activity":'<path d="M3 12h4l3-8 4 16 3-8h4"/>'};
+  function noticePanel(){
+    let panel=document.getElementById("noticeCenter");
+    if(panel)return panel;
+    panel=document.createElement("section");panel.id="noticeCenter";panel.className="notice-center";panel.hidden=true;
+    panel.setAttribute("role","dialog");panel.setAttribute("aria-label","Thông báo");
+    document.body.append(panel);
+    panel.addEventListener("click",event=>{
+      const control=event.target.closest("[data-notice]");if(!control)return;
+      const act=control.dataset.notice,key=control.closest("[data-key]")?.dataset.key;
+      if(act==="close")closeAlertsModal();
+      else if(act==="filter"){noticeFilter=control.dataset.value;renderNoticeCenter();}
+      else if(act==="read-all")markNotices(noticeItems().filter(item=>item.unread));
+      else if(act==="clear-read")dismissNotices(noticeItems().filter(item=>!item.unread&&!item.todo));
+      else if(act==="delete"){const item=noticeItems().find(row=>row.key===key);if(item)dismissNotices([item]);}
+      else if(act==="open"){const item=noticeItems().find(row=>row.key===key);if(item?.unread)markNotices([item],true);}
+    });
+    document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!panel.hidden)closeAlertsModal();});
+    document.addEventListener("mousedown",event=>{
+      if(panel.hidden||panel.contains(event.target)||event.target.closest('[onclick^="openAlertsModal"]'))return;
+      closeAlertsModal();
+    });
+    window.addEventListener("resize",()=>{if(!panel.hidden)placeNoticeCenter();});
+    return panel;
+  }
+  function placeNoticeCenter(){
+    const panel=noticePanel(),bell=document.querySelector('[onclick^="openAlertsModal"]');
+    if(!bell||innerWidth<640){panel.style.removeProperty("top");panel.style.removeProperty("right");return;}
+    const rect=bell.getBoundingClientRect();
+    panel.style.top=Math.round(rect.bottom+8)+"px";
+    panel.style.right=Math.max(12,Math.round(innerWidth-rect.right-8))+"px";
+  }
+  function renderNoticeCenter(){
+    const panel=noticePanel(),items=noticeItems();
+    const unread=items.filter(item=>item.unread).length,todo=items.filter(item=>item.todo).length;
+    const visible=noticeFilter==="unread"?items.filter(item=>item.unread):noticeFilter==="todo"?items.filter(item=>item.todo):items;
+    const tabs=[["all","Tất cả",items.length],["unread","Chưa đọc",unread],...(todo||noticeFilter==="todo"?[["todo","Cần xử lý",todo]]:[])];
+    let lastGroup="";
+    const rows=visible.slice(0,120).map(item=>{
+      const group=noticeGroup(item.time),heading=group!==lastGroup?`<h4 class="notice-group">${escapeHtml(group)}</h4>`:"";lastGroup=group;
+      const icon=NOTICE_ICONS[item.category]||NOTICE_ICONS["task-updates"];
+      return `${heading}<article class="notice-item${item.unread?" is-unread":""}${item.todo?" is-todo":""}" data-key="${escapeHtml(item.key)}">
+        <span class="notice-icon is-${escapeHtml(item.category)}" aria-hidden="true"><svg viewBox="0 0 24 24">${icon}</svg></span>
+        <button type="button" class="notice-main" data-notice="open" onclick="${item.action}">
+          <strong>${escapeHtml(item.title||"Thông báo")}</strong>
+          ${item.body?`<span class="notice-body">${escapeHtml(item.body)}</span>`:""}
+          <time>${escapeHtml(noticeWhen(item.time))}${item.todo?' · <b>Cần xử lý</b>':""}</time>
+        </button>
+        ${item.todo?"":`<button type="button" class="notice-delete" data-notice="delete" title="Xóa thông báo" aria-label="Xóa thông báo"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`}
+        ${item.unread?'<span class="notice-dot" aria-label="Chưa đọc"></span>':""}
+      </article>`;
+    }).join("");
+    const empty=noticeFilter==="unread"?"Không có thông báo chưa đọc.":noticeFilter==="todo"?"Không có việc cần xử lý.":"Không có thông báo.";
+    panel.innerHTML=`<header class="notice-head">
+        <h3>Thông báo${unread?`<span>${unread} mới</span>`:""}</h3>
+        <div class="notice-tools">
+          <button type="button" class="notice-link" data-notice="read-all"${unread?"":" disabled"}>Đánh dấu đã đọc</button>
+          <button type="button" class="notice-tool" data-notice="clear-read" title="Xóa các thông báo đã đọc" aria-label="Xóa các thông báo đã đọc"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+          <button type="button" class="notice-tool" data-notice="close" title="Đóng" aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        </div>
+      </header>
+      <nav class="notice-tabs" role="tablist">${tabs.map(([value,label,count])=>`<button type="button" role="tab" data-notice="filter" data-value="${value}" aria-selected="${noticeFilter===value}">${label}${count?`<span>${count}</span>`:""}</button>`).join("")}</nav>
+      <div class="notice-list">${rows||`<p class="notice-empty">${empty}</p>`}</div>`;
+    renderNoticeBadge();
+  }
+  function renderNoticeBadge(){
+    const dot=document.getElementById("pmAlertDot");if(!dot)return;
+    const count=noticeCount();
+    dot.textContent=count>99?"99+":String(count);dot.hidden=count===0;
+    dot.parentElement?.setAttribute("title",count?`${count} thông báo mới`:"Thông báo");
+  }
+  function markNotices(items,quiet){
+    const readAt=new Date().toISOString(),ids=items.filter(item=>item.dbId!=null).map(item=>item.dbId);
+    if(items.some(item=>item.legacyId))try{localStorage.setItem(noticeReadKey(),readAt);}catch{}
+    systemNotifications.forEach(item=>{if(ids.includes(item.id))item.read_at=readAt;});
+    if(ids.length&&databaseReady)getSupabaseClient().from("system_notifications").update({read_at:readAt}).in("id",ids).then(()=>{});
+    if(!quiet)renderNoticeCenter();else renderNoticeBadge();
+  }
+  function dismissNotices(items){
+    if(!items.length)return;
+    const at=new Date().toISOString(),ids=items.filter(item=>item.dbId!=null).map(item=>item.dbId),hidden=noticeHidden();
+    items.filter(item=>item.legacyId).forEach(item=>hidden.add(item.legacyId));saveNoticeHidden(hidden);
+    const backup=systemNotifications.filter(item=>ids.includes(item.id)).map(item=>({...item}));
+    systemNotifications.forEach(item=>{if(ids.includes(item.id))item.dismissed_at=at;});
+    renderNoticeCenter();
+    if(ids.length&&databaseReady)getSupabaseClient().from("system_notifications").update({dismissed_at:at,read_at:at}).in("id",ids).then(({error})=>{
+      if(!error)return;
+      backup.forEach(old=>{const item=systemNotifications.find(row=>row.id===old.id);if(item)Object.assign(item,old);});
+      renderNoticeCenter();showModuleToast?.("Chưa xóa được thông báo","Vui lòng thử lại sau.");
+    });
+  }
+  openAlertsModal=async function(){
+    const panel=noticePanel();
+    if(!panel.hidden){closeAlertsModal();return;}
+    noticeFilter="all";placeNoticeCenter();panel.hidden=false;renderNoticeCenter();
+    if((typeof canReviewTaskUpdates==="function"?canReviewTaskUpdates():isAdminUser())&&typeof loadAdminQueues==="function"){
+      try{await loadAdminQueues(false);}catch{}
+      if(!panel.hidden)renderNoticeCenter();
     }
   };
+  closeAlertsModal=function(){const panel=document.getElementById("noticeCenter");if(panel)panel.hidden=true;};
+  const legacyChrome=renderProjectManagerChrome;
+  renderProjectManagerChrome=function(...args){const result=legacyChrome.apply(this,args);renderNoticeBadge();return result;};
 
   function installRoleOptions(){
     const role=document.getElementById("userEditRole");if(!role||role.querySelector('option[value="vpdu"]'))return;

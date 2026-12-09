@@ -20,6 +20,7 @@ def visit(browser, role, width, errors):
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(BASE + "?demo=" + quote(role) + "#tasks")
     page.wait_for_function("window.uxTasksLoaded && !!document.querySelector('#taskExcelGrid tr[data-task-row]')")
+    if role in ("vpdu","ubkt","admin"): page.evaluate("openGridTaskIntake()")
     return page
 
 

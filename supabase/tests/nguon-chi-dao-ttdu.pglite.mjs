@@ -185,6 +185,14 @@ try {
   await db.exec(read('../rollbacks/20261230090000_nguon_chi_dao_ttdu.rollback.sql'));
   assert.deepEqual((await db.query("select data->>'group' g from public.ubkt_tasks where id like 'legacy-cv%' order by id")).rows.map(r=>r.g),['Công văn chỉ đạo','Công văn chỉ đạo']);
   await assert.rejects(()=>update(vpdu,'cd-1',{trichYeu:'Sau rollback'}),/chỉ được điều chỉnh/);
+  await db.exec(read('20261230100000_thong_bao_xoa.sql'));
+  const [mine]=(await db.query("select id from public.system_notifications where recipient_id=$1 limit 1",[ubnd])).rows;
+  assert.equal((await as(ubnd,'update public.system_notifications set dismissed_at=now() where id=$1 returning id',[mine.id])).length,1,'người nhận ẩn được');
+  assert.equal((await as(hdnd,'update public.system_notifications set dismissed_at=now() where id=$1 returning id',[mine.id])).length,0,'người khác không ẩn được');
+  await assert.rejects(()=>as(ubnd,"update public.system_notifications set title='x' where id=$1",[mine.id]),/permission denied/);
+  await assert.rejects(()=>as(ubnd,'delete from public.system_notifications where id=$1',[mine.id]),/permission denied/);
+  await db.exec(read('../rollbacks/20261230100000_thong_bao_xoa.rollback.sql'));
+  await db.exec(read('20261230100000_thong_bao_xoa.sql'));
   console.log('Đạt Phiếu 28: chuyển đúng 2 dòng có lý do, VPĐU sửa và ghi vết trường bút phê, thông báo theo nguồn, đồng bộ nhãn, rollback.');
   console.log('Đạt rà soát: gộp giữ dòng gốc, chặn gộp dòng đã cập nhật, đánh dấu song song và lưu vết.');
   console.log('Đạt quyền VPĐU, khóa hoàn thành, lý do, thông báo, lưu vết, phạm vi đọc và hai RPC cũ.');
