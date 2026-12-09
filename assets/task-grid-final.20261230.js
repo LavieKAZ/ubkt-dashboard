@@ -282,7 +282,7 @@
   function sourceConclusionCell(task){
     if(typeof taskSource!=="function"||taskSource(task)!=="directive")return conclusionCell(task);
     const data=directiveFields(task), director=typeof directorLabel==="function"?directorLabel(data.nguoiChiDao):data.nguoiChiDao;
-    return `<div class="task-grid-conclusion-cell">${sourceChip(task)}<div class="task-grid-readonly task-grid-wrap task-grid-conclusion" title="${html(data.trichYeu)}"><small class="task-directive-trich">${html(data.trichYeu||"—")}</small><span><b class="task-directive-by">${html([director,viDate(data.ngayButPhe)].filter(Boolean).join(" · "))}</b>${html(data.conclusion||"—")}</span></div></div>`;
+    return `<div class="task-grid-conclusion-cell">${sourceChip(task)}<div class="task-grid-readonly task-grid-wrap task-grid-conclusion" title="${html(data.trichYeu)}"><span class="task-directive-trich">${html(data.trichYeu||"—")}</span><span class="task-directive-body"><b class="task-directive-by">${html([director,viDate(data.ngayButPhe)].filter(Boolean).join(" · "))}</b>${html(data.conclusion||"—")}</span></div></div>`;
   }
   /** Ô chữ tự xuống dòng (Wrap Text). Nội dung dài được giới hạn số dòng; nút "Xem toàn bộ" chỉ hiện khi bị rút gọn. */
   function wrapTextCell(task,field,value){
