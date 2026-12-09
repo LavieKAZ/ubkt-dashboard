@@ -304,3 +304,8 @@ html>body{overflow-x:clip}
 #appScreen #page-dashboard .dov-period,#appScreen #page-dashboard .dov-period label{margin:0;padding:0;align-items:center}
 #appScreen #page-dashboard .dov-toolbar{min-height:58px}
 @media(max-width:640px){#appScreen #page-dashboard .dov-kpis>.dov-kpi:first-child{grid-column:auto}}
+/* Chỉ số luôn chia đều, không kéo giãn ở màn hình hẹp */
+#appScreen #page-dashboard .dov-kpis>.dov-kpi{grid-column:auto!important}
+@media(max-width:1280px){#appScreen #page-dashboard .dov-kpis{grid-template-columns:repeat(9,minmax(0,1fr));gap:8px}#appScreen #page-dashboard .dov-kpi{padding:9px 10px}#appScreen #page-dashboard .dov-kpi .dov-kpi-label{font-size:12px}#appScreen #page-dashboard .dov-kpi .dov-kpi-value{font-size:22px}}
+@media(max-width:1060px){#appScreen #page-dashboard .dov-kpis{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:640px){#appScreen #page-dashboard .dov-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
