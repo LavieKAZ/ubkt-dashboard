@@ -32,8 +32,8 @@
 .task-excel-table.freeze-2 th:nth-child(2),.task-excel-table.freeze-2 td:nth-child(2),.task-excel-table.freeze-3 th:nth-child(2),.task-excel-table.freeze-3 td:nth-child(2){position:sticky;left:var(--tg-left-1,82px)}
 .task-excel-table.freeze-3 th:nth-child(3),.task-excel-table.freeze-3 td:nth-child(3){position:sticky;left:var(--tg-left-2,252px)}
 .task-excel-table.freeze-1 td:nth-child(1),.task-excel-table.freeze-2 td:nth-child(2),.task-excel-table.freeze-3 td:nth-child(3),.task-excel-table.freeze-1 .task-grid-column-row th:nth-child(1),.task-excel-table.freeze-2 .task-grid-column-row th:nth-child(2),.task-excel-table.freeze-3 .task-grid-column-row th:nth-child(3){box-shadow:var(--ui-shadow)}
-.task-excel-table.freeze-1 th:nth-child(1),.task-excel-table.freeze-2 th:nth-child(-n+2),.task-excel-table.freeze-3 th:nth-child(-n+3){z-index:8;background:var(--ui-page)}
-.task-excel-table.freeze-1 .task-grid-letter-row th:nth-child(1),.task-excel-table.freeze-2 .task-grid-letter-row th:nth-child(-n+2),.task-excel-table.freeze-3 .task-grid-letter-row th:nth-child(-n+3){z-index:10;background:var(--ui-page)}
+.task-excel-table.freeze-1 th:nth-child(1),.task-excel-table.freeze-2 th:nth-child(-n+2),.task-excel-table.freeze-3 th:nth-child(-n+3){z-index:9;background:var(--ui-page)}
+.task-excel-table.freeze-1 .task-grid-letter-row th:nth-child(1),.task-excel-table.freeze-2 .task-grid-letter-row th:nth-child(-n+2),.task-excel-table.freeze-3 .task-grid-letter-row th:nth-child(-n+3){z-index:11;background:var(--ui-page)}
 .task-excel-table .task-grid-letter-row th.is-active-col{background:var(--ui-border)!important;color:var(--ui-hover)}
 .task-excel-table.freeze-1 td:nth-child(1),.task-excel-table.freeze-2 td:nth-child(-n+2),.task-excel-table.freeze-3 td:nth-child(-n+3){z-index:2}.task-excel-table.freeze-2 td:nth-child(2),.task-excel-table.freeze-3 td:nth-child(2),.task-excel-table.freeze-3 td:nth-child(3){background:var(--ui-surface)}
 .task-excel-table.freeze-1 tbody tr:hover td:nth-child(1),.task-excel-table.freeze-2 tbody tr:hover td:nth-child(-n+2),.task-excel-table.freeze-3 tbody tr:hover td:nth-child(-n+3){background:var(--ui-selected)}

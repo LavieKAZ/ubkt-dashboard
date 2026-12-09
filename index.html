@@ -12,10 +12,10 @@
   <link rel="stylesheet" href="./assets/tailwind-compiled.20261206.css">
   <link rel="stylesheet" href="./assets/project-manager-v3.20261209.css">
   <link rel="stylesheet" href="./assets/resolution-tracker.20261206.css">
-  <link rel="stylesheet" href="./assets/task-grid-final.20261230.css">
+  <link rel="stylesheet" href="./assets/task-grid-final.20261231.css">
 <link rel="stylesheet" href="assets/task-workmode.20261230.css">
   <link rel="stylesheet" href="./assets/task-approvals.20261210.css">
-  <link rel="stylesheet" href="./assets/dashboard-overview.20261230.css">
+  <link rel="stylesheet" href="./assets/dashboard-overview.20261231.css">
   <link rel="stylesheet" href="./assets/auth-experience.20261213.css">
   <link rel="stylesheet" href="./assets/auth-register.20261208.css">
   <link rel="stylesheet" href="./assets/ui-motion.20261210.css">
@@ -239,21 +239,22 @@
           <section id="page-dashboard" class="page dov-page" aria-labelledby="dovTitle">
             <!-- Tổng quan nhiệm vụ (04/10/2026): mọi số liệu tính từ dữ liệu Tab Nhiệm vụ,
                  trạng thái theo "Đánh giá của VPĐU". Nội dung do assets/dashboard-overview.js vẽ. -->
-            <header class="dov-header">
-              <div>
+            <header class="dov-header dov-toolbar">
+              <div class="dov-toolbar-left">
                 <h2 id="dovTitle" class="dov-sr-only">Tổng quan nhiệm vụ</h2>
-                <p><span id="dovUpdated">Đang tổng hợp dữ liệu…</span><span class="dov-header-note">Số liệu theo Đánh giá của VPĐU</span></p>
+                <span id="dovUpdated" hidden>Đang tổng hợp dữ liệu…</span>
+                <div id="taskPeriodControls" class="task-progress-controls dov-period" hidden></div>
+                <div id="dovReviewQueue" class="dov-review-pills" hidden></div>
               </div>
               <div class="dov-header-actions">
                 <div id="dashboardSourceSwitcher" class="task-source-switcher" role="group" aria-label="Nguồn nhiệm vụ"></div>
-                <button type="button" class="dov-btn" onclick="refreshTaskGridData(this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg><span>Làm mới</span></button>
+                <button type="button" class="dov-btn is-refresh" onclick="refreshTaskGridData(this)" title="Làm mới số liệu" aria-label="Làm mới số liệu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg><span>Làm mới</span></button>
                 <button type="button" class="dov-btn is-primary" onclick="openGridTaskIntake()" data-admin-only data-task-creator><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Thêm nhiệm vụ</span></button>
               </div>
             </header>
 
             <div id="dovDailyBrief" class="dov-card ux-review-queue" hidden></div>
-            <div id="dovReviewQueue" class="dov-card ux-review-queue" hidden></div>
-            <div id="taskPeriodControls" class="task-progress-controls" hidden></div><div id="dovKpis" class="dov-kpis" aria-label="Chỉ số chính"></div>
+            <div id="dovKpis" class="dov-kpis" aria-label="Chỉ số chính"></div>
 
             <section class="dov-card dov-progress-card" aria-labelledby="dovOverallTitle">
               <div class="dov-progress-pane dov-progress-overall">
@@ -1330,7 +1331,7 @@
   <script src="./assets/task-intake.20261230.js"></script>
 <script src="assets/task-workmode.20261230.js"></script>
   <script src="./assets/task-approvals.20261221.js"></script>
-  <script src="./assets/dashboard-overview.20261230.js"></script>
+  <script src="./assets/dashboard-overview.20261231.js"></script>
   <script src="./assets/auth-experience.20261217.js"></script>
   <script src="./assets/auth-register.20261006rg2.js"></script>
   <div id="moduleToast" class="module-toast" role="status" aria-live="polite" aria-atomic="true" data-tone="info">

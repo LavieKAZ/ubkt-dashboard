@@ -133,15 +133,15 @@
   }
   function renderKpis(s){
     return [
-      kpiCard({key:"total",tone:"total",label:"Nhiệm vụ thường xuyên · Đã báo cáo kỳ này",value:s.reported+"/"+s.recurring,filter:"recurring"}),
-      kpiCard({key:"processing",tone:"processing",label:"Chưa cập nhật",value:s.stale??"—",filter:s.historical?null:"stale"}),
-      kpiCard({key:"total",tone:"total",label:"Đã gia hạn",value:s.extended,filter:s.historical?null:"extended"}),
       kpiCard({key:"total",tone:"total",label:"Tổng nhiệm vụ",value:s.total,foot:s.noDeadline?`${s.noDeadline} nhiệm vụ chưa có thời hạn`:"Tất cả đều có thời hạn",filter:null}),
       kpiCard({key:"done",tone:"done",label:"Đã hoàn thành",value:s.done,foot:`${pct(s.done,s.total)}% tổng số nhiệm vụ`,filter:"Hoàn thành"}),
       kpiCard({key:"processing",tone:"processing",label:"Đang xử lý",value:s.processing,foot:`Gồm ${s.unappraised} chưa thẩm định`,filter:"group:processing"}),
       kpiCard({key:"late",tone:"overdue",label:"Quá hạn theo ngày",value:s.overdue,foot:"Theo ngày hết hạn ghi trong nhiệm vụ",filter:"date:overdue"}),
-      kpiCard({key:"late",tone:"late",label:"Trễ hạn / Không hoàn thành (VPĐU)",value:s.late,foot:"Theo kết quả thẩm định của VPĐU",filter:"group:late"}),
-      kpiCard({key:"unappraised",tone:"unappraised",label:"Chưa thẩm định",value:s.unappraised,foot:s.unappraised?"VPĐU cần chốt đánh giá":"Đã thẩm định đầy đủ",filter:"Chưa thẩm định"})
+      kpiCard({key:"late",tone:"late",label:"Trễ hạn / Không hoàn thành",value:s.late,foot:"Theo kết quả thẩm định của VPĐU",filter:"group:late"}),
+      kpiCard({key:"unappraised",tone:"unappraised",label:"Chưa thẩm định",value:s.unappraised,foot:s.unappraised?"VPĐU cần chốt đánh giá":"Đã thẩm định đầy đủ",filter:"Chưa thẩm định"}),
+      kpiCard({key:"processing",tone:"processing",label:"Chưa cập nhật",value:s.stale??"—",filter:s.historical?null:"stale"}),
+      kpiCard({key:"total",tone:"total",label:"Đã gia hạn",value:s.extended,filter:s.historical?null:"extended"}),
+      kpiCard({key:"total",tone:"total",label:"Thường xuyên đã báo cáo",value:s.reported+"/"+s.recurring,filter:"recurring"})
     ].join("");
   }
 
@@ -318,9 +318,9 @@
     if(box.hidden)return;
     const key=taskProgress.month(),closed=snapshots.find(row=>row.ky===key);
     const options=snapshots.map(row=>`<option value="${esc(row.ky)}" ${row.ky===snapshotKey?"selected":""}>Tháng ${monthLabel(row.ky)}</option>`).join("");
-    paint("taskPeriodControls",`<label>Xem số liệu <select class="field" onchange="selectClosedProgressPeriod(this.value)"><option value="">Hiện tại</option>${options}</select></label>
+    paint("taskPeriodControls",`<label><span class="dov-period-text">Xem số liệu</span><select class="field" title="Xem số liệu" aria-label="Xem số liệu" onchange="selectClosedProgressPeriod(this.value)"><option value="">Số liệu hiện tại</option>${options}</select></label>
       ${closed?`<span>Đã chốt ngày ${new Date(closed.created_at).toLocaleDateString("vi-VN",{day:"2-digit",month:"2-digit",year:"numeric"})}</span>`:`<button type="button" class="btn btn-ghost" onclick="closeCurrentProgressPeriod()">Chốt số liệu tháng ${monthLabel(key)}</button>`}
-      <button type="button" class="btn btn-ghost" onclick="showTaskTypeReview()">Cần rà soát loại nhiệm vụ</button>`);
+`);
     loadSnapshots().catch(()=>{});
   }
   window.selectClosedProgressPeriod=key=>{snapshotKey=key;renderDashboardOverview();};
@@ -355,8 +355,8 @@
     lastSummary=s;
     const queue=document.getElementById("dovReviewQueue");
     const pending=taskUpdateRequests.filter(row=>row.status==="pending").length;
-    queue.hidden=!!record||!canReviewTaskUpdates()||(!s.unappraised&&!pending);
-    if(!queue.hidden)queue.innerHTML='<button class="btn btn-ghost" type="button" onclick="openTaskGridView({assessment:&quot;Chưa thẩm định&quot;})">Nhiệm vụ chờ thẩm định: '+s.unappraised+'</button> <button class="btn btn-ghost" type="button" onclick="setApprovalFilter(&quot;pending&quot;);switchPage(&quot;approvals&quot;)">Đề nghị chờ duyệt: '+pending+'</button>';
+    queue.hidden=!!record||!canReviewTaskUpdates()||!pending;
+    if(!queue.hidden)queue.innerHTML='<button class="dov-pill is-alert" type="button" onclick="setApprovalFilter(&quot;pending&quot;);switchPage(&quot;approvals&quot;)">Đề nghị chờ duyệt<b>'+pending+'</b></button>';
     paintDailyBrief(s);
     trackUpdated(s);
     paint("dovKpis",renderKpis(s));
