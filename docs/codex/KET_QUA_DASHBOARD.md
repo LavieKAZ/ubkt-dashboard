@@ -35,7 +35,6 @@ Tiếp tục trên nhánh `ux/nhap-kieu-excel` từ commit `325247e`. Bản vá 
 Một số bài PGlite cũ cần chuyển đường dẫn URL hoặc chuẩn hóa CRLF trong bản sao tạm trên Windows, như lần nghiệm thu Phiếu 27. Kiểm thử trình duyệt dùng dữ liệu mock cục bộ. Việc áp dụng migration và đối chiếu dữ liệu thật thuộc bước nghiệm thu triển khai.
 
 ---
-
 # Phiếu 27 — Nhập kiểu Excel và lưu vết chỉnh sửa
 
 - Nền: `origin/production-2026-10-03-1506` tại `28ff33c`, sau khi fetch. Nhánh bàn giao `ux/nhap-kieu-excel`, năm commit theo phần A–E.
@@ -81,7 +80,6 @@ Ba bài PGlite cũ dùng đường dẫn URL không tương thích Windows nên 
 - Các kịch bản Playwright Phiếu 25 và 26 gọi thẳng hộp nhập cũ đã được thay bằng dòng nhập. Phiếu 27 kiểm tra luồng thay thế, đồng thời bộ kiểm thử SQL của Phiếu 26 vẫn đạt.
 
 ---
-
 # Phiếu 26B — Giao diện đơn vị phối hợp
 
 Nhánh `ux/phoi-hop` tiếp tục từ `5ba7965`, với ba commit cho Phần B, C và D. Giữ nguyên các migration và kiểm thử PGlite đã nghiệm thu. Chạy kiểm thử cơ sở dữ liệu trong PGlite cục bộ.
@@ -477,3 +475,24 @@ FPS trung vị từ 44,8 lên 47,1 và p95 giữ 33,4 ms trong bộ đo cục b�
 
 - Chưa đo Dashboard sau đăng nhập, chưa thu lượt gọi Supabase theo trang, chưa thử thêm/sửa không lưu và chưa xác nhận Console trong phiên admin.
 - Chưa chụp các trang nội bộ ở 1.440 px và 390 px, chưa xác nhận kiểu chữ, bảng biểu và lỗi hiển thị điện thoại trên các trang đó. Hiện không có phiên admin.
+# Phiếu 28 — Ý kiến chỉ đạo của TTĐU
+
+## Mục F — kết quả nghiệm thu
+
+- Nhánh làm việc: `ux/y-kien-chi-dao`. Mốc production từ xa `origin/production-2026-10-03-1506` là `28ff33c`; để giữ toàn bộ quy tắc 27B, nhánh được tạo từ commit nghiệm thu cục bộ `9c9e5ef`.
+- Đã thêm nguồn trung tâm `Ý kiến chỉ đạo của TTĐU`, chuyển asset sang hậu tố `.20261230`, bộ lọc/toggle nguồn ở Nhiệm vụ và Tổng quan, khung intake mở rộng (số đến, cơ quan, ngày văn bản, trích yếu, người chỉ đạo, ngày bút phê), mã nhanh `bt/tt/ct`, tìm kiếm toàn bộ trường và CSV bổ sung trường nguồn.
+- Đã thêm migration `supabase/migrations/20261230090000_nguon_chi_dao_ttdu.sql`: guard/log cho sáu trường mới, thông báo giao nhiệm vụ theo nguồn, chuyển đúng hai dòng nhóm `Công văn chỉ đạo` có kiểm tra số lượng. Migration chỉ được viết, không chạy trên Supabase thật.
+- Đã thêm kiểm thử PGlite/parity tại `supabase/tests/nguon-chi-dao-ttdu.pglite.mjs` và kịch bản demo 10 ảnh tại `tools/demo/test_p28.py` (đầu ra dự kiến `tools/demo/out/p28/`).
+
+## Kiểm thử
+
+- `node --check` đạt cho các asset `.20261230.js` đã sửa.
+- `git diff --check` đạt.
+- PGlite và Playwright demo chưa chạy được trong môi trường này vì workspace không có package `@electric-sql/pglite` và không có Python launcher; không có truy cập CSDL thật.
+
+## Bàn giao
+
+- Patch: `.p28.patch` ở thư mục gốc repo.
+- Không merge, không push, không chạy SQL lên CSDL thật.
+
+---

@@ -12,10 +12,10 @@
   <link rel="stylesheet" href="./assets/tailwind-compiled.20261206.css">
   <link rel="stylesheet" href="./assets/project-manager-v3.20261209.css">
   <link rel="stylesheet" href="./assets/resolution-tracker.20261206.css">
-  <link rel="stylesheet" href="./assets/task-grid-final.20261228.css">
-<link rel="stylesheet" href="assets/task-workmode.20261228.css">
+  <link rel="stylesheet" href="./assets/task-grid-final.20261230.css">
+<link rel="stylesheet" href="assets/task-workmode.20261230.css">
   <link rel="stylesheet" href="./assets/task-approvals.20261210.css">
-  <link rel="stylesheet" href="./assets/dashboard-overview.20261221.css">
+  <link rel="stylesheet" href="./assets/dashboard-overview.20261230.css">
   <link rel="stylesheet" href="./assets/auth-experience.20261213.css">
   <link rel="stylesheet" href="./assets/auth-register.20261208.css">
   <link rel="stylesheet" href="./assets/ui-motion.20261210.css">
@@ -245,6 +245,7 @@
                 <p><span id="dovUpdated">Đang tổng hợp dữ liệu…</span><span class="dov-header-note">Số liệu theo Đánh giá của VPĐU</span></p>
               </div>
               <div class="dov-header-actions">
+                <div id="dashboardSourceSwitcher" class="task-source-switcher" role="group" aria-label="Nguồn nhiệm vụ"></div>
                 <button type="button" class="dov-btn" onclick="refreshTaskGridData(this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg><span>Làm mới</span></button>
                 <button type="button" class="dov-btn is-primary" onclick="openGridTaskIntake()" data-admin-only data-task-creator><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Thêm nhiệm vụ</span></button>
               </div>
@@ -377,6 +378,7 @@
     <div class="progress-ledger-switch" role="group" aria-label="Chế độ xem nhiệm vụ">
       <button class="progress-button" id="progressLedgerSwitchList" type="button" aria-pressed="true" onclick="switchProgressLedger(false)">Danh sách</button>
       <button class="progress-button" id="progressLedgerSwitchBook" type="button" aria-pressed="false" onclick="switchProgressLedger(true)">Sổ theo dõi</button>
+      <div id="taskSourceSwitcher" class="task-source-switcher" role="group" aria-label="Nguồn nhiệm vụ"></div>
     </div>
     <section id="progressLedger" aria-label="Sổ theo dõi tiến độ" hidden>
       <div class="progress-ledger-controls">
@@ -1318,16 +1320,17 @@
     </div>
   </div>
 
-  <script src="./assets/task-units.20261228.js"></script>
-  <script src="./assets/app-core.20261228.js"></script>
+  <script src="./assets/task-sources.20261230.js"></script>
+  <script src="./assets/task-units.20261230.js"></script>
+  <script src="./assets/app-core.20261230.js"></script>
   <script src="./assets/task-progress.20261221.js"></script>
   <link rel="stylesheet" href="./assets/task-progress.20261218.css">
   <script src="./assets/resolution-tracker.20261217.js"></script>
-  <script src="./assets/task-grid-final.20261228.js"></script>
-  <script src="./assets/task-intake.20261228.js"></script>
-<script src="assets/task-workmode.20261228.js"></script>
+  <script src="./assets/task-grid-final.20261230.js"></script>
+  <script src="./assets/task-intake.20261230.js"></script>
+<script src="assets/task-workmode.20261230.js"></script>
   <script src="./assets/task-approvals.20261221.js"></script>
-  <script src="./assets/dashboard-overview.20261228.js"></script>
+  <script src="./assets/dashboard-overview.20261230.js"></script>
   <script src="./assets/auth-experience.20261217.js"></script>
   <script src="./assets/auth-register.20261006rg2.js"></script>
   <div id="moduleToast" class="module-toast" role="status" aria-live="polite" aria-atomic="true" data-tone="info">
