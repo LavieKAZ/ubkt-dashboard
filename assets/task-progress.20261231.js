@@ -68,7 +68,7 @@
     const t=get(id);
     if(!t||!isUnitUser()||partner(t)||!t.deadline||type(t)!=="co_thoi_han")return;
     const currentDays=diffDays(t.deadline),currentLabel=fmt(t.deadline),late=currentDays!==null&&currentDays<0;
-    const box=dialog("Đề nghị gia hạn",`<p class="task-extension-current">Hạn hiện tại: <b>${esc(currentLabel)}</b>${late?` <span class="task-extension-late">Quá hạn ${-currentDays} ngày</span>`:""}</p><label>Hạn mới<input name="deadline" data-inline-date type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" class="field date-input-vi" required><span class="task-inline-error" data-extension-error hidden></span></label><label>Lý do<textarea name="reason" class="field" required></textarea></label>`,async fields=>{
+    const box=dialog("Đề nghị gia hạn",`<p class="task-extension-current">Hạn hiện tại: <b>${esc(currentLabel)}</b>${late?` <span class="task-extension-late">Quá hạn ${-currentDays} ngày</span>`:""}</p><label>Hạn mới<input name="deadline" data-extension-date data-inline-date type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" class="field date-input-vi" required><span class="task-inline-error" data-extension-error hidden></span></label><label>Lý do<textarea name="reason" class="field" required></textarea></label>`,async fields=>{
       const input=box.querySelector('[name="deadline"]'),inline=box.querySelector("[data-extension-error]"),han_moi=dateInputToISO(fields.get("deadline")),ly_do=fields.get("reason").trim();
       const message=!han_moi?"Ngày không hợp lệ":han_moi<=dateInputToISO(t.deadline)?"Hạn mới phải sau hạn hiện tại":"";
       inline.textContent=message;inline.hidden=!message;input.setAttribute("aria-invalid",message?"true":"false");
@@ -76,7 +76,7 @@
       if(!databaseReady)throw Error("Chưa kết nối được hệ thống.");
       const {data,error}=await getSupabaseClient().from(DB_TABLES.updateRequests).insert({task_id:String(id),requested_by:currentProfile.id,unit_name:currentProfile.unit_name,proposed_data:{loai:"gia_han",han_moi,ly_do},status:"pending"}).select().single();
       if(error)throw error;
-      taskUpdateRequests.unshift(data);render();showModuleToast("Đã gửi đề nghị gia hạn","Đề nghị đang chờ Quản trị phê duyệt.");
+      taskUpdateRequests.unshift(data);render();showModuleToast("Đã gửi đề nghị gia hạn","");
     },"Gửi đề nghị");
     const deadline=box.querySelector('[name="deadline"]');deadline.addEventListener("input",()=>{box.querySelector("[data-extension-error]").hidden=true;deadline.removeAttribute("aria-invalid");});deadline.addEventListener("blur",()=>{const value=dateInputToISO(deadline.value),message=!value?"Ngày không hợp lệ":value<=dateInputToISO(t.deadline)?"Hạn mới phải sau hạn hiện tại":"",error=box.querySelector("[data-extension-error]");error.textContent=message;error.hidden=!message;deadline.toggleAttribute("aria-invalid",!!message);});
   };

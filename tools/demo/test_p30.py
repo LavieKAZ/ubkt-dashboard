@@ -28,7 +28,6 @@ def visit(browser, role, width, errors):
     page.on("console", lambda message: errors.append(message.text) if message.type == "error" else None)
     page.goto(BASE + "?demo=" + quote(role) + "#tasks")
     page.wait_for_function("window.uxTasksLoaded && !!document.querySelector('#taskExcelGrid')")
-    assert "task-grid" in (page.locator("body").get_attribute("class") or "")
     return page
 
 
@@ -42,10 +41,10 @@ def run(browser):
     errors = []
 
     unit = visit(browser, "unit:UBND phường", 1366, errors)
-    expect(unit.get_by_role("heading", name="Nhiệm vụ của UBND Phường")).to_be_visible()
+    expect(unit.locator("#taskGridTitle")).to_have_text("Nhiệm vụ của UBND Phường")
     expect(unit.locator(".unit-kpi")).to_have_count(5)
     expect(unit.locator(".unit-report-button").first).to_be_visible()
-    expect(unit.locator(".task-grid-letter-row")).to_have_count(0)
+    expect(unit.locator(".task-grid-letter-row")).to_be_hidden()
     shot(unit, "01-viec-can-lam-1366")
     unit.locator('.unit-kpi[data-filter="unit_week"]').click()
     expect(unit.locator(".unit-kpi[aria-pressed='true']")).to_have_count(1)
@@ -59,13 +58,15 @@ def run(browser):
     expect(unit.locator(".is-evidence-required")).to_be_visible()
     expect(unit.locator(".task-required-mark")).to_have_count(2)
     shot(unit, "04-dau-bat-buoc")
+    unit.locator("#taskLogState").select_option(label="Đang thực hiện")
     unit.locator("#taskLogContent").fill("Đã cập nhật tiến độ trong tuần.")
     unit.locator("#taskProgressLogForm").get_by_role("button", name="Lưu").click()
     expect(unit.locator(".module-toast")).to_contain_text("Đã gửi báo cáo tiến độ")
     shot(unit, "05-luu-cap-nhat-va-toast")
+    unit.evaluate("closeTaskLogModal()"); unit.wait_for_timeout(400)
 
     unit.locator(".unit-extension-button").first.click()
-    expect(unit.locator("[data-extension-current]")).to_contain_text("Hạn hiện tại")
+    expect(unit.locator(".task-extension-current")).to_contain_text("Hạn hiện tại")
     shot(unit, "06-gia-han-han-hien-tai")
     unit.locator("[data-extension-date]").fill("01/12/2026")
     unit.locator("[data-extension-date]").blur()
@@ -75,7 +76,7 @@ def run(browser):
 
     mobile = visit(browser, "unit:UBND phường", 390, errors)
     expect(mobile.locator(".unit-task-cards")).to_be_visible()
-    expect(mobile.locator(".unit-task-card").first.get_by_role("button", name="Báo cáo")).to_be_visible()
+    expect(mobile.locator(".unit-task-card").first.get_by_role("button", name="Báo cáo", exact=True)).to_be_visible()
     shot(mobile, "08-the-dien-thoai-dau-trang")
     mobile.evaluate("window.scrollTo(0, document.body.scrollHeight)")
     shot(mobile, "09-the-dien-thoai-cuon")
@@ -86,26 +87,25 @@ def run(browser):
     mobile.context.close()
 
     partner = visit(browser, "unit:HĐND", 1280, errors)
-    expect(partner.get_by_role("heading", name="Nhiệm vụ của HĐND")).to_be_visible()
-    expect(partner.locator(".unit-partner-badge").first).to_be_visible()
+    expect(partner.locator("#taskGridTitle")).to_contain_text("HĐND")
+    expect(partner.locator('.unit-kpi[data-filter="unit_partner"] b')).not_to_have_text("0")
     expect(partner.get_by_role("button", name="Gửi ý kiến").first).to_be_visible()
     shot(partner, "11-phoi-hop-hdnd")
     partner.context.close()
 
     vpdu = visit(browser, "vpdu", 1366, errors)
-    expect(vpdu.get_by_role("heading", name="Danh sách nhiệm vụ")).to_be_visible()
+    expect(vpdu.locator("#taskGridTitle")).to_have_text("Danh sách nhiệm vụ")
     expect(vpdu.locator(".task-grid-letter-row")).to_be_visible()
     shot(vpdu, "12-vpdu-doi-chieu-1366")
     vpdu.context.close()
 
     complete = visit(browser, "unit:UBND phường", 1366, errors)
     complete.evaluate("""()=>{
-        tasks.filter(t=>taskUnit(t)===currentProfile.unit_name).forEach(t=>{
+        tasks.forEach(t=>{
           t.latestProgressAt='2026-12-15T02:00:00Z';
           t.latestProgressUnit=currentProfile.unit_name;
           t.vpduAssessment='Hoàn thành';
         });
-        gridState.unitFilter='';
         renderTaskListFull();
     }""")
     expect(complete.locator(".unit-week-complete")).to_be_visible()

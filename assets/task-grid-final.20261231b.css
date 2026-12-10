@@ -661,3 +661,19 @@ div.task-grid-wrap+.task-grid-expand{margin-left:-8px}
 @media(max-width:640px){.trv-grid{grid-template-columns:1fr}.task-text-viewer.is-row-view .task-text-viewer-body{padding-inline:14px}.trv-foot-actions{margin-left:0;width:100%}.trv-foot-actions>*{flex:1}}
 .task-text-viewer.is-row-view #taskTextViewerMeta>span{display:inline-flex;margin:0;-webkit-line-clamp:unset}
 @media(max-width:640px){.trv-foot-left{width:100%;justify-content:space-between}.trv-ghost{padding:0 6px}}
+/* ===== Claude nghiệm thu phiếu 30 ===== */
+.unit-kpi{flex-direction:column;justify-content:space-between;align-items:flex-start;gap:6px;text-align:left}
+.unit-kpi span{max-width:none}
+.unit-result-actions{justify-items:start}
+.unit-report-button{width:auto;min-width:96px;padding:5px 14px}
+.task-grid-unit-mode .task-ext-button,.task-grid-unit-mode [onclick^="openTaskExtension"]{white-space:nowrap}
+.task-log-period-summary+.task-period-change,.task-period-change{display:inline-block;margin-left:8px;text-align:left}
+@media(max-width:767px){
+  .task-unit-summary{display:flex;grid-template-columns:none;gap:8px;overflow-x:auto;padding:10px 12px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  .task-unit-summary .unit-kpi{flex:0 0 auto;min-width:132px;min-height:64px;scroll-snap-align:start;padding:10px 12px}
+  .task-unit-summary .unit-kpi span{white-space:nowrap}
+  .task-unit-summary .unit-kpi b{font-size:22px}
+  .task-unit-summary .unit-week-complete{flex:1 1 auto}
+  .unit-task-card>footer{grid-template-columns:minmax(0,1fr) auto auto}
+  .unit-task-card>footer button{padding:0 14px;white-space:nowrap}
+}
