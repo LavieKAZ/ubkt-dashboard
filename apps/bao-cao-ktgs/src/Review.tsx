@@ -18,7 +18,7 @@ const navigation = [
   { id: 'quy_tac', group: 'Cài đặt', title: 'Quy tắc và căn cứ', icon: 'settings' },
 ] as const
 type Tab = (typeof navigation)[number]['id']
-type Row = { unit: Unit; parent?: string; trang_thai: string; kt: number; gs: number; loi: number; cb: number; report_id?: string }
+type Row = { unit: Unit; parent?: string; trang_thai: string; kt: number; gs: number; loi: number; cb: number; report_id?: string; ngay_nop?: string | null }
 
 export default function Review({ units, period, periods, catalog, rules, account, onPeriodChange, onLogout }: Props) {
   const [tab, setTab] = useState<Tab>('nhac_nho')
@@ -64,7 +64,7 @@ export default function Review({ units, period, periods, catalog, rules, account
   const byId = useMemo(() => Object.fromEntries(units.map(u => [u.id, u])), [units])
 
   async function load() {
-    const { data: reps } = await supabase.from('tdk_reports').select('id,unit_id,trang_thai').eq('period_id', period.id)
+    const { data: reps } = await supabase.from('tdk_reports').select('id,unit_id,trang_thai,ngay_nop').eq('period_id', period.id)
     const ids = (reps ?? []).map(r => r.id)
     const acts = ids.length ? (await supabase.from('tdk_activities').select('report_id,loai_hd').in('report_id', ids)).data ?? [] : []
     const fs = ids.length ? (await supabase.from('tdk_findings').select('report_id,muc').in('report_id', ids)).data ?? [] : []
@@ -73,7 +73,7 @@ export default function Review({ units, period, periods, catalog, rules, account
       const r = repByUnit[u.id]
       return {
         unit: u, parent: u.cap_tren ? byId[u.cap_tren]?.ten : undefined,
-        trang_thai: r?.trang_thai ?? 'chua_lap', report_id: r?.id,
+        trang_thai: r?.trang_thai ?? 'chua_lap', report_id: r?.id, ngay_nop: r?.ngay_nop ?? null,
         kt: acts.filter(a => a.report_id === r?.id && a.loai_hd === 'kiem_tra').length,
         gs: acts.filter(a => a.report_id === r?.id && a.loai_hd === 'giam_sat').length,
         loi: fs.filter(f => f.report_id === r?.id && f.muc === 'loi').length,
@@ -85,10 +85,12 @@ export default function Review({ units, period, periods, catalog, rules, account
   useEffect(() => { if (!open && tab === 'tong_hop') load() }, [period.id, open, tab]) // eslint-disable-line
 
   const UU_TIEN: Record<string, number> = { da_nop: 0, tra_lai: 1, nhap: 2, dat: 3, chua_lap: 4 }
+  const priority = (row: Row) => row.trang_thai === 'da_nop' ? 0 : row.loi > 0 ? 1 : row.trang_thai === 'tra_lai' ? 2
+    : row.trang_thai === 'nhap' ? 3 : row.trang_thai === 'dat' ? 4 : 5
   const shown = rows.filter(r =>
     (!onlyErrors || r.loi > 0) && (!fBieu || r.unit.bieu === fBieu) && (!fTT || r.trang_thai === fTT) &&
     (!q || (r.unit.ten + ' ' + (r.parent ?? '') + ' ' + r.unit.id).toLowerCase().includes(q.toLowerCase())))
-    .sort((a, b) => UU_TIEN[a.trang_thai] - UU_TIEN[b.trang_thai] || (a.unit.stt ?? 0) - (b.unit.stt ?? 0))
+    .sort((a, b) => priority(a) - priority(b) || UU_TIEN[a.trang_thai] - UU_TIEN[b.trang_thai] || (a.unit.stt ?? 0) - (b.unit.stt ?? 0))
 
   const groups = new Map<string | null, Row[]>()
   for (const row of shown) {
@@ -99,6 +101,7 @@ export default function Review({ units, period, periods, catalog, rules, account
   }
   const submitted = (row: Row) => ['da_nop', 'tra_lai', 'dat'].includes(row.trang_thai)
   const dem = (tt: string) => rows.filter(r => r.trang_thai === tt).length
+  const returned = dem('tra_lai')
 
   async function exportExcel() {
     const ids = rows.filter(r => r.report_id).map(r => r.report_id!)
@@ -144,6 +147,12 @@ export default function Review({ units, period, periods, catalog, rules, account
 
   const sectionTitle = navigation.find(item => item.id === tab)?.title ?? navigation[0].title
   const title = open?.ten ?? sectionTitle
+  const adjacent = (delta: number) => {
+    if (!open) return
+    const index = shown.findIndex(row => row.unit.id === open.id)
+    const next = shown[index + delta]
+    if (next) setOpen(next.unit)
+  }
   return (
     <div className="dashboard">
       {drawer && <button className="drawer-backdrop" aria-label="Đóng thanh điều hướng" onClick={() => { setDrawer(false); menuButton.current?.focus() }} />}
@@ -189,7 +198,8 @@ export default function Review({ units, period, periods, catalog, rules, account
         </header>
         <main className="dashboard-main">
           {open ? <ReportForm key={open.id + period.id} unit={open} period={period} catalog={catalog} rules={rules} mode="review"
-            parentName={open.cap_tren ? byId[open.cap_tren]?.ten : undefined} onBack={() => setOpen(null)} /> : <>
+            parentName={open.cap_tren ? byId[open.cap_tren]?.ten : undefined} onBack={() => setOpen(null)}
+            onNavigate={delta => adjacent(delta)} canNavigate={{ previous: shown.findIndex(row => row.unit.id === open.id) > 0, next: shown.findIndex(row => row.unit.id === open.id) >= 0 && shown.findIndex(row => row.unit.id === open.id) < shown.length - 1 }} /> : <>
             {tab === 'nhac_nho' && <Reminders units={units} period={period} exportTarget={exportTarget} />}
             {tab === 'tong_hop' && (loadedPeriod !== period.id ? <Skeleton /> : <>
               {(() => {
@@ -200,21 +210,12 @@ export default function Review({ units, period, periods, catalog, rules, account
                 return (
                   <div className="board">
                     <Kpi className="big" label="Đã nộp" value={<>{nop}<small>/{tong}</small></>}>
-                      <div className="bar">
-                        <i className="b-dat" style={{ width: pct(dem('dat')) + '%' }} />
-                        <i className="b-da_nop" style={{ width: pct(dem('da_nop')) + '%' }} />
-                        <i className="b-tra_lai" style={{ width: pct(dem('tra_lai')) + '%' }} />
-                        <i className="b-nhap" style={{ width: pct(dem('nhap')) + '%' }} />
-                      </div>
-                      <div className="legend">
-                        <span><i className="b-dat" />Đạt {dem('dat')}</span><span><i className="b-da_nop" />Chờ thẩm định {dem('da_nop')}</span>
-                        <span><i className="b-tra_lai" />Trả lại {dem('tra_lai')}</span><span><i className="b-nhap" />Đang nhập {dem('nhap')}</span>
-                        <span><i className="b-chua" />Chưa lập {dem('chua_lap')}</span>
-                      </div>
+                      <div className="bar"><i className="b-dat" style={{ width: pct(dem('dat')) + '%' }} /><i className="b-da_nop" style={{ width: pct(dem('da_nop')) + '%' }} /><i className="b-tra_lai" style={{ width: pct(dem('tra_lai')) + '%' }} /><i className="b-nhap" style={{ width: pct(dem('nhap')) + '%' }} /></div>
                     </Kpi>
-                    <Kpi label="Chờ thẩm định" value={dem('da_nop')} onClick={() => setFTT('da_nop')} />
-                    <Kpi className="danger" label="Lỗi" value={loi}><div className="kpi-sub">ở {coLoi} đơn vị</div></Kpi>
-                    <Kpi className="warn" label="Cảnh báo" value={cb}><div className="kpi-sub">cần bổ sung kế hoạch</div></Kpi>
+                    <Kpi label="Chờ thẩm định" value={dem('da_nop')} active={fTT === 'da_nop'} onClick={() => setFTT(fTT === 'da_nop' ? '' : 'da_nop')} />
+                    <Kpi className="danger" label="Trả lại" value={returned} active={fTT === 'tra_lai'} onClick={() => setFTT(fTT === 'tra_lai' ? '' : 'tra_lai')} />
+                    <Kpi className="danger" label="Có lỗi" value={loi} active={onlyErrors} onClick={() => setOnlyErrors(!onlyErrors)}><div className="kpi-sub">ở {coLoi} đơn vị</div></Kpi>
+                    <Kpi className="warn" label="Có cảnh báo" value={cb} />
                   </div>
                 )
               })()}
@@ -225,14 +226,14 @@ export default function Review({ units, period, periods, catalog, rules, account
                     return <div key={bieu}>
                       <strong>Biểu {bieu}</strong>
                       <div>{entries.length} đơn vị</div>
-                      <div>{entries.filter(submitted).length} đã nộp</div>
-                      <div>{entries.filter(r => r.loi > 0).length} có lỗi</div>
+                      <div className="mini-progress"><i style={{ width: (entries.length ? entries.filter(submitted).length / entries.length * 100 : 0) + '%' }} /></div>
+                      <div>{entries.filter(submitted).length}/{entries.length} đã nộp{entries.filter(r => r.loi > 0).length ? <span className="badge red">{entries.filter(r => r.loi > 0).length} lỗi</span> : null}</div>
                     </div>
                   })}
                 </div>
               </Section>
               <div className="filters">
-                <input placeholder="Tìm đơn vị" value={q} onChange={e => setQ(e.target.value)} />
+                <input aria-label="Tìm đơn vị" placeholder="⌕  Tìm đơn vị" value={q} onChange={e => setQ(e.target.value)} />
                 <select value={fBieu} onChange={e => setFBieu(e.target.value)}>
                   <option value="">Tất cả biểu</option>
                   <option value="A">A – Chi bộ</option><option value="B">B – Đảng ủy trực thuộc</option>
@@ -246,14 +247,15 @@ export default function Review({ units, period, periods, catalog, rules, account
                   <input type="checkbox" checked={onlyErrors} onChange={e => setOnlyErrors(e.target.checked)} />
                   Chỉ đơn vị có lỗi
                 </label>
+                <span className="sub filter-count">{shown.length} kết quả</span>
               </div>
               {shown.length === 0 && <p className="empty">Không có đơn vị phù hợp.</p>}
               {Array.from(groups, ([parent, group]) => (
-                <details className="unit-group" key={parent ?? ''} open>
+                <details className="unit-group" key={parent ?? ''} open={shown.length < 30 || !parent || group.some(submitted)}>
                   <summary>{group[0]?.parent ?? 'Đảng ủy phường'} <span className="count">{group.length}</span></summary>
                   <div className="table-scroll">
               <table className="tbl">
-                <thead><tr><th>STT</th><th>Đơn vị</th><th>Biểu</th><th>Trạng thái</th><th className="num">Kiểm tra</th><th className="num">Giám sát</th><th className="num">Lỗi</th><th className="num">Cảnh báo</th><th></th></tr></thead>
+                <thead><tr><th>STT</th><th>Đơn vị</th><th>Biểu</th><th>Trạng thái</th><th className="num">Kiểm tra</th><th className="num">Giám sát</th><th className="num">Lỗi</th><th className="num">Cảnh báo</th><th>Ngày nộp</th><th></th></tr></thead>
                 <tbody>
                   {group.map(r => (
                     <tr key={r.unit.id} className="clickable" onClick={() => setOpen(r.unit)}>
@@ -264,6 +266,7 @@ export default function Review({ units, period, periods, catalog, rules, account
                       <td className="num">{r.kt}</td><td className="num">{r.gs}</td>
                       <td className="num">{r.loi ? <span className="badge red">{r.loi}</span> : <span className="zero">0</span>}</td>
                       <td className="num">{r.cb ? <span className="badge amber">{r.cb}</span> : <span className="zero">0</span>}</td>
+                      <td>{r.ngay_nop ? fmtDate(r.ngay_nop) : <span className="zero">Chưa nộp</span>}</td>
                       <td className="go"><button className="link" aria-label={'Xem báo cáo của ' + r.unit.ten} onClick={e => { e.stopPropagation(); setOpen(r.unit) }}>›</button></td>
                     </tr>
                   ))}
@@ -274,12 +277,13 @@ export default function Review({ units, period, periods, catalog, rules, account
               ))}
             </>)}
             {tab === 'quy_tac' && (
-              <div>
+              <section aria-label="Danh sách quy tắc và căn cứ">
+                <h2 className="section-title">Quy tắc và căn cứ</h2>
                 <p className="muted">Dán nguyên văn Điều, Khoản, Điểm vào ô "Căn cứ nguyên văn". Bảng điều hành của UBKT sẽ hiển thị nguyên văn thay cho căn cứ tóm tắt.</p>
                 {msg && <div className="alert ok">{msg}</div>}
                 {Object.values(ruleEdit).map(r => (
-                  <div className="card" key={r.ma}>
-                    <div className="card-head"><strong>{r.ma} – {r.mo_ta}</strong><span className="muted">{MUC[r.muc]} · Áp dụng: {r.ap_dung}</span></div>
+                  <div className="card rule-card" key={r.ma}>
+                    <div className="card-head"><strong className="rule-badge">{r.ma}</strong><strong>{r.mo_ta}</strong><span className="muted">{MUC[r.muc]} · Áp dụng: {r.ap_dung}</span></div>
                     <p className="small">Căn cứ tóm tắt: {r.can_cu}</p>
                     <textarea rows={3} value={r.can_cu_nguyen_van ?? ''} placeholder="Căn cứ nguyên văn"
                       onChange={e => setRuleEdit({ ...ruleEdit, [r.ma]: { ...r, can_cu_nguyen_van: e.target.value || null } })} />
@@ -288,7 +292,7 @@ export default function Review({ units, period, periods, catalog, rules, account
                     <button onClick={() => saveRule(r.ma)}>Lưu</button>
                   </div>
                 ))}
-              </div>
+              </section>
             )}
           </>}
         </main>

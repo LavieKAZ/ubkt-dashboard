@@ -10,6 +10,7 @@ import { supabase, emptyActivity, emptyReport, catalogCode, MUC, fmtDate, fmtDat
 
 type Props = {
   unit: Unit; period: Period; catalog: CatalogItem[]; parentName?: string; onBack?: () => void
+  onNavigate?: (delta: number) => void; canNavigate?: { previous: boolean; next: boolean }
 } & ({ mode: 'public'; stage: ReportStage; validateNumbers: boolean; draft: ReportDraft; onDraftChange: (draft: ReportDraft) => void }
   | { mode: 'review'; rules: Record<string, Rule> })
 
@@ -27,6 +28,7 @@ export default function ReportForm(props: Props) {
   const [busy, setBusy] = useState(false)
   const [loading, setLoading] = useState(true)
   const [selectedActivity, setSelectedActivity] = useState<string | null>(null)
+  const [noteError, setNoteError] = useState('')
   const ro = props.mode === 'review'
   const validateNumbers = props.mode === 'public' && props.validateNumbers
   const stage = props.mode === 'public' ? props.stage : null
@@ -59,6 +61,7 @@ export default function ReportForm(props: Props) {
   useEffect(() => { if (ro) void load() }, [ro, unit.id, period.id]) // eslint-disable-line
 
   function setR(k: keyof Report, value: unknown) {
+    if (k === 'nhan_dinh') setNoteError('')
     const next = { report: { ...rep, [k]: value }, activities: acts }
     if (props.mode === 'public') props.onDraftChange(next)
     else setSaved(next)
@@ -70,10 +73,10 @@ export default function ReportForm(props: Props) {
   function updateDocument(index: number, field: keyof PlanDocument, value: string) {
     setR('van_ban_kh', documents.map((row, i) => i === index ? { ...row, [field]: value || null } : row))
   }
-  const num = (k: keyof Report, label: string) => (
-    <Field label={label} type="number" min={0} disabled={ro} required={!ro} aria-invalid={validateNumbers && invalidNumber(rep[k]) ? true : undefined} value={(rep[k] as number | null) ?? ''}
+  const num = (k: keyof Report, label: string) => ro
+    ? <label><span>{label}</span><span className="number-display" title={findings.some(f => f.muc === 'loi') ? 'Số liệu được đối chiếu theo các quy tắc thẩm định.' : undefined}>{(rep[k] as number | null) ?? 'Chưa có số liệu'}</span></label>
+    : <Field label={label} type="number" min={0} disabled={ro} required={!ro} aria-invalid={validateNumbers && invalidNumber(rep[k]) ? true : undefined} value={(rep[k] as number | null) ?? ''}
       onChange={e => setR(k, e.target.value === '' ? null : Number(e.target.value))} />
-  )
   const txt = (k: keyof Report, label: string, className?: string) => (
     <Field label={label} type="text" className={className} disabled={ro}
       value={(rep[k] as string | null) ?? ''} onChange={e => setR(k, e.target.value || null)} />
@@ -90,6 +93,10 @@ export default function ReportForm(props: Props) {
 
   async function review(trang_thai: 'dat' | 'tra_lai' | null) {
     if (!ro || !rep.id) return
+    if (trang_thai === 'tra_lai' && !String(rep.nhan_dinh ?? '').trim()) {
+      setNoteError('Cần nhập nhận định trước khi trả lại đơn vị.')
+      return
+    }
     setBusy(true); setMsg(null)
     try {
       const { error: e1 } = await supabase.rpc('tdk_tham_dinh', { p_report: rep.id })
@@ -135,8 +142,9 @@ export default function ReportForm(props: Props) {
 
   return (
     <div className="report">
-      {onBack && <button className="link back" onClick={onBack}>← Quay lại</button>}
-      {ro && <div className="hero">
+      {ro && <div className="review-header">
+        {onBack && <button className="link back" title="Về danh sách đơn vị" aria-label="Về danh sách đơn vị" onClick={onBack}>←</button>}
+        <div className="hero">
         <div>
           <div className="eyebrow">{BIEU_TEN[unit.bieu]}</div>
           <h2>{unit.ten}</h2>
@@ -144,27 +152,23 @@ export default function ReportForm(props: Props) {
         </div>
         <div className="hero-right">
           {ro && <StatusPill status={rep.trang_thai} />}
-          <div className="sub">{period.ten}{rep.ngay_nop && <> · nộp {fmtDate(rep.ngay_nop)}</>}</div>
+          <div className="review-meta-line">{period.ten}{rep.ngay_nop && <> · nộp {fmtDate(rep.ngay_nop)} {new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' }).format(new Date(rep.ngay_nop))}</>}</div>
         </div>
+        </div>
+        <div className="review-switcher"><button disabled={!props.canNavigate?.previous} title="Đơn vị trước" aria-label="Đơn vị trước" onClick={() => props.onNavigate?.(-1)}>‹</button><button disabled={!props.canNavigate?.next} title="Đơn vị sau" aria-label="Đơn vị sau" onClick={() => props.onNavigate?.(1)}>›</button></div>
       </div>}
       {ro && rep.trang_thai === 'tra_lai' && rep.nhan_dinh && <div className="alert err"><b>Ủy ban Kiểm tra đề nghị bổ sung:</b> {rep.nhan_dinh}</div>}
       {ro && rep.trang_thai === 'dat' && rep.nhan_dinh && <div className="alert ok"><b>Ủy ban Kiểm tra:</b> {rep.nhan_dinh}</div>}
 
       {ro && rep.id && <Section title="Người nộp">
-        <dl className="facts">
-          <div><dt>Họ và tên</dt><dd>{rep.nguoi_nop || '—'}</dd></div>
-          <div><dt>Chức vụ</dt><dd>{rep.chuc_vu_nguoi_nop || '—'}</dd></div>
-          <div><dt>Số điện thoại</dt><dd>{rep.dien_thoai_nguoi_nop || '—'}</dd></div>
-          <div><dt>Giờ nộp</dt><dd>{fmtDateTime(rep.ngay_nop) || '—'}</dd></div>
-        </dl>
-        <h3>Lịch sử nộp</h3>
-        {history.length ? <div className="table-scroll"><table className="tbl history-table">
+        <p className="review-sender-line">{[rep.nguoi_nop, rep.chuc_vu_nguoi_nop, rep.dien_thoai_nguoi_nop].filter(Boolean).join(' · ') || 'Chưa có thông tin người lập'}</p>
+        {history.length ? <details className="review-history"><summary>Lịch sử nộp ({history.length})</summary><div className="table-scroll"><table className="tbl history-table">
           <thead><tr><th>Giờ nộp</th><th>Họ và tên</th><th>Chức vụ</th><th>Số điện thoại</th><th>Số cuộc</th></tr></thead>
           <tbody>{history.map(entry => <tr key={entry.id}>
-            <td>{fmtDateTime(entry.ngay_nop)}</td><td>{entry.nguoi_nop}</td><td>{entry.chuc_vu || '—'}</td>
-            <td>{entry.dien_thoai || '—'}</td><td>{entry.so_cuoc}</td>
+            <td>{fmtDateTime(entry.ngay_nop)}</td><td>{entry.nguoi_nop}</td><td>{entry.chuc_vu || ''}</td>
+            <td>{entry.dien_thoai || ''}</td><td>{entry.so_cuoc}</td>
           </tr>)}</tbody>
-        </table></div> : <p className="empty">Chưa có lịch sử nộp.</p>}
+        </table></div></details> : null}
       </Section>}
 
       <div className={ro && rep.id ? "review-layout" : undefined}>
@@ -225,8 +229,9 @@ export default function ReportForm(props: Props) {
           {groups.filter(g => show(g.chu_the === 'ubkt' ? 'commission' : g.loai === 'kiem_tra' ? 'inspection' : 'supervision')).map(g => {
             const list = acts.filter(a => a.chu_the === g.chu_the && a.loai_hd === g.loai
               && (!g.specific || (CHU_THE_D.includes(a.chu_the_cu_the ?? '') ? a.chu_the_cu_the : CHU_THE_D[0]) === g.specific))
+            const sectionFindings = findings.filter(f => f.activity_id && list.some(a => a.id === f.activity_id))
             return (
-              <Section key={g.specific ?? g.chu_the + g.loai} title={g.title} count={list.length}>
+              <Section key={g.specific ?? g.chu_the + g.loai} title={<>{g.title}{sectionFindings.some(f => f.muc === 'loi') && <span className="badge red">Lỗi</span>}{!sectionFindings.some(f => f.muc === 'loi') && sectionFindings.length > 0 && <span className="badge amber">Cảnh báo</span>}</>} count={list.length}>
                 {list.map((a, i) => (
                   <ActivityCard key={a._key} a={a} index={i} catalog={catalog}
                     catCode={catalogCode(unit.bieu, a.chu_the)} readOnly={ro} validateNumbers={validateNumbers}
@@ -274,21 +279,24 @@ export default function ReportForm(props: Props) {
             <Section title="Kết quả thẩm định tự động">
               <div className="review-totals"><span className="badge red">{soLoi}</span> Lỗi
                 <span className="badge amber">{soCb}</span> Cảnh báo</div>
-              {findings.length > 0 && <ul className="findings">
+              {findings.length > 0 ? <ul className="findings">
                 {findings.map(f => {
-                  const title = <b>{f.rule_ma} – {MUC[f.muc]}:</b>
+                  const canCu = rules[f.rule_ma]?.can_cu_nguyen_van || rules[f.rule_ma]?.can_cu
                   return <li key={f.id} className={f.muc}>
-                    {f.activity_id && acts.some(a => a.id === f.activity_id)
-                      ? <button className="link finding-link" onClick={() => goToActivity(f.activity_id!)}>{title} {f.noi_dung}</button>
-                      : <>{title} {f.noi_dung}</>}
-                    {rules[f.rule_ma] && <div className="cancu">Căn cứ: {rules[f.rule_ma].can_cu_nguyen_van || rules[f.rule_ma].can_cu}</div>}
+                    <div className="finding-top">
+                      <span className="finding-code">{f.rule_ma} · {MUC[f.muc]}</span>
+                      {f.activity_id && acts.some(a => a.id === f.activity_id) && <button type="button" className="link finding-link" onClick={() => goToActivity(f.activity_id!)}>Đến mục {unit.bieu === 'A' ? 'A3/A4' : unit.bieu === 'B' ? 'B3/B4/B6' : 'cuộc báo cáo'}</button>}
+                    </div>
+                    <p className="finding-text">{f.noi_dung}</p>
+                    {canCu && <details className="cancu"><summary>Căn cứ</summary><div>{canCu}</div></details>}
                   </li>
                 })}
-              </ul>}
+              </ul> : <p className="review-empty">Không phát hiện lỗi</p>}
             </Section>
             <Section className="review" title="Nhận định của cán bộ UBKT">
               <textarea rows={4} value={rep.nhan_dinh ?? ''} onChange={e => setR('nhan_dinh', e.target.value || null)}
                 placeholder="Nhận định, yêu cầu bổ sung (ghi rõ căn cứ khi kết luận chưa đúng)" />
+              {noteError && <p className="review-note-error" role="alert">{noteError}</p>}
               <div className="actions">
                 <button disabled={busy} onClick={() => review(null)}>Chạy lại thẩm định</button>
                 <button disabled={busy} onClick={() => review('tra_lai')}>Trả lại đơn vị</button>

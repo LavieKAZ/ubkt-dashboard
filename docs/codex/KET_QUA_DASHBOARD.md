@@ -446,6 +446,39 @@ FPS trung vị từ 44,8 lên 47,1 và p95 giữ 33,4 ms trong bộ đo cục b�
 
 ---
 
+# Phiếu 29 — Trang thẩm định báo cáo KT-GS
+
+## Mục H — Bàn giao
+
+- Bước 0: đã cài và đọc toàn bộ `C:\Users\Admin\.codex\skills\ky-nang-giao-dien-ktgs\SKILL.md`, đồng thời đọc `apps/bao-cao-ktgs/AGENTS.md`, README, `src/index.css` và `src/ui/index.tsx`. Đã áp dụng biến `--ui-*`, khung 36/64px, bố cục responsive, sidebar sticky, review panel sticky, ngày `dd/mm/yyyy` không có giây, và quy tắc kiểm tra ảnh của kỹ năng.
+- Nhánh làm việc: `ux/trang-tham-dinh-bao-cao`, tạo từ `origin/production-2026-10-03-1506` tại `66e3f8e64d807d4c14bffd271091eb32da61e41d`. Không merge, không chạy SQL và không đổi logic quy tắc/dữ liệu Supabase.
+- Đã làm theo A–F: khung chung; bảng đơn vị 5 KPI, lọc/sắp xếp/ngày nộp; màn hình thẩm định với điều hướng, lỗi/cảnh báo, số đọc, nhận định bắt buộc khi trả lại; tổng hợp nhắc nhở gom nhóm mục III và giữ nội dung sao chép/xuất Excel; thẻ quy tắc; đồng bộ màu/phông trang nộp báo cáo.
+- Tệp nguồn chính: `apps/bao-cao-ktgs/src/index.css`, `lib.ts`, `Review.tsx`, `ReportForm.tsx`, `ActivityCard.tsx`, `Reminders.tsx`, `PublicSubmission.tsx`. Đã cập nhật bản build trong `bao-cao-ktgs/` và thêm `tools/demo/test_p29.py`.
+
+## Kiểm thử và ảnh nghiệm thu
+
+- TypeScript: `apps/bao-cao-ktgs/.\\node_modules\\.bin\\tsc.cmd -b` đạt.
+- Lint: `oxlint` không có lỗi mới; còn 3 cảnh báo có sẵn trong `Reminders.tsx`/`PublicSubmission.tsx` về setState trong effect và dependency `stages`.
+- Build production (không `VITE_DEMO`) đạt; chỉ còn cảnh báo hiện có về `config.js` thiếu `type="module"` và chunk lớn.
+- PGlite QĐ 225/Điều 32: không chạy được vì workspace không có package `@electric-sql/pglite`; không truy cập CSDL thật.
+- Kịch bản `tools/demo/test_p29.py` đã viết đủ các luồng H.3. Python/Playwright launcher không khả dụng, nên nghiệm thu bằng Chromium headless + DevTools Protocol trên `VITE_DEMO=1`: 22 ảnh, 0 page/console error. Ảnh nằm tại `tools/demo/out/p29/`:
+  - danh sách và lọc ở 390/1024/1280/1366/1920: `01-danh-sach-*.png`, `02-cho-tham-dinh-*.png`;
+  - thẩm định cuộn 800px, không lỗi, thiếu nhận định: `03-tham-dinh-co-loi-cuon-800.png`, `04-tham-dinh-khong-loi.png`, `05-bao-thieu-nhan-dinh.png`;
+  - nhắc nhở thu gọn/mở nhóm: `06-nhac-nho-thu-gon.png`, `06-nhac-nho-mo-nhom.png`;
+  - quy tắc/căn cứ: `07-quy-tac-can-cu.png`;
+  - nộp báo cáo 390px: `08-nop-bao-cao-390.png`.
+
+## Tự soát sau ảnh
+
+- Sửa lỗi sắp xếp KPI/lọc khi mở chi tiết (tránh TDZ), giữ ngày nộp trong bảng, bảo toàn danh sách đơn vị mục III trong bản sao chép và Excel, đồng thời thu gọn lịch sử/người nộp theo dữ liệu thực tế.
+
+## Bàn giao
+
+- Sáu commit A–F trên nhánh `ux/trang-tham-dinh-bao-cao`: `71dec55`, `3f9d009`, `29691e0`, `b996913`, `ea8a7d1`, `HEAD` (commit F). Patch được xuất bằng `git format-patch --binary --stdout 66e3f8e..HEAD` tại `D:\Thẩm định hồ sơ\\.p29.patch`.
+- Không merge, không push, không chạy SQL lên Supabase.
+
+---
+
 # Kết quả Phiếu 15
 
 ## Đã làm

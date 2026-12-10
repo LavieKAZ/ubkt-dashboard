@@ -232,7 +232,7 @@ export default function PublicSubmission() {
 
   const inspections = activities.filter(a => a.loai_hd === 'kiem_tra').length
 
-  return <div className="app public-app">
+  return <div className="app public-app public-submission-page">
     <main className="public-main">
       <div className="public-hero">
         <Identity />
