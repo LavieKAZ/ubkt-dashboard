@@ -35,6 +35,47 @@ Tiếp tục trên nhánh `ux/nhap-kieu-excel` từ commit `325247e`. Bản vá 
 Một số bài PGlite cũ cần chuyển đường dẫn URL hoặc chuẩn hóa CRLF trong bản sao tạm trên Windows, như lần nghiệm thu Phiếu 27. Kiểm thử trình duyệt dùng dữ liệu mock cục bộ. Việc áp dụng migration và đối chiếu dữ liệu thật thuộc bước nghiệm thu triển khai.
 
 ---
+
+# Phiếu 30 — Màn hình cập nhật kết quả nhiệm vụ của đơn vị
+
+## Bàn giao
+
+- Bước 0 đã hoàn tất: đọc toàn bộ `C:\Users\Admin\.codex\skills\ky-nang-giao-dien-ktgs\SKILL.md` (bản cài từ bộ kỹ năng Phiếu 30) và áp dụng các mục 1–7: biến `--ui-*`, kích thước đáp ứng, vùng chạm tối thiểu 44px trên điện thoại, ngày `dd/mm/yyyy`, hậu tố phiên bản tài nguyên, không alert/SQL và tự soát ảnh trước khi bàn giao.
+- Nhánh: `ux/man-hinh-don-vi`, tạo từ `production-2026-10-03-1506` tại `6e67f1e`. Không merge, không chạy SQL lên Supabase thật.
+- Chia thành sáu commit theo A–F, tiêu đề tiếng Việt. Patch cuối được xuất bằng `git format-patch --binary --stdout 6e67f1e..HEAD` tại `D:\Thẩm định hồ sơ\.p30.patch`.
+- Commit A–F: `83c7345`, `c2a4a5d`, `9a7dff8`, `6f26659`, `0e9c568`, `HEAD` (commit F).
+
+## Đã thực hiện
+
+- A: dải **Việc cần làm** năm ô KPI, `aria-pressed`, lọc tuần/hạn/quá hạn/trả lại/phối hợp, trạng thái xanh khi đã cập nhật đủ và nhấn mạnh từ thứ Sáu.
+- B: cột F có nút **Báo cáo**/**Gửi ý kiến**, mở thẳng phiếu bằng `openTaskLogModal(taskId, null, true)`, hỗ trợ nút báo cáo tuần khi kết quả cũ.
+- C: thẻ nhiệm vụ cho màn hình dưới 768px; giữ bộ lọc/tìm kiếm/nguồn, thứ tự ưu tiên và hàng nút 44px; phiếu báo cáo mở toàn màn hình với nút lưu dính đáy.
+- D: kỳ báo cáo hiển thị theo tháng + tuần, nút **Đổi tháng**, dấu `*` và viền minh chứng xuất hiện ngay khi chọn đề nghị kết thúc, toast và cập nhật danh sách sau lưu.
+- E: hộp gia hạn hiển thị hạn hiện tại/quá hạn, kiểm tra dd/mm/yyyy ngay khi rời ô và nhãn **Chờ duyệt gia hạn** sau gửi.
+- F: chỉ ở chế độ đơn vị ẩn hàng chữ cái, toàn màn hình, cấu hình cột và chân bảng; VPĐU/UBKT/Quản trị giữ luồng cũ.
+
+## Trường nghiệp vụ đã dùng
+
+- **Chưa báo cáo tuần này:** `latestProgressAt` chỉ được tính khi `latestProgressUnit` trùng đơn vị hiện tại; bản ghi mới nhất trong `task_progress_logs` (`entry_type = cap_nhat` hoặc `de_nghi_ket_thuc`, `author_role = unit`, `author_unit`/`author_id`) được nạp bổ sung khi cần. Mốc tuần là 00:00 thứ Hai theo giờ Việt Nam, còn `ky_bao_cao` vẫn lưu `YYYY-MM`.
+- **Bị trả lại:** dùng `soLanTraLai` trên nhiệm vụ; khi thiếu trường này, đọc nhật ký `entry_type = tra_lai` theo `task_id` và `author_role` đơn vị để xác định báo cáo chưa gửi lại.
+
+## Tệp và ảnh nghiệm thu
+
+- Tệp nguồn: `index.html`, `assets/task-grid-final.20261231.js`, `assets/task-grid-final.20261231b.css`, `assets/task-progress.20261231.js`, `tools/demo/test_p30.py`.
+- 13 ảnh trong `tools/demo/out/p30/`: dải 1366, lọc tuần, báo cáo một chạm, dấu bắt buộc, toast, gia hạn/hạn lỗi, thẻ 390 (đầu/cuộn), phiếu 390 chiều cao bàn phím, HĐND phối hợp, VPĐU đối chiếu và trạng thái đã cập nhật đủ. Ảnh `12-vpdu-doi-chieu-1366.png` là ảnh đối chiếu VPĐU ở 1366px; các thay đổi mới đều nằm trong nhánh `body.task-grid-unit-mode`, nên giao diện VPĐU giữ nguyên.
+
+## Kiểm thử
+
+- `node --check assets/task-grid-final.20261231.js` — đạt.
+- `node --check assets/task-progress.20261231.js` — đạt.
+- `git diff --check` — đạt.
+- Chromium headless + DevTools Protocol với mock-supabase: 13/13 ảnh, 0 page exception, 0 console error/warning và 0 HTTP response lỗi. Đã mở và soát thủ công các ảnh 01, 03, 04, 06, 07, 08, 10, 11, 12, 13; sau soát đã ẩn hàng chữ cái trong chế độ đơn vị và sửa trình chạy ảnh để nạp mock trước khi điều hướng.
+- `tools/demo/test_p30.py` đã viết đủ các trường hợp H.2; Python/Playwright launcher của môi trường không khả dụng (`python.exe` WindowsApps không khởi chạy), nên kịch bản chưa chạy trực tiếp.
+- Các bộ `supabase/tests/*.pglite.mjs`, `test_p27.py`, `test_p27b.py`, `test_p28.py` chưa chạy lại được do không có launcher Python và workspace thiếu package PGlite; không truy cập CSDL thật.
+
+## Chỗ còn vướng
+
+- Không có phiên admin thật; đối chiếu VPĐU được thực hiện bằng mock cục bộ và kiểm tra nhánh điều kiện không thay đổi. Không merge/push và không chạy SQL.
 # Phiếu 27 — Nhập kiểu Excel và lưu vết chỉnh sửa
 
 - Nền: `origin/production-2026-10-03-1506` tại `28ff33c`, sau khi fetch. Nhánh bàn giao `ux/nhap-kieu-excel`, năm commit theo phần A–E.

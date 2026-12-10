@@ -64,7 +64,6 @@ def run(browser):
     expect(unit.locator(".module-toast")).to_contain_text("Đã gửi báo cáo tiến độ")
     shot(unit, "05-luu-cap-nhat-va-toast")
 
-    unit.locator("#taskProgressLogForm").get_by_role("button", name="Hủy").click()
     unit.locator(".unit-extension-button").first.click()
     expect(unit.locator("[data-extension-current]")).to_contain_text("Hạn hiện tại")
     shot(unit, "06-gia-han-han-hien-tai")
