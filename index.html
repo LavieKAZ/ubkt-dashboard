@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="./assets/tailwind-compiled.20261206.css">
   <link rel="stylesheet" href="./assets/project-manager-v3.20261209.css">
   <link rel="stylesheet" href="./assets/resolution-tracker.20261206.css">
-  <link rel="stylesheet" href="./assets/task-grid-final.20261231.css">
+  <link rel="stylesheet" href="./assets/task-grid-final.20261231b.css">
 <link rel="stylesheet" href="assets/task-workmode.20261230.css">
   <link rel="stylesheet" href="./assets/task-approvals.20261210.css">
   <link rel="stylesheet" href="./assets/dashboard-overview.20261231b.css">
@@ -344,7 +344,7 @@
     <div class="task-sheet-appbar">
       <div class="task-workbook-identity">
         <span class="task-workbook-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9h16M9 4v16"/></svg></span>
-        <div><b>Danh sách nhiệm vụ</b><span id="taskGridSyncState" data-state="ready">Dữ liệu Tổng quan được liên kết trực tiếp</span></div>
+        <div><b id="taskGridTitle">Danh sách nhiệm vụ</b><span id="taskGridSyncState" data-state="ready">Dữ liệu Tổng quan được liên kết trực tiếp</span></div>
       </div>
       <select id="taskGridUnitSelect" class="task-compact-unit" hidden data-admin-only data-task-oversight aria-label="Đơn vị" onchange="this.value==='review-duplicates'?openTaskDuplicateReview():setTaskGridSheet(this.value)"></select>
       <div class="task-sheet-app-actions">
@@ -393,6 +393,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 3 8.4 7 10 4-1.6 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>
       <p><b>Phạm vi: <strong id="unitScopeName">Đơn vị</strong></b></p>
     </div>
+    <div id="taskUnitSummary" class="task-unit-summary" data-unit-only hidden aria-label="Việc cần làm"></div>
     <div id="taskGridToolbar" class="task-grid-toolbar">
       <div class="task-grid-search-shell">
         <label class="task-grid-search" for="taskCenterSearch">
@@ -408,6 +409,7 @@
       </div>
     </div>
     <div id="taskExcelGrid" class="task-excel-wrap" aria-live="polite"></div>
+    <div id="unitTaskCards" class="unit-task-cards" data-unit-only hidden aria-live="polite"></div>
     <div id="taskIntakeActions" hidden></div>
     <aside id="taskIntakeDetails" aria-label="Chi tiết dòng nhiệm vụ" hidden></aside>
     <div id="taskGridDockSpacer" class="task-grid-dock-spacer" aria-hidden="true"></div>
@@ -1324,10 +1326,10 @@
   <script src="./assets/task-sources.20261230.js"></script>
   <script src="./assets/task-units.20261230.js"></script>
   <script src="./assets/app-core.20261230.js"></script>
-  <script src="./assets/task-progress.20261221.js"></script>
+  <script src="./assets/task-progress.20261231.js"></script>
   <link rel="stylesheet" href="./assets/task-progress.20261218.css">
   <script src="./assets/resolution-tracker.20261217.js"></script>
-  <script src="./assets/task-grid-final.20261230.js"></script>
+  <script src="./assets/task-grid-final.20261231.js"></script>
   <script src="./assets/task-intake.20261230.js"></script>
 <script src="assets/task-workmode.20261230.js"></script>
   <script src="./assets/task-approvals.20261221.js"></script>
