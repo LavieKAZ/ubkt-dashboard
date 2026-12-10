@@ -278,6 +278,7 @@ export default function Review({ units, period, periods, catalog, rules, account
             </>)}
             {tab === 'quy_tac' && (
               <section aria-label="Danh sách quy tắc và căn cứ">
+                <h2 className="section-title">Quy tắc và căn cứ</h2>
                 <p className="muted">Dán nguyên văn Điều, Khoản, Điểm vào ô "Căn cứ nguyên văn". Bảng điều hành của UBKT sẽ hiển thị nguyên văn thay cho căn cứ tóm tắt.</p>
                 {msg && <div className="alert ok">{msg}</div>}
                 {Object.values(ruleEdit).map(r => (
