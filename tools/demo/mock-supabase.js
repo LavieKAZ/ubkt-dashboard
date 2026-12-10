@@ -46,6 +46,10 @@
   if (document.head) stabilizeFrame();
   else document.addEventListener("DOMContentLoaded", stabilizeFrame, { once: true });
 
+  // Cột thật của bảng trên CSDL: chặn truy vấn cột không tồn tại như PostgREST.
+  const KNOWN_COLUMNS = { task_progress_logs: ["id","task_id","author_id","author_name","content","self_assessment","assessment_note",
+    "reporting_period","evidence_url","evidence_path","evidence_name","created_at","entry_type","han_che","kien_nghi","van_ban_so",
+    "van_ban_ngay","van_ban_trich_yeu","author_role","author_position","corrects_log_id","ky_bao_cao"] };
   const pauseWrite = () => new Promise(resolve => setTimeout(resolve, 250));
   const ok = data => ({ data: structuredClone(data), error: null });
   const failure = error => ({ data: null, error: { message: error.message } });
@@ -121,8 +125,10 @@
       if (!selected || selected === "*") return row;
       return Object.fromEntries(selected.split(",").map(key => key.trim()).filter(Boolean).map(key => [key, row[key]]));
     }
+    let columnError = null;
     async function execute() {
       try {
+        if (columnError) throw columnError;
         const fixture = await ready;
         const rows = source(fixture, table);
         let result;
@@ -184,7 +190,12 @@
       }
     }
     const chain = {
-      select(columns = "*", options = {}) { selected = columns; queryOptions = options; returnRows = true; return this; },
+      select(columns = "*", options = {}) {
+        const known = KNOWN_COLUMNS[table];
+        const unknown = known && columns !== "*" ? String(columns).split(",").map(item => item.trim()).filter(item => item && !known.includes(item)) : [];
+        if (unknown.length) columnError = Error(`column ${table}.${unknown[0]} does not exist`);
+        selected = columns; queryOptions = options; returnRows = true; return this;
+      },
       insert(value) { operation = "insert"; payload = value; return this; },
       update(value) { operation = "update"; payload = value; return this; },
       upsert(value, options = {}) { operation = "upsert"; payload = value; conflict = options.onConflict || "id"; return this; },
@@ -277,6 +288,21 @@
         }
         if (entry.entry_type === "tam_dung") task.vpduAssessment = "Tạm dừng";
         return ok(log);
+      }
+      if (name === "review_task_completion") {
+        if (!["vpdu","ubkt"].includes(role)) throw Error("Chỉ VPĐU, UBKT hoặc Quản trị được thẩm định đề nghị kết thúc");
+        if (task.tinhTrangThucHien !== "de_nghi_ket_thuc" || ["Hoàn thành","Trễ hạn","Tạm dừng","Không hoàn thành"].includes(task.vpduAssessment)) throw Error("Nhiệm vụ không còn đề nghị kết thúc để thẩm định");
+        const note = String(args.p_note || "").trim();
+        if (args.p_decision === "rejected") {
+          if (!note) throw Error("Đề nghị nhập lý do trả lại");
+          task.tinhTrangThucHien = "dang_thuc_hien";
+          addLog({ entry_type: "tra_lai", content: note, ky_bao_cao: today().slice(0,7) });
+          task.soLanTraLai = logs.filter(item => item.task_id === row.id && item.entry_type === "tra_lai").length;
+        } else {
+          task.vpduAssessment = "Hoàn thành";
+          addLog({ entry_type: "tham_dinh", content: "Công nhận hoàn thành" + (note ? ": " + note : ""), ky_bao_cao: today().slice(0,7) });
+        }
+        return ok({ id: row.id, decision: args.p_decision, vpduAssessment: task.vpduAssessment || "Chưa thẩm định", tinhTrangThucHien: task.tinhTrangThucHien });
       }
       throw Error("RPC chưa có trong bộ trình diễn: " + name);
     } catch (error) {
