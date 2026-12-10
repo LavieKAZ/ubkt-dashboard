@@ -590,6 +590,7 @@
     renderTaskListFull();
   }
   window.setTaskGridUnitFilter=setUnitTaskFilter;
+  window.showUnitWeekMissing=()=>{switchPage("tasks");if(!isUnitUser())return;gridState.unitFilter="unit_week";renderTaskListFull();};
   function renderUnitTaskSurface(filtered=filteredGridRows()){
     const summary=document.getElementById("taskUnitSummary"),cards=document.getElementById("unitTaskCards"),title=document.getElementById("taskGridTitle");
     if(!summary||!isUnitUser()){
@@ -1502,6 +1503,7 @@
       if(rejected){task.tinhTrangThucHien="dang_thuc_hien";task.soLanTraLai=(Number(task.soLanTraLai)||0)+1;unitReturnSignals.set(String(id),{created_at:new Date().toISOString(),content:note});unitReturnCounts.set(String(id),new Date().toISOString());}
       else task.vpduAssessment="Hoàn thành";
       Object.assign(task,data||{});render();showModuleToast(rejected?"Đã trả lại đề nghị kết thúc":"Đã công nhận hoàn thành","");
+      window.dispatchEvent(new CustomEvent("ubkt:task-reviewed",{detail:{id:String(id),decision}}));
     },rejected?"Trả lại":"Công nhận");
   };
   async function saveVpduAssessment(task,value,element,undo=false){
@@ -2486,7 +2488,8 @@
   routeFromHash();
 
   const legacyBuildWorkflowNotifications=buildWorkflowNotifications;
-  const noticeAction=item=>item.action_page?.startsWith("#nhiem-vu/")?"openDirectiveNotice("+JSON.stringify(item.id).replace(/"/g,"&quot;")+")"
+  const noticeAction=item=>item.action_page==="nhac-bao-cao-tuan"?"closeAlertsModal();showUnitWeekMissing()"
+    :item.action_page?.startsWith("#nhiem-vu/")?"openDirectiveNotice("+JSON.stringify(item.id).replace(/"/g,"&quot;")+")"
     :item.task_id?uxNotificationAction("nhiem-vu",item.task_id):item.request_id&&canReviewTaskUpdates()?uxNotificationAction("de-nghi",item.request_id)
     :"closeAlertsModal();switchPage(&quot;"+(["tasks","approvals","dashboard"].includes(item.action_page)?item.action_page:"tasks")+"&quot;)";
   buildWorkflowNotifications=function(){

@@ -1,0 +1,30 @@
+/* Chuông thông báo: ẩn chấm đếm khi không có thông báo mới */
+#appScreen #pmAlertDot[hidden]{display:none!important}
+
+/* Phiếu 32: Việc cần xử lý */
+.tq-header{align-items:stretch}
+.tq-tabs{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.tq-tab{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;border:1px solid var(--ui-border);border-radius:10px;background:var(--ui-surface);color:var(--ui-text);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.tq-tab:hover{border-color:var(--ui-primary)}
+.tq-tab.is-active{border-color:var(--ui-primary);background:var(--ui-selected);color:var(--ui-primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--ui-primary) 12%,transparent)}
+.tq-tab:focus-visible{outline:2px solid var(--ui-primary);outline-offset:2px}
+.tq-tab b{min-width:26px;border-radius:999px;background:color-mix(in srgb,#d97706 14%,var(--ui-surface));padding:2px 8px;color:#b45309;font-size:13px;text-align:center;font-variant-numeric:tabular-nums}
+.tq-tab b.is-zero{background:var(--ui-page);color:var(--ui-muted)}
+.tq-pane[hidden]{display:none!important}
+#tqPaneUpdates{display:grid;gap:16px}
+.tq-week{padding:12px 16px;color:var(--ui-muted);font-size:13px;font-weight:700}
+.tq-item .tap-item-content{margin:6px 0 0}
+.tq-report{margin:8px 0 0;border-left:3px solid var(--ui-border);padding:2px 0 2px 10px;color:var(--ui-text);font-size:13.5px;line-height:1.55;white-space:pre-wrap}
+.tq-report b{font-weight:700}
+.tq-item .tap-item-meta dd small{display:block;margin-top:2px;color:var(--ui-muted);font-size:12px}
+.tq-actions{display:flex;flex-direction:column;align-items:stretch;gap:8px;min-width:190px}
+.tq-actions .tap-link{align-self:center}
+.tq-remind-lead{margin:0 0 8px;font-size:14px;line-height:1.5}
+.tq-remind-list{display:grid;gap:4px;margin:0 0 4px;padding:0;list-style:none}
+.tq-remind-list li{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid var(--ui-border);padding:6px 0;font-size:14px}
+.tq-remind-list li span{color:#b45309;font-weight:700;white-space:nowrap}
+@media (max-width:767px){
+  .tq-tabs{display:grid;grid-template-columns:1fr;width:100%}
+  .tq-tab{justify-content:space-between}
+  .tq-actions{min-width:0}
+}

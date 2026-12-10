@@ -201,6 +201,7 @@
       upsert(value, options = {}) { operation = "upsert"; payload = value; conflict = options.onConflict || "id"; return this; },
       delete() { operation = "delete"; return this; },
       eq(key, value) { predicates.push(row => String(row[key]) === String(value)); return this; },
+      gte(key, value) { predicates.push(row => String(row[key] ?? "") >= String(value)); return this; },
       in(key, values) { predicates.push(row => values.some(value => String(row[key]) === String(value))); return this; },
       like(key, value) {
         const pattern = [...value].map(char => char === "%" ? ".*" : char === "_" ? "." : char.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("");
@@ -240,6 +241,20 @@
           const id=demoId();selected.forEach(item=>{item.data.giaoSongSong=id;});
         }
         return ok(selected);
+      }
+      if (name === "remind_weekly_reports") {
+        if (!["vpdu","ubkt"].includes(role)) throw Error("Chỉ VPĐU, UBKT hoặc Quản trị được nhắc đơn vị báo cáo");
+        const now = new NativeDate(liveNow()), vn = new NativeDate(now.getTime() + 7 * 3600e3);
+        const start = new NativeDate(NativeDate.UTC(vn.getUTCFullYear(), vn.getUTCMonth(), vn.getUTCDate() - (vn.getUTCDay() + 6) % 7) - 7 * 3600e3).toISOString();
+        const logs = source(fixture, "task_progress_logs"), units = new Map();
+        for (const item of tasks) {
+          const d = item.data;
+          if (d.mergedInto || String(d.is_deleted) === "true" || !d.unit) continue;
+          if (["Hoàn thành","Tạm dừng","Không hoàn thành"].includes(d.vpduAssessment) || d.tinhTrangThucHien === "de_nghi_ket_thuc") continue;
+          if (logs.some(log => log.task_id === item.id && log.author_role === "unit" && ["cap_nhat","de_nghi_ket_thuc"].includes(log.entry_type) && log.created_at >= start)) continue;
+          const key = canonical(d.unit); units.set(key, { unit_name: d.unit, missing: (units.get(key)?.missing || 0) + 1, recipients: 1 });
+        }
+        return ok([...units.values()]);
       }
       const row = tasks.find(item => item.id === String(args.p_task_id ?? args.p_entry?.task_id));
       if (name === "review_task_types") {

@@ -121,7 +121,7 @@
 .dov-unit-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:-4px 0 12px;color:var(--dov-muted);font-size:13px}
 .dov-unit-legend span{display:inline-flex;align-items:center;gap:6px}
 .dov-unit-list{display:flex;flex-direction:column}
-.dov-unit-head,#appScreen #page-dashboard .dov-unit-row{display:grid;grid-template-columns:minmax(90px,1.25fr) minmax(65px,1.5fr) repeat(7,minmax(44px,1fr)) 44px minmax(54px,1fr);align-items:center;gap:14px}
+.dov-unit-head,#appScreen #page-dashboard .dov-unit-row{display:grid;grid-template-columns:minmax(90px,1.25fr) minmax(60px,1.3fr) repeat(8,minmax(44px,1fr)) 44px minmax(54px,1fr);align-items:center;gap:12px}
 .dov-unit-head{padding:0 10px 8px;border-bottom:1px solid var(--dov-line);color:var(--dov-muted);font-size:13px;font-weight:600}
 .dov-unit-head span:nth-child(n+3){text-align:right}
 .dov-unit-head .is-done{color:var(--ui-done)}.dov-unit-head .is-processing{color:var(--ui-hover)}.dov-unit-head .is-late{color:var(--ui-error)}
@@ -309,3 +309,10 @@ html>body{overflow-x:clip}
 @media(max-width:1280px){#appScreen #page-dashboard .dov-kpis{grid-template-columns:repeat(9,minmax(0,1fr));gap:8px}#appScreen #page-dashboard .dov-kpi{padding:9px 10px}#appScreen #page-dashboard .dov-kpi .dov-kpi-label{font-size:12px}#appScreen #page-dashboard .dov-kpi .dov-kpi-value{font-size:22px}}
 @media(max-width:1060px){#appScreen #page-dashboard .dov-kpis{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:640px){#appScreen #page-dashboard .dov-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Phiếu 32: cột Chưa thẩm định, Báo cáo tuần và nút nhắc đơn vị */
+#appScreen #page-dashboard .dov-unit-num.is-unappraised b{color:#b45309}
+#appScreen #page-dashboard .dov-unit-num.is-week-missing b{color:#b45309}
+#appScreen #page-dashboard .dov-remind-btn[hidden]{display:none}
+#appScreen #page-dashboard .dov-remind-btn:disabled{opacity:.55;cursor:default}
+.dov-units-actions{display:flex;align-items:center;gap:8px}

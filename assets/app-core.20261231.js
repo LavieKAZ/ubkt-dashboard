@@ -1316,7 +1316,7 @@
   conclusions:"Giám sát KL Thanh tra, Kiểm tra",
 
   accounts:"Tài khoản đơn vị",
-  approvals:"Duyệt cập nhật tiến độ"
+  approvals:"Việc cần xử lý"
 };
       document.getElementById("pageTitle").textContent=titles[page];
       const sections={
@@ -1329,7 +1329,7 @@
         conclusions:"Nghiệp vụ / Kết luận",
 
         accounts:"Quản trị / Tài khoản",
-        approvals:"Quản trị / Phê duyệt"
+        approvals:"Quản lý / Việc cần xử lý"
       };
       const sectionEl=document.getElementById("pageSection");
       if(sectionEl)sectionEl.textContent=sections[page]||"Hệ thống";
