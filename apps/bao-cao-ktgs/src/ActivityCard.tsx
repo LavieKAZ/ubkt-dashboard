@@ -19,10 +19,10 @@ type Props = {
 
 export default function ActivityCard({ a, index, catalog, catCode, findingLevel, selected, readOnly, validateNumbers, onChange, onRemove }: Props) {
   const set = (k: keyof Activity, v: unknown) => onChange({ ...a, [k]: v } as Activity)
-  const num = (k: keyof Activity, label: string, className?: string) => (
-    <Field label={label} className={className} type="number" min={0} disabled={readOnly} required={!readOnly} aria-invalid={validateNumbers && invalidNumber(a[k]) ? true : undefined} value={(a[k] as number | null) ?? ''}
+  const num = (k: keyof Activity, label: string, className?: string) => readOnly
+    ? <label className={className}><span>{label}</span><span className="number-display" title={findingLevel ? 'Số liệu có liên quan đến kết quả thẩm định.' : undefined}>{(a[k] as number | null) ?? 'Chưa có số liệu'}</span></label>
+    : <Field label={label} className={className} type="number" min={0} disabled={readOnly} required={!readOnly} aria-invalid={validateNumbers && invalidNumber(a[k]) ? true : undefined} value={(a[k] as number | null) ?? ''}
       onChange={e => set(k, e.target.value === '' ? null : Number(e.target.value))} />
-  )
   const txt = (k: keyof Activity, label: string, className?: string) => (
     <Field label={label} className={className} type="text" disabled={readOnly} value={(a[k] as string) ?? ''}
       onChange={e => set(k, e.target.value || null)} />
