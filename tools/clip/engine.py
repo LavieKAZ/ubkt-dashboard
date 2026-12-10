@@ -28,6 +28,7 @@ def media_duration(path):
 BLUE = (37, 99, 235); NAVY = (17, 45, 78); INK = (15, 23, 42); MUTED = (100, 116, 139)
 BORDER = (226, 232, 240); PAGE = (245, 247, 250); WHITE = (255, 255, 255)
 LEAD = 0.35; TAIL = 0.45; XFADE = 0.3
+ACCENT = (245, 158, 11)   # cam: màu khung chú ý
 
 @lru_cache(maxsize=64)
 def font(w, size):
@@ -146,12 +147,23 @@ class Scene:
             a = fade(t, hl["t0"], hl["t1"])
             if a <= 0: continue
             x, y, w, h = hl["box"]; pad = hl.get("pad", 8)
+            # Khung "bật" vào: thu từ rộng về đúng vùng trong 0,35 giây
+            grow = 22 * (1 - ease((t - hl["t0"]) / 0.35))
             x0, y0 = self.to_screen(cam, x - pad, y - pad); x1, y1 = self.to_screen(cam, x + w + pad, y + h + pad)
+            x0 -= grow; y0 -= grow; x1 += grow; y1 += grow
             if hl.get("dim", True):
-                mask = Image.new("L", (W, H), int(70 * a)); md = ImageDraw.Draw(mask)
+                mask = Image.new("L", (W, H), int(hl.get("dim_alpha", 95) * a)); md = ImageDraw.Draw(mask)
                 md.rounded_rectangle([x0, y0, x1, y1], radius=12, fill=0)
                 img.paste((15, 23, 42), (0, 0), mask); d = ImageDraw.Draw(img, "RGBA")
-            rrect(d, (x0, y0, x1, y1), 12, outline=BLUE + (int(255 * a),), width=4)
+            col = hl.get("color", ACCENT)
+            # Vầng sáng nhịp nhàng quanh khung để mắt người xem bắt ngay vào vùng cần chú ý
+            age = t - hl["t0"]
+            if age > 0.3:
+                pulse = 0.5 + 0.5 * math.sin((age - 0.3) * 2 * math.pi / 1.1)
+                for k, alpha in ((6, 110), (12, 55), (18, 25)):
+                    g = k + 4 * pulse
+                    rrect(d, (x0 - g, y0 - g, x1 + g, y1 + g), 14 + k, outline=col + (int(alpha * a * (0.45 + 0.55 * pulse)),), width=3)
+            rrect(d, (x0, y0, x1, y1), 12, outline=col + (int(255 * a),), width=5)
         # chú thích
         for c in self.callouts:
             a = fade(t, c["t0"], c["t1"])
@@ -195,9 +207,10 @@ class Scene:
         elif side == "right": ax, ay = self.to_screen(cam, x + w, y); bx, by = ax + 20, ay
         else: ax, ay = self.to_screen(cam, x, y); bx, by = ax - tw - 56, ay
         bx = min(max(bx, 40), W - tw - 80); by = min(max(by, 30), H - th - 130)
+        by += 14 * (1 - a)
         rrect(d, (bx + 3, by + 5, bx + tw + 46, by + th + 31), 12, fill=(15, 23, 42, int(40 * a)))
         rrect(d, (bx, by, bx + tw + 44, by + th + 26), 12, fill=NAVY + (int(245 * a),))
-        d.rectangle([bx, by + 12, bx + 5, by + th + 14], fill=(96, 165, 250, int(255 * a)))
+        d.rectangle([bx, by + 12, bx + 5, by + th + 14], fill=ACCENT + (int(255 * a),))
         for i, l in enumerate(lines):
             d.text((bx + 24, by + 13 + i * 34), l, font=f, fill=(255, 255, 255, int(255 * a)))
 

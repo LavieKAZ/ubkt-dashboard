@@ -27,3 +27,10 @@ python -m http.server 8777          # chạy ở gốc kho mã, để mở http:
 Biến môi trường: `CLIP_AUDIO` (thư mục mp3, tên theo mã đoạn), `CLIP_SCRIPT` (tệp lời đọc có các dòng `[3-01]`), `CLIP_WORK` (mặc định `tools/clip/work`, không commit).
 
 Mẫu đầy đủ: `director_vpdu.py` + `scenes_vpdu.py` (clip 1, 2 hướng dẫn VPĐU).
+
+## Clip 5, 6 (đơn vị; Văn phòng Đảng ủy) – tháng 12/2026
+- Lời đọc: `tools/clip/Loi-doc-clip-5-6.txt` (đoạn [5-01]…[6-14]); tiếng thu theo mã đoạn vào `CLIP_AUDIO`.
+- Quay: `python tools/clip/director_5_6.py 5 6` (dữ liệu minh họa ở `fixture_5_6.py`).
+- Xem trước khi chưa có tiếng: `python tools/clip/storyboard.py scenes_5_6 clip5 <thư mục>` (độ dài ước theo số chữ).
+- Dựng: `python tools/clip/build.py scenes_5_6 clip5 Clip-5-Huong-dan-don-vi.mp4`, `... clip6 Clip-6-Huong-dan-VPDU.mp4`.
+- Hiệu ứng: khung cam "bật" vào và sáng nhịp nhàng, nền tối quanh vùng chú ý, phóng to vào ô đang gõ, chú thích trượt lên.
