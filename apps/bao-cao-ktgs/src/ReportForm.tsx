@@ -281,12 +281,14 @@ export default function ReportForm(props: Props) {
                 <span className="badge amber">{soCb}</span> Cảnh báo</div>
               {findings.length > 0 ? <ul className="findings">
                 {findings.map(f => {
-                  const title = <b>{f.rule_ma} – {MUC[f.muc]}:</b>
+                  const canCu = rules[f.rule_ma]?.can_cu_nguyen_van || rules[f.rule_ma]?.can_cu
                   return <li key={f.id} className={f.muc}>
-                    {f.activity_id && acts.some(a => a.id === f.activity_id)
-                      ? <button className="link finding-link" onClick={() => goToActivity(f.activity_id!)}><span>Đến mục {unit.bieu === 'A' ? 'A3/A4' : unit.bieu === 'B' ? 'B3/B4/B6' : 'cuộc báo cáo'}</span> · {title} {f.noi_dung}</button>
-                      : <>{title} {f.noi_dung}</>}
-                    {rules[f.rule_ma] && <div className="cancu">Căn cứ: {rules[f.rule_ma].can_cu_nguyen_van || rules[f.rule_ma].can_cu}</div>}
+                    <div className="finding-top">
+                      <span className="finding-code">{f.rule_ma} · {MUC[f.muc]}</span>
+                      {f.activity_id && acts.some(a => a.id === f.activity_id) && <button type="button" className="link finding-link" onClick={() => goToActivity(f.activity_id!)}>Đến mục {unit.bieu === 'A' ? 'A3/A4' : unit.bieu === 'B' ? 'B3/B4/B6' : 'cuộc báo cáo'}</button>}
+                    </div>
+                    <p className="finding-text">{f.noi_dung}</p>
+                    {canCu && <details className="cancu"><summary>Căn cứ</summary><div>{canCu}</div></details>}
                   </li>
                 })}
               </ul> : <p className="review-empty">Không phát hiện lỗi</p>}

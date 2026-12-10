@@ -20,12 +20,12 @@ export function StatusPill({ status }: { status: string }) {
   return <span className={'pill st-' + status}>{TRANG_THAI[status] ?? 'Chưa lập'}</span>
 }
 
-export function Kpi({ label, value, className = '', children, onClick }: {
-  label: string; value: ReactNode; className?: string; children?: ReactNode; onClick?: () => void
+export function Kpi({ label, value, className = '', children, onClick, active }: {
+  label: string; value: ReactNode; className?: string; children?: ReactNode; onClick?: () => void; active?: boolean
 }) {
   const content = <><div className="kpi-label">{label}</div><div className="kpi-num">{value}</div>{children}</>
   const classes = ('kpi ' + className).trim()
-  return onClick ? <button className={classes} onClick={onClick}>{content}</button> : <div className={classes}>{content}</div>
+  return onClick ? <button type="button" className={classes} aria-pressed={!!active} onClick={onClick}>{content}</button> : <div className={classes}>{content}</div>
 }
 
 export function Skeleton() {

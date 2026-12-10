@@ -212,9 +212,9 @@ export default function Review({ units, period, periods, catalog, rules, account
                     <Kpi className="big" label="Đã nộp" value={<>{nop}<small>/{tong}</small></>}>
                       <div className="bar"><i className="b-dat" style={{ width: pct(dem('dat')) + '%' }} /><i className="b-da_nop" style={{ width: pct(dem('da_nop')) + '%' }} /><i className="b-tra_lai" style={{ width: pct(dem('tra_lai')) + '%' }} /><i className="b-nhap" style={{ width: pct(dem('nhap')) + '%' }} /></div>
                     </Kpi>
-                    <Kpi label="Chờ thẩm định" value={dem('da_nop')} onClick={() => setFTT(fTT === 'da_nop' ? '' : 'da_nop')} />
-                    <Kpi className="danger" label="Trả lại" value={returned} onClick={() => setFTT(fTT === 'tra_lai' ? '' : 'tra_lai')} />
-                    <Kpi className="danger" label="Có lỗi" value={loi} onClick={() => setOnlyErrors(!onlyErrors)}><div className="kpi-sub">ở {coLoi} đơn vị</div></Kpi>
+                    <Kpi label="Chờ thẩm định" value={dem('da_nop')} active={fTT === 'da_nop'} onClick={() => setFTT(fTT === 'da_nop' ? '' : 'da_nop')} />
+                    <Kpi className="danger" label="Trả lại" value={returned} active={fTT === 'tra_lai'} onClick={() => setFTT(fTT === 'tra_lai' ? '' : 'tra_lai')} />
+                    <Kpi className="danger" label="Có lỗi" value={loi} active={onlyErrors} onClick={() => setOnlyErrors(!onlyErrors)}><div className="kpi-sub">ở {coLoi} đơn vị</div></Kpi>
                     <Kpi className="warn" label="Có cảnh báo" value={cb} />
                   </div>
                 )
@@ -251,7 +251,7 @@ export default function Review({ units, period, periods, catalog, rules, account
               </div>
               {shown.length === 0 && <p className="empty">Không có đơn vị phù hợp.</p>}
               {Array.from(groups, ([parent, group]) => (
-                <details className="unit-group" key={parent ?? ''} open={shown.length < 30}>
+                <details className="unit-group" key={parent ?? ''} open={shown.length < 30 || !parent || group.some(submitted)}>
                   <summary>{group[0]?.parent ?? 'Đảng ủy phường'} <span className="count">{group.length}</span></summary>
                   <div className="table-scroll">
               <table className="tbl">

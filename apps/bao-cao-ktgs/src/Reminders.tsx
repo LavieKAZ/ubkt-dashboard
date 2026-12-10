@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Icon } from './Identity'
 import * as XLSX from 'xlsx'
@@ -15,7 +15,6 @@ export default function Reminders({ units, period, exportTarget }: { units: Unit
   const [groups, setGroups] = useState<Group[] | null>(null)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
-  const tables = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     let active = true
@@ -64,21 +63,15 @@ export default function Reminders({ units, period, exportTarget }: { units: Unit
   ])
 
   async function copy() {
-    if (!groups || !tables.current) return
-    const fallback = groups.map(g => [g.title, headers.join('\t'), ...rows(g).map(row => row.join('\t')), ...(g.missing ?? []).flatMap(group => [group.title, ...group.names])].join('\n')).join('\n\n')
+    if (!groups) return
+    const fallback = groups.map(g => [g.title, headers.join('\t'), ...rows(g).map(row => row.join('\t'))].join('\n')).join('\n\n')
+    const esc = (value: unknown) => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    const cell = 'border:1px solid black;padding:4px;vertical-align:top'
+    const html = groups.map(g => `<p><b>${esc(g.title)}</b></p><table style="border-collapse:collapse"><tr>${headers.map(h => `<th style="${cell}">${esc(h)}</th>`).join('')}</tr>${rows(g).map(row => `<tr>${row.map(v => `<td style="${cell}">${esc(v)}</td>`).join('')}</tr>`).join('')}</table>`).join('')
     try {
-      const html = tables.current.cloneNode(true) as HTMLElement
-      html.querySelectorAll('table').forEach(table => {
-        table.style.borderCollapse = 'collapse'
-        table.querySelectorAll('th, td').forEach(cell => {
-          const element = cell as HTMLElement
-          element.style.border = '1px solid black'
-          element.style.padding = '4px'
-        })
-      })
       try {
         await navigator.clipboard.write([new ClipboardItem({
-          'text/html': new Blob([html.innerHTML], { type: 'text/html' }),
+          'text/html': new Blob([html], { type: 'text/html' }),
           'text/plain': new Blob([fallback], { type: 'text/plain' }),
         })])
       } catch {
@@ -103,20 +96,31 @@ export default function Reminders({ units, period, exportTarget }: { units: Unit
 
   if (error) return <p role="alert" className="alert err">{error}</p>
   if (!groups) return <Skeleton />
+  const missingTotal = groups.find(g => g.missing)?.missing?.reduce((sum, group) => sum + group.names.length, 0) ?? 0
   return <div className="reminders">
-    {exportTarget && createPortal(<button className="primary" onClick={exportExcel}><Icon name="export" />Xuất Excel</button>, exportTarget)}
-    <div className="reminders-head"><div><h2>Tổng hợp nhắc nhở</h2><p className="sub">Theo kỳ báo cáo đang chọn</p></div><div className="copy-toolbar"><button onClick={copy}><Icon name="copy" />Sao chép bảng</button></div></div>
-    {message && <p className="sub" role="status">{message}</p>}
-    <div ref={tables}>
-      {groups.map(g => <section key={g.title}>
-        <h3>{g.title}</h3>
-        <table className="tbl reminder-table">
-          <thead><tr>{headers.map(h => <th key={h} scope="col">{h}</th>)}</tr></thead>
-          <tbody>{g.entries.map((r, i) => <tr key={r.rule_ma || g.title}>
-            <td>{i + 1}</td><td>{r.mo_ta}</td><td className="reminder-count">{r.so_don_vi}</td><td>{g.missing ? <div>{g.missing.map(group => <details className="missing-group" key={group.title}><summary>{group.title}<span className="count">{group.names.length}</span></summary><div className="missing-group-list">{group.names.map(name => <span key={name}>{name}</span>)}</div></details>)}</div> : r.don_vi.split(';').filter(Boolean).slice(0, 6).map(name => <span className="unit-tag" key={name}>{name}</span>)}</td>
-          </tr>)}</tbody>
-        </table>
-      </section>)}
-    </div>
+    {exportTarget && createPortal(<><button onClick={copy}><Icon name="copy" />Sao chép bảng</button><button className="primary" onClick={exportExcel}><Icon name="export" />Xuất Excel</button></>, exportTarget)}
+    {message && <p className="alert ok-note" role="status">{message}</p>}
+    {groups.map(g => <section key={g.title} className="reminder-section">
+      <div className="reminder-head"><h3>{g.title}</h3><span className="count">{g.missing ? missingTotal + ' đơn vị' : g.entries.length + ' nội dung'}</span></div>
+      {g.missing ? (g.missing.length ? <div className="missing-groups">{g.missing.map(group => <details className="missing-group" key={group.title}>
+        <summary><span className="missing-title">{group.title}</span><span className="count">{group.names.length}</span></summary>
+        <ul className="missing-group-list">{group.names.map(name => <li key={name}>{name}</li>)}</ul>
+      </details>)}</div> : <p className="empty">Tất cả đơn vị đã nộp báo cáo.</p>)
+      : g.entries.length ? <table className="tbl reminder-table">
+        <thead><tr>{headers.map(h => <th key={h} scope="col">{h}</th>)}</tr></thead>
+        <tbody>{g.entries.map((r, i) => <tr key={r.rule_ma || i}>
+          <td>{i + 1}</td><td>{r.mo_ta}</td><td className="reminder-count">{r.so_don_vi}</td><td><UnitTags names={r.don_vi.split(';').map(x => x.trim()).filter(Boolean)} /></td>
+        </tr>)}</tbody>
+      </table> : <p className="empty">Không có nội dung.</p>}
+    </section>)}
+  </div>
+}
+
+function UnitTags({ names }: { names: string[] }) {
+  const [all, setAll] = useState(false)
+  const shown = all ? names : names.slice(0, 6)
+  return <div className="unit-tags">
+    {shown.map(name => <span className="unit-tag" key={name}>{name}</span>)}
+    {names.length > 6 && <button type="button" className="link unit-more" onClick={() => setAll(!all)}>{all ? 'Thu gọn' : '+' + (names.length - 6) + ' đơn vị'}</button>}
   </div>
 }

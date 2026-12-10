@@ -20,12 +20,22 @@ def open_page(browser, width, hash_value="ubkt", errors=None):
         page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(BASE + "?demo=1#" + quote(hash_value))
     page.wait_for_load_state("networkidle")
+    demo = page.get_by_role("button", name="Vào bảng điều hành UBKT (demo)")
+    if demo.count():
+        demo.click()
+        page.wait_for_load_state("networkidle")
+        if hash_value == "ubkt":
+            page.get_by_role("button", name="Danh sách đơn vị").click()
+            page.wait_for_timeout(500)
+        else:
+            page.evaluate("h => { location.hash = h }", hash_value)
+            page.wait_for_timeout(600)
     return page
 
 
 def shot(page, name):
     page.evaluate("document.fonts.ready")
-    page.screenshot(path=OUT / f"{name}.png", full_page=True, animations="disabled")
+    page.screenshot(path=OUT / f"{name}.png", full_page=False, animations="disabled")
 
 
 def main():
