@@ -677,3 +677,6 @@ div.task-grid-wrap+.task-grid-expand{margin-left:-8px}
   .unit-task-card>footer{grid-template-columns:minmax(0,1fr) auto auto}
   .unit-task-card>footer button{padding:0 14px;white-space:nowrap}
 }
+
+/* Nghiệm thu bổ sung Phiếu 30: canh nút Báo cáo trong ô kết quả */
+.unit-result-actions{padding:12px;justify-items:start;align-content:start}

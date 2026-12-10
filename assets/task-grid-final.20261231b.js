@@ -539,15 +539,17 @@
     </tr>`;
   }
 
+  function unitSourceMatches(task){return gridState.source==="all"||typeof taskSource!=="function"||taskSource(task)===gridState.source;}
   function unitTaskCounts(){
-    const all=activeTasks(),lead=all.filter(unitLeadTask),partner=all.filter(unitPartnerTask);
+    const all=activeTasks().filter(unitSourceMatches),lead=all.filter(unitLeadTask),partner=all.filter(unitPartnerTask);
     const count=(rows,predicate)=>rows.filter(predicate).length;
     return {
       week:count(lead,unitWeekMissing),
       due:count(lead,task=>{const days=unitDueDays(task);return !unitClosedTask(task)&&days!==null&&days>=0&&days<=7;}),
       late:count(lead,task=>{const days=unitDueDays(task);return !unitClosedTask(task)&&days!==null&&days<0;}),
       returned:count(lead,task=>unitReturned(task)>0&&!unitClosedTask(task)),
-      partner:count(partner,task=>!unitClosedTask(task))
+      partner:count(partner,task=>!unitClosedTask(task)),
+      total:lead.length+partner.length
     };
   }
   function setUnitTaskFilter(filter){
@@ -566,7 +568,7 @@
     summary.hidden=false;
     if(title)title.textContent=`Nhiệm vụ của ${canonicalUnitValue(currentProfile?.unit_name)||"đơn vị"}`;
     const counts=unitTaskCounts(),friday=parseDate(todayISO())?.getDay()>=5,active=gridState.unitFilter;
-    if(counts.week===0&&counts.late===0&&counts.returned===0){
+    if(counts.total>0&&counts.week===0&&counts.late===0&&counts.returned===0){
       summary.innerHTML='<div class="unit-week-complete" role="status">Đã cập nhật đủ các nhiệm vụ trong tuần.</div>';
     }else{
       const items=[
@@ -1358,8 +1360,8 @@
     row.scrollIntoView({block:"center",inline:"nearest"});
   };
   window.setTaskGridSheet=function(unit){gridState.sheet=unit||"all";gridState.columns.unit=unit==="all"?"":"both";renderTaskListFull();};
-  window.setTaskGridSource=function(source){gridState.source=["conclusion","directive","all"].includes(source)?source:"conclusion";window.currentTaskSource=gridState.source;try{window.localStorage.setItem(SOURCE_STORE_KEY,gridState.source);}catch{};renderTaskListFull();};
-  window.renderTaskSourceSwitcher=function(){const el=document.getElementById("taskSourceSwitcher");if(!el)return;const all=activeTasks();const unit=gridState.sheet;const rows=unit==="all"?all:all.filter(task=>taskUnit(task)===unit||taskCoUnits(task).includes(unit));const items=[{key:"conclusion",label:"Kết luận"},{key:"directive",label:"Chỉ đạo TTĐU"},{key:"all",label:"Tất cả"}];el.innerHTML=items.map(item=>{const count=item.key==="all"?rows.length:rows.filter(task=>typeof taskSource!=="function"||taskSource(task)===item.key).length;return `<button type="button" class="task-source-toggle ${gridState.source===item.key?"is-active":""}" aria-pressed="${gridState.source===item.key}" onclick="setTaskGridSource('${item.key}')">${item.label} · ${count}</button>`;}).join("");};
+  window.setTaskGridSource=function(source){gridState.source=["conclusion","directive","all"].includes(source)?source:"conclusion";gridState.unitFilter="";window.currentTaskSource=gridState.source;try{window.localStorage.setItem(SOURCE_STORE_KEY,gridState.source);}catch{};renderTaskListFull();};
+  window.renderTaskSourceSwitcher=function(){const el=document.getElementById("taskSourceSwitcher");if(!el)return;const all=isUnitUser()?activeTasks().filter(task=>unitLeadTask(task)||unitPartnerTask(task)):activeTasks();const unit=gridState.sheet;const rows=unit==="all"?all:all.filter(task=>taskUnit(task)===unit||taskCoUnits(task).includes(unit));const items=[{key:"conclusion",label:"Kết luận"},{key:"directive",label:"Chỉ đạo TTĐU"},{key:"all",label:"Tất cả"}];el.innerHTML=items.map(item=>{const count=item.key==="all"?rows.length:rows.filter(task=>typeof taskSource!=="function"||taskSource(task)===item.key).length;return `<button type="button" class="task-source-toggle ${gridState.source===item.key?"is-active":""}" aria-pressed="${gridState.source===item.key}" onclick="setTaskGridSource('${item.key}')">${item.label} · ${count}</button>`;}).join("");};
   window.renderTaskSheetTabs=function(){
     const tabs=document.getElementById("taskSheetTabs");
     if(!tabs||!isOversightUser())return;
