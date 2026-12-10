@@ -143,6 +143,6 @@ export function catalogCode(bieu: string, chu_the: string) {
 export const fmtDate = (d: string | null) => (d ? d.slice(0, 10).split('-').reverse().join('/') : '')
 
 const dateTime = new Intl.DateTimeFormat('vi-VN', {
-  timeZone: 'Asia/Ho_Chi_Minh', timeStyle: 'medium', dateStyle: 'short',
+  timeZone: 'Asia/Ho_Chi_Minh', timeStyle: 'short', dateStyle: 'short',
 })
 export const fmtDateTime = (value: string | null) => value ? dateTime.format(new Date(value)) : ''
