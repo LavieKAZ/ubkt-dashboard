@@ -1,91 +1,91 @@
 CLIP 5 – HƯỚNG DẪN ĐƠN VỊ BÁO CÁO KẾT QUẢ THỰC HIỆN NHIỆM VỤ
 
 [5-01]
-Hướng dẫn các đơn vị báo cáo kết quả thực hiện nhiệm vụ trên Hệ thống kiểm tra, giám sát trên dữ liệu của Ủy ban Kiểm tra Đảng ủy phường Tân Mỹ.
+Ủy ban Kiểm tra Đảng ủy phường Tân Mỹ xin giới thiệu hướng dẫn các đơn vị, cơ quan báo cáo kết quả thực hiện nhiệm vụ trên Hệ thống kiểm tra, giám sát trên dữ liệu.
 
 [5-02]
-Sau khi đăng nhập, trang Nhiệm vụ hiển thị các nhiệm vụ đơn vị chủ trì và các nhiệm vụ đơn vị phối hợp. Nhiệm vụ được chia theo hai nguồn: Kết luận, và Ý kiến chỉ đạo của Thường trực Đảng ủy; bấm vào từng nguồn để xem riêng.
+Sau khi đăng nhập bằng tài khoản của đơn vị, trang Nhiệm vụ hiển thị toàn bộ nhiệm vụ do đơn vị chủ trì thực hiện, cùng các nhiệm vụ đơn vị được giao phối hợp. Nhiệm vụ được phân theo hai nguồn là Kết luận và Ý kiến chỉ đạo của Thường trực Đảng ủy; đơn vị bấm vào từng nguồn để theo dõi riêng từng nhóm nhiệm vụ.
 
 [5-03]
-Dải ô số liệu ở đầu trang cho biết việc cần làm trong tuần: chưa báo cáo tuần này, sắp đến hạn, quá hạn, bị trả lại và đang phối hợp. Bấm vào từng ô để lọc đúng các nhiệm vụ đó.
+Ngay đầu trang, dải ô số liệu tổng hợp những việc đơn vị cần thực hiện trong tuần, gồm: nhiệm vụ chưa báo cáo tuần này, nhiệm vụ sắp đến hạn, nhiệm vụ quá hạn, báo cáo bị trả lại và nhiệm vụ đang phối hợp. Khi bấm vào từng ô, danh sách bên dưới chỉ hiển thị đúng các nhiệm vụ thuộc nhóm đó, giúp đơn vị xử lý kịp thời, không bỏ sót.
 
 [5-04]
-Đơn vị cập nhật tiến độ hằng tuần, chậm nhất ngày thứ Sáu. Bấm nút Báo cáo ở cột Kết quả thực hiện, phiếu báo cáo mở ra, kỳ báo cáo được ghi sẵn theo tuần.
+Theo quy định thống nhất, đơn vị cập nhật tiến độ thực hiện nhiệm vụ hằng tuần, chậm nhất vào ngày thứ Sáu. Để báo cáo, đơn vị bấm nút Báo cáo tại cột Kết quả thực hiện của nhiệm vụ; phiếu báo cáo tiến độ sẽ mở ra, kỳ báo cáo đã được hệ thống ghi sẵn theo tuần hiện hành.
 
 [5-05]
-Chọn tình trạng thực hiện, nhập kết quả thực hiện, hạn chế, khó khăn và kiến nghị, đề xuất, rồi bấm Lưu. Báo cáo được ghi ngay vào nhật ký tiến độ của nhiệm vụ.
+Trên phiếu báo cáo, đơn vị chọn tình trạng thực hiện, sau đó nhập kết quả thực hiện trong tuần, những hạn chế, khó khăn, vướng mắc và kiến nghị, đề xuất nếu có. Sau khi kiểm tra lại nội dung, đơn vị bấm Lưu; báo cáo được ghi nhận ngay vào nhật ký tiến độ của nhiệm vụ.
 
 [5-06]
-Khi có nhiều nhiệm vụ, bấm Báo cáo lần lượt. Hệ thống mở từng nhiệm vụ chưa báo cáo trong tuần, lưu xong tự chuyển sang nhiệm vụ kế tiếp; nhiệm vụ chưa có nội dung mới thì bấm Bỏ qua.
+Trường hợp có nhiều nhiệm vụ cần báo cáo trong tuần, đơn vị bấm nút Báo cáo lần lượt. Hệ thống sẽ mở lần lượt từng nhiệm vụ chưa báo cáo; sau khi lưu, phiếu tự chuyển sang nhiệm vụ kế tiếp. Đối với nhiệm vụ chưa có kết quả mới, đơn vị bấm Bỏ qua để chuyển tiếp.
 
 [5-07]
-Với nhiệm vụ đã báo cáo các kỳ trước, bấm Dùng nội dung báo cáo trước để lấy lại nội dung đã gửi, rồi chỉnh sửa cho đúng tình hình trong tuần.
+Đối với nhiệm vụ đã báo cáo ở các tuần trước, đơn vị có thể bấm Dùng nội dung báo cáo trước. Nội dung đã gửi gần nhất được điền sẵn vào phiếu, đơn vị chỉ cần chỉnh sửa, bổ sung cho phù hợp với tình hình thực hiện trong tuần.
 
 [5-08]
-Nếu Văn phòng Đảng ủy trả lại báo cáo, nhiệm vụ hiện khối màu đỏ, ghi ngày và lý do trả lại. Đơn vị đọc kỹ lý do, bổ sung và báo cáo lại; khối này tự mất khi đã báo cáo lại.
+Trường hợp Văn phòng Đảng ủy trả lại báo cáo, nhiệm vụ sẽ hiển thị khối thông báo màu đỏ, ghi rõ ngày và lý do trả lại. Đơn vị cần đọc kỹ lý do, bổ sung đầy đủ nội dung theo yêu cầu và báo cáo lại; khối thông báo tự mất sau khi đơn vị đã báo cáo lại.
 
 [5-09]
-Đơn vị phối hợp bấm Gửi ý kiến để gửi phần việc của mình. Đơn vị chủ trì xem các ý kiến phối hợp ngay trong phiếu báo cáo, bấm Đưa vào kết quả để tổng hợp vào báo cáo chung.
+Đối với nhiệm vụ được giao phối hợp, đơn vị bấm Gửi ý kiến để gửi kết quả phần việc của mình đến đơn vị chủ trì. Khi lập báo cáo, đơn vị chủ trì theo dõi các ý kiến phối hợp ngay trong phiếu báo cáo và bấm Đưa vào kết quả để tổng hợp thành báo cáo chung của nhiệm vụ.
 
 [5-10]
-Khi cần thêm thời gian, bấm Đề nghị gia hạn, nhập hạn mới và lý do. Hạn mới phải sau hạn hiện tại; đề nghị được chuyển đến cấp có thẩm quyền xem xét.
+Khi cần thêm thời gian thực hiện, đơn vị bấm Đề nghị gia hạn, nhập hạn mới và nêu rõ lý do. Hạn mới phải sau thời hạn hiện tại; đề nghị gia hạn được chuyển đến cấp có thẩm quyền xem xét, quyết định.
 
 [5-11]
-Khi hoàn thành nhiệm vụ, bấm Đề nghị kết thúc, nhập số và ngày văn bản minh chứng, đính kèm tệp nếu có. Nhiệm vụ chuyển sang trạng thái Chờ thẩm định kết thúc cho đến khi Văn phòng Đảng ủy công nhận hoàn thành.
+Khi đã hoàn thành nhiệm vụ, đơn vị bấm Đề nghị kết thúc, nhập số và ngày của văn bản minh chứng, đồng thời đính kèm tệp văn bản nếu có. Nhiệm vụ chuyển sang trạng thái Chờ thẩm định kết thúc cho đến khi Văn phòng Đảng ủy xem xét, công nhận hoàn thành.
 
 [5-12]
-Mục Văn bản gốc trong phiếu báo cáo hiển thị số, ngày, trích yếu và toàn văn nội dung kết luận hoặc ý kiến chỉ đạo, giúp đơn vị đối chiếu đúng yêu cầu khi báo cáo.
+Trong quá trình báo cáo, mục Văn bản gốc ở đầu phiếu hiển thị số, ngày, trích yếu và toàn văn nội dung kết luận hoặc ý kiến chỉ đạo. Đây là căn cứ để đơn vị đối chiếu, báo cáo đúng nội dung, đúng yêu cầu được giao.
 
 [5-13]
-Biểu tượng chuông báo các thông báo mới: ý kiến chỉ đạo, kết quả thẩm định, lời nhắc báo cáo tuần. Bấm vào lời nhắc để mở ngay danh sách nhiệm vụ chưa báo cáo.
+Biểu tượng chuông ở góc trên màn hình thông báo các nội dung mới như ý kiến chỉ đạo, kết quả thẩm định và lời nhắc báo cáo tuần. Khi bấm vào lời nhắc, hệ thống mở ngay danh sách các nhiệm vụ đơn vị chưa báo cáo trong tuần.
 
 [5-14]
-Trên điện thoại, nhiệm vụ hiển thị dạng thẻ, có đủ các nút Báo cáo, Nhật ký, Gia hạn và Đề nghị kết thúc. Có thể thêm hệ thống vào màn hình chính để mở nhanh như một ứng dụng.
+Trên điện thoại, nhiệm vụ được trình bày dạng thẻ, có đầy đủ các nút Báo cáo, Nhật ký, Gia hạn và Đề nghị kết thúc. Đơn vị có thể thêm hệ thống vào màn hình chính của điện thoại để mở nhanh như một ứng dụng.
 
 [5-15]
-Đề nghị các đơn vị cập nhật tiến độ hằng tuần, chậm nhất ngày thứ Sáu; báo cáo đúng, đủ nội dung và có văn bản minh chứng khi đề nghị kết thúc nhiệm vụ.
+Đề nghị các đơn vị thực hiện nghiêm việc cập nhật tiến độ hằng tuần, chậm nhất vào ngày thứ Sáu; báo cáo đúng, đủ nội dung kết quả thực hiện; khi đề nghị kết thúc nhiệm vụ phải có văn bản minh chứng kèm theo.
 
 
 CLIP 6 – HƯỚNG DẪN VĂN PHÒNG ĐẢNG ỦY NHẬP NHIỆM VỤ VÀ THẨM ĐỊNH KẾT QUẢ
 
 [6-01]
-Hướng dẫn Văn phòng Đảng ủy nhập nhiệm vụ, theo dõi và thẩm định kết quả thực hiện trên Hệ thống kiểm tra, giám sát trên dữ liệu.
+Ủy ban Kiểm tra Đảng ủy phường Tân Mỹ xin giới thiệu hướng dẫn Văn phòng Đảng ủy nhập nhiệm vụ, theo dõi tiến độ và thẩm định kết quả thực hiện trên Hệ thống kiểm tra, giám sát trên dữ liệu.
 
 [6-02]
-Quy trình được thống nhất gồm bốn bước: Văn phòng Đảng ủy nhập nhiệm vụ; đơn vị báo cáo tiến độ hằng tuần; Văn phòng Đảng ủy theo dõi, thẩm định kết quả; Ủy ban Kiểm tra giám sát việc thực hiện.
+Để bảo đảm sự thống nhất giữa khâu nhập nhiệm vụ, khâu báo cáo và khâu thẩm định, quy trình được thực hiện theo bốn bước: Văn phòng Đảng ủy nhập nhiệm vụ; các đơn vị báo cáo tiến độ hằng tuần; Văn phòng Đảng ủy theo dõi, thẩm định kết quả; Ủy ban Kiểm tra giám sát việc thực hiện.
 
 [6-03]
-Trang Tổng quan cho biết tình hình chung: tổng số nhiệm vụ, đã hoàn thành, đang xử lý, chưa thẩm định, quá hạn và số đề nghị kết thúc đang chờ thẩm định. Bấm vào từng ô để mở danh sách nhiệm vụ tương ứng.
+Trang Tổng quan phản ánh tình hình chung, gồm: tổng số nhiệm vụ, số nhiệm vụ đã hoàn thành, đang xử lý, chưa thẩm định, quá hạn theo ngày và số đề nghị kết thúc đang chờ thẩm định. Mỗi ô số liệu đều có thể bấm vào để mở danh sách nhiệm vụ tương ứng.
 
 [6-04]
-Bảng Tiến độ theo đơn vị có cột Báo cáo tuần, cho biết số nhiệm vụ đơn vị đã báo cáo trong tuần trên tổng số nhiệm vụ cần báo cáo. Từ ngày thứ Năm, bấm Nhắc báo cáo tuần để gửi thông báo đến các đơn vị chưa báo cáo.
+Tại bảng Tiến độ theo đơn vị, cột Báo cáo tuần thể hiện số nhiệm vụ đơn vị đã báo cáo trong tuần trên tổng số nhiệm vụ cần báo cáo. Từ ngày thứ Năm, Văn phòng Đảng ủy bấm Nhắc báo cáo tuần để hệ thống gửi thông báo đến các đơn vị chưa báo cáo.
 
 [6-05]
-Để nhập nhiệm vụ từ thông báo kết luận, vào trang Nhiệm vụ, chọn nguồn Kết luận và bấm Thêm. Dòng nhập hiện ngay trên bảng: nhập số văn bản, nội dung kết luận, đơn vị chủ trì, đơn vị phối hợp và thời hạn; nhiệm vụ thường xuyên thì chọn Thường xuyên.
+Để nhập nhiệm vụ từ thông báo kết luận, tại trang Nhiệm vụ, chọn nguồn Kết luận và bấm Thêm. Dòng nhập hiện ngay trên đầu bảng; lần lượt nhập số văn bản, nội dung kết luận, đơn vị chủ trì, đơn vị phối hợp và thời hạn thực hiện. Đối với nhiệm vụ thực hiện thường xuyên, chọn Thường xuyên thay cho thời hạn.
 
 [6-06]
-Có thể dán nhiều dòng cùng lúc từ bảng tính. Các dòng cùng nội dung giao cho nhiều đơn vị được gộp lại: một đơn vị chủ trì, các đơn vị còn lại phối hợp; nếu mỗi đơn vị tự thực hiện thì bấm Tách.
+Trường hợp có nhiều nhiệm vụ, Văn phòng Đảng ủy có thể dán nhiều dòng cùng lúc từ bảng tính. Các dòng có cùng nội dung giao cho nhiều đơn vị sẽ được gộp lại thành một nhiệm vụ, gồm một đơn vị chủ trì và các đơn vị phối hợp; nếu mỗi đơn vị tự thực hiện độc lập thì bấm Tách.
 
 [6-07]
-Mỗi nhiệm vụ chỉ có một đơn vị chủ trì. Khi nội dung đã giao cho đơn vị khác chủ trì, hệ thống cảnh báo trùng để chọn: thêm làm đơn vị phối hợp, hoặc để mỗi đơn vị tự thực hiện.
+Theo nguyên tắc, mỗi nhiệm vụ chỉ có một đơn vị chủ trì. Khi nội dung đã được giao cho đơn vị khác chủ trì, hệ thống hiển thị cảnh báo trùng để lựa chọn: thêm đơn vị mới làm đơn vị phối hợp, hoặc xác định mỗi đơn vị tự thực hiện.
 
 [6-08]
-Với ý kiến chỉ đạo của Thường trực Đảng ủy, chọn nguồn Chỉ đạo Thường trực Đảng ủy rồi bấm Thêm; nhập số văn bản đến, cơ quan ban hành, trích yếu, người chỉ đạo theo chức danh, ngày bút phê và nội dung chỉ đạo.
+Đối với ý kiến chỉ đạo của Thường trực Đảng ủy, chọn nguồn Chỉ đạo Thường trực Đảng ủy rồi bấm Thêm; sau đó nhập số văn bản đến, cơ quan ban hành, trích yếu, người chỉ đạo theo chức danh, ngày bút phê và nội dung chỉ đạo.
 
 [6-09]
-Khi cần điều chỉnh nhiệm vụ đã có báo cáo của đơn vị, sửa trực tiếp trên bảng và nhập lý do điều chỉnh. Mọi lần sửa đều được lưu vết tại Lịch sử chỉnh sửa; nhiệm vụ đã thẩm định hoàn thành thì được khóa.
+Khi cần điều chỉnh nhiệm vụ đã có báo cáo của đơn vị, Văn phòng Đảng ủy sửa trực tiếp trên bảng và nhập lý do điều chỉnh. Mọi lần sửa đều được hệ thống lưu vết tại mục Lịch sử chỉnh sửa; nhiệm vụ đã được thẩm định hoàn thành sẽ được khóa để bảo đảm tính chính xác của số liệu.
 
 [6-10]
-Trang Việc cần xử lý tập hợp các việc đang chờ: đề nghị kết thúc, đề nghị gia hạn và báo cáo trong tuần. Số việc đang chờ hiện ngay trên thanh bên.
+Trang Việc cần xử lý tập hợp đầy đủ các nội dung đang chờ Văn phòng Đảng ủy giải quyết, gồm đề nghị kết thúc, đề nghị gia hạn và báo cáo trong tuần của các đơn vị. Số việc đang chờ được hiển thị ngay trên thanh bên để kịp thời xử lý.
 
 [6-11]
-Với đề nghị kết thúc, đối chiếu kết quả và văn bản minh chứng. Đạt yêu cầu thì bấm Công nhận hoàn thành; chưa đạt thì bấm Trả lại và ghi rõ lý do, đơn vị sẽ nhận thông báo để bổ sung.
+Đối với đề nghị kết thúc, Văn phòng Đảng ủy đối chiếu kết quả thực hiện với văn bản minh chứng. Nếu đạt yêu cầu, bấm Công nhận hoàn thành; nếu chưa đạt, bấm Trả lại và ghi rõ lý do, đơn vị sẽ nhận được thông báo để bổ sung.
 
 [6-12]
-Trong nhật ký tiến độ, Văn phòng Đảng ủy có thể gửi ý kiến chỉ đạo đến đơn vị. Cột Kết quả thẩm định dùng để chốt đánh giá: hoàn thành, đang xử lý, trễ hạn, tạm dừng hoặc không hoàn thành.
+Trong nhật ký tiến độ của từng nhiệm vụ, Văn phòng Đảng ủy có thể gửi ý kiến chỉ đạo đến đơn vị. Kết quả thẩm định được chốt tại cột Kết quả thẩm định với các mức: hoàn thành, đang xử lý, trễ hạn, tạm dừng hoặc không hoàn thành.
 
 [6-13]
-Cuối tháng, tại trang Tổng quan, bấm Chốt số liệu tháng để lưu lại số liệu của tháng, phục vụ báo cáo định kỳ.
+Cuối mỗi tháng, tại trang Tổng quan, Văn phòng Đảng ủy bấm Chốt số liệu tháng để lưu cố định số liệu của tháng, làm cơ sở cho việc báo cáo định kỳ.
 
 [6-14]
-Thống nhất thực hiện: Văn phòng Đảng ủy nhập nhiệm vụ ngay khi có văn bản; đơn vị báo cáo hằng tuần, chậm nhất ngày thứ Sáu; đề nghị kết thúc phải có văn bản minh chứng; trả lại phải ghi rõ lý do.
+Đề nghị Văn phòng Đảng ủy và các đơn vị thống nhất thực hiện: nhập nhiệm vụ ngay khi có văn bản; đơn vị báo cáo tiến độ hằng tuần, chậm nhất vào ngày thứ Sáu; đề nghị kết thúc phải có văn bản minh chứng; trả lại báo cáo phải ghi rõ lý do.

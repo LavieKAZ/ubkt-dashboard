@@ -27,7 +27,7 @@ def media_duration(path):
     return int(h) * 3600 + int(m) * 60 + float(s)
 BLUE = (37, 99, 235); NAVY = (17, 45, 78); INK = (15, 23, 42); MUTED = (100, 116, 139)
 BORDER = (226, 232, 240); PAGE = (245, 247, 250); WHITE = (255, 255, 255)
-LEAD = 0.35; TAIL = 0.45; XFADE = 0.3
+LEAD = 0.5; TAIL = 0.9; XFADE = 0.45
 ACCENT = (245, 158, 11)   # cam: màu khung chú ý
 
 @lru_cache(maxsize=64)

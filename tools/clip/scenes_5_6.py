@@ -152,42 +152,42 @@ def clip5():
     out.append(stages(scene("5-02", "Trang Nhiệm vụ của đơn vị"), "c5_tasks", [
         event("trang Nhiệm vụ", "c5_tasks", "title", "Nhiệm vụ của đơn vị"),
         event("đơn vị chủ trì", "c5_tasks", "lead", "Nhiệm vụ chủ trì", side="right"),
-        event("đơn vị phối hợp.", "c5_tasks", "partner", "Nhiệm vụ phối hợp", side="right"),
+        event("đơn vị được giao phối hợp", "c5_tasks", "partner", "Nhiệm vụ phối hợp", side="right"),
         event("hai nguồn", "c5_tasks", "sources", "Kết luận · Chỉ đạo Thường trực Đảng ủy", side="below"),
         event("bấm vào từng nguồn", "c5_directive", "rowcd", "Ý kiến chỉ đạo của Thường trực Đảng ủy", click=False, side="below"),
     ]))
     out.append(stages(scene("5-03", "Việc cần làm trong tuần"), "c5_kpis", [
-        event("Dải ô số liệu", "c5_kpis", "strip", "", zoom=1.12),
+        event("dải ô số liệu", "c5_kpis", "strip", "", zoom=1.12),
         event("chưa báo cáo tuần này", "c5_kpis", "week", "Chưa báo cáo tuần này", zoom=1.12, focus="strip"),
         event("sắp đến hạn", "c5_kpis", "due", "Sắp đến hạn", zoom=1.12, focus="strip"),
         event("quá hạn", "c5_kpis", "late", "Quá hạn", zoom=1.12, focus="strip"),
         event("bị trả lại", "c5_kpis", "returned", "Bị trả lại", zoom=1.12, focus="strip"),
         event("đang phối hợp", "c5_kpis", "partner", "Đang phối hợp", zoom=1.12, focus="strip"),
-        event("Bấm vào từng ô", "c5_kpi_filter", "week", "Lọc đúng nhiệm vụ cần báo cáo", click=True),
+        event("bấm vào từng ô", "c5_kpi_filter", "week", "Lọc đúng nhiệm vụ cần báo cáo", click=True),
     ]))
     out.append(stages(scene("5-04", "Báo cáo tiến độ hằng tuần"), "c5_report_button", [
         event("hằng tuần", "c5_report_button", "cell", "Chậm nhất ngày thứ Sáu", side="left"),
-        event("Bấm nút Báo cáo", "c5_report_button", "button", "Bấm Báo cáo", click=True, side="left", zoom=1.4),
-        event("phiếu báo cáo mở ra", "c5_form", "drawer", "", dim=False),
+        event("bấm nút Báo cáo", "c5_report_button", "button", "Bấm Báo cáo", click=True, side="left", zoom=1.4),
+        event("phiếu báo cáo tiến độ sẽ mở ra", "c5_form", "drawer", "", dim=False),
         event("kỳ báo cáo", "c5_form", "period", "Kỳ báo cáo theo tuần", side="below", zoom=1.5),
     ]))
     out.append(stages(scene("5-05", "Nhập nội dung báo cáo"), "c5_form", [
-        event("Chọn tình trạng", "c5_form", "state", "Tình trạng thực hiện", zoom=1.5),
+        event("chọn tình trạng", "c5_form", "state", "Tình trạng thực hiện", zoom=1.5),
         event("nhập kết quả", "c5_content", "field", "", seq=True),
         event("hạn chế", "c5_limit", "field", "", seq=True),
         event("kiến nghị", "c5_rec", "field", "", seq=True),
         event("bấm Lưu", "c5_form_filled", "save", "Lưu báo cáo", click=True, side="above", zoom=1.4),
-        event("ghi ngay vào nhật ký", "c5_saved", "entry", "Đã ghi vào nhật ký tiến độ", side="below", zoom=1.4),
+        event("ghi nhận ngay vào nhật ký", "c5_saved", "entry", "Đã ghi vào nhật ký tiến độ", side="below", zoom=1.4),
     ]))
     out.append(stages(scene("5-06", "Báo cáo lần lượt"), "c5_run_button", [
-        event("bấm Báo cáo lần lượt", "c5_run_button", "sequence", "Báo cáo lần lượt", click=True, zoom=1.4),
-        event("mở từng nhiệm vụ", "c5_run_form", "progress", "Nhiệm vụ đang báo cáo / tổng số", side="below", zoom=1.5),
+        event("bấm nút Báo cáo lần lượt", "c5_run_button", "sequence", "Báo cáo lần lượt", click=True, zoom=1.4),
+        event("mở lần lượt từng nhiệm vụ", "c5_run_form", "progress", "Nhiệm vụ đang báo cáo / tổng số", side="below", zoom=1.5),
         event("tự chuyển sang", "c5_run_next", "progress", "Tự chuyển nhiệm vụ kế tiếp", side="below", zoom=1.5),
         event("bấm Bỏ qua", "c5_run_form", "skip", "Bỏ qua", click=True, side="above", zoom=1.5),
     ]))
     out.append(stages(scene("5-07", "Dùng nội dung báo cáo trước"), "c5_returned_form", [
         event("bấm Dùng nội dung", "c5_returned_form", "previous", "Dùng nội dung báo cáo trước", click=True, zoom=1.5),
-        event("lấy lại nội dung", "c5_previous_filled", "content", "Nội dung kỳ trước được điền sẵn", zoom=1.5),
+        event("điền sẵn", "c5_previous_filled", "content", "Nội dung kỳ trước được điền sẵn", zoom=1.5),
         event("chỉnh sửa", "c5_previous_filled", "content", "Chỉnh sửa cho đúng tình hình trong tuần", zoom=1.5),
     ]))
     out.append(stages(scene("5-08", "Báo cáo bị trả lại"), "c5_returned_row", [
@@ -197,33 +197,33 @@ def clip5():
     ]))
     out.append(stages(scene("5-09", "Ý kiến phối hợp"), "c5_partner_row", [
         event("bấm Gửi ý kiến", "c5_partner_row", "button", "Gửi ý kiến phối hợp", click=True, side="left", zoom=1.4),
-        event("gửi phần việc", "c5_partner_text", "field", "", seq=True),
-        event("Đơn vị chủ trì xem", "c5_opinions", "block", "Ý kiến của đơn vị phối hợp", side="above", zoom=1.4),
+        event("gửi kết quả phần việc", "c5_partner_text", "field", "", seq=True),
+        event("đơn vị chủ trì theo dõi", "c5_opinions", "block", "Ý kiến của đơn vị phối hợp", side="above", zoom=1.4),
         event("bấm Đưa vào kết quả", "c5_opinions", "insert", "Đưa vào kết quả", click=True, side="right", zoom=1.4),
-        event("tổng hợp vào", "c5_opinion_inserted", "content", "Tổng hợp vào báo cáo chung", zoom=1.5),
+        event("tổng hợp thành", "c5_opinion_inserted", "content", "Tổng hợp vào báo cáo chung", zoom=1.5),
     ]))
     out.append(stages(scene("5-10", "Đề nghị gia hạn"), "c5_extend_button", [
         event("bấm Đề nghị gia hạn", "c5_extend_button", "button", "Đề nghị gia hạn", click=True, side="left", zoom=1.4),
         event("nhập hạn mới", "c5_extend_date", "field", "", seq=True, zoom=1.5),
-        event("và lý do", "c5_extend_reason", "field", "", seq=True, zoom=1.5),
+        event("nêu rõ lý do", "c5_extend_reason", "field", "", seq=True, zoom=1.5),
         event("Hạn mới phải sau", "c5_extend_error", "date", "Hạn mới phải sau hạn hiện tại", zoom=1.5),
-        event("đề nghị được chuyển", "c5_extend_reason", "send", "Gửi đề nghị", click=True, zoom=1.5),
+        event("đề nghị gia hạn được chuyển", "c5_extend_reason", "send", "Gửi đề nghị", click=True, zoom=1.5),
     ]))
     out.append(stages(scene("5-11", "Đề nghị kết thúc nhiệm vụ"), "c5_finish_button", [
         event("bấm Đề nghị kết thúc", "c5_finish_button", "button", "Đề nghị kết thúc", click=True, side="left", zoom=1.4),
         event("nhập số", "c5_finish_number", "field", "", seq=True),
-        event("ngày văn bản", "c5_finish_date", "field", "", seq=True),
+        event("ngày của văn bản", "c5_finish_date", "field", "", seq=True),
         event("đính kèm tệp", "c5_finish_file", "file", "Tệp minh chứng", side="above", zoom=1.4),
         event("Chờ thẩm định kết thúc", "c5_finish_waiting", "chip", "Chờ thẩm định kết thúc", side="left", zoom=1.5),
     ]))
     out.append(stages(scene("5-12", "Văn bản gốc"), "c5_original", [
-        event("Mục Văn bản gốc", "c5_original", "original", "Văn bản gốc", side="left", zoom=1.5),
-        event("giúp đơn vị đối chiếu", "c5_original", "original", "Đối chiếu đúng yêu cầu", side="left", zoom=1.5),
+        event("mục Văn bản gốc", "c5_original", "original", "Văn bản gốc", side="left", zoom=1.5),
+        event("để đơn vị đối chiếu", "c5_original", "original", "Đối chiếu đúng yêu cầu", side="left", zoom=1.5),
     ]))
     out.append(stages(scene("5-13", "Thông báo"), "c5_bell", [
         event("Biểu tượng chuông", "c5_bell", "bell", "Thông báo mới", click=True, side="left", zoom=1.3),
         event("lời nhắc báo cáo tuần", "c5_bell", "notice", "Nhắc báo cáo tiến độ tuần", side="left", zoom=1.4),
-        event("Bấm vào lời nhắc", "c5_bell", "notice", None, click=True, zoom=1.4),
+        event("bấm vào lời nhắc", "c5_bell", "notice", None, click=True, zoom=1.4),
         event("mở ngay danh sách", "c5_bell_open", "week", "Nhiệm vụ chưa báo cáo tuần này"),
     ]))
     out.append(stages(scene("5-14", "Báo cáo trên điện thoại"), "c5_phone_cards", [
@@ -235,7 +235,7 @@ def clip5():
         "Cập nhật tiến độ hằng tuần, chậm nhất ngày thứ Sáu",
         "Báo cáo đúng, đủ nội dung kết quả thực hiện",
         "Có văn bản minh chứng khi đề nghị kết thúc nhiệm vụ",
-    ], ["hằng tuần", "báo cáo đúng", "có văn bản minh chứng"]))
+    ], ["hằng tuần", "báo cáo đúng", "phải có văn bản minh chứng"]))
     return out
 
 
@@ -247,7 +247,7 @@ def clip6():
         ("Đơn vị", "Báo cáo tiến độ hằng tuần, chậm nhất thứ Sáu", (22, 163, 74)),
         ("Văn phòng Đảng ủy", "Theo dõi, thẩm định kết quả thực hiện", ACCENT),
         ("Ủy ban Kiểm tra", "Giám sát việc thực hiện", (220, 38, 38)),
-    ], ["Văn phòng Đảng ủy nhập", "đơn vị báo cáo", "theo dõi, thẩm định", "Ủy ban Kiểm tra giám sát"]))
+    ], ["Văn phòng Đảng ủy nhập", "các đơn vị báo cáo", "theo dõi, thẩm định", "Ủy ban Kiểm tra giám sát"]))
     out.append(stages(scene("6-03", "Trang Tổng quan"), "c6_dash", [
         event("tổng số nhiệm vụ", "c6_dash", "total", "Tổng nhiệm vụ", side="below"),
         event("đã hoàn thành", "c6_dash", "done", "Đã hoàn thành", side="below"),
@@ -255,7 +255,7 @@ def clip6():
         event("chưa thẩm định", "c6_dash", "review", "Chưa thẩm định", side="below"),
         event("quá hạn", "c6_dash", "overdue", "Quá hạn theo ngày", side="below"),
         event("đề nghị kết thúc", "c6_dash", "finish", "Chờ thẩm định kết thúc", side="below"),
-        event("Bấm vào từng ô", "c6_dash", "finish", None, click=True, side="below"),
+        event("có thể bấm vào", "c6_dash", "finish", None, click=True, side="below"),
     ]))
     out.append(stages(scene("6-04", "Báo cáo tuần của các đơn vị"), "c6_units", [
         event("cột Báo cáo tuần", "c6_units", "week", "Báo cáo tuần", zoom=1.4),
@@ -280,7 +280,7 @@ def clip6():
     ]))
     out.append(stages(scene("6-07", "Mỗi nhiệm vụ một đơn vị chủ trì"), "c6_duplicate", [
         event("cảnh báo trùng", "c6_duplicate", "warning", "Cảnh báo trùng chủ trì", zoom=1.2),
-        event("thêm làm đơn vị phối hợp", "c6_duplicate", "partner", "Thêm làm phối hợp", click=True, zoom=1.4),
+        event("làm đơn vị phối hợp", "c6_duplicate", "partner", "Thêm làm phối hợp", click=True, zoom=1.4),
         event("mỗi đơn vị tự thực hiện", "c6_duplicate", "own", "Mỗi đơn vị tự thực hiện", zoom=1.4),
     ]))
     out.append(stages(scene("6-08", "Nhập ý kiến chỉ đạo của Thường trực Đảng ủy"), "c6_directive_grid", [
@@ -310,12 +310,12 @@ def clip6():
         event("bấm Công nhận", "c6_queue", "approve", "Công nhận hoàn thành", click=True, side="left", zoom=1.3, focus="item"),
         event("bấm Trả lại", "c6_reject_error", "dialog", "Lý do trả lại là bắt buộc", zoom=1.4),
         event("ghi rõ lý do", "c6_reject_note", "field", "", seq=True),
-        event("nhận thông báo", "c6_reject_note", "send", "Đơn vị nhận thông báo", click=True, zoom=1.5),
+        event("nhận được thông báo", "c6_reject_note", "send", "Đơn vị nhận thông báo", click=True, zoom=1.5),
     ]))
     out.append(stages(scene("6-12", "Ý kiến chỉ đạo và kết quả thẩm định"), "c6_log", [
         event("gửi ý kiến chỉ đạo", "c6_log", "directive", "Ý kiến chỉ đạo", click=True, zoom=1.5),
         event("đến đơn vị", "c6_directive_text", "field", "", seq=True),
-        event("Cột Kết quả thẩm định", "c6_assess", "cell", "Kết quả thẩm định", side="left", zoom=1.5),
+        event("cột Kết quả thẩm định", "c6_assess", "cell", "Kết quả thẩm định", side="left", zoom=1.5),
     ]))
     assess = out[-1]
     t = assess.T("hoàn thành, đang xử lý")
@@ -325,12 +325,12 @@ def clip6():
                                      (assess.T("không hoàn thành"), 5)]))
     out.append(stages(scene("6-13", "Chốt số liệu tháng"), "c6_close_month", [
         event("bấm Chốt số liệu tháng", "c6_close_month", "close", "Chốt số liệu tháng", click=True, zoom=1.5),
-        event("lưu lại số liệu", "c6_close_dialog", "dialog", "Số liệu được lưu cố định", zoom=1.3),
+        event("lưu cố định", "c6_close_dialog", "dialog", "Số liệu được lưu cố định", zoom=1.3),
     ]))
     out.append(special(Rules, "6-14", None, "Thống nhất thực hiện", [
         "Văn phòng Đảng ủy nhập nhiệm vụ ngay khi có văn bản",
         "Đơn vị báo cáo hằng tuần, chậm nhất ngày thứ Sáu",
         "Đề nghị kết thúc phải có văn bản minh chứng",
         "Trả lại báo cáo phải ghi rõ lý do",
-    ], ["Văn phòng Đảng ủy nhập", "đơn vị báo cáo", "đề nghị kết thúc phải", "trả lại phải"]))
+    ], ["nhập nhiệm vụ ngay", "đơn vị báo cáo tiến độ", "đề nghị kết thúc phải", "trả lại báo cáo phải"]))
     return out
