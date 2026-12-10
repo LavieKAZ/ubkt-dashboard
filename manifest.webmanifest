@@ -1,0 +1,14 @@
+{
+  "name": "Hệ thống kiểm tra, giám sát – UBKT Đảng ủy phường Tân Mỹ",
+  "short_name": "KT-GS Tân Mỹ",
+  "start_url": "./#nhiem-vu",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
+  "lang": "vi",
+  "icons": [
+    { "src": "./assets/app-icon-192.20261231.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./assets/app-icon-512.20261231.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./assets/app-icon-maskable-512.20261231.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
