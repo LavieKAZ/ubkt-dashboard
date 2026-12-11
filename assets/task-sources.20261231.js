@@ -2,9 +2,11 @@
   "use strict";
   const DIRECTIVE="Ý kiến chỉ đạo của TTĐU";
   const CONCLUSION="Thông báo kết luận";
+  const RESOLUTION="Thực hiện Nghị quyết";
   const SOURCES=Object.freeze([
     {key:"conclusion",label:"Kết luận",group:CONCLUSION},
     {key:"directive",label:"Chỉ đạo TTĐU",group:DIRECTIVE},
+    {key:"resolution",label:"Nghị quyết",group:RESOLUTION},
     {key:"all",label:"Tất cả",group:""}
   ]);
   const DIRECTORS=Object.freeze([
@@ -16,10 +18,11 @@
   function taskSource(task){
     const group=String(task?.group||task?.data?.group||"").trim();
     if(group===DIRECTIVE)return "directive";
+    if(group===RESOLUTION||task?.ldVanBanId||task?.data?.ldVanBanId)return "resolution";
     if(group===CONCLUSION||!group)return "conclusion";
     return "other";
   }
-  function sourceLabel(task){return taskSource(task)==="directive"?DIRECTIVE:CONCLUSION;}
+  function sourceLabel(task){const key=taskSource(task);return key==="directive"?DIRECTIVE:key==="resolution"?RESOLUTION:CONCLUSION;}
   function sourceSpec(key){return SOURCES.find(item=>item.key===key)||SOURCES[0];}
   function directorLabel(value){return DIRECTORS.find(item=>item.key===value)?.label||"";}
   function normalizeDirector(value){
@@ -42,7 +45,7 @@
     if(!data.conclusion)errors.conclusion="Chưa nhập nội dung ý kiến chỉ đạo.";
     return errors;
   }
-  const api={DIRECTIVE,CONCLUSION,SOURCES,DIRECTORS,taskSource,sourceLabel,sourceSpec,directorLabel,normalizeDirector,directiveFields,validateSourceFields};
+  const api={DIRECTIVE,CONCLUSION,RESOLUTION,SOURCES,DIRECTORS,taskSource,sourceLabel,sourceSpec,directorLabel,normalizeDirector,directiveFields,validateSourceFields};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;
   Object.assign(root,{taskSources:api,taskSource,sourceLabel,sourceSpec,directorLabel,normalizeDirector,directiveFields,validateSourceFields});
 })(typeof window!=="undefined"?window:globalThis);

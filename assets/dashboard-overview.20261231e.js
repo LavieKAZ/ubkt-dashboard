@@ -394,10 +394,10 @@
   function renderDashboardSourceSwitcher(){
     const el=document.getElementById("dashboardSourceSwitcher");if(!el)return;
     const source=Array.isArray(tasks)?tasks.filter(task=>!isDeleted(task)):[];
-    const items=[{key:"conclusion",label:"Kết luận"},{key:"directive",label:"Chỉ đạo TTĐU"},{key:"all",label:"Tất cả"}];
+    const items=[{key:"conclusion",label:"Kết luận"},{key:"directive",label:"Chỉ đạo TTĐU"},{key:"resolution",label:"Nghị quyết"},{key:"all",label:"Tất cả"}];
     el.innerHTML=items.map(item=>{const count=item.key==="all"?source.length:source.filter(task=>typeof taskSource!=="function"||taskSource(task)===item.key).length;return `<button type="button" class="task-source-toggle ${dashboardSource===item.key?"is-active":""}" aria-pressed="${dashboardSource===item.key}" onclick="setDashboardSource('${item.key}')">${item.label} · ${count}</button>`;}).join("");
   }
-  window.setDashboardSource=function(value){dashboardSource=["conclusion","directive","all"].includes(value)?value:"all";window.currentTaskSource=dashboardSource;try{localStorage.setItem(DASHBOARD_SOURCE_KEY,dashboardSource);}catch{};renderDashboardOverview();};
+  window.setDashboardSource=function(value){dashboardSource=["conclusion","directive","resolution","all"].includes(value)?value:"all";window.currentTaskSource=dashboardSource;try{localStorage.setItem(DASHBOARD_SOURCE_KEY,dashboardSource);}catch{};renderDashboardOverview();};
 
   /* ---------------- Tương tác ---------------- */
   window.toggleDashboardBacklog=function(force){

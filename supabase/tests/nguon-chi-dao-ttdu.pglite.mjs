@@ -176,7 +176,7 @@ try {
   await update(vpdu,'legacy',{coUnits:['HĐND']});
   const [plain]=(await db.query("select body from public.system_notifications where action_page='#nhiem-vu/legacy' and title=$1 and recipient_id=$2",[assignment,hdnd])).rows;
   assert.ok(!/ý kiến chỉ đạo/.test(plain.body),'thông báo nhiệm vụ kết luận giữ như cũ');
-  const sources=createRequire(import.meta.url)('../../assets/task-sources.20261230.js');
+  const sources=createRequire(import.meta.url)('../../assets/task-sources.20261231.js');
   for(const key of ['bi_thu','pho_bi_thu_tt','pho_bi_thu_ct']){
     assert.equal((await db.query('select private.director_label($1) l',[key])).rows[0].l,sources.directorLabel(key),'đồng bộ nhãn '+key);
   }

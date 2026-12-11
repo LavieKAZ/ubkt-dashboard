@@ -37,7 +37,7 @@
   const SOURCE_STORE_KEY="ubkt.taskGrid.source.v1";
   let savedSource="conclusion";
   try{savedSource=window.localStorage.getItem(SOURCE_STORE_KEY)||"conclusion";}catch{}
-  const gridState={search:"",month:"",assessment:"",sheet:"all",source:["conclusion","directive","all"].includes(savedSource)?savedSource:"conclusion",density:"comfortable",selection:null,unitFilter:"",widths:loadColumnWidths(),frozen:frozenColumnCount(),columns:{flag:"",doc:"",content:"",unit:"",deadline:"",result:"",self:"",final:""}};
+  const gridState={search:"",month:"",assessment:"",sheet:"all",source:["conclusion","directive","resolution","all"].includes(savedSource)?savedSource:"conclusion",density:"comfortable",selection:null,unitFilter:"",widths:loadColumnWidths(),frozen:frozenColumnCount(),columns:{flag:"",doc:"",content:"",unit:"",deadline:"",result:"",self:"",final:""}};
   window.currentTaskSource=gridState.source;
   let progressLogs=[];
   let systemNotifications=[];
@@ -339,16 +339,22 @@
   const WRAP_FIELD_LABELS={doc:"Số văn bản",conclusion:"Nội dung kết luận"};
   const viDate=value=>/^\d{4}-\d{2}-\d{2}$/.test(value||"")?value.split("-").reverse().join("/"):(value||"");
   function sourceChip(task){
-    if(gridState.source!=="all"||typeof taskSource!=="function"||taskSource(task)!=="directive")return "";
-    return '<span class="task-source-chip">Chỉ đạo TTĐU</span>';
+    const key=typeof taskSource==="function"?taskSource(task):"";
+    if(gridState.source!=="all"||!["directive","resolution"].includes(key))return "";
+    return `<span class="task-source-chip${key==="resolution"?" is-resolution":""}">${key==="resolution"?"Nghị quyết":"Chỉ đạo TTĐU"}</span>`;
   }
   function sourceDocCell(task){
+    if(typeof taskSource==="function"&&taskSource(task)==="resolution"){
+      const short=String(taskValue(task,"trichYeu","")||"").trim();
+      return `<div class="task-grid-text-cell task-directive-doc">${sourceChip(task)}<div class="task-grid-readonly task-grid-wrap task-grid-doc" title="Số hiệu, trích yếu điều chỉnh tại Tab Theo dõi Nghị quyết"><b>${html(taskDoc(task)||"—")}</b>${short?`<small>${html(short)}</small>`:""}</div></div>`;
+    }
     if(typeof taskSource!=="function"||taskSource(task)!=="directive")return wrapTextCell(task,"doc",taskDoc(task));
     const data=directiveFields(task);
     const details=[data.coQuanBanHanh,viDate(data.ngayVanBan)].filter(Boolean).join(" · ");
     return `<div class="task-grid-text-cell task-directive-doc">${sourceChip(task)}<div class="task-grid-readonly task-grid-wrap task-grid-doc"><b>${html(data.doc||taskDoc(task)||"—")}</b><small>${html(details||"—")}</small></div></div>`;
   }
   function sourceConclusionCell(task){
+    if(typeof taskSource==="function"&&taskSource(task)==="resolution")return `<div class="task-grid-conclusion-cell">${sourceChip(task)}${conclusionCell(task)}</div>`;
     if(typeof taskSource!=="function"||taskSource(task)!=="directive")return conclusionCell(task);
     const data=directiveFields(task), director=typeof directorLabel==="function"?directorLabel(data.nguoiChiDao):data.nguoiChiDao;
     return `<div class="task-grid-conclusion-cell">${sourceChip(task)}<div class="task-grid-readonly task-grid-wrap task-grid-conclusion" title="${html(data.trichYeu)}"><span class="task-directive-trich">${html(data.trichYeu||"—")}</span><span class="task-directive-body"><b class="task-directive-by">${html([director,viDate(data.ngayButPhe)].filter(Boolean).join(" · "))}</b>${html(data.conclusion||"—")}</span></div></div>`;
@@ -718,7 +724,7 @@
     gridState.frozen=frozenColumnCount();
     updateFreezeStatus();
     wrap.innerHTML=`<table class="task-excel-table freeze-${gridState.frozen}${hiddenGridColumns().map(index=>` hide-col-${index}`).join("")}" style="${tableGeometryStyle()}"><thead>${letterRowHtml()}<tr class="task-grid-column-row">
-      ${headerCell("STT","flag","col-stt")}${headerCell(gridState.source==="directive"?"Văn bản đến":gridState.source==="all"?"Văn bản":"Số văn bản","doc","col-doc")}${headerCell(gridState.source==="directive"?"Ý kiến chỉ đạo":gridState.source==="all"?"Nội dung":"Nội dung kết luận","content","col-content")}${headerCell("Đơn vị thực hiện","unit","col-unit")}${headerCell("Thời gian","deadline","col-date")}${headerCell("Kết quả thực hiện","result","col-result")}${headerCell("Tình trạng thực hiện","self","col-self")}${headerCell("Kết quả thẩm định","final","col-final")}
+      ${headerCell("STT","flag","col-stt")}${headerCell(gridState.source==="directive"?"Văn bản đến":["all","resolution"].includes(gridState.source)?"Văn bản":"Số văn bản","doc","col-doc")}${headerCell(gridState.source==="directive"?"Ý kiến chỉ đạo":gridState.source==="all"?"Nội dung":gridState.source==="resolution"?"Nội dung nhiệm vụ":"Nội dung kết luận","content","col-content")}${headerCell("Đơn vị thực hiện","unit","col-unit")}${headerCell("Thời gian","deadline","col-date")}${headerCell("Kết quả thực hiện","result","col-result")}${headerCell("Tình trạng thực hiện","self","col-self")}${headerCell("Kết quả thẩm định","final","col-final")}
     </tr></thead><tbody id="taskIntakeRows"></tbody><tbody class="task-grid-records">${rows.map(gridRowHtml).join("")}</tbody></table>`;
     void loadUnitReportSignals(filtered);
     updateTaskGridSearchUi(filtered.length);
@@ -856,6 +862,7 @@
     const viewer=ensureTaskTextViewer(),foot=viewer.querySelector("footer");
     viewer.querySelector(".ux-copy-task-link")?.remove();
     const directive=typeof taskSource==="function"&&taskSource(task)==="directive";
+    const resolutionTask=typeof taskSource==="function"&&taskSource(task)==="resolution";
     const data=directive&&typeof directiveFields==="function"?directiveFields(task):{};
     const doc=taskDoc(task)||"Chưa có số văn bản",conclusion=taskConclusion(task)||"—";
     const deadline=taskDeadline(task),recurring=taskProgress.type(task)==="thuong_xuyen";
@@ -876,12 +883,12 @@
     const stateTone=final==="Hoàn thành"?"is-done":/Trễ|Không hoàn thành/.test(final)?"is-late":"is-open";
     const field=(label,value,wide="")=>`<div class="trv-field${wide}"><dt>${label}</dt><dd>${value}</dd></div>`;
     document.getElementById("taskTextViewerTitle").textContent=doc;
-    document.getElementById("taskTextViewerMeta").innerHTML=`<span class="trv-chip ${directive?"is-directive":"is-conclusion"}">${directive?"Chỉ đạo TTĐU":"Thông báo kết luận"}</span><span class="trv-chip ${stateTone}">${html(final||"Chưa thẩm định")}</span>${directive&&(data.coQuanBanHanh||data.ngayVanBan)?`<span class="trv-sub">${html([data.coQuanBanHanh,vnDate(data.ngayVanBan),data.soDen?"Số đến "+data.soDen:""].filter(Boolean).join(" · "))}</span>`:""}`;
+    document.getElementById("taskTextViewerMeta").innerHTML=`<span class="trv-chip ${directive?"is-directive":"is-conclusion"}">${directive?"Chỉ đạo TTĐU":resolutionTask?"Thực hiện Nghị quyết":"Thông báo kết luận"}</span><span class="trv-chip ${stateTone}">${html(final||"Chưa thẩm định")}</span>${directive&&(data.coQuanBanHanh||data.ngayVanBan)?`<span class="trv-sub">${html([data.coQuanBanHanh,vnDate(data.ngayVanBan),data.soDen?"Số đến "+data.soDen:""].filter(Boolean).join(" · "))}</span>`:""}`;
     document.getElementById("taskTextViewerBody").innerHTML=`
       <section class="trv-original-doc"><h4>Văn bản gốc</h4><dl class="trv-grid"><div><dt>Số, ngày văn bản</dt><dd>${html(doc)}${taskSourceDate(task)?` · ${html(fmt(taskSourceDate(task)))}`:""}</dd></div>${directive&&data.trichYeu?`<div><dt>Trích yếu</dt><dd>${html(data.trichYeu)}</dd></div>`:""}${directive&&data.nguoiChiDao?`<div><dt>Người chỉ đạo</dt><dd>${html(typeof directorLabel==="function"?directorLabel(data.nguoiChiDao):data.nguoiChiDao)}</dd></div>`:""}</dl></section>
       ${taskFlagged(task)&&note?`<aside class="task-red-note"><b>Ghi chú cần theo dõi</b><p>${html(note)}</p></aside>`:""}
       <section class="trv-content">
-        <h4>${directive?"Ý kiến chỉ đạo":"Nội dung kết luận"}</h4>
+        <h4>${directive?"Ý kiến chỉ đạo":resolutionTask?"Nội dung nhiệm vụ":"Nội dung kết luận"}</h4>
         ${directive?`<p class="trv-trich">${html(data.trichYeu||"—")}</p><p class="trv-by">${html([typeof directorLabel==="function"?directorLabel(data.nguoiChiDao):data.nguoiChiDao,vnDate(data.ngayButPhe)].filter(Boolean).join(" · "))}</p>`:""}
         <div class="trv-text">${html(conclusion)}</div>
       </section>
@@ -1432,8 +1439,8 @@
     row.scrollIntoView({block:"center",inline:"nearest"});
   };
   window.setTaskGridSheet=function(unit){gridState.sheet=unit||"all";gridState.columns.unit=unit==="all"?"":"both";renderTaskListFull();};
-  window.setTaskGridSource=function(source){gridState.source=["conclusion","directive","all"].includes(source)?source:"conclusion";gridState.unitFilter="";window.currentTaskSource=gridState.source;try{window.localStorage.setItem(SOURCE_STORE_KEY,gridState.source);}catch{};renderTaskListFull();};
-  window.renderTaskSourceSwitcher=function(){const el=document.getElementById("taskSourceSwitcher");if(!el)return;const all=isUnitUser()?activeTasks().filter(task=>unitLeadTask(task)||unitPartnerTask(task)):activeTasks();const unit=gridState.sheet;const rows=unit==="all"?all:all.filter(task=>taskUnit(task)===unit||taskCoUnits(task).includes(unit));const items=[{key:"conclusion",label:"Kết luận"},{key:"directive",label:"Chỉ đạo TTĐU"},{key:"all",label:"Tất cả"}];const pending=rows.filter(task=>completionPending(task)&&finalAssessment(task)!=="Hoàn thành").length;el.innerHTML=items.map(item=>{const count=item.key==="all"?rows.length:rows.filter(task=>typeof taskSource!=="function"||taskSource(task)===item.key).length;return `<button type="button" class="task-source-toggle ${gridState.source===item.key?"is-active":""}" aria-pressed="${gridState.source===item.key}" onclick="setTaskGridSource('${item.key}')">${item.label} · ${count}</button>`;}).join("")+(isOversightUser()&&pending?`<button type="button" class="task-completion-filter ${gridState.assessment==="completion_pending"?"is-active":""}" aria-pressed="${gridState.assessment==="completion_pending"}" onclick="setTaskCompletionFilter()">Chờ thẩm định kết thúc · ${pending}</button>`:"");};
+  window.setTaskGridSource=function(source){gridState.source=["conclusion","directive","resolution","all"].includes(source)?source:"conclusion";gridState.unitFilter="";window.currentTaskSource=gridState.source;try{window.localStorage.setItem(SOURCE_STORE_KEY,gridState.source);}catch{};renderTaskListFull();};
+  window.renderTaskSourceSwitcher=function(){const el=document.getElementById("taskSourceSwitcher");if(!el)return;const all=isUnitUser()?activeTasks().filter(task=>unitLeadTask(task)||unitPartnerTask(task)):activeTasks();const unit=gridState.sheet;const rows=unit==="all"?all:all.filter(task=>taskUnit(task)===unit||taskCoUnits(task).includes(unit));const items=[{key:"conclusion",label:"Kết luận"},{key:"directive",label:"Chỉ đạo TTĐU"},{key:"resolution",label:"Nghị quyết"},{key:"all",label:"Tất cả"}];const pending=rows.filter(task=>completionPending(task)&&finalAssessment(task)!=="Hoàn thành").length;el.innerHTML=items.map(item=>{const count=item.key==="all"?rows.length:rows.filter(task=>typeof taskSource!=="function"||taskSource(task)===item.key).length;return `<button type="button" class="task-source-toggle ${gridState.source===item.key?"is-active":""}" aria-pressed="${gridState.source===item.key}" onclick="setTaskGridSource('${item.key}')">${item.label} · ${count}</button>`;}).join("")+(isOversightUser()&&pending?`<button type="button" class="task-completion-filter ${gridState.assessment==="completion_pending"?"is-active":""}" aria-pressed="${gridState.assessment==="completion_pending"}" onclick="setTaskCompletionFilter()">Chờ thẩm định kết thúc · ${pending}</button>`:"");};
   window.setTaskCompletionFilter=()=>{if(!isOversightUser())return;gridState.assessment=gridState.assessment==="completion_pending"?"":"completion_pending";renderTaskListFull();};
   window.renderTaskSheetTabs=function(){
     const tabs=document.getElementById("taskSheetTabs");
