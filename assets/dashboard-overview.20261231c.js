@@ -387,9 +387,9 @@
     const canRemind=typeof isOversightUser==="function"&&isOversightUser();
     const missing=[...(s.weekly?.values()||[])].reduce((sum,week)=>sum+Math.max(0,week.due-week.done),0);
     button.hidden=!canRemind||historical;
-    button.disabled=!s.weeklyLoaded||!missing;
-    const label=button.querySelector("[data-label]");if(label)label.textContent="Nhắc báo cáo tuần";
-    button.title=s.weeklyLoaded?(missing?`${missing} nhiệm vụ chủ trì chưa báo cáo tuần này`:"Các đơn vị đã báo cáo đủ trong tuần"):"Đang tải số liệu báo cáo tuần";
+    button.disabled=false;
+    const label=button.querySelector("[data-label]");if(label)label.textContent="Nhắc đơn vị báo cáo";
+    button.title=s.weeklyLoaded&&missing?`${missing} nhiệm vụ chủ trì chưa báo cáo tuần này`:"Nhắc báo cáo nhiệm vụ, Nghị quyết";
   }
   function renderDashboardSourceSwitcher(){
     const el=document.getElementById("dashboardSourceSwitcher");if(!el)return;

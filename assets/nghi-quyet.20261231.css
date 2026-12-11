@@ -107,3 +107,27 @@ button.nq-kpi:hover,button.nq-kpi[aria-pressed=true]{border-color:var(--nq-blue)
 .nq-file:focus-within{outline:2px solid var(--nq-blue);outline-offset:1px}
 .nq-file-button{flex:none;padding:6px 12px;border-radius:6px;background:var(--ui-page);color:var(--nq-blue);font-size:13px;font-weight:800}
 .nq-file-name{min-width:0;overflow:hidden;color:var(--nq-muted);font-size:13px;text-overflow:ellipsis;white-space:nowrap}
+.nq-card-ctr{display:flex;align-items:center;gap:8px;min-width:0;color:var(--nq-muted);font-size:12px}
+.nq-card-ctr>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nq-dialog-ctr{padding:12px 22px 0}
+.nq-ctr{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:12px 14px;border:1px solid var(--nq-border);border-left:3px solid var(--ui-subtle,#9aa4b2);border-radius:8px;background:var(--ui-page)}
+.nq-ctr-issued{border-left-color:var(--ui-done,#1f7a4d)}.nq-ctr-pending{border-left-color:#b7791f}.nq-ctr-overdue{border-left-color:var(--ui-error)}
+.nq-unit-doc>.nq-ctr{margin:12px 18px;background:var(--ui-surface)}
+.nq-ctr-main{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}
+.nq-ctr-title{color:var(--nq-muted);font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.nq-ctr-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;font-weight:700;color:var(--nq-ink)}
+.nq-ctr-sub{color:var(--nq-muted);font-size:13px;line-height:1.5}
+.nq-fieldset{padding:12px;border:1px solid var(--nq-border);border-radius:10px}
+.nq-fieldset legend{padding:0 6px}
+.nq-grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.nq-dialog.is-medium{width:min(820px,calc(100vw - 24px))}
+.nq-remind{width:100%;border-collapse:collapse;font-size:13px}
+.nq-remind th,.nq-remind td{padding:9px 10px;border-top:1px solid var(--nq-border);text-align:center}
+.nq-remind thead th{border-top:0;background:var(--ui-page);color:var(--nq-muted);font-size:11px;text-transform:uppercase;vertical-align:bottom}
+.nq-remind tbody th{text-align:left;font-weight:700}
+.nq-remind small{display:block;color:var(--ui-error);font-size:11px;font-weight:700}
+.nq-remind td b{color:var(--ui-error)}
+.nq-unit-tags{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nq-sent{color:var(--nq-muted);font-size:12px}
+.nq-nav-badge[hidden]{display:none!important}
+@media(max-width:600px){.nq-grid-2{grid-template-columns:1fr}.nq-ctr{flex-direction:column}.nq-unit-doc>.nq-ctr{margin:10px 12px}.nq-remind thead th{font-size:10px}}

@@ -230,6 +230,20 @@
     return chain;
   }
 
+  function weeklyMissing(fixture) {
+    const tasks = source(fixture, "ubkt_tasks");
+    const now = new NativeDate(liveNow()), vn = new NativeDate(now.getTime() + 7 * 3600e3);
+    const start = new NativeDate(NativeDate.UTC(vn.getUTCFullYear(), vn.getUTCMonth(), vn.getUTCDate() - (vn.getUTCDay() + 6) % 7) - 7 * 3600e3).toISOString();
+    const logs = source(fixture, "task_progress_logs"), units = new Map();
+    for (const item of tasks) {
+      const d = item.data;
+      if (d.mergedInto || String(d.is_deleted) === "true" || !d.unit) continue;
+      if (["Hoàn thành","Tạm dừng","Không hoàn thành"].includes(d.vpduAssessment) || d.tinhTrangThucHien === "de_nghi_ket_thuc") continue;
+      if (logs.some(log => log.task_id === item.id && log.author_role === "unit" && ["cap_nhat","de_nghi_ket_thuc"].includes(log.entry_type) && log.created_at >= start)) continue;
+      const key = canonical(d.unit); units.set(key, { unit_name: d.unit, missing: (units.get(key)?.missing || 0) + 1, recipients: 1 });
+    }
+    return [...units.values()];
+  }
   async function rpc(name, args = {}) {
     try {
       const fixture = await ready;
@@ -273,31 +287,35 @@
         Object.assign(row, { danh_gia: args.p_danh_gia, danh_gia_ghi_chu: args.p_ghi_chu || null, danh_gia_luc: iso() });
         return ok(row);
       }
-      if (name === "nq_nhac_bao_cao") {
-        if (role === "unit") throw Error("Chỉ VPĐU, UBKT được nhắc báo cáo.");
-        const ky = today().slice(0, 7), counts = new Map();
+      if (name === "nq_bao_cao_ban_hanh") {
+        const p = args.p || {}, doc = source(fixture, "nq_documents").find(row => row.id === p.document_id);
+        if (!doc) throw Error("Không tìm thấy Nghị quyết.");
+        if (role === "unit" && canonical(doc.ctr_don_vi) !== canonical(profile(fixture).unit_name)) throw Error("Đơn vị không được giao xây dựng chương trình, kế hoạch của Nghị quyết này.");
+        if (!p.ctr_loai) throw Error("Chưa chọn loại văn bản.");
+        if (!String(p.ctr_so_hieu || "").trim()) throw Error("Chưa nhập số văn bản.");
+        if (!p.ctr_ngay) throw Error("Chưa nhập ngày ban hành.");
+        Object.assign(doc, { ctr_loai: p.ctr_loai, ctr_so_hieu: p.ctr_so_hieu.trim(), ctr_ngay: p.ctr_ngay, ctr_trich_yeu: p.ctr_trich_yeu || null,
+          ctr_minh_chung_path: p.minh_chung_path || doc.ctr_minh_chung_path || null, ctr_minh_chung_ten: p.minh_chung_path ? p.minh_chung_ten : doc.ctr_minh_chung_ten || null, ctr_bao_cao_luc: iso() });
+        return ok(doc);
+      }
+      if (name === "nhac_bao_cao_tong_hop") {
+        if (role === "unit") throw Error("Chỉ VPĐU, UBKT hoặc Quản trị được nhắc đơn vị báo cáo");
+        const rows = new Map(), get = unit => rows.get(canonical(unit)) || rows.set(canonical(unit), { don_vi: unit, nhiem_vu: 0, nghi_quyet: 0, chuong_trinh: 0, nguoi_nhan: 1 }).get(canonical(unit));
+        for (const row of weeklyMissing(fixture)) get(row.unit_name).nhiem_vu = row.missing;
+        const ky = today().slice(0, 7);
         for (const item of source(fixture, "nq_items")) {
           if (!item.don_vi_chu_tri || item.dang_theo_doi === false) continue;
           const latest = source(fixture, "nq_reports").filter(r => r.item_id === item.id && r.ky === ky && r.don_vi === item.don_vi_chu_tri && r.nguon === "he_thong").sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
           if (latest && latest.danh_gia !== "tra_lai") continue;
-          counts.set(item.don_vi_chu_tri, (counts.get(item.don_vi_chu_tri) || 0) + 1);
+          get(item.don_vi_chu_tri).nghi_quyet++;
         }
-        return ok([...counts].map(([don_vi, con_thieu]) => ({ don_vi, con_thieu, nguoi_nhan: 1 })));
+        for (const doc of source(fixture, "nq_documents")) if (doc.ctr_don_vi && !doc.ctr_so_hieu && doc.dang_theo_doi !== false) get(doc.ctr_don_vi).chuong_trinh++;
+        return ok([...rows.values()].sort((a, b) => a.don_vi.localeCompare(b.don_vi, "vi")));
       }
       if (name === "nq_nhap_google_sheets") return ok({ nghi_quyet: source(fixture, "nq_documents").length, noi_dung: source(fixture, "nq_items").length, bao_cao: 0 });
       if (name === "remind_weekly_reports") {
         if (!["vpdu","ubkt"].includes(role)) throw Error("Chỉ VPĐU, UBKT hoặc Quản trị được nhắc đơn vị báo cáo");
-        const now = new NativeDate(liveNow()), vn = new NativeDate(now.getTime() + 7 * 3600e3);
-        const start = new NativeDate(NativeDate.UTC(vn.getUTCFullYear(), vn.getUTCMonth(), vn.getUTCDate() - (vn.getUTCDay() + 6) % 7) - 7 * 3600e3).toISOString();
-        const logs = source(fixture, "task_progress_logs"), units = new Map();
-        for (const item of tasks) {
-          const d = item.data;
-          if (d.mergedInto || String(d.is_deleted) === "true" || !d.unit) continue;
-          if (["Hoàn thành","Tạm dừng","Không hoàn thành"].includes(d.vpduAssessment) || d.tinhTrangThucHien === "de_nghi_ket_thuc") continue;
-          if (logs.some(log => log.task_id === item.id && log.author_role === "unit" && ["cap_nhat","de_nghi_ket_thuc"].includes(log.entry_type) && log.created_at >= start)) continue;
-          const key = canonical(d.unit); units.set(key, { unit_name: d.unit, missing: (units.get(key)?.missing || 0) + 1, recipients: 1 });
-        }
-        return ok([...units.values()]);
+        return ok(weeklyMissing(fixture));
       }
       const row = tasks.find(item => item.id === String(args.p_task_id ?? args.p_entry?.task_id));
       if (name === "review_task_types") {

@@ -10,6 +10,17 @@ create table if not exists public.nq_documents (
   ten_ngan text,
   van_ban_trien_khai text,
   dang_theo_doi boolean not null default true,
+  -- Chương trình hành động / kế hoạch thực hiện của Đảng ủy phường: một đơn vị chủ trì xây dựng.
+  ctr_don_vi text,
+  ctr_han date,
+  ctr_loai text check (ctr_loai in ('chuong_trinh_hanh_dong','ke_hoach_thuc_hien')),
+  ctr_so_hieu text,
+  ctr_ngay date,
+  ctr_trich_yeu text,
+  ctr_minh_chung_path text,
+  ctr_minh_chung_ten text,
+  ctr_bao_cao_luc timestamptz,
+  ctr_bao_cao_boi uuid,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   updated_by uuid
@@ -88,6 +99,32 @@ as $$
   select coalesce((select private.is_admin()), false) or private.nq_unit_role(p_item_id) is not null;
 $$;
 
+-- Tệp minh chứng ban hành chương trình, kế hoạch: thư mục ctr/<mã Nghị quyết đã làm sạch>.
+create or replace function private.nq_doc_key(p_id text)
+returns text language sql immutable set search_path = '' as $$
+  select regexp_replace(p_id, '[^A-Za-z0-9]+', '-', 'g');
+$$;
+
+create or replace function public.can_access_nq_ctr_evidence(p_doc_key text)
+returns boolean
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+  select coalesce((select private.is_admin()), false)
+    or exists (
+      select 1 from public.nq_documents d
+      where private.nq_doc_key(d.id) = p_doc_key
+        and (select private.is_approved_unit())
+        and d.ctr_don_vi = (select private.current_unit())
+    );
+$$;
+
+revoke all on function public.can_access_nq_ctr_evidence(text) from public, anon;
+grant execute on function public.can_access_nq_ctr_evidence(text) to authenticated;
+grant execute on function private.nq_doc_key(text) to authenticated;
+
 revoke all on function private.nq_unit_role(text) from public, anon;
 grant execute on function private.nq_unit_role(text) to authenticated;
 revoke all on function public.can_access_nq_evidence(text) from public, anon;
@@ -122,6 +159,9 @@ returns trigger language plpgsql set search_path = '' as $$
 begin
   new.updated_at := now();
   new.updated_by := (select auth.uid());
+  if tg_table_name = 'nq_documents' then
+    new.ctr_don_vi := nullif(private.normalize_unit_name(new.ctr_don_vi), '');
+  end if;
   if tg_table_name = 'nq_items' then
     new.don_vi_chu_tri := nullif(private.normalize_unit_name(new.don_vi_chu_tri), '');
     new.don_vi_phoi_hop := coalesce((
@@ -241,48 +281,149 @@ returns public.nq_reports language sql security invoker set search_path = '' as 
   select * from private.nq_danh_gia(p_report_id, p_danh_gia, p_ghi_chu);
 $$;
 
--- Nhắc các đơn vị chủ trì chưa báo cáo kỳ tháng hiện tại.
-create or replace function private.nq_nhac_bao_cao()
-returns table(don_vi text, con_thieu integer, nguoi_nhan integer)
+-- Đơn vị chủ trì báo cáo đã ban hành chương trình hành động / kế hoạch thực hiện Nghị quyết.
+create or replace function private.nq_bao_cao_ban_hanh(p jsonb)
+returns public.nq_documents
 language plpgsql
 security definer
 set search_path = ''
 as $$
 declare
-  v_ky text := private.nq_current_month();
+  v_doc public.nq_documents;
+  v_admin boolean := coalesce(private.is_admin(), false);
+  v_path text := nullif(p->>'minh_chung_path','');
 begin
-  if not coalesce(private.is_admin(), false) then raise exception 'Chỉ VPĐU, UBKT được nhắc báo cáo.'; end if;
-  return query
-  with thieu as (
+  select * into v_doc from public.nq_documents where id = p->>'document_id' and dang_theo_doi;
+  if not found then raise exception 'Không tìm thấy Nghị quyết.'; end if;
+  if not v_admin and (v_doc.ctr_don_vi is null or v_doc.ctr_don_vi is distinct from private.current_unit() or not private.is_approved_unit()) then
+    raise exception 'Đơn vị không được giao xây dựng chương trình, kế hoạch của Nghị quyết này.';
+  end if;
+  if coalesce(p->>'ctr_loai','') not in ('chuong_trinh_hanh_dong','ke_hoach_thuc_hien') then raise exception 'Chưa chọn loại văn bản.'; end if;
+  if nullif(btrim(p->>'ctr_so_hieu'),'') is null then raise exception 'Chưa nhập số văn bản.'; end if;
+  if nullif(p->>'ctr_ngay','') is null then raise exception 'Chưa nhập ngày ban hành.'; end if;
+  if (p->>'ctr_ngay')::date > (now() at time zone 'Asia/Ho_Chi_Minh')::date then raise exception 'Ngày ban hành không hợp lệ.'; end if;
+  if v_path is not null and v_path not like 'ctr/' || private.nq_doc_key(v_doc.id) || '/%'
+     and v_path not like 'r2:nghi-quyet/ctr/' || private.nq_doc_key(v_doc.id) || '/%' then
+    raise exception 'Tệp minh chứng không thuộc Nghị quyết này.';
+  end if;
+  update public.nq_documents set
+    ctr_loai = p->>'ctr_loai', ctr_so_hieu = btrim(p->>'ctr_so_hieu'), ctr_ngay = (p->>'ctr_ngay')::date,
+    ctr_trich_yeu = nullif(btrim(p->>'ctr_trich_yeu'),''),
+    ctr_minh_chung_path = coalesce(v_path, ctr_minh_chung_path),
+    ctr_minh_chung_ten = case when v_path is null then ctr_minh_chung_ten else nullif(p->>'minh_chung_ten','') end,
+    ctr_bao_cao_luc = now(), ctr_bao_cao_boi = (select auth.uid())
+  where id = v_doc.id
+  returning * into v_doc;
+  if not v_admin then
+    insert into public.system_notifications(recipient_id, category, title, body, action_page, dedupe_key)
+    select p2.id, 'nghi-quyet', 'Đơn vị báo cáo ban hành chương trình, kế hoạch',
+           v_doc.ctr_don_vi || ' – ' || case v_doc.ctr_loai when 'chuong_trinh_hanh_dong' then 'Chương trình hành động' else 'Kế hoạch' end
+             || ' số ' || v_doc.ctr_so_hieu || ' thực hiện Nghị quyết ' || v_doc.so_hieu || '.',
+           'resolutions', 'nq-ban-hanh-' || v_doc.id || '-' || extract(epoch from statement_timestamp())::text
+    from public.user_profiles p2
+    where p2.role in ('admin','vpdu','ubkt') and p2.approval_status = 'approved' and p2.is_active
+    on conflict do nothing;
+  end if;
+  return v_doc;
+end;
+$$;
+
+create or replace function public.nq_bao_cao_ban_hanh(p jsonb)
+returns public.nq_documents language sql security invoker set search_path = '' as $$
+  select * from private.nq_bao_cao_ban_hanh(p);
+$$;
+
+-- Nhắc báo cáo tổng hợp: một thông báo cho mỗi đơn vị, gồm
+-- (1) nhiệm vụ chủ trì (thông báo kết luận, ý kiến chỉ đạo) chưa báo cáo tiến độ tuần;
+-- (2) nội dung Nghị quyết chủ trì chưa báo cáo kết quả tháng;
+-- (3) chương trình hành động, kế hoạch được giao xây dựng nhưng chưa ban hành.
+-- p_gui = false: chỉ xem trước số liệu, không gửi.
+create or replace function private.nhac_bao_cao_tong_hop(p_gui boolean default true)
+returns table(don_vi text, nhiem_vu integer, nghi_quyet integer, chuong_trinh integer, nguoi_nhan integer)
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_local timestamp := now() at time zone 'Asia/Ho_Chi_Minh';
+  v_week_start timestamptz := date_trunc('week', v_local) at time zone 'Asia/Ho_Chi_Minh';
+  v_week_label text := to_char(date_trunc('week', v_local),'DD/MM')||'–'||to_char(date_trunc('week', v_local)+interval '6 days','DD/MM');
+  v_ky text := to_char(v_local, 'YYYY-MM');
+  v_ky_label text := to_char(v_local, 'MM/YYYY');
+  v_day text := to_char(v_local,'YYYY-MM-DD');
+begin
+  if not coalesce(private.is_admin(), false) then
+    raise exception 'Chỉ VPĐU, UBKT hoặc Quản trị được nhắc đơn vị báo cáo' using errcode='42501';
+  end if;
+  create temporary table if not exists pg_temp.nhac_tong_hop(dv text primary key, nv integer, nq integer, ct integer) on commit drop;
+  truncate pg_temp.nhac_tong_hop;
+  insert into pg_temp.nhac_tong_hop
+  with nv as (
+    select private.normalize_unit_name(t.data->>'unit') as dv, count(*)::integer as n
+    from public.ubkt_tasks t
+    where coalesce(nullif(t.data->>'mergedInto',''),'') = ''
+      and lower(coalesce(t.data->>'is_deleted','false')) <> 'true'
+      and nullif(btrim(t.data->>'unit'),'') is not null
+      and coalesce(t.data->>'vpduAssessment','') not in ('Hoàn thành','Tạm dừng','Không hoàn thành')
+      and coalesce(t.data->>'tinhTrangThucHien','') <> 'de_nghi_ket_thuc'
+      and not exists (
+        select 1 from public.task_progress_logs l
+        where l.task_id = t.id and l.author_role = 'unit'
+          and l.entry_type in ('cap_nhat','de_nghi_ket_thuc') and l.created_at >= v_week_start)
+    group by 1
+  ), nq as (
     select i.don_vi_chu_tri as dv, count(*)::integer as n
     from public.nq_items i join public.nq_documents d on d.id = i.document_id and d.dang_theo_doi
     where i.dang_theo_doi and i.don_vi_chu_tri is not null
       and not exists (
-        select 1 from public.nq_reports r
-        where r.item_id = i.id and r.ky = v_ky and r.don_vi = i.don_vi_chu_tri and r.nguon = 'he_thong'
-          and r.danh_gia is distinct from 'tra_lai'
-          and r.created_at = (select max(r2.created_at) from public.nq_reports r2 where r2.item_id = i.id and r2.ky = v_ky and r2.don_vi = i.don_vi_chu_tri)
-      )
-    group by i.don_vi_chu_tri
-  ), gui as (
-    insert into public.system_notifications(recipient_id, category, title, body, action_page, dedupe_key)
-    select p.id, 'nghi-quyet', 'Nhắc báo cáo thực hiện Nghị quyết',
-           'Đơn vị còn ' || t.n || ' nội dung chủ trì chưa báo cáo kết quả tháng ' || to_char(to_date(v_ky, 'YYYY-MM'), 'MM/YYYY') || '.',
-           'resolutions', 'nq-nhac-' || v_ky || '-' || to_char(now() at time zone 'Asia/Ho_Chi_Minh', 'YYYYMMDD')
-    from thieu t join public.user_profiles p
-      on p.role = 'unit' and p.approval_status = 'approved' and p.is_active and private.normalize_unit_name(p.unit_name) = t.dv
-    on conflict do nothing
-    returning recipient_id
+        select 1 from (
+          select r.danh_gia from public.nq_reports r
+          where r.item_id = i.id and r.ky = v_ky and r.don_vi = i.don_vi_chu_tri and r.nguon = 'he_thong'
+          order by r.created_at desc limit 1
+        ) latest where latest.danh_gia is distinct from 'tra_lai')
+    group by 1
+  ), ct as (
+    select d.ctr_don_vi as dv, count(*)::integer as n
+    from public.nq_documents d
+    where d.dang_theo_doi and d.ctr_don_vi is not null and nullif(btrim(d.ctr_so_hieu),'') is null
+    group by 1
   )
-  select t.dv, t.n, (select count(*)::integer from public.user_profiles p
-                     where p.role = 'unit' and p.approval_status = 'approved' and p.is_active and private.normalize_unit_name(p.unit_name) = t.dv)
-  from thieu t order by t.dv;
+  select u.dv, coalesce(nv.n,0), coalesce(nq.n,0), coalesce(ct.n,0)
+  from (select dv from nv union select dv from nq union select dv from ct) u
+  left join nv on nv.dv = u.dv left join nq on nq.dv = u.dv left join ct on ct.dv = u.dv
+  where u.dv is not null;
+
+  if p_gui then
+    insert into public.system_notifications(recipient_id,category,title,body,action_page,dedupe_key)
+    select p.id, 'task-updates', 'Nhắc báo cáo tình hình thực hiện',
+      'Đề nghị đơn vị báo cáo: ' || array_to_string(array_remove(array[
+        case when h.nv > 0 then h.nv || ' nhiệm vụ chủ trì chưa báo cáo tiến độ tuần ' || v_week_label end,
+        case when h.nq > 0 then h.nq || ' nội dung Nghị quyết chưa báo cáo kết quả tháng ' || v_ky_label end,
+        case when h.ct > 0 then h.ct || ' chương trình hành động, kế hoạch thực hiện Nghị quyết chưa ban hành' end
+      ], null), '; ') || '.',
+      case when h.nv > 0 then 'nhac-bao-cao-tuan' else 'resolutions' end,
+      'nhac-bao-cao-tong-hop-' || h.dv || '-' || v_day
+    from pg_temp.nhac_tong_hop h
+    join public.user_profiles p on p.role = 'unit' and p.approval_status = 'approved' and p.is_active
+     and private.normalize_unit_name(p.unit_name) = h.dv
+    on conflict do nothing;
+    insert into public.ubkt_audit_logs(id,data)
+    values('nhac-bao-cao-'||gen_random_uuid()::text, jsonb_build_object('time',now(),'action','Nhắc đơn vị báo cáo tình hình thực hiện',
+      'details','Tuần '||v_week_label||'; tháng '||v_ky_label,'actor',auth.uid()));
+  end if;
+
+  return query
+  select h.dv, h.nv, h.nq, h.ct,
+    (select count(*)::integer from public.user_profiles p
+      where p.role = 'unit' and p.approval_status = 'approved' and p.is_active and private.normalize_unit_name(p.unit_name) = h.dv)
+  from pg_temp.nhac_tong_hop h order by h.dv;
 end;
 $$;
 
-create or replace function public.nq_nhac_bao_cao()
-returns table(don_vi text, con_thieu integer, nguoi_nhan integer) language sql security invoker set search_path = '' as $$
-  select * from private.nq_nhac_bao_cao();
+create or replace function public.nhac_bao_cao_tong_hop(p_gui boolean default true)
+returns table(don_vi text, nhiem_vu integer, nghi_quyet integer, chuong_trinh integer, nguoi_nhan integer)
+language sql security invoker set search_path = '' as $$
+  select * from private.nhac_bao_cao_tong_hop(p_gui);
 $$;
 
 -- Chuyển một lần dữ liệu từ bản đồng bộ Google Sheets vào hệ thống. Chạy lại được: chỉ thay phần lấy từ Google Sheets.
@@ -353,7 +494,7 @@ grant execute on function private.nq_current_month() to authenticated;
 do $$
 declare f text;
 begin
-  foreach f in array array['nq_bao_cao(jsonb)','nq_danh_gia(uuid, text, text)','nq_nhac_bao_cao()','nq_nhap_google_sheets(text)'] loop
+  foreach f in array array['nq_bao_cao(jsonb)','nq_danh_gia(uuid, text, text)','nq_bao_cao_ban_hanh(jsonb)','nhac_bao_cao_tong_hop(boolean)','nq_nhap_google_sheets(text)'] loop
     execute format('revoke all on function private.%s from public, anon', f);
     execute format('grant execute on function private.%s to authenticated', f);
     execute format('revoke all on function public.%s from public, anon', f);
@@ -370,8 +511,12 @@ on conflict (id) do update set public = false, file_size_limit = excluded.file_s
 
 drop policy if exists nq_evidence_read on storage.objects;
 create policy nq_evidence_read on storage.objects for select to authenticated
-using (bucket_id = 'nq-evidence' and public.can_access_nq_evidence((storage.foldername(name))[1]));
+using (bucket_id = 'nq-evidence' and case when (storage.foldername(name))[1] = 'ctr'
+  then public.can_access_nq_ctr_evidence((storage.foldername(name))[2])
+  else public.can_access_nq_evidence((storage.foldername(name))[1]) end);
 drop policy if exists nq_evidence_insert on storage.objects;
 create policy nq_evidence_insert on storage.objects for insert to authenticated
 with check (bucket_id = 'nq-evidence' and owner_id = (select auth.uid()::text)
-            and public.can_access_nq_evidence((storage.foldername(name))[1]));
+            and case when (storage.foldername(name))[1] = 'ctr'
+              then public.can_access_nq_ctr_evidence((storage.foldername(name))[2])
+              else public.can_access_nq_evidence((storage.foldername(name))[1]) end);

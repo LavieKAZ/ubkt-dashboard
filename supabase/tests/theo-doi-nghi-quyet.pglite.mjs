@@ -159,21 +159,52 @@ try {
   const gs=(await db.query("select id from public.nq_reports where nguon='google_sheets' limit 1")).rows[0].id;
   await assert.rejects(()=>call(vpdu,"select * from public.nq_danh_gia($1,'da_xem')",[gs]),/Không tìm thấy/);
 
-  // Nhắc báo cáo: NQ01-1 có báo cáo mới nhất 'hoan_thanh' chưa bị trả lại -> đủ; NQ01-2 (UBND) và NQ10-1 (UBKT) còn thiếu.
+  // Chương trình hành động / kế hoạch thực hiện: một đơn vị chủ trì xây dựng.
+  await call(vpdu,"update public.nq_documents set ctr_don_vi='ubnd phường', ctr_han='2026-12-31' where id='57-NQ/TW'");
+  assert.equal((await db.query("select ctr_don_vi from public.nq_documents where id='57-NQ/TW'")).rows[0].ctr_don_vi,'UBND Phường');
+  const bh=(uid,p)=>call(uid,"select * from public.nq_bao_cao_ban_hanh($1)",[p]);
+  const ctr={document_id:'57-NQ/TW',ctr_loai:'chuong_trinh_hanh_dong',ctr_so_hieu:'12-CTr/ĐU',ctr_ngay:'2026-12-05',ctr_trich_yeu:'Chương trình hành động thực hiện NQ 57'};
+  await assert.rejects(()=>bh(lead,ctr),/không được giao xây dựng/);
+  await assert.rejects(()=>bh(ubnd,{...ctr,ctr_loai:''}),/loại văn bản/);
+  await assert.rejects(()=>bh(ubnd,{...ctr,ctr_so_hieu:' '}),/số văn bản/);
+  await assert.rejects(()=>bh(ubnd,{...ctr,ctr_ngay:'2099-01-01'}),/Ngày ban hành/);
+  await assert.rejects(()=>bh(ubnd,{...ctr,minh_chung_path:'ctr/05-NQ-TW/u/a.pdf'}),/không thuộc/);
+  const issued=(await bh(ubnd,{...ctr,minh_chung_path:'ctr/57-NQ-TW/u/1-ctr.pdf',minh_chung_ten:'CTr 12.pdf'}))[0];
+  assert.deepEqual([issued.ctr_so_hieu,issued.ctr_ngay instanceof Date?issued.ctr_ngay.toISOString().slice(0,10):String(issued.ctr_ngay).slice(0,10),issued.ctr_minh_chung_ten],['12-CTr/ĐU','2026-12-05','CTr 12.pdf']);
+  assert.equal((await db.query("select count(*)::int n from public.system_notifications where title='Đơn vị báo cáo ban hành chương trình, kế hoạch' and recipient_id=$1",[vpdu])).rows[0].n,1);
+  await call(ubnd,"insert into storage.objects values('nq-evidence','ctr/57-NQ-TW/x/a.pdf',$1)",[ubnd]);
+  await assert.rejects(()=>call(lead,"insert into storage.objects values('nq-evidence','ctr/57-NQ-TW/x/a.pdf',$1)",[lead]),/policy/);
+  assert.equal((await call(lead,"select public.can_access_nq_ctr_evidence('57-NQ-TW') ok"))[0].ok,false);
+  assert.equal((await call(vpdu,"select public.can_access_nq_ctr_evidence('57-NQ-TW') ok"))[0].ok,true);
+  // NQ 05 giao Ban Xây dựng Đảng xây dựng kế hoạch, chưa ban hành.
+  await call(vpdu,"update public.nq_documents set ctr_don_vi='Ban Xây dựng Đảng' where id='05-NQ/TW'");
+
+  // Nhắc báo cáo tổng hợp: nhiệm vụ tuần + Nghị quyết tháng + chương trình chưa ban hành, một thông báo mỗi đơn vị.
+  await db.query("insert into public.ubkt_tasks(id,data) values('kl-1',$1),('kl-2',$2)",[{unit:'UBKT',doc:'KL1'},{unit:'Ban Xây dựng Đảng',doc:'KL2',vpduAssessment:'Hoàn thành'}]);
   await db.query("update public.nq_items set don_vi_chu_tri='UBKT' where id='NQ10-1'");
-  const nhac=(await call(vpdu,"select * from public.nq_nhac_bao_cao()")).map(r=>[r.don_vi,r.con_thieu,r.nguoi_nhan]);
-  assert.deepEqual(nhac,[['UBKT',1,0],['UBND Phường',1,1]]);
-  await call(vpdu,"select * from public.nq_nhac_bao_cao()");
-  assert.equal((await db.query("select count(*)::int n from public.system_notifications where title='Nhắc báo cáo thực hiện Nghị quyết'")).rows[0].n,1,'mỗi ngày một lần');
+  const tong=async gui=>(await call(vpdu,"select * from public.nhac_bao_cao_tong_hop($1)",[gui])).map(r=>[r.don_vi,r.nhiem_vu,r.nghi_quyet,r.chuong_trinh,r.nguoi_nhan]);
+  const before=(await db.query("select count(*)::int n from public.system_notifications")).rows[0].n;
+  // NQ01-1 có báo cáo mới nhất 'hoan_thanh' chưa bị trả lại -> đủ; NQ01-2 (UBND) và NQ10-1 (UBKT) còn thiếu.
+  assert.deepEqual(await tong(false),[['Ban Xây dựng Đảng',0,0,1,1],['UBKT',1,1,0,0],['UBND Phường',0,1,0,1]]);
+  assert.equal((await db.query("select count(*)::int n from public.system_notifications")).rows[0].n,before,'xem trước không gửi');
+  await tong(true);
+  const sent=(await db.query("select recipient_id,body,action_page from public.system_notifications where title='Nhắc báo cáo tình hình thực hiện' order by recipient_id")).rows;
+  assert.deepEqual(sent.map(r=>r.recipient_id),[lead,ubnd]);
+  assert.match(sent[0].body,/^Đề nghị đơn vị báo cáo: 1 chương trình hành động, kế hoạch thực hiện Nghị quyết chưa ban hành\.$/);
+  assert.match(sent[1].body,/^Đề nghị đơn vị báo cáo: 1 nội dung Nghị quyết chưa báo cáo kết quả tháng \d\d\/\d{4}\.$/);
+  assert.equal(sent[1].action_page,'resolutions');
+  await tong(true);
+  assert.equal((await db.query("select count(*)::int n from public.system_notifications where title='Nhắc báo cáo tình hình thực hiện'")).rows[0].n,2,'mỗi ngày một lần');
   // Lần báo cáo mới nhất bị trả lại thì vẫn tính là thiếu.
   const latest=(await db.query("select id from public.nq_reports where item_id='NQ01-1' and vai_tro='chu_tri' and ky=$1 order by created_at desc limit 1",[ky])).rows[0].id;
   await call(vpdu,"select * from public.nq_danh_gia($1,'tra_lai','Thiếu minh chứng')",[latest]);
-  assert.deepEqual((await call(vpdu,"select * from public.nq_nhac_bao_cao()")).map(r=>r.don_vi),['Ban Xây dựng Đảng','UBKT','UBND Phường']);
-  await assert.rejects(()=>as(null,"select * from public.nq_nhac_bao_cao()",[],'anon'),/permission/);
+  assert.deepEqual((await tong(false))[0],['Ban Xây dựng Đảng',0,1,1,1]);
+  await assert.rejects(()=>call(lead,"select * from public.nhac_bao_cao_tong_hop(false)"),/Chỉ VPĐU/);
+  await assert.rejects(()=>as(null,"select * from public.nhac_bao_cao_tong_hop(false)",[],'anon'),/permission/);
 
   await db.exec(rollback);
-  assert.equal((await db.query("select count(*)::int n from pg_proc where proname like 'nq\\_%'")).rows[0].n,0);
-  console.log('Đạt theo dõi Nghị quyết: nhập từ Google Sheets chạy lại không trùng, giao đơn vị chuẩn hóa, đơn vị chỉ thấy nội dung được giao, báo cáo tháng khóa kỳ cũ, VPĐU nhập thay, minh chứng đúng nội dung, trả lại có lý do và thông báo, nhắc đơn vị còn thiếu, rollback.');
+  assert.equal((await db.query("select count(*)::int n from pg_proc where proname like 'nq\\_%' or proname='nhac_bao_cao_tong_hop'")).rows[0].n,0);
+  console.log('Đạt theo dõi Nghị quyết: nhập từ Google Sheets chạy lại không trùng, giao đơn vị chuẩn hóa, đơn vị chỉ thấy nội dung được giao, báo cáo tháng khóa kỳ cũ, VPĐU nhập thay, minh chứng đúng nội dung, trả lại có lý do và thông báo, chương trình/kế hoạch do một đơn vị chủ trì báo cáo ban hành, nhắc tổng hợp nhiệm vụ tuần + Nghị quyết tháng + chương trình chưa ban hành, rollback.');
 } finally {
   await db.close();
 }
