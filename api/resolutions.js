@@ -80,7 +80,7 @@ async function saveSnapshot(auth, payload) {
       apikey: SUPABASE_ANON_KEY,
       Authorization: `Bearer ${auth.token}`,
       "Content-Type": "application/json",
-      Prefer: "resolution=representation,return=representation",
+      Prefer: "resolution=merge-duplicates,return=representation",
     },
     body: JSON.stringify({
       id: "current",

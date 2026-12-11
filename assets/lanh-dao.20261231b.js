@@ -764,12 +764,19 @@
   }
   function importSheets(){
     formDialog("Chuyển dữ liệu từ Google Sheets",`<div class="nq-form-context"><p>Lấy bản mới nhất của bảng theo dõi 11 Nghị quyết và chuyển vào hệ thống.</p></div>`,
-      "Chuyển dữ liệu",async()=>{
+      "Chuyển dữ liệu",async form=>{
+        const button=form.querySelector("[type=submit]");
         const {data}=await client().auth.getSession();
         const token=data?.session?.access_token;if(!token)throw Error("Phiên đăng nhập đã hết hạn.");
-        const response=await fetch("/api/resolutions",{method:"POST",headers:{Authorization:`Bearer ${token}`,"Content-Type":"application/json"},body:"{}"});
+        button.textContent="Đang đọc Google Sheets…";
+        const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),90000);
+        let response;
+        try{response=await fetch("/api/resolutions",{method:"POST",headers:{Authorization:`Bearer ${token}`,"Content-Type":"application/json"},body:"{}",signal:ctrl.signal});}
+        catch(err){throw Error(err?.name==="AbortError"?"Google Sheets phản hồi quá lâu. Đề nghị thực hiện lại sau ít phút.":"Không kết nối được máy chủ.");}
+        finally{clearTimeout(timer);}
         const result=await response.json().catch(()=>({}));
         if(!response.ok)throw Error(result.error||"Không đọc được Google Sheets.");
+        button.textContent="Đang chuyển vào hệ thống…";
         const summary=await must(await client().rpc("ld_nhap_google_sheets"));
         toast("Đã chuyển dữ liệu",`${summary.van_ban} văn bản, ${summary.nhiem_vu} nhiệm vụ, ${summary.bao_cao} kết quả.`);
         state.view="cay";await load(true);
