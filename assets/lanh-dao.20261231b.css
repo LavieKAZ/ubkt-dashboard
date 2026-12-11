@@ -226,3 +226,11 @@ button.nq-kpi:hover,button.nq-kpi[aria-pressed=true]{border-color:var(--nq-blue)
 @media(max-width:600px){.nq-kpis,.nq-kpis.is-review,.nq-kpis.is-unit{grid-template-columns:repeat(2,minmax(0,1fr))}.nq-tabs{width:100%}.nq-tabs button{flex:1;padding:8px 10px}}
 .nq-kpis.is-unit{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
 .nq-ky thead th{text-align:left}.nq-tabs+.nq-kpis,.nq-tabs+.nq-toolbar,.nq-tabs+.nq-review-head{margin-top:14px}.btn[disabled]{opacity:.55;cursor:not-allowed}
+.nq-form [hidden]{display:none!important}
+.nq-note-line{margin:0 0 12px;color:var(--ui-muted,#5b6475);font-size:13px}
+.nq-quarters{display:flex;flex-wrap:wrap;gap:6px 10px;margin-bottom:6px}
+.nq-q{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ui-muted,#5b6475)}
+.nq-muted{display:block;margin-top:6px;color:var(--ui-muted,#5b6475);font-size:12.5px;line-height:1.45}
+.nq-item small .is-warn,.nq-item b.is-warn{color:#b42318}
+.task-source-chip.is-resolution{background:#fdf2e9;color:#8f1d1d;border-color:#f3d2c1}
+.nq-actions .btn{white-space:nowrap}
