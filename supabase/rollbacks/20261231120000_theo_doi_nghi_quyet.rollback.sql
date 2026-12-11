@@ -1,0 +1,20 @@
+-- Gỡ module theo dõi Nghị quyết. Chỉ chạy khi chưa có báo cáo thật cần giữ: bảng bị xóa cùng dữ liệu.
+begin;
+drop policy if exists nq_evidence_read on storage.objects;
+drop policy if exists nq_evidence_insert on storage.objects;
+drop function if exists public.nq_nhap_google_sheets(text);
+drop function if exists private.nq_nhap_google_sheets(text);
+drop function if exists public.nq_nhac_bao_cao();
+drop function if exists private.nq_nhac_bao_cao();
+drop function if exists public.nq_danh_gia(uuid, text, text);
+drop function if exists private.nq_danh_gia(uuid, text, text);
+drop function if exists public.nq_bao_cao(jsonb);
+drop function if exists private.nq_bao_cao(jsonb);
+drop table if exists public.nq_reports;
+drop table if exists public.nq_items;
+drop table if exists public.nq_documents;
+drop function if exists public.can_access_nq_evidence(text);
+drop function if exists private.nq_unit_role(text);
+drop function if exists private.nq_current_month();
+drop function if exists private.nq_touch();
+commit;

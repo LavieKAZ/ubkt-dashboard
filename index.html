@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="./assets/antd-command-center.20261216.css">
   <link rel="stylesheet" href="./assets/tailwind-compiled.20261206.css">
   <link rel="stylesheet" href="./assets/project-manager-v3.20261209.css">
-  <link rel="stylesheet" href="./assets/resolution-tracker.20261206.css">
+  <link rel="stylesheet" href="./assets/nghi-quyet.20261231.css">
   <link rel="stylesheet" href="./assets/task-grid-final.20261231d.css">
 <link rel="stylesheet" href="assets/task-workmode.20261230.css">
   <link rel="stylesheet" href="./assets/task-approvals.20261210.css">
@@ -185,7 +185,7 @@
           <button class="nav-item" data-page="tasks" onclick="switchPage('tasks')" title="Nhiệm vụ"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M16.5 4.478V6.75A2.25 2.25 0 0 1 14.25 9h-4.5A2.25 2.25 0 0 1 7.5 6.75V4.478m9 0A2.25 2.25 0 0 0 14.25 2.25h-4.5A2.25 2.25 0 0 0 7.5 4.478m9 0c.86.074 1.72.167 2.575.279A2.25 2.25 0 0 1 21 6.987v12.263A2.25 2.25 0 0 1 18.75 21H5.25A2.25 2.25 0 0 1 3 18.75V6.987a2.25 2.25 0 0 1 1.925-2.23A48.54 48.54 0 0 1 7.5 4.478M9 12.75h6m-6 3h6"/></svg></span><span class="nav-label">Nhiệm vụ</span></button>
 
           <div class="pm-nav-section"><span class="pm-nav-label">THEO DÕI NGHỊ QUYẾT</span></div>
-          <button class="nav-item" data-page="resolutions" onclick="switchPage('resolutions')" title="Theo dõi 11 Nghị quyết"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M7 3.75h7.5L18.5 8v12.25H7z"/><path d="M14.5 3.75V8h4"/><path d="M9.75 12h6"/><path d="M9.75 15.5h6"/><path d="M9.75 19h4"/></svg></span><span class="nav-label">Theo dõi 11 Nghị quyết</span></button>
+          <button class="nav-item" data-page="resolutions" onclick="switchPage('resolutions')" title="Theo dõi Nghị quyết"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M7 3.75h7.5L18.5 8v12.25H7z"/><path d="M14.5 3.75V8h4"/><path d="M9.75 12h6"/><path d="M9.75 15.5h6"/><path d="M9.75 19h4"/></svg></span><span class="nav-label">Theo dõi Nghị quyết</span></button>
 
           <div class="pm-nav-section" data-admin-only><span class="pm-nav-label">NGHIỆP VỤ UBKT</span></div>
           <button class="nav-item" data-page="opinion" data-admin-only onclick="switchPage('opinion')" title="Tổ Công tác 1374"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.142-4.03 7.5-9 7.5a10.4 10.4 0 0 1-4.097-.81L3 20.25l1.658-3.316A6.744 6.744 0 0 1 3 12c0-4.142 4.03-7.5 9-7.5s9 3.358 9 7.5Z"/></svg></span><span class="nav-label">Tổ Công tác 1374</span></button>
@@ -314,38 +314,7 @@
 
 
           <!-- RESOLUTIONS PAGE -->
-<section id="page-resolutions" class="page hidden space-y-5">
-  <div class="rq-hero">
-    <div>
-      <span class="rq-eyebrow">Theo dõi chương trình hành động</span>
-      <h3>Tiến độ thực hiện 11 Nghị quyết</h3>
-      <p>Google Sheets là nơi nhập liệu. Tổng quan chỉ lấy bản dữ liệu mới khi Quản trị bấm đồng bộ, không chạy tự động theo phút.</p>
-      <div id="resolutionSyncState" class="rq-sync-state"><i></i><span id="resolutionSyncText">Chưa có bản đồng bộ từ Google Sheets</span></div>
-    </div>
-    <div class="rq-actions">
-      <a id="resolutionSheetLink" class="btn btn-ghost" href="#" target="_blank" rel="noopener noreferrer">Mở Google Sheets</a>
-      <button id="resolutionSyncButton" type="button" class="btn btn-primary" data-admin-only onclick="syncResolutionTracker()">Đồng bộ từ Google Sheets</button>
-    </div>
-  </div>
-
-  <div class="rq-kpis">
-    <article class="rq-kpi"><span>Nghị quyết theo dõi</span><b id="resolutionKpiCount">0</b></article>
-    <article class="rq-kpi"><span>Tổng nội dung</span><b id="resolutionKpiItems">0</b></article>
-    <article class="rq-kpi"><span>Đã cập nhật trong kỳ</span><b id="resolutionKpiUpdated">0</b></article>
-    <article class="rq-kpi"><span>Đã hoàn thành</span><b id="resolutionKpiDone">0</b></article>
-  </div>
-
-  <div class="rq-toolbar">
-    <label class="rq-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" placeholder="Tìm theo số hoặc tên Nghị quyết..." oninput="setResolutionQuery(this.value)"></label>
-    <select id="resolutionPeriodFilter" onchange="setResolutionPeriod(this.value)" aria-label="Chọn kỳ báo cáo"><option value="">Chưa có kỳ</option></select>
-  </div>
-  <div id="resolutionGrid" class="rq-grid"><div class="rq-empty"><b>Chưa có dữ liệu đồng bộ</b><p>Quản trị mở Google Sheets để nhập dữ liệu, sau đó quay lại đây và bấm “Đồng bộ từ Google Sheets”.</p></div></div>
-</section>
-
-<dialog id="resolutionDetailDialog" class="rq-dialog" onclick="if(event.target===this)closeResolutionDetail()">
-  <div class="rq-dialog-head"><div><h3 id="resolutionDialogTitle">Chi tiết Nghị quyết</h3><p id="resolutionDialogSubtitle"></p></div><button type="button" class="rq-dialog-close" onclick="closeResolutionDetail()" aria-label="Đóng">×</button></div>
-  <div class="rq-table-wrap"><table class="rq-table"><thead><tr><th>Mã</th><th>Nội dung thực hiện</th><th>Đơn vị cập nhật</th><th>Trạng thái</th><th>Kết quả, số liệu</th><th>Minh chứng</th></tr></thead><tbody id="resolutionDialogBody"></tbody></table></div>
-</dialog>
+<section id="page-resolutions" class="page hidden space-y-5" aria-live="polite"></section>
 
           <!-- TASKS PAGE -->
 <section id="page-tasks" class="page hidden space-y-4 task-grid-page">
@@ -1347,11 +1316,11 @@
 
   <script src="./assets/task-sources.20261230.js"></script>
   <script src="./assets/task-units.20261230.js"></script>
-  <script src="./assets/app-core.20261231.js"></script>
+  <script src="./assets/app-core.20261231b.js"></script>
   <script src="./assets/task-progress.20261231.js"></script>
   <link rel="stylesheet" href="./assets/task-progress.20261218.css">
-  <script src="./assets/resolution-tracker.20261217.js"></script>
-  <script src="./assets/task-grid-final.20261231e.js"></script>
+  <script src="./assets/nghi-quyet.20261231.js"></script>
+  <script src="./assets/task-grid-final.20261231f.js"></script>
   <script src="./assets/task-intake.20261230.js"></script>
 <script src="assets/task-workmode.20261230.js"></script>
   <script src="./assets/task-approvals.20261221.js"></script>

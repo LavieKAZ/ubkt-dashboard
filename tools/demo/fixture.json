@@ -1650,6 +1650,161 @@
         "read_at": null
       }
     ],
-    "ubkt_period_snapshots": []
+    "ubkt_period_snapshots": [],
+    "nq_documents": [
+      {
+        "id": "57-NQ/TW",
+        "thu_tu": 1,
+        "so_hieu": "57-NQ/TW",
+        "ten": "Nghị quyết số 57-NQ/TW ngày 22/12/2024 của Bộ Chính trị về đột phá phát triển khoa học, công nghệ, đổi mới sáng tạo và chuyển đổi số quốc gia",
+        "ten_ngan": "Đột phá phát triển khoa học, công nghệ, đổi mới sáng tạo và chuyển đổi số quốc gia",
+        "van_ban_trien_khai": "Kế hoạch hành động số 19-KH/TU ngày 09/12/2025 của Ban Thường vụ Thành ủy",
+        "dang_theo_doi": true
+      },
+      {
+        "id": "68-NQ/TW",
+        "thu_tu": 2,
+        "so_hieu": "68-NQ/TW",
+        "ten": "Nghị quyết số 68-NQ/TW ngày 04/5/2025 của Bộ Chính trị về phát triển kinh tế tư nhân",
+        "ten_ngan": "Phát triển kinh tế tư nhân",
+        "van_ban_trien_khai": "Kế hoạch thực hiện số 10-KH/TU ngày 15/8/2025 của Ban Thường vụ Thành ủy",
+        "dang_theo_doi": true
+      },
+      {
+        "id": "05-NQ/TW",
+        "thu_tu": 3,
+        "so_hieu": "05-NQ/TW",
+        "ten": "Nghị quyết số 05-NQ/TW ngày 07/4/2026 của Ban Chấp hành Trung ương Đảng khóa XIV về công tác kiểm tra, giám sát, kỷ luật của Đảng",
+        "ten_ngan": "Công tác kiểm tra, giám sát, kỷ luật của Đảng",
+        "van_ban_trien_khai": null,
+        "dang_theo_doi": true
+      }
+    ],
+    "nq_items": [
+      {
+        "id": "NQ01-1",
+        "document_id": "57-NQ/TW",
+        "thu_tu": 1,
+        "noi_dung": "1. Nâng cao nhận thức, đột phá về đổi mới tư duy, xác định quyết tâm chính trị mạnh mẽ về phát triển khoa học, công nghệ, đổi mới sáng tạo và chuyển đổi số",
+        "don_vi_chu_tri": "UBND Phường",
+        "don_vi_phoi_hop": [
+          "MTTQ"
+        ],
+        "dang_theo_doi": true
+      },
+      {
+        "id": "NQ01-2",
+        "document_id": "57-NQ/TW",
+        "thu_tu": 2,
+        "noi_dung": "2. Khẩn trương, quyết liệt hoàn thiện thể chế; xóa bỏ mọi tư tưởng, quan niệm, rào cản đang cản trở sự phát triển",
+        "don_vi_chu_tri": "UBND Phường",
+        "don_vi_phoi_hop": [],
+        "dang_theo_doi": true
+      },
+      {
+        "id": "NQ01-3",
+        "document_id": "57-NQ/TW",
+        "thu_tu": 3,
+        "noi_dung": "3. Đẩy mạnh chuyển đổi số trong hoạt động của các cơ quan trong hệ thống chính trị",
+        "don_vi_chu_tri": "VPĐU",
+        "don_vi_phoi_hop": [
+          "UBND Phường"
+        ],
+        "dang_theo_doi": true
+      },
+      {
+        "id": "NQ01-4",
+        "document_id": "57-NQ/TW",
+        "thu_tu": 4,
+        "noi_dung": "4. Tăng cường hợp tác quốc tế trong phát triển khoa học, công nghệ",
+        "don_vi_chu_tri": null,
+        "don_vi_phoi_hop": [],
+        "dang_theo_doi": true
+      },
+      {
+        "id": "NQ04-1",
+        "document_id": "68-NQ/TW",
+        "thu_tu": 1,
+        "noi_dung": "1. Đổi mới tư duy, thống nhất nhận thức về vị trí, vai trò của kinh tế tư nhân",
+        "don_vi_chu_tri": "UBND Phường",
+        "don_vi_phoi_hop": [
+          "MTTQ"
+        ],
+        "dang_theo_doi": true
+      },
+      {
+        "id": "NQ10-1",
+        "document_id": "05-NQ/TW",
+        "thu_tu": 1,
+        "noi_dung": "1. Nâng cao chất lượng, hiệu quả công tác kiểm tra, giám sát của cấp ủy, tổ chức đảng",
+        "don_vi_chu_tri": "UBKT",
+        "don_vi_phoi_hop": [
+          "Ban Xây dựng Đảng"
+        ],
+        "dang_theo_doi": true
+      }
+    ],
+    "nq_reports": [
+      {
+        "id": "nq-r1",
+        "item_id": "NQ01-1",
+        "ky": "2026-11",
+        "don_vi": "UBND Phường",
+        "vai_tro": "chu_tri",
+        "trang_thai": "dang_thuc_hien",
+        "ket_qua": "Ủy ban nhân dân phường đã ban hành Quyết định số 66/QĐ-UBND ngày 06/01/2026, đề ra 04 chỉ tiêu về khoa học, công nghệ, đổi mới sáng tạo và chuyển đổi số; đến nay hoàn thành 4/4 chỉ tiêu.",
+        "van_ban": "Quyết định số 66/QĐ-UBND ngày 06/01/2026",
+        "nguon": "google_sheets",
+        "author_name": "Google Sheets",
+        "danh_gia": null,
+        "created_at": "2026-12-01T02:00:00.000Z"
+      },
+      {
+        "id": "nq-r2",
+        "item_id": "NQ01-2",
+        "ky": "2026-12",
+        "don_vi": "UBND Phường",
+        "vai_tro": "chu_tri",
+        "trang_thai": "dang_thuc_hien",
+        "ket_qua": "Đã đề xuất Thành phố cắt giảm thời gian giải quyết 10 thủ tục hành chính thuộc 06 lĩnh vực.",
+        "van_ban": "Văn bản số 2102/UBND-TTPVHCC ngày 29/4/2026",
+        "nguon": "he_thong",
+        "author_id": "demo-unit",
+        "author_name": "UBND phường",
+        "danh_gia": "tra_lai",
+        "danh_gia_ghi_chu": "Bổ sung kết quả tháng 12 và số liệu thủ tục đã cắt giảm thời gian.",
+        "danh_gia_luc": "2026-12-12T03:00:00.000Z",
+        "created_at": "2026-12-08T03:00:00.000Z"
+      },
+      {
+        "id": "nq-r3",
+        "item_id": "NQ01-3",
+        "ky": "2026-12",
+        "don_vi": "VPĐU",
+        "vai_tro": "chu_tri",
+        "trang_thai": "hoan_thanh",
+        "ket_qua": "Khối Đảng phát hành trên 98% văn bản điện tử; sử dụng Sổ tay đảng viên điện tử.",
+        "van_ban": null,
+        "minh_chung_path": "NQ01-3/demo/1-bao-cao.pdf",
+        "minh_chung_ten": "Báo cáo chuyển đổi số.pdf",
+        "nguon": "he_thong",
+        "author_name": "Văn phòng Đảng ủy",
+        "danh_gia": "da_xem",
+        "created_at": "2026-12-09T03:00:00.000Z"
+      },
+      {
+        "id": "nq-r4",
+        "item_id": "NQ01-3",
+        "ky": "2026-12",
+        "don_vi": "UBND Phường",
+        "vai_tro": "phoi_hop",
+        "trang_thai": "dang_thuc_hien",
+        "ket_qua": "Phối hợp số hóa hồ sơ tại Trung tâm phục vụ hành chính công.",
+        "nguon": "he_thong",
+        "author_name": "UBND phường",
+        "danh_gia": null,
+        "created_at": "2026-12-10T03:00:00.000Z"
+      }
+    ]
   }
 }

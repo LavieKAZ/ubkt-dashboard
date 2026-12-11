@@ -68,14 +68,14 @@
   /* ---------- Bảng phân quyền giao diện (một nguồn duy nhất) ----------
      Máy chủ (RLS Supabase) vẫn là lớp chặn cuối; bảng này quyết định trang/cột nào hiện và sửa được.
      - Quản trị, UBKT: toàn quyền.
-     - VPĐU: Tổng quan + Tab Nhiệm vụ (mọi đơn vị) + Duyệt cập nhật; chấm Kết quả thẩm định, cập nhật kết quả, thêm nhiệm vụ mới.
-     - Đơn vị: chỉ Tab Nhiệm vụ của đơn vị mình; sửa Thời gian, cập nhật kết quả, tự đánh giá. */
+     - VPĐU: Tổng quan + Tab Nhiệm vụ (mọi đơn vị) + Theo dõi Nghị quyết + Duyệt cập nhật; chấm Kết quả thẩm định, cập nhật kết quả, thêm nhiệm vụ mới.
+     - Đơn vị: Tab Nhiệm vụ và Theo dõi Nghị quyết của đơn vị mình; sửa Thời gian, cập nhật kết quả, tự đánh giá. */
   const FULL_ACCESS=Object.freeze({pages:null,edit:["doc","conclusion","unit","deadline","vpduAssessment"],addTask:true,flag:true,selfAssess:true,tools:true,review:true});
   const ROLE_ACCESS=Object.freeze({
     admin:FULL_ACCESS,
     ubkt:FULL_ACCESS,
-    vpdu:Object.freeze({pages:["dashboard","tasks","approvals"],edit:["doc","conclusion","unit","deadline","vpduAssessment"],addTask:true,flag:false,selfAssess:false,tools:false,review:true}),
-    unit:Object.freeze({pages:["tasks"],edit:["deadline"],addTask:false,flag:false,selfAssess:true,tools:false,review:false})
+    vpdu:Object.freeze({pages:["dashboard","tasks","resolutions","approvals"],edit:["doc","conclusion","unit","deadline","vpduAssessment"],addTask:true,flag:false,selfAssess:false,tools:false,review:true}),
+    unit:Object.freeze({pages:["tasks","resolutions"],edit:["deadline"],addTask:false,flag:false,selfAssess:true,tools:false,review:false})
   });
   const NO_ACCESS=Object.freeze({pages:[],edit:[],addTask:false,flag:false,selfAssess:false,tools:false,review:false});
   window.taskRoleAccess=function(){
@@ -2535,9 +2535,9 @@
   const noticeAction=item=>item.action_page==="nhac-bao-cao-tuan"?"closeAlertsModal();showUnitWeekMissing()"
     :item.action_page?.startsWith("#nhiem-vu/")?"openDirectiveNotice("+JSON.stringify(item.id).replace(/"/g,"&quot;")+")"
     :item.task_id?uxNotificationAction("nhiem-vu",item.task_id):item.request_id&&canReviewTaskUpdates()?uxNotificationAction("de-nghi",item.request_id)
-    :"closeAlertsModal();switchPage(&quot;"+(["tasks","approvals","dashboard"].includes(item.action_page)?item.action_page:"tasks")+"&quot;)";
+    :"closeAlertsModal();switchPage(&quot;"+(["tasks","approvals","dashboard","resolutions"].includes(item.action_page)?item.action_page:"tasks")+"&quot;)";
   buildWorkflowNotifications=function(){
-    const dbItems=systemNotifications.filter(item=>!item.dismissed_at).map(item=>({id:`system-${item.id}`,category:item.category||"system",icon:"task",title:item.title,body:item.body,detail:item.read_at?"Đã xem":"Chưa xem",status:item.read_at?"recorded":"pending",statusLabel:item.read_at?"Đã xem":"Mới",tone:item.read_at?"is-neutral":"is-pending",time:item.created_at,actionLabel:"Mở bảng nhiệm vụ",action:noticeAction(item)}));
+    const dbItems=systemNotifications.filter(item=>!item.dismissed_at).map(item=>({id:`system-${item.id}`,category:item.category||"system",icon:"task",title:item.title,body:item.body,detail:item.read_at?"Đã xem":"Chưa xem",status:item.read_at?"recorded":"pending",statusLabel:item.read_at?"Đã xem":"Mới",tone:item.read_at?"is-neutral":"is-pending",time:item.created_at,actionLabel:item.action_page==="resolutions"?"Mở theo dõi Nghị quyết":"Mở bảng nhiệm vụ",action:noticeAction(item)}));
     return [...dbItems,...legacyBuildWorkflowNotifications()].sort((a,b)=>(Date.parse(b.time||"")||0)-(Date.parse(a.time||"")||0));
   };
 

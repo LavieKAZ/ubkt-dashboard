@@ -1311,7 +1311,7 @@
 
   tasks:"Quản lý nhiệm vụ",
 
-  resolutions:"Theo dõi 11 Nghị quyết",
+  resolutions:"Theo dõi Nghị quyết",
   opinion:"Tổ Công tác 1374",
   conclusions:"Giám sát KL Thanh tra, Kiểm tra",
 

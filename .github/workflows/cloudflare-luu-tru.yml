@@ -1,11 +1,7 @@
 name: Kho lưu trữ Cloudflare
 
+# Tạm chạy tay cho đến khi tài khoản Cloudflare bật R2 và có mã truy cập trong GitHub.
 on:
-  push:
-    branches: [production-2026-10-03-1506]
-    paths:
-      - "workers/luu-tru/**"
-      - ".github/workflows/cloudflare-luu-tru.yml"
   workflow_dispatch:
 
 permissions:
