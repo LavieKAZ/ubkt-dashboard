@@ -27,6 +27,8 @@
 
   window.fetch = (resource, init) => {
     const url = new URL(typeof resource === "string" || resource instanceof URL ? resource : resource.url, location.href);
+    // Kiểm thử kho lưu trữ dùng địa chỉ giả kho.test, do Playwright trả lời.
+    if (url.origin === "https://kho.test") return nativeFetch(resource, init);
     if (url.origin !== location.origin) return Promise.reject(Error("Demo chỉ truy cập máy cục bộ."));
     if (url.pathname === "/api/resolutions") {
       return Promise.resolve(new Response(JSON.stringify({ items: [] }), { headers: { "Content-Type": "application/json" } }));

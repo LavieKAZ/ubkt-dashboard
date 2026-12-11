@@ -1877,7 +1877,11 @@
   }
   const currentLogTask=()=>tasks.find(t=>String(t.id)===activeLogTaskId);
   function updateProgressFile(){
-    const file=logField("taskLogEvidenceFile").files[0];
+    const input=logField("taskLogEvidenceFile");let file=input.files[0];
+    if(file&&file.size>evidenceMaxBytes()){
+      input.value="";file=null;
+      showModuleToast("Tệp vượt quá "+evidenceMaxBytes()/1048576+" MB","");
+    }
     logField("taskLogFileLabel").textContent=file?.name||"Chọn tệp hoặc kéo thả vào đây";
     logField("taskLogClearFile").hidden=!file;
   }
@@ -2159,10 +2163,14 @@
       if(!databaseReady)throw Error("Chưa kết nối được hệ thống.");
       if(file&&uploadedEvidence?.file!==file){
         const safeName=file.name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9._-]+/g,"-");
-        const path=`${task.id}/${currentProfile.id}/${Date.now()}-${safeName}`;
-        const upload=await getSupabaseClient().storage.from("task-evidence").upload(path,file,{upsert:false});
-        if(upload.error)throw upload.error;
-        uploadedEvidence={file,path};
+        if(evidenceStore()){
+          uploadedEvidence={file,path:await uploadEvidenceToStore(task,file)};
+        }else{
+          const path=`${task.id}/${currentProfile.id}/${Date.now()}-${safeName}`;
+          const upload=await getSupabaseClient().storage.from("task-evidence").upload(path,file,{upsert:false});
+          if(upload.error)throw upload.error;
+          uploadedEvidence={file,path};
+        }
       }
       const period=value("taskLogPeriod");
       const entry=await taskProgress.rpc("report_task_progress",{p_status:status,p_entry:{
@@ -2192,9 +2200,45 @@
     }catch(error){uxDraft.failure("taskLogModal",()=>form.requestSubmit(),error);}
     finally{progressSaving=false;setSaveButtonBusy(button,false);}
   };
+  // Kho lưu trữ R2: tệp mới gửi qua cổng lưu trữ; quyền do hệ thống kiểm tra ở máy chủ.
+  const evidenceStore=()=>String(window.UBKT_LUU_TRU_URL||"").replace(/\/+$/,"");
+  const evidenceMaxBytes=()=>evidenceStore()?25*1024*1024:10*1024*1024;
+  async function storeToken(){
+    const {data}=await getSupabaseClient().auth.getSession();
+    const token=data?.session?.access_token;if(!token)throw Error("Phiên đăng nhập đã hết hạn.");
+    return token;
+  }
+  async function storeError(response){
+    let message="";try{message=(await response.json()).loi;}catch{}
+    return Error(message||"Kho lưu trữ đang bận, vui lòng thử lại.");
+  }
+  async function uploadEvidenceToStore(task,file){
+    const digest=await crypto.subtle.digest("SHA-256",await file.arrayBuffer());
+    const sha=[...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,"0")).join("");
+    const response=await fetch(evidenceStore()+"/minh-chung",{method:"POST",body:file,headers:{
+      Authorization:"Bearer "+await storeToken(),"Content-Type":file.type||"application/octet-stream",
+      "X-Task-Id":String(task.id),"X-File-Name":encodeURIComponent(file.name),"X-Content-Sha256":sha
+    }});
+    if(!response.ok)throw await storeError(response);
+    return (await response.json()).path;
+  }
+  async function openStoredEvidence(log){
+    const inline=/\.(pdf|jpe?g|png)$/i.test(log.evidence_name||log.evidence_path);
+    const view=inline?window.open("","_blank"):null;
+    try{
+      if(!evidenceStore())throw Error("Chưa kết nối kho lưu trữ.");
+      const response=await fetch(evidenceStore()+"/minh-chung?path="+encodeURIComponent(log.evidence_path),{headers:{Authorization:"Bearer "+await storeToken()}});
+      if(!response.ok)throw await storeError(response);
+      const url=URL.createObjectURL(await response.blob());
+      if(view)view.location.href=url;
+      else{const link=document.createElement("a");link.href=url;link.download=log.evidence_name||"minh-chung";document.body.append(link);link.click();link.remove();}
+      window.setTimeout(()=>URL.revokeObjectURL(url),60000);
+    }catch(error){view?.close();showModuleToast("Không mở được minh chứng",error.message);}
+  }
   window.openTaskEvidence=async function(logId){
     const log=progressLogs.find(item=>String(item.id)===String(logId));if(!log)return;
     if(log.evidence_url){window.open(log.evidence_url,"_blank","noopener");return;}
+    if(String(log.evidence_path||"").startsWith("r2:")){await openStoredEvidence(log);return;}
     if(log.evidence_path){const {data,error}=await getSupabaseClient().storage.from("task-evidence").createSignedUrl(log.evidence_path,300);if(error){showModuleToast("Không mở được minh chứng",error.message);return;}window.open(data.signedUrl,"_blank","noopener");}
   };
 

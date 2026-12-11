@@ -1,0 +1,20 @@
+name = "ubkt-luu-tru"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+SUPABASE_URL = "https://hbygfheibcrqaqzoaass.supabase.co"
+SUPABASE_ANON_KEY = "sb_publishable_jGSrZLhYPIwvpVZ_j4yo5g_LuVhs0Jh"
+ALLOWED_ORIGINS = "https://ubkt-dashboard.vercel.app"
+
+[[r2_buckets]]
+binding = "KHO"
+bucket_name = "ubkt-luu-tru"
+
+# 02:00 ngày 2 hằng tháng (giờ Việt Nam).
+[triggers]
+crons = ["0 19 1 * *"]
+
+[observability]
+enabled = true
