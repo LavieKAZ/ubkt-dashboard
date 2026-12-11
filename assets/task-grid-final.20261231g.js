@@ -68,14 +68,14 @@
   /* ---------- Bảng phân quyền giao diện (một nguồn duy nhất) ----------
      Máy chủ (RLS Supabase) vẫn là lớp chặn cuối; bảng này quyết định trang/cột nào hiện và sửa được.
      - Quản trị, UBKT: toàn quyền.
-     - VPĐU: Tổng quan + Tab Nhiệm vụ (mọi đơn vị) + Duyệt cập nhật; chấm Kết quả thẩm định, cập nhật kết quả, thêm nhiệm vụ mới.
-     - Đơn vị: chỉ Tab Nhiệm vụ của đơn vị mình; sửa Thời gian, cập nhật kết quả, tự đánh giá. */
+     - VPĐU: Tổng quan + Tab Nhiệm vụ (mọi đơn vị) + Theo dõi Nghị quyết + Duyệt cập nhật; chấm Kết quả thẩm định, cập nhật kết quả, thêm nhiệm vụ mới.
+     - Đơn vị: Tab Nhiệm vụ và Theo dõi Nghị quyết của đơn vị mình; sửa Thời gian, cập nhật kết quả, tự đánh giá. */
   const FULL_ACCESS=Object.freeze({pages:null,edit:["doc","conclusion","unit","deadline","vpduAssessment"],addTask:true,flag:true,selfAssess:true,tools:true,review:true});
   const ROLE_ACCESS=Object.freeze({
     admin:FULL_ACCESS,
     ubkt:FULL_ACCESS,
-    vpdu:Object.freeze({pages:["dashboard","tasks","approvals"],edit:["doc","conclusion","unit","deadline","vpduAssessment"],addTask:true,flag:false,selfAssess:false,tools:false,review:true}),
-    unit:Object.freeze({pages:["tasks"],edit:["deadline"],addTask:false,flag:false,selfAssess:true,tools:false,review:false})
+    vpdu:Object.freeze({pages:["dashboard","tasks","resolutions","approvals"],edit:["doc","conclusion","unit","deadline","vpduAssessment"],addTask:true,flag:false,selfAssess:false,tools:false,review:true}),
+    unit:Object.freeze({pages:["tasks","resolutions"],edit:["deadline"],addTask:false,flag:false,selfAssess:true,tools:false,review:false})
   });
   const NO_ACCESS=Object.freeze({pages:[],edit:[],addTask:false,flag:false,selfAssess:false,tools:false,review:false});
   window.taskRoleAccess=function(){
@@ -1491,7 +1491,7 @@
     showModuleToast("Đã lưu thời hạn","Thời hạn mới đã được cập nhật cho nhiệm vụ.");
   }
 
-  /** VPĐU chốt đúng một trường thẩm định qua RPC; không có quyền UPDATE trực tiếp cả bản ghi nhiệm vụ. */
+  /** VPĐU xác nhận đúng một trường thẩm định qua RPC; không có quyền UPDATE trực tiếp cả bản ghi nhiệm vụ. */
   window.reviewTaskCompletion=(id,decision)=>{
     const task=tasks.find(item=>String(item.id)===String(id));if(!task||!isOversightUser()||!completionPending(task))return;
     const rejected=decision==="rejected";
@@ -1511,7 +1511,7 @@
     if(previous===value)return;
     if(element)element.disabled=true;
     if(!undo&&value==="Không hoàn thành"){
-      const accepted=await taskProgress.ask("Chốt kết quả Không hoàn thành",taskDoc(task),"Chốt kết quả");
+      const accepted=await taskProgress.ask("Xác nhận kết quả Không hoàn thành",taskDoc(task),"Xác nhận kết quả");
       if(!accepted){if(element){element.value=previous;element.disabled=false;element.focus();}return;}
     }
     setTaskGridSyncState("syncing","Đang lưu đánh giá VPĐU...");
@@ -1529,7 +1529,7 @@
     persistLocal(false);render();
     setTaskGridSyncState("ready","Đã lưu và đồng bộ Tổng quan");
     if(undo){showModuleToast("Đã hoàn tác đánh giá",taskDoc(task));return;}
-    showModuleToast("Đã chốt ‘"+value+"’ cho "+taskDoc(task),"",()=>{
+    showModuleToast("Đã xác nhận ‘"+value+"’ cho "+taskDoc(task),"",()=>{
       const current=tasks.find(item=>String(item.id)===String(task.id));
       if(currentProfile?.role==="vpdu"&&current&&finalAssessment(current)===value)void saveVpduAssessment(current,previous,null,true);
     });
@@ -1669,7 +1669,7 @@
     setTaskGridSyncState("syncing","Đang lưu thay đổi...");
     element?.classList.add("is-saving");
     const updated={...task,[field]:clean,updatedAt:localTodayISO()};
-    const auditItem=createAuditEntry(field==="vpduAssessment"?"Chốt đánh giá VPĐU":"Chỉnh sửa nhiệm vụ",updated,`${field}: ${clean}`);
+    const auditItem=createAuditEntry(field==="vpduAssessment"?"Xác nhận đánh giá của VPĐU":"Chỉnh sửa nhiệm vụ",updated,`${field}: ${clean}`);
     const result=await saveRecordsImmediately([{table:DB_TABLES.tasks,items:[updated]},{table:DB_TABLES.audit,items:[auditItem]}],null);
     element?.classList.remove("is-saving");
     if(!result.saved){setTaskGridSyncState("error","Thay đổi chưa được lưu");renderTaskListFull();return;}
@@ -1877,7 +1877,11 @@
   }
   const currentLogTask=()=>tasks.find(t=>String(t.id)===activeLogTaskId);
   function updateProgressFile(){
-    const file=logField("taskLogEvidenceFile").files[0];
+    const input=logField("taskLogEvidenceFile");let file=input.files[0];
+    if(file&&file.size>evidenceMaxBytes()){
+      input.value="";file=null;
+      showModuleToast("Tệp vượt quá "+evidenceMaxBytes()/1048576+" MB","");
+    }
     logField("taskLogFileLabel").textContent=file?.name||"Chọn tệp hoặc kéo thả vào đây";
     logField("taskLogClearFile").hidden=!file;
   }
@@ -2159,10 +2163,14 @@
       if(!databaseReady)throw Error("Chưa kết nối được hệ thống.");
       if(file&&uploadedEvidence?.file!==file){
         const safeName=file.name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9._-]+/g,"-");
-        const path=`${task.id}/${currentProfile.id}/${Date.now()}-${safeName}`;
-        const upload=await getSupabaseClient().storage.from("task-evidence").upload(path,file,{upsert:false});
-        if(upload.error)throw upload.error;
-        uploadedEvidence={file,path};
+        if(evidenceStore()){
+          uploadedEvidence={file,path:await uploadEvidenceToStore(task,file)};
+        }else{
+          const path=`${task.id}/${currentProfile.id}/${Date.now()}-${safeName}`;
+          const upload=await getSupabaseClient().storage.from("task-evidence").upload(path,file,{upsert:false});
+          if(upload.error)throw upload.error;
+          uploadedEvidence={file,path};
+        }
       }
       const period=value("taskLogPeriod");
       const entry=await taskProgress.rpc("report_task_progress",{p_status:status,p_entry:{
@@ -2192,9 +2200,45 @@
     }catch(error){uxDraft.failure("taskLogModal",()=>form.requestSubmit(),error);}
     finally{progressSaving=false;setSaveButtonBusy(button,false);}
   };
+  // Kho lưu trữ R2: tệp mới gửi qua cổng lưu trữ; quyền do hệ thống kiểm tra ở máy chủ.
+  const evidenceStore=()=>String(window.UBKT_LUU_TRU_URL||"").replace(/\/+$/,"");
+  const evidenceMaxBytes=()=>evidenceStore()?25*1024*1024:10*1024*1024;
+  async function storeToken(){
+    const {data}=await getSupabaseClient().auth.getSession();
+    const token=data?.session?.access_token;if(!token)throw Error("Phiên đăng nhập đã hết hạn.");
+    return token;
+  }
+  async function storeError(response){
+    let message="";try{message=(await response.json()).loi;}catch{}
+    return Error(message||"Kho lưu trữ đang bận, vui lòng thử lại.");
+  }
+  async function uploadEvidenceToStore(task,file){
+    const digest=await crypto.subtle.digest("SHA-256",await file.arrayBuffer());
+    const sha=[...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,"0")).join("");
+    const response=await fetch(evidenceStore()+"/minh-chung",{method:"POST",body:file,headers:{
+      Authorization:"Bearer "+await storeToken(),"Content-Type":file.type||"application/octet-stream",
+      "X-Task-Id":String(task.id),"X-File-Name":encodeURIComponent(file.name),"X-Content-Sha256":sha
+    }});
+    if(!response.ok)throw await storeError(response);
+    return (await response.json()).path;
+  }
+  async function openStoredEvidence(log){
+    const inline=/\.(pdf|jpe?g|png)$/i.test(log.evidence_name||log.evidence_path);
+    const view=inline?window.open("","_blank"):null;
+    try{
+      if(!evidenceStore())throw Error("Chưa kết nối kho lưu trữ.");
+      const response=await fetch(evidenceStore()+"/minh-chung?path="+encodeURIComponent(log.evidence_path),{headers:{Authorization:"Bearer "+await storeToken()}});
+      if(!response.ok)throw await storeError(response);
+      const url=URL.createObjectURL(await response.blob());
+      if(view)view.location.href=url;
+      else{const link=document.createElement("a");link.href=url;link.download=log.evidence_name||"minh-chung";document.body.append(link);link.click();link.remove();}
+      window.setTimeout(()=>URL.revokeObjectURL(url),60000);
+    }catch(error){view?.close();showModuleToast("Không mở được minh chứng",error.message);}
+  }
   window.openTaskEvidence=async function(logId){
     const log=progressLogs.find(item=>String(item.id)===String(logId));if(!log)return;
     if(log.evidence_url){window.open(log.evidence_url,"_blank","noopener");return;}
+    if(String(log.evidence_path||"").startsWith("r2:")){await openStoredEvidence(log);return;}
     if(log.evidence_path){const {data,error}=await getSupabaseClient().storage.from("task-evidence").createSignedUrl(log.evidence_path,300);if(error){showModuleToast("Không mở được minh chứng",error.message);return;}window.open(data.signedUrl,"_blank","noopener");}
   };
 
@@ -2491,9 +2535,9 @@
   const noticeAction=item=>item.action_page==="nhac-bao-cao-tuan"?"closeAlertsModal();showUnitWeekMissing()"
     :item.action_page?.startsWith("#nhiem-vu/")?"openDirectiveNotice("+JSON.stringify(item.id).replace(/"/g,"&quot;")+")"
     :item.task_id?uxNotificationAction("nhiem-vu",item.task_id):item.request_id&&canReviewTaskUpdates()?uxNotificationAction("de-nghi",item.request_id)
-    :"closeAlertsModal();switchPage(&quot;"+(["tasks","approvals","dashboard"].includes(item.action_page)?item.action_page:"tasks")+"&quot;)";
+    :"closeAlertsModal();switchPage(&quot;"+(["tasks","approvals","dashboard","resolutions"].includes(item.action_page)?item.action_page:"tasks")+"&quot;)";
   buildWorkflowNotifications=function(){
-    const dbItems=systemNotifications.filter(item=>!item.dismissed_at).map(item=>({id:`system-${item.id}`,category:item.category||"system",icon:"task",title:item.title,body:item.body,detail:item.read_at?"Đã xem":"Chưa xem",status:item.read_at?"recorded":"pending",statusLabel:item.read_at?"Đã xem":"Mới",tone:item.read_at?"is-neutral":"is-pending",time:item.created_at,actionLabel:"Mở bảng nhiệm vụ",action:noticeAction(item)}));
+    const dbItems=systemNotifications.filter(item=>!item.dismissed_at).map(item=>({id:`system-${item.id}`,category:item.category||"system",icon:"task",title:item.title,body:item.body,detail:item.read_at?"Đã xem":"Chưa xem",status:item.read_at?"recorded":"pending",statusLabel:item.read_at?"Đã xem":"Mới",tone:item.read_at?"is-neutral":"is-pending",time:item.created_at,actionLabel:item.action_page==="resolutions"?"Mở theo dõi Nghị quyết":"Mở bảng nhiệm vụ",action:noticeAction(item)}));
     return [...dbItems,...legacyBuildWorkflowNotifications()].sort((a,b)=>(Date.parse(b.time||"")||0)-(Date.parse(a.time||"")||0));
   };
 

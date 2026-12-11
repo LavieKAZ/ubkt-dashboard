@@ -68,32 +68,11 @@
     return weekly.loading;
   };
 
-  window.remindWeeklyReports=async function(button){
+  // Nhắc một lần cho mỗi đơn vị: nhiệm vụ chưa báo cáo tuần, Nghị quyết chưa báo cáo tháng, chương trình/kế hoạch chưa ban hành.
+  window.remindWeeklyReports=function(button){
     if(!oversight())return;
-    const summary=typeof summarizeDashboard==="function"?summarizeDashboard(Array.isArray(tasks)?tasks:[]):null;
-    const missing=[...(summary?.weekly||new Map())].filter(([,week])=>week.done<week.due)
-      .sort(([a],[b])=>a.localeCompare(b,"vi"));
-    if(!missing.length){showModuleToast("Các đơn vị đã báo cáo đủ trong tuần","");return;}
-    const list=missing.map(([unit,week])=>`<li><b>${esc(taskUnitLabel?taskUnitLabel(unit):unit)}</b><span>${week.due-week.done} nhiệm vụ</span></li>`).join("");
-    const accepted=await new Promise(resolve=>{
-      let ok=false;
-      taskProgress.dialog("Nhắc đơn vị báo cáo tiến độ tuần",
-        `<p class="tq-remind-lead">${esc(weekLabel())}. Các đơn vị sau còn nhiệm vụ chủ trì chưa báo cáo:</p><ul class="tq-remind-list">${list}</ul>`,
-        ()=>{ok=true;},"Gửi nhắc",{onClose:()=>resolve(ok)});
-    });
-    if(!accepted)return;
-    if(button)button.disabled=true;
-    try{
-      const {data,error}=await getSupabaseClient().rpc("remind_weekly_reports");
-      if(error)throw error;
-      const rows=Array.isArray(data)?data:[];
-      const sent=rows.filter(row=>Number(row.recipients)>0).length,noAccount=rows.filter(row=>!Number(row.recipients));
-      showModuleToast(`Đã nhắc ${sent} đơn vị`,noAccount.length?`Chưa có tài khoản: ${noAccount.map(row=>taskUnitLabel?taskUnitLabel(row.unit_name):row.unit_name).join(", ")}`:"");
-    }catch(error){
-      showModuleToast("Chưa gửi được lời nhắc",error?.message||"");
-    }finally{
-      if(button)button.disabled=false;
-    }
+    if(typeof window.nhacBaoCaoTongHop==="function")return window.nhacBaoCaoTongHop(button);
+    showModuleToast("Chưa tải được chức năng nhắc báo cáo","");
   };
 
   /* ---------- Đề nghị kết thúc ---------- */
