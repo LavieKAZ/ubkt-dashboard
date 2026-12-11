@@ -107,12 +107,13 @@
     const unit = canonical(profile(fixture).unit_name);
     return [task?.data?.unit, ...(Array.isArray(task?.data?.coUnits)?task.data.coUnits:String(task?.data?.coUnit||"").split(/[;,]/))].some(value => canonical(value) === unit);
   }
-  function nqRole(fixture, item) {
+  function ldRole(fixture, item) {
     const unit = canonical(profile(fixture).unit_name);
     if (!item || item.dang_theo_doi === false) return "";
     if (canonical(item.don_vi_chu_tri) === unit) return "chu_tri";
     return (item.don_vi_phoi_hop || []).some(value => canonical(value) === unit) ? "phoi_hop" : "";
   }
+  const ldItem = (fixture, id) => source(fixture, "ld_nhiem_vu").find(item => item.id === id);
   function canRead(fixture, table, row) {
     if (!active) return false;
     if (table === "ubkt_tasks") return canSeeTask(fixture, row);
@@ -121,8 +122,9 @@
       return canSeeTask(fixture, fixture.tables.ubkt_tasks.find(task => task.id === row.task_id));
     }
     if (role === "unit" && table === "task_update_requests") return canonical(row.unit_name) === canonical(profile(fixture).unit_name);
-    if (role === "unit" && table === "nq_items") return nqRole(fixture, row) !== "";
-    if (role === "unit" && table === "nq_reports") return nqRole(fixture, source(fixture, "nq_items").find(item => item.id === row.item_id)) !== "";
+    if (role === "unit" && table === "ld_nhiem_vu") return ldRole(fixture, row) !== "";
+    if (role === "unit" && table === "ld_bao_cao") return ldRole(fixture, ldItem(fixture, row.nhiem_vu_id)) !== "";
+    if (role === "unit" && table === "ld_tham_dinh") return ldRole(fixture, ldItem(fixture, row.nhiem_vu_id)) !== "" && source(fixture, "ld_ky_danh_gia").find(k => k.id === row.ky_id)?.trang_thai === "da_chot";
     return true;
   }
 
@@ -147,7 +149,9 @@
           await pauseWrite();
           if (!active) throw Error("Chưa đăng nhập.");
           if (table === "ubkt_tasks" && role === "unit") throw Error("Không có quyền ghi nhiệm vụ.");
-          if (["nq_documents","nq_items","nq_reports"].includes(table) && (role === "unit" || table === "nq_reports")) throw Error("new row violates row-level security policy");
+          if (table.startsWith("ld_") && (role === "unit" || ["ld_bao_cao","ld_tham_dinh"].includes(table))) throw Error("new row violates row-level security policy");
+          if (table === "ld_ky_danh_gia" && operation !== "insert" && rows.some(row => matching(row) && row.trang_thai === "da_chot")) throw Error("Kỳ đã chốt, không sửa được.");
+          if (table === "ld_ky_danh_gia" && operation === "insert" && rows.some(row => row.trang_thai === "mo")) throw Error("duplicate key value violates unique constraint");
           if (operation === "insert" || operation === "upsert") {
             result = (Array.isArray(payload) ? payload : [payload]).map(value => {
               const input = { ...structuredClone(value) };
@@ -267,52 +271,68 @@
         }
         return ok(selected);
       }
-      if (name === "nq_bao_cao") {
-        const p = args.p || {}, items = source(fixture, "nq_items"), item = items.find(row => row.id === p.item_id);
-        if (!item) throw Error("Không tìm thấy nội dung Nghị quyết.");
+      if (name === "ld_cap_nhat") {
+        const p = args.p || {}, n = ldItem(fixture, p.nhiem_vu_id), k = source(fixture, "ld_ky_danh_gia").find(x => x.trang_thai === "mo");
+        if (!n) throw Error("Không tìm thấy nhiệm vụ.");
         let unit, vaiTro;
-        if (role === "unit") { vaiTro = nqRole(fixture, item); if (!vaiTro) throw Error("Đơn vị không được giao nội dung này."); unit = vaiTro === "chu_tri" ? item.don_vi_chu_tri : item.don_vi_phoi_hop.find(v => canonical(v) === canonical(profile(fixture).unit_name)); if (p.ky !== today().slice(0, 7)) throw Error("Kỳ báo cáo đã khóa."); }
-        else { unit = p.don_vi || item.don_vi_chu_tri; if (!unit) throw Error("Nội dung chưa giao đơn vị chủ trì."); vaiTro = unit === item.don_vi_chu_tri ? "chu_tri" : "phoi_hop"; }
+        if (role === "unit") { vaiTro = ldRole(fixture, n); if (!vaiTro) throw Error("Đơn vị không được giao nhiệm vụ này."); unit = vaiTro === "chu_tri" ? n.don_vi_chu_tri : n.don_vi_phoi_hop.find(v => canonical(v) === canonical(profile(fixture).unit_name)); }
+        else { unit = p.don_vi || n.don_vi_chu_tri; vaiTro = unit === n.don_vi_chu_tri ? "chu_tri" : "phoi_hop"; }
+        if (p.chot && !k) throw Error("Chưa mở kỳ đánh giá.");
+        if (p.chot && vaiTro !== "chu_tri") throw Error("Báo cáo chốt kỳ do đơn vị chủ trì gửi.");
         if (!String(p.ket_qua || "").trim()) throw Error("Chưa nhập kết quả thực hiện.");
-        const row = { id: demoId(), item_id: item.id, ky: p.ky, don_vi: unit, vai_tro: vaiTro, trang_thai: p.trang_thai, ket_qua: String(p.ket_qua).trim(), van_ban: p.van_ban || null,
-          minh_chung_path: p.minh_chung_path || null, minh_chung_ten: p.minh_chung_ten || null, nguon: "he_thong", author_id: profile(fixture).id, author_name: profile(fixture).full_name, danh_gia: null, created_at: iso() };
-        source(fixture, "nq_reports").push(row);
+        if (n.loai === "chi_tieu" && vaiTro === "chu_tri" && (p.so_lieu === null || p.so_lieu === undefined)) throw Error("Chưa nhập số liệu đạt được.");
+        const row = { id: demoId(), nhiem_vu_id: n.id, ky_id: k?.id || null, don_vi: unit, vai_tro: vaiTro, tu_danh_gia: p.tu_danh_gia, ket_qua: String(p.ket_qua).trim(), so_lieu: p.so_lieu ?? null,
+          van_ban: p.van_ban || null, minh_chung_path: p.minh_chung_path || null, minh_chung_ten: p.minh_chung_ten || null, chot: !!p.chot, nguon: "he_thong",
+          author_id: profile(fixture).id, author_name: profile(fixture).full_name, danh_gia: null, created_at: iso() };
+        source(fixture, "ld_bao_cao").unshift(row);
         return ok(row);
       }
-      if (name === "nq_danh_gia") {
+      if (name === "ld_danh_gia_bao_cao") {
         if (role === "unit") throw Error("Chỉ VPĐU, UBKT được đánh giá báo cáo.");
         if (args.p_danh_gia === "tra_lai" && !String(args.p_ghi_chu || "").trim()) throw Error("Chưa nhập lý do trả lại.");
-        const row = source(fixture, "nq_reports").find(r => r.id === args.p_report_id && r.nguon === "he_thong");
+        const row = source(fixture, "ld_bao_cao").find(r => r.id === args.p_id && r.nguon === "he_thong");
         if (!row) throw Error("Không tìm thấy báo cáo.");
         Object.assign(row, { danh_gia: args.p_danh_gia, danh_gia_ghi_chu: args.p_ghi_chu || null, danh_gia_luc: iso() });
         return ok(row);
       }
-      if (name === "nq_bao_cao_ban_hanh") {
-        const p = args.p || {}, doc = source(fixture, "nq_documents").find(row => row.id === p.document_id);
-        if (!doc) throw Error("Không tìm thấy Nghị quyết.");
-        if (role === "unit" && canonical(doc.ctr_don_vi) !== canonical(profile(fixture).unit_name)) throw Error("Đơn vị không được giao xây dựng chương trình, kế hoạch của Nghị quyết này.");
-        if (!p.ctr_loai) throw Error("Chưa chọn loại văn bản.");
-        if (!String(p.ctr_so_hieu || "").trim()) throw Error("Chưa nhập số văn bản.");
-        if (!p.ctr_ngay) throw Error("Chưa nhập ngày ban hành.");
-        Object.assign(doc, { ctr_loai: p.ctr_loai, ctr_so_hieu: p.ctr_so_hieu.trim(), ctr_ngay: p.ctr_ngay, ctr_trich_yeu: p.ctr_trich_yeu || null,
-          ctr_minh_chung_path: p.minh_chung_path || doc.ctr_minh_chung_path || null, ctr_minh_chung_ten: p.minh_chung_path ? p.minh_chung_ten : doc.ctr_minh_chung_ten || null, ctr_bao_cao_luc: iso() });
-        return ok(doc);
+      if (name === "ld_tham_dinh") {
+        if (role === "unit") throw Error("Chỉ VPĐU, UBKT được thẩm định.");
+        const k = source(fixture, "ld_ky_danh_gia").find(x => x.id === args.p_ky_id);
+        if (!k || k.trang_thai === "da_chot") throw Error("Kỳ đã chốt, không thẩm định lại được.");
+        const list = source(fixture, "ld_tham_dinh");
+        for (const item of args.p_items || []) {
+          if (["cham","chua_thuc_hien"].includes(item.muc) && !String(item.nhan_xet || "").trim()) throw Error(`Mức chậm tiến độ, chưa thực hiện phải có nhận xét (${item.nhiem_vu_id}).`);
+          const prev = list.find(t => t.ky_id === k.id && t.nhiem_vu_id === item.nhiem_vu_id);
+          const row = { ky_id: k.id, nhiem_vu_id: item.nhiem_vu_id, muc: item.muc, nhan_xet: item.nhan_xet || null, don_vi: ldItem(fixture, item.nhiem_vu_id)?.don_vi_chu_tri, tham_dinh_luc: iso() };
+          if (prev) Object.assign(prev, row); else list.push(row);
+        }
+        return ok((args.p_items || []).length);
+      }
+      if (name === "ld_bao_cao_ban_hanh") {
+        const p = args.p || {}, parent = source(fixture, "ld_van_ban").find(v => v.id === p.parent_id);
+        if (!parent) throw Error("Không tìm thấy văn bản cấp trên.");
+        if (role === "unit" && canonical(parent.don_vi_xay_dung) !== canonical(profile(fixture).unit_name)) throw Error("Đơn vị không được giao xây dựng văn bản triển khai của văn bản này.");
+        const row = { id: demoId(), parent_id: parent.id, cap: "dang_uy_phuong", loai: p.loai, so_hieu: p.so_hieu, ngay: p.ngay, co_quan: "Ban Thường vụ Đảng ủy phường", trich_yeu: p.trich_yeu,
+          nhom: parent.nhom || null, minh_chung_path: p.minh_chung_path || null, minh_chung_ten: p.minh_chung_ten || null, thu_tu: 99, dang_theo_doi: true };
+        source(fixture, "ld_van_ban").push(row);
+        return ok(row);
       }
       if (name === "nhac_bao_cao_tong_hop") {
         if (role === "unit") throw Error("Chỉ VPĐU, UBKT hoặc Quản trị được nhắc đơn vị báo cáo");
         const rows = new Map(), get = unit => rows.get(canonical(unit)) || rows.set(canonical(unit), { don_vi: unit, nhiem_vu: 0, nghi_quyet: 0, chuong_trinh: 0, nguoi_nhan: 1 }).get(canonical(unit));
         for (const row of weeklyMissing(fixture)) get(row.unit_name).nhiem_vu = row.missing;
-        const ky = today().slice(0, 7);
-        for (const item of source(fixture, "nq_items")) {
-          if (!item.don_vi_chu_tri || item.dang_theo_doi === false) continue;
-          const latest = source(fixture, "nq_reports").filter(r => r.item_id === item.id && r.ky === ky && r.don_vi === item.don_vi_chu_tri && r.nguon === "he_thong").sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
+        const k = source(fixture, "ld_ky_danh_gia").find(x => x.trang_thai === "mo");
+        for (const n of source(fixture, "ld_nhiem_vu")) {
+          if (!n.don_vi_chu_tri || n.dang_theo_doi === false) continue;
+          const latest = source(fixture, "ld_bao_cao").filter(r => r.nhiem_vu_id === n.id && r.don_vi === n.don_vi_chu_tri && r.nguon === "he_thong" && (k ? r.ky_id === k.id && r.chot : true)).sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
           if (latest && latest.danh_gia !== "tra_lai") continue;
-          get(item.don_vi_chu_tri).nghi_quyet++;
+          get(n.don_vi_chu_tri).nghi_quyet++;
         }
-        for (const doc of source(fixture, "nq_documents")) if (doc.ctr_don_vi && !doc.ctr_so_hieu && doc.dang_theo_doi !== false) get(doc.ctr_don_vi).chuong_trinh++;
+        const vb = source(fixture, "ld_van_ban");
+        for (const v of vb) if (v.don_vi_xay_dung && v.dang_theo_doi !== false && !vb.some(c => c.parent_id === v.id && c.cap === "dang_uy_phuong")) get(v.don_vi_xay_dung).chuong_trinh++;
         return ok([...rows.values()].sort((a, b) => a.don_vi.localeCompare(b.don_vi, "vi")));
       }
-      if (name === "nq_nhap_google_sheets") return ok({ nghi_quyet: source(fixture, "nq_documents").length, noi_dung: source(fixture, "nq_items").length, bao_cao: 0 });
+      if (name === "ld_nhap_google_sheets") return ok({ van_ban: source(fixture, "ld_van_ban").length, nhiem_vu: source(fixture, "ld_nhiem_vu").length, bao_cao: 0 });
       if (name === "remind_weekly_reports") {
         if (!["vpdu","ubkt"].includes(role)) throw Error("Chỉ VPĐU, UBKT hoặc Quản trị được nhắc đơn vị báo cáo");
         return ok(weeklyMissing(fixture));
@@ -412,12 +432,12 @@
         return {
           async upload(path, file) {
             await pauseWrite();
-            if (!["task-evidence","nq-evidence"].includes(bucket) || !active) return failure(Error("Không thể lưu tệp."));
+            if (!["task-evidence","ld-evidence"].includes(bucket) || !active) return failure(Error("Không thể lưu tệp."));
             entries.set(path, file);
             return ok({ path });
           },
           async createSignedUrl() {
-            return ["task-evidence","nq-evidence"].includes(bucket) && active ? ok({ signedUrl: proofUrl.href }) : failure(Error("Không thể mở tệp."));
+            return ["task-evidence","ld-evidence"].includes(bucket) && active ? ok({ signedUrl: proofUrl.href }) : failure(Error("Không thể mở tệp."));
           }
         };
       }

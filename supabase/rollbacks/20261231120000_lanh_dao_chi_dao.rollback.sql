@@ -1,0 +1,27 @@
+-- Gỡ module theo dõi văn bản lãnh đạo, chỉ đạo. Chỉ chạy khi chưa có dữ liệu thật cần giữ: bảng bị xóa cùng dữ liệu.
+begin;
+drop policy if exists ld_evidence_read on storage.objects;
+drop policy if exists ld_evidence_insert on storage.objects;
+drop function if exists public.ld_nhap_google_sheets();
+drop function if exists private.ld_nhap_google_sheets();
+drop function if exists public.nhac_bao_cao_tong_hop(boolean);
+drop function if exists private.nhac_bao_cao_tong_hop(boolean);
+drop function if exists public.ld_bao_cao_ban_hanh(jsonb);
+drop function if exists private.ld_bao_cao_ban_hanh(jsonb);
+drop function if exists public.ld_tham_dinh(uuid, jsonb);
+drop function if exists private.ld_tham_dinh(uuid, jsonb);
+drop function if exists public.ld_danh_gia_bao_cao(uuid, text, text);
+drop function if exists private.ld_danh_gia_bao_cao(uuid, text, text);
+drop function if exists public.ld_cap_nhat(jsonb);
+drop function if exists private.ld_cap_nhat(jsonb);
+drop table if exists public.ld_tham_dinh;
+drop table if exists public.ld_bao_cao;
+drop table if exists public.ld_nhiem_vu;
+drop table if exists public.ld_ky_danh_gia;
+drop table if exists public.ld_van_ban;
+drop function if exists public.can_access_ld_evidence(text);
+drop function if exists private.ld_unit_role(text);
+drop function if exists private.ld_open_ky();
+drop function if exists private.ld_today();
+drop function if exists private.ld_touch();
+commit;

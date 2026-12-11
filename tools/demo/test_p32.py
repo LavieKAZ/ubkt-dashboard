@@ -82,7 +82,7 @@ def run(browser):
     remind.click()
     dialog = page.locator("#nqFormDialog")
     expect(dialog.locator(".nq-remind tbody tr").first).to_be_visible()
-    expect(dialog.locator(".nq-remind thead")).to_contain_text("Nhiệm vụ chưa báo cáo tuần")
+    expect(dialog.locator(".nq-remind thead")).to_contain_text("chưa báo cáo tuần")
     shot(page, "02-nhac-bao-cao-tuan")
     dialog.locator("button[type=submit]").click()
     expect(page.locator(".module-toast").last).to_contain_text("Đã nhắc")
