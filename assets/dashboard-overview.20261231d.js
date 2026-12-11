@@ -148,7 +148,7 @@
       kpiCard({key:"processing",tone:"processing",label:"Đang xử lý",value:s.processingOnly??s.processing,foot:"VPĐU đánh giá Đang xử lý",filter:"Đang xử lý"}),
       kpiCard({key:"late",tone:"overdue",label:"Quá hạn theo ngày",value:s.overdue,foot:"Theo ngày hết hạn ghi trong nhiệm vụ",filter:"date:overdue"}),
       kpiCard({key:"late",tone:"late",label:"Trễ hạn / Không hoàn thành",value:s.late,foot:"Theo kết quả thẩm định của VPĐU",filter:"group:late"}),
-      kpiCard({key:"unappraised",tone:"unappraised",label:"Chưa thẩm định",value:s.unappraised,foot:s.unappraised?"VPĐU cần chốt đánh giá":"Đã thẩm định đầy đủ",filter:"Chưa thẩm định"}),
+      kpiCard({key:"unappraised",tone:"unappraised",label:"Chưa thẩm định",value:s.unappraised,foot:s.unappraised?"VPĐU cần thẩm định":"Đã thẩm định đầy đủ",filter:"Chưa thẩm định"}),
       kpiCard({key:"processing",tone:"processing",label:"Chưa cập nhật",value:s.stale??"—",filter:s.historical?null:"stale"}),
       kpiCard({key:"unappraised",tone:"unappraised",label:"Chờ thẩm định kết thúc",value:s.historical?"—":s.finishPending,foot:"Đơn vị đề nghị kết thúc, chờ VPĐU/UBKT",filter:s.historical?null:"completion_pending"}),
       kpiCard({key:"total",tone:"total",label:"Thường xuyên đã báo cáo",value:s.reported+"/"+s.recurring,filter:"recurring"})
@@ -329,7 +329,7 @@
     const key=taskProgress.month(),closed=snapshots.find(row=>row.ky===key);
     const options=snapshots.map(row=>`<option value="${esc(row.ky)}" ${row.ky===snapshotKey?"selected":""}>Tháng ${monthLabel(row.ky)}</option>`).join("");
     paint("taskPeriodControls",`<label><span class="dov-period-text">Xem số liệu</span><select class="field" title="Xem số liệu" aria-label="Xem số liệu" onchange="selectClosedProgressPeriod(this.value)"><option value="">Số liệu hiện tại</option>${options}</select></label>
-      ${closed?`<span>Đã chốt ngày ${new Date(closed.created_at).toLocaleDateString("vi-VN",{day:"2-digit",month:"2-digit",year:"numeric"})}</span>`:`<button type="button" class="btn btn-ghost" onclick="closeCurrentProgressPeriod()">Chốt số liệu tháng ${monthLabel(key)}</button>`}
+      ${closed?`<span>Đã lưu ngày ${new Date(closed.created_at).toLocaleDateString("vi-VN",{day:"2-digit",month:"2-digit",year:"numeric"})}</span>`:`<button type="button" class="btn btn-ghost" onclick="closeCurrentProgressPeriod()">Lưu số liệu tháng ${monthLabel(key)}</button>`}
 `);
     loadSnapshots().catch(()=>{});
   }
@@ -337,10 +337,10 @@
   window.closeCurrentProgressPeriod=()=>{
     const key=taskProgress.month();
     if(!taskProgress.manager())return;
-    taskProgress.dialog("Chốt số liệu tháng "+monthLabel(key),"<p>Số liệu đã chốt được lưu cố định.</p>",async()=>{
+    taskProgress.dialog("Lưu số liệu tháng "+monthLabel(key),"<p>Số liệu tháng được lưu cố định để đối chiếu.</p>",async()=>{
       const row=await taskProgress.rpc("close_task_period",{p_ky:key});
       snapshots=[row,...snapshots.filter(item=>item.ky!==key)];renderDashboardOverview();
-    },"Chốt số liệu");
+    },"Lưu số liệu");
   };
   function renderDashboardOverview(){
     const page=document.getElementById("page-dashboard");

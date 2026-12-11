@@ -1491,7 +1491,7 @@
     showModuleToast("Đã lưu thời hạn","Thời hạn mới đã được cập nhật cho nhiệm vụ.");
   }
 
-  /** VPĐU chốt đúng một trường thẩm định qua RPC; không có quyền UPDATE trực tiếp cả bản ghi nhiệm vụ. */
+  /** VPĐU xác nhận đúng một trường thẩm định qua RPC; không có quyền UPDATE trực tiếp cả bản ghi nhiệm vụ. */
   window.reviewTaskCompletion=(id,decision)=>{
     const task=tasks.find(item=>String(item.id)===String(id));if(!task||!isOversightUser()||!completionPending(task))return;
     const rejected=decision==="rejected";
@@ -1511,7 +1511,7 @@
     if(previous===value)return;
     if(element)element.disabled=true;
     if(!undo&&value==="Không hoàn thành"){
-      const accepted=await taskProgress.ask("Chốt kết quả Không hoàn thành",taskDoc(task),"Chốt kết quả");
+      const accepted=await taskProgress.ask("Xác nhận kết quả Không hoàn thành",taskDoc(task),"Xác nhận kết quả");
       if(!accepted){if(element){element.value=previous;element.disabled=false;element.focus();}return;}
     }
     setTaskGridSyncState("syncing","Đang lưu đánh giá VPĐU...");
@@ -1529,7 +1529,7 @@
     persistLocal(false);render();
     setTaskGridSyncState("ready","Đã lưu và đồng bộ Tổng quan");
     if(undo){showModuleToast("Đã hoàn tác đánh giá",taskDoc(task));return;}
-    showModuleToast("Đã chốt ‘"+value+"’ cho "+taskDoc(task),"",()=>{
+    showModuleToast("Đã xác nhận ‘"+value+"’ cho "+taskDoc(task),"",()=>{
       const current=tasks.find(item=>String(item.id)===String(task.id));
       if(currentProfile?.role==="vpdu"&&current&&finalAssessment(current)===value)void saveVpduAssessment(current,previous,null,true);
     });
@@ -1669,7 +1669,7 @@
     setTaskGridSyncState("syncing","Đang lưu thay đổi...");
     element?.classList.add("is-saving");
     const updated={...task,[field]:clean,updatedAt:localTodayISO()};
-    const auditItem=createAuditEntry(field==="vpduAssessment"?"Chốt đánh giá VPĐU":"Chỉnh sửa nhiệm vụ",updated,`${field}: ${clean}`);
+    const auditItem=createAuditEntry(field==="vpduAssessment"?"Xác nhận đánh giá của VPĐU":"Chỉnh sửa nhiệm vụ",updated,`${field}: ${clean}`);
     const result=await saveRecordsImmediately([{table:DB_TABLES.tasks,items:[updated]},{table:DB_TABLES.audit,items:[auditItem]}],null);
     element?.classList.remove("is-saving");
     if(!result.saved){setTaskGridSyncState("error","Thay đổi chưa được lưu");renderTaskListFull();return;}

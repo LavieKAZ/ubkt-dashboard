@@ -15,7 +15,7 @@
   const LOAI_TRIEN_KHAI=["chuong_trinh_hanh_dong","ke_hoach","nghi_quyet_chuyen_de","huong_dan","van_ban_khac"];
   const MUC={hoan_thanh:"Hoàn thành",dung_tien_do:"Đúng tiến độ",cham:"Chậm tiến độ",chua_thuc_hien:"Chưa thực hiện"};
   const MUC_CLASS={hoan_thanh:"is-done",dung_tien_do:"is-doing",cham:"is-blocked",chua_thuc_hien:"is-idle"};
-  const KY_STATE={mo:"Đang nhận báo cáo",tham_dinh:"Đang thẩm định",da_chot:"Đã chốt"};
+  const KY_STATE={mo:"Đang nhận báo cáo",tham_dinh:"Đang thẩm định",da_chot:"Đã kết thúc"};
   const MAX_FILE=10*1024*1024;
   const BUCKET="ld-evidence";
   const state={vb:[],nv:[],bc:[],ky:[],td:[],loaded:false,loading:false,view:"tong-quan",query:"",nhom:"",filter:"",
@@ -139,7 +139,7 @@
 
   // ---- Thành phần giao diện ----
   const chip=(muc,label)=>`<span class="nq-chip ${MUC_CLASS[muc]||"is-idle"}">${esc(label||MUC[muc]||"Chưa đánh giá")}</span>`;
-  const STATUS_CHIP={unassigned:'<span class="nq-chip is-idle">Chưa giao đơn vị</span>',missing:'<span class="nq-chip is-missing">Chưa gửi báo cáo chốt</span>',
+  const STATUS_CHIP={unassigned:'<span class="nq-chip is-idle">Chưa giao đơn vị</span>',missing:'<span class="nq-chip is-missing">Chưa gửi báo cáo kỳ</span>',
     returned:'<span class="nq-chip is-returned">Trả lại</span>',waiting:'<span class="nq-chip is-wait">Chờ thẩm định</span>'};
   const statusChip=s=>STATUS_CHIP[s]||chip(s);
   function kpi(label,value,filter,sub="",current=state.filter){
@@ -156,7 +156,7 @@
   }
   function reportBlock(r,{author=true}={}){
     if(!r)return"";
-    const meta=[r.nguon==="google_sheets"?"Chuyển từ Google Sheets":r.author_name,fmtDate(r.created_at),r.chot?"Báo cáo chốt kỳ":""].filter(Boolean).join(" · ");
+    const meta=[r.nguon==="google_sheets"?"Chuyển từ Google Sheets":r.author_name,fmtDate(r.created_at),r.chot?"Báo cáo kết quả kỳ":""].filter(Boolean).join(" · ");
     return `<div class="nq-report">${chip(r.tu_danh_gia,`Tự đánh giá: ${MUC[r.tu_danh_gia]}`)}<p>${esc(r.ket_qua)}</p>
       ${r.so_lieu!==null&&r.so_lieu!==undefined?`<div class="nq-doc-ref"><b>Số liệu:</b> ${esc(r.so_lieu)}</div>`:""}
       ${r.van_ban?`<div class="nq-doc-ref"><b>Văn bản:</b> ${esc(r.van_ban)}</div>`:""}${evidenceLink(r.minh_chung_path,r.minh_chung_ten)}
@@ -179,7 +179,7 @@
     if(!k){const last=state.ky[0];return `<div class="nq-ky-banner is-off"><b>Chưa mở kỳ đánh giá</b>${last?`<span>Kỳ gần nhất: ${esc(last.ten)} · ${esc(KY_STATE[last.trang_thai])}</span>`:""}</div>`;}
     const late=String(k.han_bao_cao).slice(0,10)<todayISO();
     return `<div class="nq-ky-banner ${late?"is-late":""}"><b>${esc(k.ten)}</b>
-      <span>Từ ${esc(fmtISO(k.tu_ngay))} đến ${esc(fmtISO(k.den_ngay))}</span><span>Hạn gửi báo cáo chốt: ${esc(fmtISO(k.han_bao_cao))}</span>
+      <span>Từ ${esc(fmtISO(k.tu_ngay))} đến ${esc(fmtISO(k.den_ngay))}</span><span>Hạn gửi báo cáo: ${esc(fmtISO(k.han_bao_cao))}</span>
       ${k.ngay_hoi_nghi?`<span>Hội nghị: ${esc(fmtISO(k.ngay_hoi_nghi))}</span>`:""}</div>`;
   }
 
@@ -192,7 +192,7 @@
 
   // ================= VPĐU, UBKT =================
   function renderAdmin(){
-    const tabs=[["tong-quan","Tổng quan"],["cay","Cây văn bản"],["tham-dinh","Thẩm định kỳ"],["ky","Kỳ hội nghị"]];
+    const tabs=[["tong-quan","Tổng quan"],["cay","Hệ thống văn bản"],["tham-dinh","Thẩm định kỳ"],["ky","Kỳ hội nghị"]];
     const head=`<header class="nq-hero"><div><span class="nq-eyebrow">Lãnh đạo, chỉ đạo của Đảng ủy phường</span>
         <h3>Theo dõi thực hiện Nghị quyết, chương trình, kế hoạch</h3>${kyBanner()}</div>
       <div class="nq-actions"><button type="button" class="btn btn-ghost" data-action="remind">Nhắc đơn vị báo cáo</button>
@@ -242,15 +242,15 @@
     return `<div class="nq-kpis">
         ${kpi("Văn bản theo dõi",docs.length,"",`${docs.filter(v=>v.cap==="dang_uy_phuong").length} của Đảng ủy phường`)}
         ${kpi("Nhiệm vụ, chỉ tiêu",items.length,"",`${items.filter(n=>n.loai==="chi_tieu").length} chỉ tiêu`)}
-        ${kpi("Đã gửi báo cáo chốt",k?`${sent}/${lead.length}`:"—","",k?"Kỳ đang mở":"Chưa mở kỳ")}
+        ${kpi("Đã gửi báo cáo kỳ",k?`${sent}/${lead.length}`:"—","",k?"Kỳ đang mở":"Chưa mở kỳ")}
         ${kpi("Chờ thẩm định",waiting)}
         ${kpi("Chậm, chưa thực hiện",late)}
         ${kpi("Văn bản triển khai chưa ban hành",build)}
       </div>
-      <section class="nq-panel"><header><h4>Phân tầng lãnh đạo, chỉ đạo</h4><button type="button" class="nq-link" data-view="cay">Mở cây văn bản</button></header>
+      <section class="nq-panel"><header><h4>Hệ thống lãnh đạo, chỉ đạo theo các cấp</h4><button type="button" class="nq-link" data-view="cay">Xem hệ thống văn bản</button></header>
         <div class="nq-tiers">${tiers}</div>${tbTier?`<div class="nq-tiers is-tb">${tbTier}</div>`:""}</section>
       ${unitRows?`<section class="nq-panel"><header><h4>Tình hình thực hiện của đơn vị</h4></header><div class="nq-table-wrap"><table class="nq-units"><thead><tr><th>Đơn vị</th><th>Chủ trì</th><th>Phối hợp</th>
-        ${k?"<th>Đã gửi chốt kỳ</th><th>Chưa gửi</th><th>Trả lại</th>":""}<th>Chậm, chưa thực hiện</th><th>Văn bản chưa ban hành</th></tr></thead><tbody>${unitRows}</tbody></table></div></section>`:""}
+        ${k?"<th>Đã gửi báo cáo kỳ</th><th>Chưa gửi</th><th>Trả lại</th>":""}<th>Chậm, chưa thực hiện</th><th>Văn bản chưa ban hành</th></tr></thead><tbody>${unitRows}</tbody></table></div></section>`:""}
       ${heatmap()}`;
   }
 
@@ -271,7 +271,7 @@
       <tbody>${units.map(u=>`<tr><th scope="row">${esc(unitLabel(u))}</th>${kys.map(k=>cell(u,k)).join("")}</tr>`).join("")}</tbody></table></div></section>`;
   }
 
-  // ---------- Cây văn bản ----------
+  // ---------- Hệ thống văn bản ----------
   function viewTree(){
     const q=fold(state.query);
     const groups=[...new Set(state.vb.map(v=>v.nhom).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"vi"));
@@ -336,7 +336,7 @@
 
   // ---------- Thẩm định kỳ ----------
   function viewReview(){
-    if(!state.ky.length)return `<div class="nq-empty"><b>Chưa có kỳ đánh giá.</b><p>Mở kỳ theo ngày hội nghị Ban Chấp hành để đơn vị gửi báo cáo chốt.</p>
+    if(!state.ky.length)return `<div class="nq-empty"><b>Chưa có kỳ đánh giá.</b><p>Mở kỳ theo ngày hội nghị Ban Chấp hành để đơn vị gửi báo cáo kết quả.</p>
       <div class="nq-empty-actions"><button type="button" class="btn btn-primary" data-action="new-ky">Mở kỳ đánh giá</button></div></div>`;
     const k=kyById(state.kySel)||state.ky[0];const locked=k.trang_thai==="da_chot";
     const base=activeItems().filter(n=>n.don_vi_chu_tri);
@@ -352,7 +352,7 @@
       const muc=d.muc??t?.muc??"";const nx=d.nhan_xet??t?.nhan_xet??"";
       return `<tr id="nq-td-${esc(n.id)}" class="${state.drafts[n.id]?"is-dirty":""}"><td>${breadcrumb(n.van_ban_id)}<p><b class="nq-code">${esc(n.id)}</b> ${esc(n.noi_dung)}</p>${target(n,c)}</td>
         <td><b>${esc(unitLabel(n.don_vi_chu_tri))}</b></td>
-        <td>${c?reportBlock(c):'<span class="nq-chip is-missing">Chưa gửi báo cáo chốt</span>'}
+        <td>${c?reportBlock(c):'<span class="nq-chip is-missing">Chưa gửi báo cáo kỳ</span>'}
           ${c&&!locked&&c.danh_gia!=="tra_lai"?`<button type="button" class="nq-link is-danger" data-action="return" data-bc="${c.id}">Trả lại</button>`:""}</td>
         <td class="nq-td-cell">${locked?(t?`${chip(t.muc)}${t.nhan_xet?`<p>${esc(t.nhan_xet)}</p>`:""}`:"—"):`
           <select class="nq-select" data-td-muc="${esc(n.id)}" aria-label="Mức thẩm định ${esc(n.id)}"><option value="">Chọn mức</option>${Object.entries(MUC).map(([key,l])=>`<option value="${key}" ${muc===key?"selected":""}>${l}</option>`).join("")}</select>
@@ -365,12 +365,12 @@
           <button type="button" class="btn btn-ghost" data-action="accept-self" ${counts.waiting?"":"disabled"}>Lấy mức tự đánh giá cho nhiệm vụ chờ thẩm định</button>
           <button type="button" class="btn btn-primary" data-action="save-td" ${dirty?"":"disabled"}>Lưu thẩm định${dirty?` (${dirty})`:""}</button>
           ${k.trang_thai==="mo"?`<button type="button" class="btn btn-ghost" data-action="ky-state" data-state="tham_dinh">Kết thúc nhận báo cáo</button>`:""}
-          <button type="button" class="btn btn-ghost" data-action="ky-close">Chốt kỳ</button>`}</div></div>
-      <div class="nq-kpis is-review">${kpi("Chưa gửi báo cáo chốt",counts.missing,"missing","",state.tdFilter)}${kpi("Trả lại",counts.returned,"returned","",state.tdFilter)}${kpi("Chờ thẩm định",counts.waiting,"waiting","",state.tdFilter)}
+          <button type="button" class="btn btn-ghost" data-action="ky-close">Kết thúc kỳ đánh giá</button>`}</div></div>
+      <div class="nq-kpis is-review">${kpi("Chưa gửi báo cáo kỳ",counts.missing,"missing","",state.tdFilter)}${kpi("Trả lại",counts.returned,"returned","",state.tdFilter)}${kpi("Chờ thẩm định",counts.waiting,"waiting","",state.tdFilter)}
         ${Object.entries(MUC).map(([key,l])=>kpi(l,counts[key]||0,key,"",state.tdFilter)).join("")}</div>
       <div class="nq-toolbar"><select id="nqTdUnit" class="nq-select" aria-label="Lọc đơn vị"><option value="">Tất cả đơn vị</option>${unitsAll.map(u=>`<option value="${esc(u)}" ${u===state.tdUnit?"selected":""}>${esc(unitLabel(u))}</option>`).join("")}</select>
         ${state.tdFilter||state.tdUnit?'<button type="button" class="btn btn-ghost" data-action="clear-td">Bỏ lọc</button>':""}</div>
-      <div class="nq-table-wrap"><table class="nq-table nq-review"><thead><tr><th>Nhiệm vụ</th><th>Đơn vị chủ trì</th><th>Báo cáo chốt kỳ</th><th>Thẩm định</th></tr></thead>
+      <div class="nq-table-wrap"><table class="nq-table nq-review"><thead><tr><th>Nhiệm vụ</th><th>Đơn vị chủ trì</th><th>Báo cáo kết quả kỳ</th><th>Thẩm định</th></tr></thead>
       <tbody>${rows||'<tr><td colspan="4" class="nq-empty-cell">Không có nhiệm vụ phù hợp.</td></tr>'}</tbody></table></div>`;
   }
 
@@ -386,7 +386,7 @@
           <button type="button" class="nq-link" data-action="review-ky" data-ky="${k.id}">Thẩm định</button></div></td></tr>`;
     }).join("");
     return `<div class="nq-toolbar"><button type="button" class="btn btn-primary" data-action="new-ky" ${openKy()?"disabled":""}>Mở kỳ đánh giá mới</button></div>
-      <section class="nq-panel"><div class="nq-table-wrap"><table class="nq-units nq-ky"><thead><tr><th>Kỳ hội nghị</th><th>Thời gian</th><th>Hạn báo cáo</th><th>Ngày hội nghị</th><th>Trạng thái</th><th>Đã gửi chốt</th><th>Đã thẩm định</th><th>Thao tác</th></tr></thead>
+      <section class="nq-panel"><div class="nq-table-wrap"><table class="nq-units nq-ky"><thead><tr><th>Kỳ hội nghị</th><th>Thời gian</th><th>Hạn báo cáo</th><th>Ngày hội nghị</th><th>Trạng thái</th><th>Đã gửi báo cáo kỳ</th><th>Đã thẩm định</th><th>Thao tác</th></tr></thead>
       <tbody>${rows||'<tr><td colspan="8" class="nq-empty-cell">Chưa có kỳ đánh giá.</td></tr>'}</tbody></table></div></section>`;
   }
 
@@ -416,7 +416,7 @@
     const lastClosed=state.ky.find(k=>k.trang_thai==="da_chot");
     return `<header class="nq-hero"><div><span class="nq-eyebrow">${esc(unitLabel(s.unit))}</span><h3>Nghị quyết, chương trình, kế hoạch đơn vị thực hiện</h3>${kyBanner()}</div></header>
       <div class="nq-kpis is-unit">${kpi("Nhiệm vụ được giao",s.mine.length,"",`${s.lead.length} chủ trì · ${s.mine.length-s.lead.length} phối hợp`)}
-        ${s.k?kpi("Đã gửi báo cáo chốt",`${s.sent}/${s.lead.length}`,"sent"):""}${s.k?kpi("Chưa gửi báo cáo chốt",s.missing,"missing"):""}
+        ${s.k?kpi("Đã gửi báo cáo kỳ",`${s.sent}/${s.lead.length}`,"sent"):""}${s.k?kpi("Chưa gửi báo cáo kỳ",s.missing,"missing"):""}
         ${kpi("Bị trả lại",s.returned,"returned")}${s.build.length?kpi("Văn bản phải ban hành",s.buildPending,"build"):""}
         ${lastClosed?kpi("Kết quả thẩm định gần nhất",unitScore(s.unit,lastClosed),"",`Hoàn thành, đúng tiến độ · ${esc(kyShort(lastClosed))}`):""}</div>
       ${state.filter?`<div class="nq-toolbar"><button type="button" class="btn btn-ghost" data-action="clear-filter">Xem tất cả</button></div>`:""}
@@ -438,16 +438,16 @@
     return `<article class="nq-unit-item ${st==="returned"?"is-returned":""}" id="nq-item-${esc(n.id)}">
       <div class="nq-unit-main"><div class="nq-node-tags"><span class="nq-code">${esc(n.id)}</span><span class="nq-role ${role==="chu_tri"?"is-lead":""}">${role==="chu_tri"?"Chủ trì":"Phối hợp"}</span>
         <span class="nq-loai">${n.loai==="chi_tieu"?"Chỉ tiêu":"Nhiệm vụ"}</span>${n.han?`<span class="nq-nhom">Hạn ${esc(fmtISO(n.han))}</span>`:'<span class="nq-nhom">Thường xuyên</span>'}
-        ${st==="sent"?'<span class="nq-chip is-wait">Đã gửi báo cáo chốt</span>':st==="missing"?'<span class="nq-chip is-missing">Chưa gửi báo cáo chốt</span>':st==="returned"?'<span class="nq-chip is-returned">Báo cáo chốt bị trả lại</span>':""}
+        ${st==="sent"?'<span class="nq-chip is-wait">Đã gửi báo cáo kỳ</span>':st==="missing"?'<span class="nq-chip is-missing">Chưa gửi báo cáo kỳ</span>':st==="returned"?'<span class="nq-chip is-returned">Báo cáo kỳ bị trả lại</span>':""}
         ${td?chip(td.muc,`Thẩm định ${kyShort(td.ky)}: ${MUC[td.muc]}`):""}</div>
       <p>${esc(n.noi_dung)}</p>${target(n,shown)}
       ${shown?reportBlock(shown,{author:false}):'<span class="nq-sent">Chưa cập nhật kết quả</span>'}
-      ${shown?`<span class="nq-sent">${shown.chot?"Gửi báo cáo chốt":"Cập nhật"} ngày ${esc(fmtDate(shown.created_at))}</span>`:""}
+      ${shown?`<span class="nq-sent">${shown.chot?"Gửi báo cáo kỳ":"Cập nhật"} ngày ${esc(fmtDate(shown.created_at))}</span>`:""}
       ${td?.nhan_xet?`<div class="nq-partner"><b>Nhận xét thẩm định:</b> ${esc(td.nhan_xet)}</div>`:""}
       ${partnerNotes.map(r=>`<div class="nq-partner"><b>Ý kiến phối hợp – ${esc(unitLabel(r.don_vi))}:</b> ${esc(r.ket_qua)}${evidenceLink(r.minh_chung_path,r.minh_chung_ten)}</div>`).join("")}
       ${lead&&lead.nguon==="he_thong"?`<div class="nq-partner"><b>Kết quả của đơn vị chủ trì – ${esc(unitLabel(n.don_vi_chu_tri))}:</b> ${esc(lead.ket_qua)}</div>`:""}</div>
       <div class="nq-unit-buttons"><button type="button" class="btn btn-ghost nq-report-button" data-action="update" data-nv="${esc(n.id)}">${role==="chu_tri"?"Cập nhật kết quả":"Gửi ý kiến phối hợp"}</button>
-        ${role==="chu_tri"&&s.k?`<button type="button" class="btn ${st==="sent"?"btn-ghost":"btn-primary"} nq-report-button" data-action="chot" data-nv="${esc(n.id)}">${st==="returned"?"Gửi lại báo cáo chốt":st==="sent"?"Gửi bổ sung báo cáo chốt":"Gửi báo cáo chốt kỳ"}</button>`:""}</div></article>`;
+        ${role==="chu_tri"&&s.k?`<button type="button" class="btn ${st==="sent"?"btn-ghost":"btn-primary"} nq-report-button" data-action="chot" data-nv="${esc(n.id)}">${st==="returned"?"Gửi lại báo cáo kỳ":st==="sent"?"Gửi báo cáo bổ sung":"Gửi báo cáo kỳ"}</button>`:""}</div></article>`;
   }
   function latestPartners(n){
     const map=new Map();
@@ -619,13 +619,13 @@
     formDialog(k?"Sửa kỳ đánh giá":"Mở kỳ đánh giá mới",
       `${field("Tên kỳ",`<input name="ten" value="${esc(k?.ten||`Hội nghị Ban Chấp hành Đảng bộ phường quý ${qs[q]}/${y}`)}">`)}
       <div class="nq-grid-2">${field("Từ ngày",dateInput("tu_ngay",k?.tu_ngay||from))}${field("Đến ngày",dateInput("den_ngay",k?.den_ngay||to))}</div>
-      <div class="nq-grid-2">${field("Hạn đơn vị gửi báo cáo chốt",dateInput("han_bao_cao",k?.han_bao_cao||`${to.slice(0,8)}20`))}${field("Ngày hội nghị",dateInput("ngay_hoi_nghi",k?.ngay_hoi_nghi))}</div>`,
+      <div class="nq-grid-2">${field("Hạn đơn vị gửi báo cáo",dateInput("han_bao_cao",k?.han_bao_cao||`${to.slice(0,8)}20`))}${field("Ngày hội nghị",dateInput("ngay_hoi_nghi",k?.ngay_hoi_nghi))}</div>`,
       k?"Lưu":"Mở kỳ",async form=>{
         const row={ten:need(form,"ten","Chưa nhập tên kỳ."),tu_ngay:dateValue(form,"tu_ngay","từ ngày",true),den_ngay:dateValue(form,"den_ngay","đến ngày",true),
           han_bao_cao:dateValue(form,"han_bao_cao","hạn gửi báo cáo",true),ngay_hoi_nghi:dateValue(form,"ngay_hoi_nghi","ngày hội nghị",false)};
         if(row.tu_ngay>row.den_ngay)throw Error("Từ ngày phải trước đến ngày.");
         if(k)await must(await client().from("ld_ky_danh_gia").update(row).eq("id",k.id).select());
-        else{if(openKy())throw Error("Đang có kỳ mở, cần kết thúc nhận báo cáo hoặc chốt trước.");const saved=await must(await client().from("ld_ky_danh_gia").insert({...row,trang_thai:"mo"}).select());state.kySel=saved?.[0]?.id||"";}
+        else{if(openKy())throw Error("Đang có kỳ mở, cần kết thúc kỳ đang mở trước.");const saved=await must(await client().from("ld_ky_danh_gia").insert({...row,trang_thai:"mo"}).select());state.kySel=saved?.[0]?.id||"";}
         toast(k?"Đã lưu kỳ đánh giá":"Đã mở kỳ đánh giá",row.ten);await load(true);
       });
   }
@@ -634,11 +634,11 @@
     if(Object.keys(state.drafts).length){toast("Còn thẩm định chưa lưu","Lưu thẩm định trước khi chuyển trạng thái kỳ.");return;}
     const closing=next==="da_chot";
     const pending=activeItems().filter(n=>n.don_vi_chu_tri&&!tdOf(n,k.id)).length;
-    formDialog(closing?"Chốt kỳ đánh giá":"Kết thúc nhận báo cáo",
-      `<div class="nq-form-context"><b>${esc(k.ten)}</b><p>${closing?`Sau khi chốt, kết quả thẩm định không sửa được; đơn vị xem được kết quả của mình.${pending?` Còn ${pending} nhiệm vụ chưa thẩm định.`:""}`:"Đơn vị không gửi thêm báo cáo chốt cho kỳ này; vẫn cập nhật kết quả cho kỳ sau."}</p></div>`,
-      closing?"Chốt kỳ":"Kết thúc nhận báo cáo",async()=>{
+    formDialog(closing?"Kết thúc kỳ đánh giá":"Kết thúc nhận báo cáo",
+      `<div class="nq-form-context"><b>${esc(k.ten)}</b><p>${closing?`Sau khi kết thúc kỳ, kết quả thẩm định được lưu cố định và đơn vị xem được kết quả của mình.${pending?` Còn ${pending} nhiệm vụ chưa thẩm định.`:""}`:"Đơn vị không gửi thêm báo cáo kết quả cho kỳ này; vẫn cập nhật kết quả cho kỳ sau."}</p></div>`,
+      closing?"Kết thúc kỳ đánh giá":"Kết thúc nhận báo cáo",async()=>{
         await must(await client().from("ld_ky_danh_gia").update({trang_thai:next}).eq("id",k.id).select());
-        toast(closing?"Đã chốt kỳ":"Đã kết thúc nhận báo cáo",k.ten);await load(true);
+        toast(closing?"Đã kết thúc kỳ đánh giá":"Đã kết thúc nhận báo cáo",k.ten);await load(true);
       });
   }
   async function saveTd(){
@@ -660,7 +660,7 @@
     render();
   }
 
-  // Đơn vị cập nhật kết quả / gửi báo cáo chốt kỳ; VPĐU, UBKT nhập thay.
+  // Đơn vị cập nhật kết quả / gửi báo cáo kết quả kỳ; VPĐU, UBKT nhập thay.
   function reportForm(nvId,chot=false){
     const n=state.nv.find(x=>x.id===nvId);if(!n)return;
     const admin=!isUnit();const role=admin?"chu_tri":unitRole(n);const k=openKy();
@@ -668,7 +668,7 @@
     const latest=state.bc.find(r=>r.nhiem_vu_id===n.id&&(r.don_vi===unit||(role==="chu_tri"&&r.nguon==="google_sheets")))||null;
     const returned=chot&&k?chotOf(n,k.id):null;
     const unitChoices=admin?[n.don_vi_chu_tri,...(n.don_vi_phoi_hop||[])].filter(Boolean):[];
-    const title=chot?`Báo cáo chốt · ${k?.ten||""}`:role==="phoi_hop"?"Ý kiến phối hợp":"Cập nhật kết quả thực hiện";
+    const title=chot?`Báo cáo kết quả · ${k?.ten||""}`:role==="phoi_hop"?"Ý kiến phối hợp":"Cập nhật kết quả thực hiện";
     const leadRep=role==="phoi_hop"?latestUpdate(n):null;
     const form=formDialog(title,
       `<div class="nq-form-context">${breadcrumb(n.van_ban_id)}<p><b>${esc(n.id)}.</b> ${esc(n.noi_dung)}</p>
@@ -681,7 +681,7 @@
       (latest?`<button type="button" class="nq-link" data-previous>Dùng nội dung ${latest.nguon==="google_sheets"?"chuyển từ Google Sheets":`cập nhật ngày ${esc(fmtDate(latest.created_at))}`}</button>`:"")+
       (n.loai==="chi_tieu"&&role==="chu_tri"?field(`Số liệu đạt được${n.don_vi_tinh?` (${esc(n.don_vi_tinh)})`:""}`,`<input name="so_lieu" inputmode="decimal">`):"")+
       field("Văn bản (số, ngày, trích yếu)",`<input name="van_ban">`)+fileField(""),
-      chot?"Gửi báo cáo chốt":"Gửi cập nhật",async form=>{
+      chot?"Gửi báo cáo":"Gửi cập nhật",async form=>{
         const tu=need(form,"tu_danh_gia",chot?"Chưa chọn mức tự đánh giá.":"Chưa chọn tình hình thực hiện.");
         const kq=need(form,"ket_qua","Chưa nhập kết quả thực hiện.");
         let so=null;if(form.elements.so_lieu){const raw=val(form,"so_lieu").replace(",",".");if(!raw)throw Error("Chưa nhập số liệu đạt được.");so=Number(raw);if(!Number.isFinite(so))throw Error("Số liệu phải là số.");}
@@ -692,7 +692,7 @@
         if(admin)payload.don_vi=val(form,"don_vi")||n.don_vi_chu_tri;
         const saved=await must(await client().rpc("ld_cap_nhat",{p:payload}));
         state.bc.unshift(Array.isArray(saved)?saved[0]:saved);
-        toast(chot?"Đã gửi báo cáo chốt":"Đã gửi cập nhật",n.id);render();
+        toast(chot?"Đã gửi báo cáo kỳ":"Đã gửi cập nhật",n.id);render();
       });
     bindFile(form);
     form.querySelector("[data-previous]")?.addEventListener("click",()=>{
@@ -724,7 +724,7 @@
   }
   function returnReport(bcId){
     const r=state.bc.find(x=>x.id===bcId);if(!r)return;
-    formDialog("Trả lại báo cáo chốt",`<div class="nq-form-context"><b>${esc(r.nhiem_vu_id)} · ${esc(unitLabel(r.don_vi))}</b><p>${esc(r.ket_qua)}</p></div>`+field("Lý do trả lại",`<textarea name="ghi_chu" rows="4"></textarea>`),
+    formDialog("Trả lại báo cáo kỳ",`<div class="nq-form-context"><b>${esc(r.nhiem_vu_id)} · ${esc(unitLabel(r.don_vi))}</b><p>${esc(r.ket_qua)}</p></div>`+field("Lý do trả lại",`<textarea name="ghi_chu" rows="4"></textarea>`),
       "Trả lại",async form=>{
         const note=need(form,"ghi_chu","Chưa nhập lý do trả lại.");
         const saved=await must(await client().rpc("ld_danh_gia_bao_cao",{p_id:bcId,p_danh_gia:"tra_lai",p_ghi_chu:note}));
@@ -740,7 +740,7 @@
     dialog.innerHTML=`<div class="nq-dialog-head"><div>${breadcrumb(n.van_ban_id)}<h3>${esc(n.id)} · Lịch sử thực hiện</h3><p>${esc(n.noi_dung)}</p></div>
       <button type="button" class="nq-close" aria-label="Đóng">×</button></div>
       <div class="nq-history">${tds.map(t=>`<article class="is-td"><header><b>Thẩm định · ${esc(t.ky?.ten||"")}</b></header>${chip(t.muc)}${t.nhan_xet?`<p>${esc(t.nhan_xet)}</p>`:""}</article>`).join("")}
-        ${list.map(r=>`<article><header><b>${esc(fmtDate(r.created_at))}${r.chot?" · Báo cáo chốt kỳ":""}</b><span>${esc(r.don_vi?unitLabel(r.don_vi):"")}${r.vai_tro==="phoi_hop"?" · phối hợp":""}</span></header>${reportBlock(r)}</article>`).join("")||'<p class="nq-empty-cell">Chưa có báo cáo.</p>'}</div>`;
+        ${list.map(r=>`<article><header><b>${esc(fmtDate(r.created_at))}${r.chot?" · Báo cáo kết quả kỳ":""}</b><span>${esc(r.don_vi?unitLabel(r.don_vi):"")}${r.vai_tro==="phoi_hop"?" · phối hợp":""}</span></header>${reportBlock(r)}</article>`).join("")||'<p class="nq-empty-cell">Chưa có báo cáo.</p>'}</div>`;
     dialog.querySelector(".nq-close").onclick=()=>dialog.close();
     bindActions(dialog);if(!dialog.open)dialog.showModal();
   }
@@ -752,7 +752,7 @@
     if(!rows.length){toast("Các đơn vị đã báo cáo đủ","");return;}
     const cell=n=>n?`<b>${n}</b>`:"—";const k=openKy();
     const table=`<div class="nq-table-wrap"><table class="nq-remind"><thead><tr><th>Đơn vị</th><th>Nhiệm vụ theo thông báo kết luận chưa báo cáo tuần</th>
-      <th>${k?"Nhiệm vụ Nghị quyết, chương trình chưa gửi báo cáo chốt kỳ":"Nhiệm vụ Nghị quyết, chương trình chưa cập nhật trong tháng"}</th><th>Văn bản triển khai chưa ban hành</th></tr></thead>
+      <th>${k?"Nhiệm vụ Nghị quyết, chương trình chưa gửi báo cáo kỳ":"Nhiệm vụ Nghị quyết, chương trình chưa cập nhật trong tháng"}</th><th>Văn bản triển khai chưa ban hành</th></tr></thead>
       <tbody>${rows.map(r=>`<tr><th scope="row">${esc(unitLabel(canonicalUnit(r.don_vi)))}${r.nguoi_nhan?"":'<small>Chưa có tài khoản</small>'}</th><td>${cell(r.nhiem_vu)}</td><td>${cell(r.nghi_quyet)}</td><td>${cell(r.chuong_trinh)}</td></tr>`).join("")}</tbody></table></div>`;
     if(button)button.disabled=true;
     const form=formDialog("Nhắc đơn vị báo cáo",table,"Gửi nhắc",async()=>{

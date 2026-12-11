@@ -88,4 +88,4 @@ assert.equal((await db.query("select count(*)::int n from system_notifications w
 await db.exec(migration);
 assert.equal((await db.query("select data->>'deadline' deadline from ubkt_tasks where id='T1'")).rows[0].deadline,'2026-12-20');
 await db.close();
-console.log('Đạt: cách ly vai trò, nhật ký bất biến, văn bản bắt buộc, gia hạn, đính chính, chốt kỳ, thông báo và chạy lại.');
+console.log('Đạt: cách ly vai trò, nhật ký bất biến, văn bản bắt buộc, gia hạn, đính chính, lưu kỳ, thông báo và chạy lại.');

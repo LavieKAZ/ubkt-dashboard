@@ -150,7 +150,7 @@
           if (!active) throw Error("Chưa đăng nhập.");
           if (table === "ubkt_tasks" && role === "unit") throw Error("Không có quyền ghi nhiệm vụ.");
           if (table.startsWith("ld_") && (role === "unit" || ["ld_bao_cao","ld_tham_dinh"].includes(table))) throw Error("new row violates row-level security policy");
-          if (table === "ld_ky_danh_gia" && operation !== "insert" && rows.some(row => matching(row) && row.trang_thai === "da_chot")) throw Error("Kỳ đã chốt, không sửa được.");
+          if (table === "ld_ky_danh_gia" && operation !== "insert" && rows.some(row => matching(row) && row.trang_thai === "da_chot")) throw Error("Kỳ đánh giá đã kết thúc, không sửa được.");
           if (table === "ld_ky_danh_gia" && operation === "insert" && rows.some(row => row.trang_thai === "mo")) throw Error("duplicate key value violates unique constraint");
           if (operation === "insert" || operation === "upsert") {
             result = (Array.isArray(payload) ? payload : [payload]).map(value => {
@@ -278,7 +278,7 @@
         if (role === "unit") { vaiTro = ldRole(fixture, n); if (!vaiTro) throw Error("Đơn vị không được giao nhiệm vụ này."); unit = vaiTro === "chu_tri" ? n.don_vi_chu_tri : n.don_vi_phoi_hop.find(v => canonical(v) === canonical(profile(fixture).unit_name)); }
         else { unit = p.don_vi || n.don_vi_chu_tri; vaiTro = unit === n.don_vi_chu_tri ? "chu_tri" : "phoi_hop"; }
         if (p.chot && !k) throw Error("Chưa mở kỳ đánh giá.");
-        if (p.chot && vaiTro !== "chu_tri") throw Error("Báo cáo chốt kỳ do đơn vị chủ trì gửi.");
+        if (p.chot && vaiTro !== "chu_tri") throw Error("Báo cáo kết quả kỳ do đơn vị chủ trì gửi.");
         if (!String(p.ket_qua || "").trim()) throw Error("Chưa nhập kết quả thực hiện.");
         if (n.loai === "chi_tieu" && vaiTro === "chu_tri" && (p.so_lieu === null || p.so_lieu === undefined)) throw Error("Chưa nhập số liệu đạt được.");
         const row = { id: demoId(), nhiem_vu_id: n.id, ky_id: k?.id || null, don_vi: unit, vai_tro: vaiTro, tu_danh_gia: p.tu_danh_gia, ket_qua: String(p.ket_qua).trim(), so_lieu: p.so_lieu ?? null,
@@ -298,7 +298,7 @@
       if (name === "ld_tham_dinh") {
         if (role === "unit") throw Error("Chỉ VPĐU, UBKT được thẩm định.");
         const k = source(fixture, "ld_ky_danh_gia").find(x => x.id === args.p_ky_id);
-        if (!k || k.trang_thai === "da_chot") throw Error("Kỳ đã chốt, không thẩm định lại được.");
+        if (!k || k.trang_thai === "da_chot") throw Error("Kỳ đánh giá đã kết thúc, không thẩm định lại được.");
         const list = source(fixture, "ld_tham_dinh");
         for (const item of args.p_items || []) {
           if (["cham","chua_thuc_hien"].includes(item.muc) && !String(item.nhan_xet || "").trim()) throw Error(`Mức chậm tiến độ, chưa thực hiện phải có nhận xét (${item.nhiem_vu_id}).`);

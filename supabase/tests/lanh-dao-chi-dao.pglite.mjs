@@ -110,7 +110,7 @@ try {
   const nq57=(await q("select id from public.ld_van_ban where so_hieu='57-NQ/TW'"))[0].id;
   const nq05=(await q("select id from public.ld_van_ban where so_hieu='05-NQ/TW'"))[0].id;
 
-  // 2. Cây văn bản: Thành ủy cụ thể hóa Trung ương, phường cụ thể hóa Thành ủy; không cho tạo vòng lặp.
+  // 2. Hệ thống văn bản: Thành ủy cụ thể hóa Trung ương, phường cụ thể hóa Thành ủy; không cho tạo vòng lặp.
   const tu=(await one(vpdu,"insert into public.ld_van_ban(parent_id,cap,loai,so_hieu,ngay,co_quan,trich_yeu) values($1,'thanh_uy','ke_hoach','19-KH/TU','2025-12-09','Ban Thường vụ Thành ủy','Kế hoạch hành động thực hiện NQ 57') returning id",[nq57])).id;
   await assert.rejects(()=>call(vpdu,"update public.ld_van_ban set parent_id=$1 where id=$2",[tu,nq57]),/vòng lặp/);
   await assert.rejects(()=>call(lead,"insert into public.ld_van_ban(cap,loai,so_hieu,trich_yeu) values('dang_uy_phuong','nghi_quyet_nam','01-NQ/ĐU','x')"),/policy|permission/);
@@ -140,7 +140,7 @@ try {
   assert.deepEqual(await seen(mttq),[]);
   assert.equal((await seen(vpdu)).length,5);
 
-  // 4. Cập nhật thường xuyên (chưa có kỳ), báo cáo chốt cần kỳ đang mở.
+  // 4. Cập nhật thường xuyên (chưa có kỳ), báo cáo kỳ cần kỳ đang mở.
   const cn=(uid,p)=>call(uid,"select * from public.ld_cap_nhat($1)",[p]);
   const u1=(await cn(lead,{nhiem_vu_id:'NQ01-1',tu_danh_gia:'dung_tien_do',ket_qua:' Đã triển khai ',minh_chung_path:'NQ01-1/u/1-a.pdf',minh_chung_ten:'a.pdf'}))[0];
   assert.deepEqual([u1.ky_id,u1.chot,u1.vai_tro,u1.don_vi,u1.ket_qua],[null,false,'chu_tri','Ban Xây dựng Đảng','Đã triển khai']);
@@ -152,7 +152,7 @@ try {
   assert.equal((await cn(lead,{nhiem_vu_id:'CTR12-1',tu_danh_gia:'dung_tien_do',ket_qua:'Phối hợp tuyên truyền'}))[0].vai_tro,'phoi_hop','phối hợp không cần số liệu');
   await assert.rejects(()=>call(lead,"insert into public.ld_bao_cao(nhiem_vu_id,tu_danh_gia,ket_qua) values('NQ01-1','hoan_thanh','x')"),/permission/);
 
-  // 5. Kỳ hội nghị: chỉ một kỳ mở; báo cáo chốt kèm tự đánh giá; phối hợp không gửi chốt.
+  // 5. Kỳ hội nghị: chỉ một kỳ mở; báo cáo kỳ kèm tự đánh giá; phối hợp không gửi báo cáo kỳ.
   await assert.rejects(()=>call(lead,"insert into public.ld_ky_danh_gia(ten,tu_ngay,den_ngay,han_bao_cao) values('x','2026-10-01','2026-12-31','2026-12-20')"),/policy|permission/);
   const ky=(await one(vpdu,"insert into public.ld_ky_danh_gia(ten,tu_ngay,den_ngay,han_bao_cao,ngay_hoi_nghi) values('Hội nghị Ban Chấp hành quý IV/2026','2026-10-01','2026-12-31','2026-12-20','2026-12-28') returning id")).id;
   await assert.rejects(()=>call(vpdu,"insert into public.ld_ky_danh_gia(ten,tu_ngay,den_ngay,han_bao_cao) values('Kỳ khác','2027-01-01','2027-03-31','2027-03-20')"),/unique|duplicate/);
@@ -170,36 +170,36 @@ try {
   const note=(await q("select recipient_id,body,action_page from public.system_notifications where title='Báo cáo thực hiện nhiệm vụ bị trả lại'"));
   assert.deepEqual(note.map(n=>n.recipient_id),[lead]); assert.equal(note[0].body,'57-NQ/TW – NQ01-1: Bổ sung minh chứng');
 
-  // 7. Nhắc tổng hợp: nhiệm vụ tuần (Tab Nhiệm vụ) + chưa gửi chốt kỳ + văn bản triển khai chưa ban hành.
+  // 7. Nhắc tổng hợp: nhiệm vụ tuần (Tab Nhiệm vụ) + chưa gửi báo cáo kỳ + văn bản triển khai chưa ban hành.
   await call(vpdu,"update public.ld_van_ban set don_vi_xay_dung='UBND Phường' where id=$1",[nq05]);
   await db.query("insert into public.ubkt_tasks(id,data) values('kl-1',$1),('kl-2',$2)",[{unit:'UBKT'},{unit:'Ban Xây dựng Đảng',vpduAssessment:'Hoàn thành'}]);
   const tong=async gui=>(await call(vpdu,"select * from public.nhac_bao_cao_tong_hop($1)",[gui])).map(r=>[r.don_vi,r.nhiem_vu,r.nghi_quyet,r.chuong_trinh,r.nguoi_nhan]);
   const before=(await q("select count(*)::int n from public.system_notifications"))[0].n;
-  // NQ01-1: báo cáo chốt mới nhất bị trả lại -> thiếu; NQ10-1 (UBKT) chưa chốt; NQ01-2, CTR12-1 đã chốt.
+  // NQ01-1: báo cáo kỳ mới nhất bị trả lại -> thiếu; NQ10-1 (UBKT) chưa kết thúc; NQ01-2, CTR12-1 đã kết thúc.
   assert.deepEqual(await tong(false),[['Ban Xây dựng Đảng',0,1,0,1],['UBKT',1,1,0,0],['UBND Phường',0,0,1,1]]);
   assert.equal((await q("select count(*)::int n from public.system_notifications"))[0].n,before,'xem trước không gửi');
   await tong(true); await tong(true);
   const sent=await q("select recipient_id,body,action_page from public.system_notifications where title='Nhắc báo cáo tình hình thực hiện' order by recipient_id");
   assert.deepEqual(sent.map(r=>r.recipient_id),[lead,ubnd],'mỗi ngày một lần');
-  assert.match(sent[0].body,/chưa gửi báo cáo chốt Hội nghị Ban Chấp hành quý IV\/2026 \(hạn 20\/12\/2026\)\.$/);
+  assert.match(sent[0].body,/chưa gửi báo cáo kết quả Hội nghị Ban Chấp hành quý IV\/2026 \(hạn 20\/12\/2026\)\.$/);
   assert.match(sent[1].body,/1 văn bản triển khai được giao xây dựng chưa ban hành\.$/);
   await assert.rejects(()=>call(lead,"select * from public.nhac_bao_cao_tong_hop(false)"),/Chỉ VPĐU/);
 
-  // 8. Thẩm định theo kỳ; đơn vị chỉ thấy kết quả thẩm định khi kỳ đã chốt.
+  // 8. Thẩm định theo kỳ; đơn vị chỉ thấy kết quả thẩm định khi kỳ đã kết thúc.
   const td=(uid,items)=>call(uid,"select public.ld_tham_dinh($1,$2) n",[ky,JSON.stringify(items)]);
   await assert.rejects(()=>td(lead,[{nhiem_vu_id:'NQ01-2',muc:'hoan_thanh'}]),/Chỉ VPĐU/);
   await assert.rejects(()=>td(vpdu,[{nhiem_vu_id:'NQ01-2',muc:'tot'}]),/mức thẩm định/);
   await assert.rejects(()=>td(vpdu,[{nhiem_vu_id:'NQ01-1',muc:'cham'}]),/phải có nhận xét/);
   assert.equal((await td(vpdu,[{nhiem_vu_id:'NQ01-2',muc:'hoan_thanh'},{nhiem_vu_id:'CTR12-1',muc:'dung_tien_do',nhan_xet:'Đạt 92/100%'},{nhiem_vu_id:'NQ01-1',muc:'cham',nhan_xet:'Chưa có minh chứng'}]))[0].n,3);
-  assert.equal((await td(vpdu,[{nhiem_vu_id:'NQ01-1',muc:'dung_tien_do'}]))[0].n,1,'thẩm định lại được trước khi chốt');
+  assert.equal((await td(vpdu,[{nhiem_vu_id:'NQ01-1',muc:'dung_tien_do'}]))[0].n,1,'thẩm định lại được trước khi kết thúc kỳ');
   assert.equal((await q("select don_vi from public.ld_tham_dinh where nhiem_vu_id='NQ01-1'"))[0].don_vi,'Ban Xây dựng Đảng');
-  assert.equal((await call(lead,"select count(*)::int n from public.ld_tham_dinh"))[0].n,0,'chưa chốt thì đơn vị chưa thấy');
+  assert.equal((await call(lead,"select count(*)::int n from public.ld_tham_dinh"))[0].n,0,'chưa kết thúc thì đơn vị chưa thấy');
   await call(vpdu,"update public.ld_ky_danh_gia set trang_thai='da_chot' where id=$1",[ky]);
   assert.equal((await q("select chot_boi from public.ld_ky_danh_gia where id=$1",[ky]))[0].chot_boi,vpdu);
   assert.deepEqual((await call(lead,"select nhiem_vu_id from public.ld_tham_dinh order by 1")).map(r=>r.nhiem_vu_id),['CTR12-1','NQ01-1']);
-  await assert.rejects(()=>td(vpdu,[{nhiem_vu_id:'NQ01-1',muc:'hoan_thanh'}]),/đã chốt/);
-  await assert.rejects(()=>call(vpdu,"update public.ld_ky_danh_gia set ten='x' where id=$1 returning id",[ky]).then(r=>{if(!r.length)throw Error('đã chốt');}),/đã chốt/);
-  // Kỳ mới mở được sau khi kỳ trước đã chốt; báo cáo mới gắn vào kỳ mới.
+  await assert.rejects(()=>td(vpdu,[{nhiem_vu_id:'NQ01-1',muc:'hoan_thanh'}]),/đã kết thúc/);
+  await assert.rejects(()=>call(vpdu,"update public.ld_ky_danh_gia set ten='x' where id=$1 returning id",[ky]).then(r=>{if(!r.length)throw Error('đã kết thúc');}),/đã kết thúc/);
+  // Kỳ mới mở được sau khi kỳ trước đã kết thúc; báo cáo mới gắn vào kỳ mới.
   const ky2=(await one(vpdu,"insert into public.ld_ky_danh_gia(ten,tu_ngay,den_ngay,han_bao_cao) values('Hội nghị Ban Chấp hành quý I/2027','2027-01-01','2027-03-31','2027-03-20') returning id")).id;
   assert.equal((await cn(lead,{nhiem_vu_id:'NQ01-1',tu_danh_gia:'dung_tien_do',ket_qua:'Tiếp tục'}))[0].ky_id,ky2);
 
@@ -210,7 +210,7 @@ try {
 
   await db.exec(rollback);
   assert.equal((await q("select count(*)::int n from pg_proc where proname like 'ld\\_%' or proname='nhac_bao_cao_tong_hop'"))[0].n,0);
-  console.log('Đạt theo dõi lãnh đạo, chỉ đạo: nhập Google Sheets không trùng, cây văn bản chặn vòng lặp, đơn vị được giao ban hành văn bản triển khai, nhiệm vụ và chỉ tiêu, cập nhật thường xuyên, kỳ hội nghị một kỳ mở, báo cáo chốt kèm tự đánh giá, trả lại có thông báo, nhắc tổng hợp, thẩm định theo kỳ và khóa khi chốt, minh chứng đúng nhiệm vụ, rollback.');
+  console.log('Đạt theo dõi lãnh đạo, chỉ đạo: nhập Google Sheets không trùng, hệ thống văn bản chặn vòng lặp, đơn vị được giao ban hành văn bản triển khai, nhiệm vụ và chỉ tiêu, cập nhật thường xuyên, kỳ hội nghị một kỳ mở, báo cáo kỳ kèm tự đánh giá, trả lại có thông báo, nhắc tổng hợp, thẩm định theo kỳ và khóa khi kết thúc kỳ, minh chứng đúng nhiệm vụ, rollback.');
 } finally {
   await db.close();
 }

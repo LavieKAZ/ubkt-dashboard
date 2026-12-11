@@ -1,8 +1,8 @@
 """Nghiệm thu theo dõi thực hiện Nghị quyết, chương trình, kế hoạch theo phân tầng và kỳ hội nghị Ban Chấp hành.
 
-VPĐU/UBKT: tổng quan, phân tầng, bảng màu theo kỳ, cây văn bản (kể cả thông báo kết luận), thêm văn bản và chỉ tiêu,
-nhắc tổng hợp, thẩm định kỳ, trả lại, chốt kỳ, mở kỳ mới. Đơn vị: báo cáo ban hành văn bản triển khai, cập nhật,
-báo cáo chốt kỳ, báo cáo lại, ý kiến phối hợp, giao diện điện thoại. Dùng fixture/mock cục bộ.
+VPĐU/UBKT: tổng quan, phân tầng, bảng màu theo kỳ, hệ thống văn bản (kể cả thông báo kết luận), thêm văn bản và chỉ tiêu,
+nhắc tổng hợp, thẩm định kỳ, trả lại, kết thúc kỳ đánh giá, mở kỳ mới. Đơn vị: báo cáo ban hành văn bản triển khai, cập nhật,
+báo cáo kết quả kỳ, báo cáo lại, ý kiến phối hợp, giao diện điện thoại. Dùng fixture/mock cục bộ.
 """
 import os
 import re
@@ -54,7 +54,7 @@ def run(browser):
     admin = visit(browser, "vpdu", 1366, errors)
     expect(admin.locator(".nq-hero h3")).to_have_text("Theo dõi thực hiện Nghị quyết, chương trình, kế hoạch")
     expect(admin.locator(".nq-ky-banner")).to_contain_text("Hội nghị Ban Chấp hành Đảng bộ phường quý IV/2026")
-    for label, value in [("Văn bản theo dõi", "7"), ("Nhiệm vụ, chỉ tiêu", "8"), ("Đã gửi báo cáo chốt", "3/8"),
+    for label, value in [("Văn bản theo dõi", "7"), ("Nhiệm vụ, chỉ tiêu", "8"), ("Đã gửi báo cáo kỳ", "3/8"),
                          ("Chờ thẩm định", "3"), ("Chậm, chưa thực hiện", "1"), ("Văn bản triển khai chưa ban hành", "2")]:
         expect(kpi(admin, label)).to_have_text(value)
     expect(admin.locator(".nq-tier[data-tier=trung_uong] b")).to_have_text("3")
@@ -68,13 +68,13 @@ def run(browser):
     # Nhắc tổng hợp.
     admin.get_by_role("button", name="Nhắc đơn vị báo cáo").click()
     remind = admin.locator("#nqFormDialog")
-    expect(remind.locator(".nq-remind thead")).to_contain_text("chưa gửi báo cáo chốt kỳ")
+    expect(remind.locator(".nq-remind thead")).to_contain_text("chưa gửi báo cáo kỳ")
     expect(remind.locator(".nq-remind tbody tr", has_text="Ủy ban Kiểm tra Đảng ủy").locator("td").nth(2)).to_have_text("1")
     shot(admin, "02-nhac-tong-hop", full_page=False)
     remind.get_by_role("button", name="Gửi nhắc").click()
     toast(admin, "Đã nhắc")
 
-    # ---------- Cây văn bản ----------
+    # ---------- Hệ thống văn bản ----------
     admin.locator(".nq-tier[data-tier=dang_uy_phuong]").click()
     expect(admin.locator(".nq-tabs [data-view=cay]")).to_have_attribute("aria-selected", "true")
     admin.get_by_role("button", name="Mở rộng tất cả").click()
@@ -85,7 +85,7 @@ def run(browser):
     admin.locator("#nqSearch").fill("sổ tay")
     expect(admin.locator(".nq-tree > .nq-node")).to_have_count(1)
     admin.locator("#nqSearch").fill("")
-    shot(admin, "03-cay-van-ban")
+    shot(admin, "03-he-thong-van-ban")
 
     # Thêm văn bản Trung ương, văn bản triển khai và chỉ tiêu.
     admin.get_by_role("button", name="Thêm văn bản", exact=True).click()
@@ -130,7 +130,7 @@ def run(browser):
 
     # ---------- Thẩm định kỳ ----------
     admin.locator(".nq-tabs [data-view=tham-dinh]").click()
-    for label, value in [("Chưa gửi báo cáo chốt", "5"), ("Trả lại", "1"), ("Chờ thẩm định", "3")]:
+    for label, value in [("Chưa gửi báo cáo kỳ", "5"), ("Trả lại", "1"), ("Chờ thẩm định", "3")]:
         expect(kpi(admin, label)).to_have_text(value)
     admin.locator("#nq-td-CTR15-2").get_by_role("button", name="Trả lại").click()
     form.get_by_role("button", name="Trả lại").click()
@@ -151,16 +151,16 @@ def run(browser):
     admin.locator(".nq-kpi[data-filter='cham']").click()
     expect(admin.locator(".nq-review tbody tr")).to_have_count(1)
     admin.get_by_role("button", name="Bỏ lọc").click()
-    admin.get_by_role("button", name="Chốt kỳ").click()
+    admin.get_by_role("button", name="Kết thúc kỳ đánh giá").click()
     expect(form).to_contain_text("chưa thẩm định")
-    form.get_by_role("button", name="Chốt kỳ").click()
-    toast(admin, "Đã chốt kỳ")
+    form.get_by_role("button", name="Kết thúc kỳ đánh giá").click()
+    toast(admin, "Đã kết thúc kỳ đánh giá")
     expect(admin.get_by_role("button", name="In kết quả thẩm định")).to_be_visible()
     expect(admin.locator("[data-td-muc]")).to_have_count(0)
 
     # ---------- Kỳ hội nghị ----------
     admin.locator(".nq-tabs [data-view=ky]").click()
-    expect(admin.locator(".nq-ky tbody tr").first).to_contain_text("Đã chốt")
+    expect(admin.locator(".nq-ky tbody tr").first).to_contain_text("Đã kết thúc")
     admin.get_by_role("button", name="Mở kỳ đánh giá mới").click()
     expect(form.locator("[name=ten]")).to_have_value(re.compile(r"Hội nghị Ban Chấp hành Đảng bộ phường quý IV/2026"))
     form.locator("[name=ten]").fill("Hội nghị Ban Chấp hành Đảng bộ phường quý I/2027")
@@ -181,7 +181,7 @@ def run(browser):
     # ---------- Đơn vị chủ trì: UBND phường ----------
     unit = visit(browser, "unit:UBND phường", 1366, errors)
     expect(unit.locator(".nq-hero h3")).to_have_text("Nghị quyết, chương trình, kế hoạch đơn vị thực hiện")
-    for label, value in [("Nhiệm vụ được giao", "5"), ("Đã gửi báo cáo chốt", "1/4"), ("Chưa gửi báo cáo chốt", "2"),
+    for label, value in [("Nhiệm vụ được giao", "5"), ("Đã gửi báo cáo kỳ", "1/4"), ("Chưa gửi báo cáo kỳ", "2"),
                          ("Bị trả lại", "1"), ("Văn bản phải ban hành", "1"), ("Kết quả thẩm định gần nhất", "75%")]:
         expect(kpi(unit, label)).to_have_text(value)
     expect(unit.locator(".nav-item[data-page='resolutions'] .nq-nav-badge")).to_have_text("4")
@@ -212,29 +212,29 @@ def run(browser):
     expect(card).to_contain_text("Kế hoạch số 18-KH/ĐU ngày 10/12/2026")
     expect(kpi(unit, "Văn bản phải ban hành")).to_have_text("0")
 
-    # Báo cáo chốt kỳ, dùng nội dung đã có.
-    unit.locator("#nq-item-NQ01-1").get_by_role("button", name="Gửi báo cáo chốt kỳ").click()
-    expect(form.locator("h3")).to_have_text("Báo cáo chốt · Hội nghị Ban Chấp hành Đảng bộ phường quý IV/2026")
-    form.get_by_role("button", name="Gửi báo cáo chốt").click()
+    # Báo cáo kết quả kỳ, dùng nội dung đã có.
+    unit.locator("#nq-item-NQ01-1").get_by_role("button", name="Gửi báo cáo kỳ").click()
+    expect(form.locator("h3")).to_have_text("Báo cáo kết quả · Hội nghị Ban Chấp hành Đảng bộ phường quý IV/2026")
+    form.get_by_role("button", name="Gửi báo cáo", exact=True).click()
     expect(form.locator(".nq-form-error")).to_have_text("Chưa chọn mức tự đánh giá.")
     form.get_by_role("button", name="Dùng nội dung chuyển từ Google Sheets").click()
     expect(form.locator("[name=ket_qua]")).to_have_value(re.compile(r"^Ủy ban nhân dân phường đã ban hành Quyết định số 66"))
     expect(form.locator("[name=tu_danh_gia]")).to_have_value("dung_tien_do")
     form.locator("[name=tep]").set_input_files({"name": "Báo cáo quý IV.pdf", "mimeType": "application/pdf", "buffer": PDF})
     shot(unit, "09-bao-cao-chot-ky", full_page=False)
-    form.get_by_role("button", name="Gửi báo cáo chốt").click()
+    form.get_by_role("button", name="Gửi báo cáo", exact=True).click()
     expect(form).to_be_hidden()
-    expect(unit.locator("#nq-item-NQ01-1")).to_contain_text("Đã gửi báo cáo chốt")
+    expect(unit.locator("#nq-item-NQ01-1")).to_contain_text("Đã gửi báo cáo kỳ")
     expect(unit.locator("#nq-item-NQ01-1 .nq-link")).to_have_text("Báo cáo quý IV.pdf")
     # Báo cáo lại nội dung bị trả lại.
-    unit.locator("#nq-item-CTR15-3").get_by_role("button", name="Gửi lại báo cáo chốt").click()
+    unit.locator("#nq-item-CTR15-3").get_by_role("button", name="Gửi lại báo cáo kỳ").click()
     expect(form.locator(".nq-return")).to_contain_text("Bổ sung số lượt cán bộ")
     form.locator("[name=tu_danh_gia]").select_option("hoan_thanh")
     form.locator("[name=ket_qua]").fill("Tổ chức 03 lớp bồi dưỡng kỹ năng số cho 670 lượt cán bộ; 799/799 cán bộ hoàn thành Bình dân học vụ số.")
-    form.get_by_role("button", name="Gửi báo cáo chốt").click()
+    form.get_by_role("button", name="Gửi báo cáo", exact=True).click()
     expect(form).to_be_hidden()
     expect(kpi(unit, "Bị trả lại")).to_have_text("0")
-    expect(kpi(unit, "Chưa gửi báo cáo chốt")).to_have_text("1")
+    expect(kpi(unit, "Chưa gửi báo cáo kỳ")).to_have_text("1")
     # Ý kiến phối hợp: không nhập số liệu chỉ tiêu.
     unit.locator("#nq-item-CTR15-2").get_by_role("button", name="Gửi ý kiến phối hợp").click()
     expect(form.locator("[name=so_lieu]")).to_have_count(0)
@@ -252,14 +252,14 @@ def run(browser):
     xdd = visit(browser, "unit:Ban Xây dựng Đảng", 390, errors, 844)
     expect(kpi(xdd, "Nhiệm vụ được giao")).to_have_text("2")
     expect(xdd.locator("#nq-item-NQ10-1 .nq-role")).to_have_text("Phối hợp")
-    xdd.locator("#nq-item-NQN26-1").get_by_role("button", name="Gửi bổ sung báo cáo chốt").click()
+    xdd.locator("#nq-item-NQN26-1").get_by_role("button", name="Gửi báo cáo bổ sung").click()
     form = xdd.locator("#nqFormDialog")
     form.locator("[name=tu_danh_gia]").select_option("dung_tien_do")
     form.locator("[name=ket_qua]").fill("Đã kết nạp 28 đảng viên; 02 hồ sơ đang thẩm định.")
-    form.get_by_role("button", name="Gửi báo cáo chốt").click()
+    form.get_by_role("button", name="Gửi báo cáo", exact=True).click()
     expect(form.locator(".nq-form-error")).to_have_text("Chưa nhập số liệu đạt được.")
     form.locator("[name=so_lieu]").fill("28")
-    form.get_by_role("button", name="Gửi báo cáo chốt").click()
+    form.get_by_role("button", name="Gửi báo cáo", exact=True).click()
     expect(form).to_be_hidden()
     expect(xdd.locator("#nq-item-NQN26-1 .nq-target")).to_contain_text("Đạt 28 đảng viên · 93%")
     shot(xdd, "10-dien-thoai-don-vi")
@@ -275,4 +275,4 @@ with sync_playwright() as playwright:
         run(browser)
     finally:
         browser.close()
-print("Đạt theo dõi lãnh đạo, chỉ đạo: tổng quan phân tầng, bảng màu theo kỳ, nhắc tổng hợp, cây văn bản và thông báo kết luận, thêm văn bản/kết luận/chỉ tiêu, thẩm định kỳ, trả lại, chốt kỳ, mở kỳ mới; đơn vị báo cáo ban hành, báo cáo chốt kỳ, báo cáo lại, ý kiến phối hợp, chỉ tiêu trên điện thoại.")
+print("Đạt theo dõi lãnh đạo, chỉ đạo: tổng quan phân tầng, bảng màu theo kỳ, nhắc tổng hợp, hệ thống văn bản và thông báo kết luận, thêm văn bản/kết luận/chỉ tiêu, thẩm định kỳ, trả lại, kết thúc kỳ đánh giá, mở kỳ mới; đơn vị báo cáo ban hành, báo cáo kết quả kỳ, báo cáo lại, ý kiến phối hợp, chỉ tiêu trên điện thoại.")

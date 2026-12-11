@@ -3665,7 +3665,7 @@ function taskHasNoDeadline(t){
     }
 
     /* Quyền thêm nhiệm vụ: chỉ Quản trị, UBKT, VPĐU (tài khoản đã duyệt và đang hoạt động).
-       Máy chủ vẫn là chốt chặn cuối: RLS ubkt_tasks_admin_insert chỉ cho private.is_admin() (admin/ubkt/vpdu). */
+       Máy chủ vẫn là lớp kiểm soát cuối: RLS ubkt_tasks_admin_insert chỉ cho private.is_admin() (admin/ubkt/vpdu). */
     const TASK_CREATOR_ROLES=Object.freeze(["admin","ubkt","vpdu"]);
     function profileCanCreateTasks(profile){
       return !!profile
@@ -4188,7 +4188,7 @@ function taskHasNoDeadline(t){
         unitsDebt:m.unitsDebt
       };
       periods.push(snap);
-      addAudit("Chốt kỳ báo cáo", {doc:snap.name, unit:"Toàn hệ thống", task:`${fmt(from)} - ${fmt(to)}`}, `HT kỳ: ${snap.completedInPeriod}, mới: ${snap.added}, nợ: ${snap.debtAdded}`);
+      addAudit("Lưu kỳ báo cáo", {doc:snap.name, unit:"Toàn hệ thống", task:`${fmt(from)} - ${fmt(to)}`}, `HT kỳ: ${snap.completedInPeriod}, mới: ${snap.added}, nợ: ${snap.debtAdded}`);
       persistLocal();
       closePeriodModal();
       render();
@@ -4564,7 +4564,7 @@ function normalizeConclusion(raw){
       <span class="report-dot dot-blue"></span>
       <span>
         Kỳ báo cáo:
-        <b>${escapeHtml(name||last?.name||"chưa chốt")}</b>,
+        <b>${escapeHtml(name||last?.name||"chưa lưu")}</b>,
         từ <b>${fmt(from)}</b> đến <b>${fmt(to)}</b>.
       </span>
     </div>
@@ -4711,7 +4711,7 @@ function normalizeConclusion(raw){
 
     <div class="report-line">
       <span class="report-dot dot-blue"></span>
-      <span>Duy trì chốt kỳ hằng tuần để so sánh tăng/giảm tồn và đánh giá trách nhiệm theo đơn vị.</span>
+      <span>Duy trì lưu kỳ hằng tuần để so sánh tăng/giảm tồn và đánh giá trách nhiệm theo đơn vị.</span>
     </div>
   `;
 }

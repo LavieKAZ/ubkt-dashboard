@@ -1,7 +1,7 @@
 -- Theo dõi thực hiện văn bản lãnh đạo, chỉ đạo theo phân tầng và đánh giá theo kỳ hội nghị Ban Chấp hành.
--- Cây văn bản: Trung ương -> Thành ủy -> Đảng ủy phường (mỗi văn bản ghi văn bản cấp trên mà nó triển khai).
--- Nhiệm vụ, chỉ tiêu giao đơn vị chủ trì/phối hợp; đơn vị cập nhật khi có kết quả, gửi báo cáo chốt kỳ kèm tự đánh giá;
--- VPĐU, UBKT thẩm định theo kỳ hội nghị (Hoàn thành / Đúng tiến độ / Chậm tiến độ / Chưa thực hiện) rồi chốt kỳ.
+-- Hệ thống văn bản: Trung ương -> Thành ủy -> Đảng ủy phường (mỗi văn bản ghi văn bản cấp trên mà nó triển khai).
+-- Nhiệm vụ, chỉ tiêu giao đơn vị chủ trì/phối hợp; đơn vị cập nhật khi có kết quả, gửi báo cáo kết quả kỳ kèm tự đánh giá;
+-- VPĐU, UBKT thẩm định theo kỳ hội nghị (Hoàn thành / Đúng tiến độ / Chậm tiến độ / Chưa thực hiện) rồi kết thúc kỳ đánh giá.
 -- Toàn bộ quy tắc nằm trong cơ sở dữ liệu để sau này chuyển kho tệp sang Cloudflare không phải viết lại.
 
 create table if not exists public.ld_van_ban (
@@ -195,7 +195,7 @@ begin
     while v_cur is not null loop
       if v_cur = new.id then raise exception 'Văn bản cấp trên không hợp lệ (tạo vòng lặp).'; end if;
       v_depth := v_depth + 1;
-      if v_depth > 12 then raise exception 'Cây văn bản quá nhiều tầng.'; end if;
+      if v_depth > 12 then raise exception 'Hệ thống văn bản quá nhiều tầng.'; end if;
       select parent_id into v_cur from public.ld_van_ban where id = v_cur;
     end loop;
   elsif tg_table_name = 'ld_nhiem_vu' then
@@ -205,7 +205,7 @@ begin
       from unnest(new.don_vi_phoi_hop) raw, lateral (select private.normalize_unit_name(raw) u) n
       where u is not null and u is distinct from new.don_vi_chu_tri), '{}');
   elsif tg_table_name = 'ld_ky_danh_gia' then
-    if tg_op = 'UPDATE' and old.trang_thai = 'da_chot' then raise exception 'Kỳ đã chốt, không sửa được.'; end if;
+    if tg_op = 'UPDATE' and old.trang_thai = 'da_chot' then raise exception 'Kỳ đánh giá đã kết thúc, không sửa được.'; end if;
     if new.trang_thai = 'da_chot' and (tg_op = 'INSERT' or old.trang_thai <> 'da_chot') then
       new.chot_boi := (select auth.uid()); new.chot_luc := now();
     end if;
@@ -224,15 +224,17 @@ create trigger ld_ky_touch before insert or update on public.ld_ky_danh_gia for 
 
 create or replace function private.ld_today()
 returns date language sql stable set search_path = '' as $$ select (now() at time zone 'Asia/Ho_Chi_Minh')::date; $$;
+revoke all on function private.ld_today() from public, anon;
 grant execute on function private.ld_today() to authenticated;
 
 create or replace function private.ld_open_ky()
 returns uuid language sql stable security definer set search_path = '' as $$
   select id from public.ld_ky_danh_gia where trang_thai = 'mo' limit 1;
 $$;
+revoke all on function private.ld_open_ky() from public, anon;
 grant execute on function private.ld_open_ky() to authenticated;
 
--- ---------- Đơn vị cập nhật kết quả / gửi báo cáo chốt kỳ ----------
+-- ---------- Đơn vị cập nhật kết quả / gửi báo cáo kết quả kỳ ----------
 create or replace function private.ld_cap_nhat(p jsonb)
 returns public.ld_bao_cao language plpgsql security definer set search_path = '' as $$
 declare
@@ -257,7 +259,7 @@ begin
   end if;
   if v_chot then
     if v_ky is null then raise exception 'Chưa mở kỳ đánh giá.'; end if;
-    if v_role <> 'chu_tri' then raise exception 'Báo cáo chốt kỳ do đơn vị chủ trì gửi.'; end if;
+    if v_role <> 'chu_tri' then raise exception 'Báo cáo kết quả kỳ do đơn vị chủ trì gửi.'; end if;
   end if;
   if nullif(btrim(p->>'ket_qua'), '') is null then raise exception 'Chưa nhập kết quả thực hiện.'; end if;
   if coalesce(p->>'tu_danh_gia','') not in ('hoan_thanh','dung_tien_do','cham','chua_thuc_hien') then raise exception 'Chưa chọn mức tự đánh giá.'; end if;
@@ -313,7 +315,7 @@ begin
   if not coalesce(private.is_admin(), false) then raise exception 'Chỉ VPĐU, UBKT được thẩm định.'; end if;
   select * into v_ky from public.ld_ky_danh_gia where id = p_ky_id;
   if not found then raise exception 'Không tìm thấy kỳ đánh giá.'; end if;
-  if v_ky.trang_thai = 'da_chot' then raise exception 'Kỳ đã chốt, không thẩm định lại được.'; end if;
+  if v_ky.trang_thai = 'da_chot' then raise exception 'Kỳ đánh giá đã kết thúc, không thẩm định lại được.'; end if;
   for v_item in select * from jsonb_array_elements(coalesce(p_items,'[]')) loop
     if coalesce(v_item->>'muc','') not in ('hoan_thanh','dung_tien_do','cham','chua_thuc_hien') then raise exception 'Chưa chọn mức thẩm định.'; end if;
     if v_item->>'muc' in ('cham','chua_thuc_hien') and nullif(btrim(v_item->>'nhan_xet'),'') is null then
@@ -374,7 +376,7 @@ returns public.ld_van_ban language sql security invoker set search_path = '' as 
 
 -- ---------- Nhắc báo cáo tổng hợp: một thông báo mỗi đơn vị ----------
 -- (1) nhiệm vụ theo thông báo kết luận, ý kiến chỉ đạo (Tab Nhiệm vụ) chưa báo cáo tiến độ tuần;
--- (2) nhiệm vụ thực hiện Nghị quyết, chương trình chủ trì chưa gửi báo cáo chốt kỳ đang mở (không có kỳ mở: chưa cập nhật trong tháng);
+-- (2) nhiệm vụ thực hiện Nghị quyết, chương trình chủ trì chưa gửi báo cáo kết quả kỳ đang mở (không có kỳ mở: chưa cập nhật trong tháng);
 -- (3) văn bản triển khai được giao xây dựng nhưng chưa ban hành.
 create or replace function private.nhac_bao_cao_tong_hop(p_gui boolean default true)
 returns table(don_vi text, nhiem_vu integer, nghi_quyet integer, chuong_trinh integer, nguoi_nhan integer)
@@ -393,7 +395,7 @@ begin
   end if;
   select * into v_ky from public.ld_ky_danh_gia where trang_thai = 'mo' limit 1;
   v_nq_text := case when v_ky.id is null then ' nhiệm vụ thực hiện Nghị quyết, chương trình chưa cập nhật kết quả tháng ' || to_char(v_local,'MM/YYYY')
-                    else ' nhiệm vụ thực hiện Nghị quyết, chương trình chưa gửi báo cáo chốt ' || v_ky.ten || ' (hạn ' || to_char(v_ky.han_bao_cao,'DD/MM/YYYY') || ')' end;
+                    else ' nhiệm vụ thực hiện Nghị quyết, chương trình chưa gửi báo cáo kết quả ' || v_ky.ten || ' (hạn ' || to_char(v_ky.han_bao_cao,'DD/MM/YYYY') || ')' end;
   create temporary table if not exists pg_temp.nhac_tong_hop(dv text primary key, nv integer, nq integer, ct integer) on commit drop;
   truncate pg_temp.nhac_tong_hop;
   insert into pg_temp.nhac_tong_hop

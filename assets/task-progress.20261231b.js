@@ -97,7 +97,7 @@
     dialog("Thẩm định theo tháng",fields,async values=>{
       const data=await rpc("assess_task_period",{p_task_id:String(id),p_ky:values.get("month"),p_value:values.get("result")});
       Object.assign(t,data);render();
-    },"Chốt kết quả");
+    },"Xác nhận kết quả");
   };
   window.showTaskTypeReview=()=>{
     if(!manager())return;
