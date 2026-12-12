@@ -1,0 +1,3360 @@
+{
+ "nguon": "Biểu thống kê tình hình thực hiện nhiệm vụ kiểm tra, giám sát và kỷ luật Đảng (mẫu UBKT Thành ủy)",
+ "cot": {
+  "F": "Cấp trên trực tiếp cơ sở và tương đương",
+  "G": "Đảng ủy cơ sở",
+  "H": "Đảng ủy bộ phận",
+  "I": "Chi bộ cơ sở",
+  "J": "Chi bộ trực thuộc"
+ },
+ "dong": [
+  {
+   "dong": 7,
+   "tt": "I",
+   "noi_dung": "KIỂM TRA, GIÁM SÁT CỦA CẤP ỦY CÁC CẤP VÀ CHI BỘ",
+   "du_lieu": false,
+   "ton": false
+  },
+  {
+   "dong": 8,
+   "tt": "1",
+   "noi_dung": "Kiểm tra theo Điều 30 Điều lệ Đảng",
+   "du_lieu": false,
+   "ton": false
+  },
+  {
+   "dong": 9,
+   "tt": "1.1",
+   "noi_dung": "Số tổ chức đảng cấp dưới được kiểm tra",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 10,
+   "tt": "",
+   "noi_dung": "    Kết luận: Thực hiện tốt",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 11,
+   "tt": "",
+   "noi_dung": "    Thực hiện chưa tốt",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 12,
+   "tt": "",
+   "noi_dung": "        Trong đó: Có vi phạm, khuyết điểm",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 13,
+   "tt": "",
+   "noi_dung": "            Phải thi hành kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 14,
+   "tt": "",
+   "noi_dung": "            Đã thi hành kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 15,
+   "tt": "1.2",
+   "noi_dung": "Số đảng viên được kiểm tra",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 16,
+   "tt": "",
+   "noi_dung": "    Là cấp ủy viên các cấp",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 17,
+   "tt": "",
+   "noi_dung": "    Kết luận: Thực hiện tốt",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 18,
+   "tt": "",
+   "noi_dung": "    Thực hiện chưa tốt",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 19,
+   "tt": "",
+   "noi_dung": "        Trong đó: Có vi phạm, khuyết điểm",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 20,
+   "tt": "",
+   "noi_dung": "            Phải thi hành kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 21,
+   "tt": "",
+   "noi_dung": "            Đã thi hành kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 22,
+   "tt": "2",
+   "noi_dung": "Kiểm tra khi có dấu hiệu vi phạm",
+   "du_lieu": false,
+   "ton": false
+  },
+  {
+   "dong": 23,
+   "tt": "2.1",
+   "noi_dung": "Số tổ chức đảng được kiểm tra",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 24,
+   "tt": "",
+   "noi_dung": "    Kết luận: Tổ chức đảng có vi phạm",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 25,
+   "tt": "",
+   "noi_dung": "        Phải thi hành kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 26,
+   "tt": "",
+   "noi_dung": "        Đã thi hành kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 27,
+   "tt": "",
+   "noi_dung": "        Đề nghị cấp có thẩm quyền thi hành kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 28,
+   "tt": "2.2",
+   "noi_dung": "Số đảng viên được kiểm tra",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 29,
+   "tt": "",
+   "noi_dung": "    Là cấp ủy viên các cấp",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 30,
+   "tt": "",
+   "noi_dung": "    Kết luận: Đảng viên có vi phạm",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 31,
+   "tt": "",
+   "noi_dung": "        Phải thi hành kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 32,
+   "tt": "",
+   "noi_dung": "        Đã thi hành kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 33,
+   "tt": "",
+   "noi_dung": "        Đề nghị cấp có thẩm quyền thi hành kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 34,
+   "tt": "3",
+   "noi_dung": "Giám sát chuyên đề",
+   "du_lieu": false,
+   "ton": false
+  },
+  {
+   "dong": 35,
+   "tt": "3.1",
+   "noi_dung": "Số tổ chức đảng được giám sát",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 36,
+   "tt": "",
+   "noi_dung": "    Kết luận: Số thực hiện tốt",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 37,
+   "tt": "",
+   "noi_dung": "        Số có hạn chế, khuyết điểm",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 38,
+   "tt": "",
+   "noi_dung": "        Số chuyển kiểm tra khi có dấu hiệu vi phạm",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 39,
+   "tt": "3.2",
+   "noi_dung": "Số đảng viên được giám sát",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 40,
+   "tt": "",
+   "noi_dung": "    Là cấp ủy viên các cấp",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 41,
+   "tt": "",
+   "noi_dung": "    Kết luận: Số thực hiện tốt",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 42,
+   "tt": "",
+   "noi_dung": "        Số có hạn chế, khuyết điểm",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 43,
+   "tt": "",
+   "noi_dung": "        Số chuyển kiểm tra khi có dấu hiệu vi phạm",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 44,
+   "tt": "4",
+   "noi_dung": "Thi hành kỷ luật",
+   "du_lieu": false,
+   "ton": false
+  },
+  {
+   "dong": 45,
+   "tt": "4.1",
+   "noi_dung": "Số tổ chức đảng bị thi hành kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 46,
+   "tt": "",
+   "noi_dung": "    Hình thức kỷ luật: Khiển trách",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 47,
+   "tt": "",
+   "noi_dung": "        Cảnh cáo",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 48,
+   "tt": "",
+   "noi_dung": "        Giải tán",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 49,
+   "tt": "4.2",
+   "noi_dung": "Số đảng viên bị thi hành kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 50,
+   "tt": "",
+   "noi_dung": "    Là cấp ủy viên các cấp",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 51,
+   "tt": "",
+   "noi_dung": "    Hình thức kỷ luật: Khiển trách",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 52,
+   "tt": "",
+   "noi_dung": "        Cảnh cáo",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 53,
+   "tt": "",
+   "noi_dung": "        Cách chức",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 54,
+   "tt": "",
+   "noi_dung": "        Khai trừ",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 55,
+   "tt": "4.3",
+   "noi_dung": "Xử lý khác đối với đảng viên",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 56,
+   "tt": "",
+   "noi_dung": "    Đình chỉ sinh hoạt đảng",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 57,
+   "tt": "",
+   "noi_dung": "    Đình chỉ sinh hoạt cấp ủy",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 58,
+   "tt": "",
+   "noi_dung": "    Xóa tên, cho rút",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 59,
+   "tt": "5",
+   "noi_dung": "Giải quyết tố cáo",
+   "du_lieu": false,
+   "ton": false
+  },
+  {
+   "dong": 60,
+   "tt": "5.1",
+   "noi_dung": "Số giải quyết tố cáo tổ chức đảng",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 61,
+   "tt": "",
+   "noi_dung": "    Kết luận: Cho rút đơn, không xem xét giải quyết",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 62,
+   "tt": "",
+   "noi_dung": "        Chưa có cơ sở kết luận",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 63,
+   "tt": "",
+   "noi_dung": "        Tố sai",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 64,
+   "tt": "",
+   "noi_dung": "        Tố đúng và đúng một phần",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 65,
+   "tt": "",
+   "noi_dung": "            Trong đó: Đúng, có vi phạm",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 66,
+   "tt": "",
+   "noi_dung": "                Phải thi hành kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 67,
+   "tt": "",
+   "noi_dung": "                Đã thi hành kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 68,
+   "tt": "5.2",
+   "noi_dung": "Số giải quyết tố cáo đảng viên",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 69,
+   "tt": "",
+   "noi_dung": "    Kết luận: Cho rút đơn, không xem xét giải quyết",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 70,
+   "tt": "",
+   "noi_dung": "        Chưa có cơ sở kết luận",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 71,
+   "tt": "",
+   "noi_dung": "        Tố sai",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 72,
+   "tt": "",
+   "noi_dung": "        Tố đúng và đúng một phần",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 73,
+   "tt": "",
+   "noi_dung": "            Trong đó: Đúng, có vi phạm",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 74,
+   "tt": "",
+   "noi_dung": "                Phải thi hành kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 75,
+   "tt": "",
+   "noi_dung": "                Đã thi hành kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 76,
+   "tt": "6",
+   "noi_dung": "Giải quyết khiếu nại kỷ luật đảng",
+   "du_lieu": false,
+   "ton": false
+  },
+  {
+   "dong": 77,
+   "tt": "6.1",
+   "noi_dung": "Số giải quyết khiếu nại kỷ luật tổ chức đảng",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 78,
+   "tt": "",
+   "noi_dung": "    Kết quả: Cho rút đơn, không xem xét giải quyết",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 79,
+   "tt": "",
+   "noi_dung": "        Giữ nguyên mức kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 80,
+   "tt": "",
+   "noi_dung": "        Thay đổi mức kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 81,
+   "tt": "",
+   "noi_dung": "            Trong đó: Tăng mức kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 82,
+   "tt": "",
+   "noi_dung": "                Giảm mức kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 83,
+   "tt": "",
+   "noi_dung": "                Xóa kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 84,
+   "tt": "6.2",
+   "noi_dung": "Số giải quyết khiếu nại kỷ luật đảng viên",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 85,
+   "tt": "",
+   "noi_dung": "    Kết quả: Cho rút đơn, không xem xét giải quyết",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 86,
+   "tt": "",
+   "noi_dung": "        Giữ nguyên mức kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 87,
+   "tt": "",
+   "noi_dung": "        Thay đổi mức kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 88,
+   "tt": "",
+   "noi_dung": "            Trong đó: Tăng mức kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 89,
+   "tt": "",
+   "noi_dung": "                Giảm mức kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 90,
+   "tt": "",
+   "noi_dung": "                Xóa kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 91,
+   "tt": "II",
+   "noi_dung": "KIỂM TRA, GIÁM SÁT CỦA UBKT CÁC CẤP",
+   "du_lieu": false,
+   "ton": false
+  },
+  {
+   "dong": 92,
+   "tt": "1",
+   "noi_dung": "Kiểm tra khi có dấu hiệu vi phạm",
+   "du_lieu": false,
+   "ton": false
+  },
+  {
+   "dong": 93,
+   "tt": "1.1",
+   "noi_dung": "Số tổ chức đảng được kiểm tra",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 94,
+   "tt": "",
+   "noi_dung": "    Kết luận: Số có vi phạm",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 95,
+   "tt": "",
+   "noi_dung": "        Phải thi hành kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 96,
+   "tt": "",
+   "noi_dung": "        Đã thi hành kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 97,
+   "tt": "",
+   "noi_dung": "        Đề nghị cấp có thẩm quyền thi hành kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 98,
+   "tt": "1.2",
+   "noi_dung": "Số đảng viên được kiểm tra",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 99,
+   "tt": "",
+   "noi_dung": "    Là cấp ủy viên các cấp",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 100,
+   "tt": "",
+   "noi_dung": "    Kết luận: Số có vi phạm",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 101,
+   "tt": "",
+   "noi_dung": "        Đến mức phải kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 102,
+   "tt": "",
+   "noi_dung": "        Đã thi hành kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 103,
+   "tt": "",
+   "noi_dung": "        Đề nghị cấp có thẩm quyền thi hành kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 104,
+   "tt": "2",
+   "noi_dung": "Kiểm tra thực hiện nhiệm vụ kiểm tra, giám sát của TCĐ và UBKT cấp dưới",
+   "du_lieu": false,
+   "ton": false
+  },
+  {
+   "dong": 105,
+   "tt": "",
+   "noi_dung": "Số tổ chức đảng được kiểm tra",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 106,
+   "tt": "",
+   "noi_dung": "    Kết luận: Số tổ chức đảng thực hiện tốt nhiệm vụ kiểm tra, giám sát",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 107,
+   "tt": "",
+   "noi_dung": "    Số tổ chức đảng thực hiện chưa tốt nhiệm vụ kiểm tra, giám sát",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 108,
+   "tt": "",
+   "noi_dung": "        Trong đó: Số không có chương trình, kế hoạch kiểm tra, giám sát",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 109,
+   "tt": "",
+   "noi_dung": "        Số chưa làm tốt công tác lãnh đạo, chỉ đạo thực hiện nhiệm vụ kiểm tra, giám sát",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 110,
+   "tt": "",
+   "noi_dung": "        Số chưa thực hiện tốt nhiệm vụ kiểm tra, giám sát",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 111,
+   "tt": "",
+   "noi_dung": "        Số chưa làm tốt việc lãnh đạo, chỉ đạo, tổ chức hoạt động của UBKT",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 112,
+   "tt": "",
+   "noi_dung": "        Số chưa làm tốt việc lãnh đạo, chỉ đạo, xây dựng tổ chức bộ máy, đội ngũ cán bộ của cơ quan UBKT cấp dưới",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 113,
+   "tt": "",
+   "noi_dung": "    Số vụ việc bị cấp kiểm tra rút hồ sơ để kiểm tra trực tiếp",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 114,
+   "tt": "",
+   "noi_dung": "    Số vụ việc bị cấp kiểm tra yêu cầu: kiểm điểm; kiểm tra; giám sát",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 115,
+   "tt": "",
+   "noi_dung": "    Số vụ việc bị cấp kiểm tra yêu cầu xem xét thi hành kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 116,
+   "tt": "",
+   "noi_dung": "    Số vụ việc bị cấp kiểm tra yêu cầu hoàn thành kiểm tra, giám sát",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 117,
+   "tt": "3",
+   "noi_dung": "Tổng số tổ chức đảng cấp dưới được kiểm tra việc thi hành kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 118,
+   "tt": "",
+   "noi_dung": "    Số đảng viên bị kỷ luật trong mốc thời gian kiểm tra",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 119,
+   "tt": "",
+   "noi_dung": "    Số tổ chức đảng bị kỷ luật trong mốc thời gian kiểm tra",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 120,
+   "tt": "",
+   "noi_dung": "    Kết luận: Số làm tốt công tác thi hành kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 121,
+   "tt": "",
+   "noi_dung": "    Số chưa làm tốt công tác thi hành kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 122,
+   "tt": "",
+   "noi_dung": "    Số đảng viên bị kiến nghị tăng hình thức kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 123,
+   "tt": "",
+   "noi_dung": "    Số tổ chức đảng bị kiến nghị tăng hình thức kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 124,
+   "tt": "",
+   "noi_dung": "    Số đảng viên được kiến nghị giảm hình thức kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 125,
+   "tt": "",
+   "noi_dung": "    Số tổ chức đảng được kiến nghị giảm hình thức kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 126,
+   "tt": "",
+   "noi_dung": "    Số đảng viên được kiến nghị xóa kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 127,
+   "tt": "",
+   "noi_dung": "    Số tổ chức đảng được kiến nghị xóa kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 128,
+   "tt": "4",
+   "noi_dung": "Giám sát chuyên đề",
+   "du_lieu": false,
+   "ton": false
+  },
+  {
+   "dong": 129,
+   "tt": "4.1",
+   "noi_dung": "Số tổ chức đảng được giám sát",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 130,
+   "tt": "",
+   "noi_dung": "    Kết luận: Số tổ chức đảng thực hiện tốt",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 131,
+   "tt": "",
+   "noi_dung": "        Số có hạn chế, khuyết điểm",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 132,
+   "tt": "",
+   "noi_dung": "        Số chuyển kiểm tra khi có dấu hiệu vi phạm",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 133,
+   "tt": "4.2",
+   "noi_dung": "Số đảng viên được giám sát",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 134,
+   "tt": "",
+   "noi_dung": "    Là cấp ủy viên các cấp",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 135,
+   "tt": "",
+   "noi_dung": "    Kết luận: Số đảng viên thực hiện tốt",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 136,
+   "tt": "",
+   "noi_dung": "        Số có hạn chế, khuyết điểm",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 137,
+   "tt": "",
+   "noi_dung": "        Số chuyển kiểm tra khi có dấu hiệu vi phạm",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 138,
+   "tt": "5",
+   "noi_dung": "Thi hành kỷ luật",
+   "du_lieu": false,
+   "ton": false
+  },
+  {
+   "dong": 139,
+   "tt": "5.1",
+   "noi_dung": "Số tổ chức đảng bị thi hành kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 140,
+   "tt": "",
+   "noi_dung": "    Hình thức kỷ luật: Khiển trách",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 141,
+   "tt": "",
+   "noi_dung": "        Cảnh cáo",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 142,
+   "tt": "5.2",
+   "noi_dung": "Số đảng viên bị thi hành kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 143,
+   "tt": "",
+   "noi_dung": "    Là cấp ủy viên các cấp",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 144,
+   "tt": "",
+   "noi_dung": "    Hình thức kỷ luật: Khiển trách",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 145,
+   "tt": "",
+   "noi_dung": "        Cảnh cáo",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 146,
+   "tt": "",
+   "noi_dung": "        Cách chức",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 147,
+   "tt": "",
+   "noi_dung": "        Khai trừ",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 148,
+   "tt": "5.3",
+   "noi_dung": "Xử lý khác đối với đảng viên",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 149,
+   "tt": "",
+   "noi_dung": "    Đình chỉ sinh hoạt đảng",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 150,
+   "tt": "",
+   "noi_dung": "    Đình chỉ sinh hoạt cấp ủy",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 151,
+   "tt": "6",
+   "noi_dung": "Giải quyết tố cáo",
+   "du_lieu": false,
+   "ton": false
+  },
+  {
+   "dong": 152,
+   "tt": "6.1",
+   "noi_dung": "Số giải quyết tố cáo tổ chức đảng",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 153,
+   "tt": "",
+   "noi_dung": "    Kết luận: Cho rút đơn, không xem xét giải quyết",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 154,
+   "tt": "",
+   "noi_dung": "        Chưa có cơ sở kết luận",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 155,
+   "tt": "",
+   "noi_dung": "        Tố sai",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 156,
+   "tt": "",
+   "noi_dung": "        Tố đúng và đúng một phần",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 157,
+   "tt": "",
+   "noi_dung": "            Trong đó: Đúng, có vi phạm",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 158,
+   "tt": "",
+   "noi_dung": "                Phải thi hành kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 159,
+   "tt": "",
+   "noi_dung": "                Đã thi hành kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 160,
+   "tt": "6.2",
+   "noi_dung": "Số giải quyết tố cáo đảng viên",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 161,
+   "tt": "",
+   "noi_dung": "    Kết luận: Cho rút đơn, không xem xét giải quyết",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 162,
+   "tt": "",
+   "noi_dung": "        Chưa có cơ sở kết luận",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 163,
+   "tt": "",
+   "noi_dung": "        Tố sai",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 164,
+   "tt": "",
+   "noi_dung": "        Tố đúng và đúng một phần",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 165,
+   "tt": "",
+   "noi_dung": "            Trong đó: Đúng, có vi phạm",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 166,
+   "tt": "",
+   "noi_dung": "                Phải thi hành kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 167,
+   "tt": "",
+   "noi_dung": "                Đã thi hành kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 168,
+   "tt": "7",
+   "noi_dung": "Giải quyết khiếu nại kỷ luật đảng",
+   "du_lieu": false,
+   "ton": false
+  },
+  {
+   "dong": 169,
+   "tt": "7.1",
+   "noi_dung": "Khiếu nại kỷ luật tổ chức đảng",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 170,
+   "tt": "",
+   "noi_dung": "    Kết quả: Cho rút đơn, không xem xét giải quyết",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 171,
+   "tt": "",
+   "noi_dung": "        Giữ nguyên mức kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 172,
+   "tt": "",
+   "noi_dung": "        Thay đổi mức kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 173,
+   "tt": "",
+   "noi_dung": "            Trong đó: Tăng mức kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 174,
+   "tt": "",
+   "noi_dung": "                Giảm mức kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 175,
+   "tt": "",
+   "noi_dung": "                Xóa kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 176,
+   "tt": "7.2",
+   "noi_dung": "Khiếu nại kỷ luật đảng viên",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 177,
+   "tt": "",
+   "noi_dung": "    Kết quả: Cho rút đơn, không xem xét giải quyết",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 178,
+   "tt": "",
+   "noi_dung": "        Giữ nguyên mức kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 179,
+   "tt": "",
+   "noi_dung": "        Thay đổi mức kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 180,
+   "tt": "",
+   "noi_dung": "            Trong đó: Tăng mức kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 181,
+   "tt": "",
+   "noi_dung": "                Giảm mức kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 182,
+   "tt": "",
+   "noi_dung": "                Xóa kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 183,
+   "tt": "8",
+   "noi_dung": "Kiểm tra tài chính đảng về thu chi ngân sách và sản xuất kinh doanh",
+   "du_lieu": false,
+   "ton": false
+  },
+  {
+   "dong": 184,
+   "tt": "",
+   "noi_dung": "Số tổ chức đảng được kiểm tra",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 185,
+   "tt": "",
+   "noi_dung": "    Trong đó: Số tổ chức đảng có vi phạm nhưng chưa đến mức phải kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 186,
+   "tt": "",
+   "noi_dung": "        Số tổ chức đảng có vi phạm đến mức phải kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 187,
+   "tt": "",
+   "noi_dung": "        Số tổ chức đảng có vi phạm đã thi hành kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 188,
+   "tt": "",
+   "noi_dung": "    Số đảng viên có vi phạm, khuyết điểm chưa đến mức phải kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 189,
+   "tt": "",
+   "noi_dung": "    Số đảng viên có vi phạm, khuyết điểm đến mức phải kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 190,
+   "tt": "",
+   "noi_dung": "    Số đảng viên có vi phạm, khuyết điểm đã thi hành kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 191,
+   "tt": "",
+   "noi_dung": "    Số chuyển cơ quan pháp luật xử lý",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 192,
+   "tt": "9",
+   "noi_dung": "Kiểm tra tài chính đảng về việc thu, nộp, quản lý và sử dụng đảng phí",
+   "du_lieu": false,
+   "ton": false
+  },
+  {
+   "dong": 193,
+   "tt": "",
+   "noi_dung": "Số tổ chức đảng được kiểm tra",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 194,
+   "tt": "",
+   "noi_dung": "    Số tổ chức đảng có vi phạm đến mức phải kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 195,
+   "tt": "",
+   "noi_dung": "    Tổng số tiền vi phạm (Đơn vị tính: triệu đồng)",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 196,
+   "tt": "",
+   "noi_dung": "    Số lượng đảng viên tại tổ chức đảng được kiểm tra theo cấp kiểm tra",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 197,
+   "tt": "",
+   "noi_dung": "    Số đảng viên có vi phạm đến mức phải kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 198,
+   "tt": "10",
+   "noi_dung": "Xác minh tài sản, thu nhập",
+   "du_lieu": false,
+   "ton": false
+  },
+  {
+   "dong": 199,
+   "tt": "",
+   "noi_dung": "Số đảng viên có nghĩa vụ kê khai tài sản, thu nhập thuộc thẩm quyền quản lý",
+   "du_lieu": true,
+   "ton": true
+  },
+  {
+   "dong": 200,
+   "tt": "",
+   "noi_dung": "Số đảng viên được xác minh tài sản, thu nhập",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 201,
+   "tt": "",
+   "noi_dung": "    Trong đó: Thực hiện tốt",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 202,
+   "tt": "",
+   "noi_dung": "        Thực hiện chưa tốt",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 203,
+   "tt": "",
+   "noi_dung": "        Có vi phạm, khuyết điểm chưa đến mức kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 204,
+   "tt": "",
+   "noi_dung": "        Phải thi hành kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 205,
+   "tt": "",
+   "noi_dung": "        Đã thi hành kỷ luật",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 206,
+   "tt": "",
+   "noi_dung": "        Chuyển kiểm tra khi có dấu hiệu vi phạm",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 207,
+   "tt": "",
+   "noi_dung": "        Chuyển cơ quan có thẩm quyền xem xét",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 208,
+   "tt": "11",
+   "noi_dung": "Tiếp nhận, xử lý đơn thư phản ánh, tố cáo",
+   "du_lieu": false,
+   "ton": false
+  },
+  {
+   "dong": 209,
+   "tt": "",
+   "noi_dung": "Tổng số đơn thư",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 210,
+   "tt": "",
+   "noi_dung": "    Trong đó:",
+   "du_lieu": false,
+   "ton": false
+  },
+  {
+   "dong": 211,
+   "tt": "",
+   "noi_dung": "        Đơn tố cáo",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 212,
+   "tt": "",
+   "noi_dung": "        Khiếu nại kỷ luật đảng",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 213,
+   "tt": "",
+   "noi_dung": "        Phản ánh, kiến nghị",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 214,
+   "tt": "",
+   "noi_dung": "        Khác",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 215,
+   "tt": "",
+   "noi_dung": "    Thành lập đoàn giải quyết tố cáo",
+   "du_lieu": true,
+   "ton": false
+  },
+  {
+   "dong": 216,
+   "tt": "",
+   "noi_dung": "    Thành lập đoàn giải quyết khiếu nại kỷ luật đảng",
+   "du_lieu": true,
+   "ton": false
+  }
+ ],
+ "loai": [
+  {
+   "ma": "I_K30",
+   "phan": "I",
+   "ten": "Kiểm tra theo Điều 30 Điều lệ Đảng",
+   "kieu": "cuoc",
+   "mo_ta": "",
+   "nhom": [
+    {
+     "ten": "Tổ chức đảng cấp dưới được kiểm tra",
+     "doi_tuong": "to_chuc_dang",
+     "truong": [
+      {
+       "khoa": "so_tc",
+       "dong": 9,
+       "nhan": "Số tổ chức đảng cấp dưới được kiểm tra"
+      },
+      {
+       "khoa": "tc_tot",
+       "dong": 10,
+       "nhan": "Thực hiện tốt"
+      },
+      {
+       "khoa": "tc_chua_tot",
+       "dong": 11,
+       "nhan": "Thực hiện chưa tốt"
+      },
+      {
+       "khoa": "tc_vi_pham",
+       "dong": 12,
+       "nhan": "Có vi phạm, khuyết điểm"
+      },
+      {
+       "khoa": "tc_phai_kl",
+       "dong": 13,
+       "nhan": "Phải thi hành kỷ luật"
+      },
+      {
+       "khoa": "tc_da_kl",
+       "dong": 14,
+       "nhan": "Đã thi hành kỷ luật"
+      }
+     ]
+    },
+    {
+     "ten": "Đảng viên được kiểm tra",
+     "doi_tuong": "dang_vien",
+     "truong": [
+      {
+       "khoa": "so_dv",
+       "dong": 15,
+       "nhan": "Số đảng viên được kiểm tra"
+      },
+      {
+       "khoa": "dv_cuv",
+       "dong": 16,
+       "nhan": "Là cấp ủy viên các cấp"
+      },
+      {
+       "khoa": "dv_tot",
+       "dong": 17,
+       "nhan": "Thực hiện tốt"
+      },
+      {
+       "khoa": "dv_chua_tot",
+       "dong": 18,
+       "nhan": "Thực hiện chưa tốt"
+      },
+      {
+       "khoa": "dv_vi_pham",
+       "dong": 19,
+       "nhan": "Có vi phạm, khuyết điểm"
+      },
+      {
+       "khoa": "dv_phai_kl",
+       "dong": 20,
+       "nhan": "Phải thi hành kỷ luật"
+      },
+      {
+       "khoa": "dv_da_kl",
+       "dong": 21,
+       "nhan": "Đã thi hành kỷ luật"
+      }
+     ]
+    }
+   ],
+   "le": [
+    [
+     "tc_vi_pham",
+     "tc_chua_tot"
+    ],
+    [
+     "tc_phai_kl",
+     "tc_vi_pham"
+    ],
+    [
+     "tc_da_kl",
+     "tc_phai_kl"
+    ],
+    [
+     "dv_cuv",
+     "so_dv"
+    ],
+    [
+     "dv_vi_pham",
+     "dv_chua_tot"
+    ],
+    [
+     "dv_phai_kl",
+     "dv_vi_pham"
+    ],
+    [
+     "dv_da_kl",
+     "dv_phai_kl"
+    ]
+   ],
+   "bang": [
+    [
+     "so_tc",
+     [
+      "tc_tot",
+      "tc_chua_tot"
+     ]
+    ],
+    [
+     "so_dv",
+     [
+      "dv_tot",
+      "dv_chua_tot"
+     ]
+    ]
+   ]
+  },
+  {
+   "ma": "I_KDH",
+   "phan": "I",
+   "ten": "Kiểm tra khi có dấu hiệu vi phạm",
+   "kieu": "cuoc",
+   "mo_ta": "",
+   "nhom": [
+    {
+     "ten": "Tổ chức đảng được kiểm tra",
+     "doi_tuong": "to_chuc_dang",
+     "truong": [
+      {
+       "khoa": "so_tc",
+       "dong": 23,
+       "nhan": "Số tổ chức đảng được kiểm tra"
+      },
+      {
+       "khoa": "tc_vi_pham",
+       "dong": 24,
+       "nhan": "Tổ chức đảng có vi phạm"
+      },
+      {
+       "khoa": "tc_phai_kl",
+       "dong": 25,
+       "nhan": "Phải thi hành kỷ luật"
+      },
+      {
+       "khoa": "tc_da_kl",
+       "dong": 26,
+       "nhan": "Đã thi hành kỷ luật"
+      },
+      {
+       "khoa": "tc_de_nghi",
+       "dong": 27,
+       "nhan": "Đề nghị cấp có thẩm quyền thi hành kỷ luật"
+      }
+     ]
+    },
+    {
+     "ten": "Đảng viên được kiểm tra",
+     "doi_tuong": "dang_vien",
+     "truong": [
+      {
+       "khoa": "so_dv",
+       "dong": 28,
+       "nhan": "Số đảng viên được kiểm tra"
+      },
+      {
+       "khoa": "dv_cuv",
+       "dong": 29,
+       "nhan": "Là cấp ủy viên các cấp"
+      },
+      {
+       "khoa": "dv_vi_pham",
+       "dong": 30,
+       "nhan": "Đảng viên có vi phạm"
+      },
+      {
+       "khoa": "dv_phai_kl",
+       "dong": 31,
+       "nhan": "Phải thi hành kỷ luật"
+      },
+      {
+       "khoa": "dv_da_kl",
+       "dong": 32,
+       "nhan": "Đã thi hành kỷ luật"
+      },
+      {
+       "khoa": "dv_de_nghi",
+       "dong": 33,
+       "nhan": "Đề nghị cấp có thẩm quyền thi hành kỷ luật"
+      }
+     ]
+    }
+   ],
+   "le": [
+    [
+     "tc_vi_pham",
+     "so_tc"
+    ],
+    [
+     "tc_phai_kl",
+     "tc_vi_pham"
+    ],
+    [
+     "tc_da_kl",
+     "tc_phai_kl"
+    ],
+    [
+     "tc_de_nghi",
+     "tc_phai_kl"
+    ],
+    [
+     "dv_cuv",
+     "so_dv"
+    ],
+    [
+     "dv_vi_pham",
+     "so_dv"
+    ],
+    [
+     "dv_phai_kl",
+     "dv_vi_pham"
+    ],
+    [
+     "dv_da_kl",
+     "dv_phai_kl"
+    ],
+    [
+     "dv_de_nghi",
+     "dv_phai_kl"
+    ]
+   ],
+   "bang": []
+  },
+  {
+   "ma": "I_GSCD",
+   "phan": "I",
+   "ten": "Giám sát chuyên đề",
+   "kieu": "cuoc",
+   "mo_ta": "",
+   "nhom": [
+    {
+     "ten": "Tổ chức đảng được giám sát",
+     "doi_tuong": "to_chuc_dang",
+     "truong": [
+      {
+       "khoa": "so_tc",
+       "dong": 35,
+       "nhan": "Số tổ chức đảng được giám sát"
+      },
+      {
+       "khoa": "tc_tot",
+       "dong": 36,
+       "nhan": "Số thực hiện tốt"
+      },
+      {
+       "khoa": "tc_han_che",
+       "dong": 37,
+       "nhan": "Số có hạn chế, khuyết điểm"
+      },
+      {
+       "khoa": "tc_chuyen_kt",
+       "dong": 38,
+       "nhan": "Số chuyển kiểm tra khi có dấu hiệu vi phạm"
+      }
+     ]
+    },
+    {
+     "ten": "Đảng viên được giám sát",
+     "doi_tuong": "dang_vien",
+     "truong": [
+      {
+       "khoa": "so_dv",
+       "dong": 39,
+       "nhan": "Số đảng viên được giám sát"
+      },
+      {
+       "khoa": "dv_cuv",
+       "dong": 40,
+       "nhan": "Là cấp ủy viên các cấp"
+      },
+      {
+       "khoa": "dv_tot",
+       "dong": 41,
+       "nhan": "Số thực hiện tốt"
+      },
+      {
+       "khoa": "dv_han_che",
+       "dong": 42,
+       "nhan": "Số có hạn chế, khuyết điểm"
+      },
+      {
+       "khoa": "dv_chuyen_kt",
+       "dong": 43,
+       "nhan": "Số chuyển kiểm tra khi có dấu hiệu vi phạm"
+      }
+     ]
+    }
+   ],
+   "le": [
+    [
+     "tc_chuyen_kt",
+     "tc_han_che"
+    ],
+    [
+     "dv_cuv",
+     "so_dv"
+    ],
+    [
+     "dv_chuyen_kt",
+     "dv_han_che"
+    ]
+   ],
+   "bang": [
+    [
+     "so_tc",
+     [
+      "tc_tot",
+      "tc_han_che"
+     ]
+    ],
+    [
+     "so_dv",
+     [
+      "dv_tot",
+      "dv_han_che"
+     ]
+    ]
+   ]
+  },
+  {
+   "ma": "I_KL",
+   "phan": "I",
+   "ten": "Thi hành kỷ luật",
+   "kieu": "vu_viec",
+   "mo_ta": "",
+   "nhom": [
+    {
+     "ten": "Tổ chức đảng bị thi hành kỷ luật",
+     "doi_tuong": "to_chuc_dang",
+     "truong": [
+      {
+       "khoa": "tc_kl",
+       "dong": 45,
+       "nhan": "Số tổ chức đảng bị thi hành kỷ luật"
+      },
+      {
+       "khoa": "tc_khien_trach",
+       "dong": 46,
+       "nhan": "Khiển trách"
+      },
+      {
+       "khoa": "tc_canh_cao",
+       "dong": 47,
+       "nhan": "Cảnh cáo"
+      },
+      {
+       "khoa": "tc_giai_tan",
+       "dong": 48,
+       "nhan": "Giải tán"
+      }
+     ]
+    },
+    {
+     "ten": "Đảng viên bị thi hành kỷ luật",
+     "doi_tuong": "dang_vien",
+     "truong": [
+      {
+       "khoa": "dv_kl",
+       "dong": 49,
+       "nhan": "Số đảng viên bị thi hành kỷ luật"
+      },
+      {
+       "khoa": "dv_cuv",
+       "dong": 50,
+       "nhan": "Là cấp ủy viên các cấp"
+      },
+      {
+       "khoa": "dv_khien_trach",
+       "dong": 51,
+       "nhan": "Khiển trách"
+      },
+      {
+       "khoa": "dv_canh_cao",
+       "dong": 52,
+       "nhan": "Cảnh cáo"
+      },
+      {
+       "khoa": "dv_cach_chuc",
+       "dong": 53,
+       "nhan": "Cách chức"
+      },
+      {
+       "khoa": "dv_khai_tru",
+       "dong": 54,
+       "nhan": "Khai trừ"
+      }
+     ]
+    }
+   ],
+   "le": [
+    [
+     "dv_cuv",
+     "dv_kl"
+    ]
+   ],
+   "bang": [
+    [
+     "tc_kl",
+     [
+      "tc_khien_trach",
+      "tc_canh_cao",
+      "tc_giai_tan"
+     ]
+    ],
+    [
+     "dv_kl",
+     [
+      "dv_khien_trach",
+      "dv_canh_cao",
+      "dv_cach_chuc",
+      "dv_khai_tru"
+     ]
+    ]
+   ]
+  },
+  {
+   "ma": "I_XLK",
+   "phan": "I",
+   "ten": "Xử lý khác đối với đảng viên",
+   "kieu": "vu_viec",
+   "mo_ta": "",
+   "nhom": [
+    {
+     "ten": "Xử lý khác đối với đảng viên",
+     "doi_tuong": "dang_vien",
+     "truong": [
+      {
+       "khoa": "xlk",
+       "dong": 55,
+       "nhan": "Xử lý khác đối với đảng viên"
+      },
+      {
+       "khoa": "dinh_chi_dang",
+       "dong": 56,
+       "nhan": "Đình chỉ sinh hoạt đảng"
+      },
+      {
+       "khoa": "dinh_chi_cap_uy",
+       "dong": 57,
+       "nhan": "Đình chỉ sinh hoạt cấp ủy"
+      },
+      {
+       "khoa": "xoa_ten",
+       "dong": 58,
+       "nhan": "Xóa tên, cho rút"
+      }
+     ]
+    }
+   ],
+   "le": [],
+   "bang": [
+    [
+     "xlk",
+     [
+      "dinh_chi_dang",
+      "dinh_chi_cap_uy",
+      "xoa_ten"
+     ]
+    ]
+   ]
+  },
+  {
+   "ma": "I_TC",
+   "phan": "I",
+   "ten": "Giải quyết tố cáo",
+   "kieu": "vu_viec",
+   "mo_ta": "",
+   "nhom": [
+    {
+     "ten": "Giải quyết tố cáo tổ chức đảng",
+     "doi_tuong": "to_chuc_dang",
+     "truong": [
+      {
+       "khoa": "tc_so",
+       "dong": 60,
+       "nhan": "Số giải quyết tố cáo tổ chức đảng"
+      },
+      {
+       "khoa": "tc_rut_don",
+       "dong": 61,
+       "nhan": "Cho rút đơn, không xem xét giải quyết"
+      },
+      {
+       "khoa": "tc_chua_co_so",
+       "dong": 62,
+       "nhan": "Chưa có cơ sở kết luận"
+      },
+      {
+       "khoa": "tc_to_sai",
+       "dong": 63,
+       "nhan": "Tố sai"
+      },
+      {
+       "khoa": "tc_to_dung",
+       "dong": 64,
+       "nhan": "Tố đúng và đúng một phần"
+      },
+      {
+       "khoa": "tc_dung_vp",
+       "dong": 65,
+       "nhan": "Đúng, có vi phạm"
+      },
+      {
+       "khoa": "tc_phai_kl",
+       "dong": 66,
+       "nhan": "Phải thi hành kỷ luật"
+      },
+      {
+       "khoa": "tc_da_kl",
+       "dong": 67,
+       "nhan": "Đã thi hành kỷ luật"
+      }
+     ]
+    },
+    {
+     "ten": "Giải quyết tố cáo đảng viên",
+     "doi_tuong": "dang_vien",
+     "truong": [
+      {
+       "khoa": "dv_so",
+       "dong": 68,
+       "nhan": "Số giải quyết tố cáo đảng viên"
+      },
+      {
+       "khoa": "dv_rut_don",
+       "dong": 69,
+       "nhan": "Cho rút đơn, không xem xét giải quyết"
+      },
+      {
+       "khoa": "dv_chua_co_so",
+       "dong": 70,
+       "nhan": "Chưa có cơ sở kết luận"
+      },
+      {
+       "khoa": "dv_to_sai",
+       "dong": 71,
+       "nhan": "Tố sai"
+      },
+      {
+       "khoa": "dv_to_dung",
+       "dong": 72,
+       "nhan": "Tố đúng và đúng một phần"
+      },
+      {
+       "khoa": "dv_dung_vp",
+       "dong": 73,
+       "nhan": "Đúng, có vi phạm"
+      },
+      {
+       "khoa": "dv_phai_kl",
+       "dong": 74,
+       "nhan": "Phải thi hành kỷ luật"
+      },
+      {
+       "khoa": "dv_da_kl",
+       "dong": 75,
+       "nhan": "Đã thi hành kỷ luật"
+      }
+     ]
+    }
+   ],
+   "le": [
+    [
+     "tc_dung_vp",
+     "tc_to_dung"
+    ],
+    [
+     "tc_phai_kl",
+     "tc_dung_vp"
+    ],
+    [
+     "tc_da_kl",
+     "tc_phai_kl"
+    ],
+    [
+     "dv_dung_vp",
+     "dv_to_dung"
+    ],
+    [
+     "dv_phai_kl",
+     "dv_dung_vp"
+    ],
+    [
+     "dv_da_kl",
+     "dv_phai_kl"
+    ]
+   ],
+   "bang": [
+    [
+     "tc_so",
+     [
+      "tc_rut_don",
+      "tc_chua_co_so",
+      "tc_to_sai",
+      "tc_to_dung"
+     ]
+    ],
+    [
+     "dv_so",
+     [
+      "dv_rut_don",
+      "dv_chua_co_so",
+      "dv_to_sai",
+      "dv_to_dung"
+     ]
+    ]
+   ]
+  },
+  {
+   "ma": "I_KN",
+   "phan": "I",
+   "ten": "Giải quyết khiếu nại kỷ luật đảng",
+   "kieu": "vu_viec",
+   "mo_ta": "",
+   "nhom": [
+    {
+     "ten": "Giải quyết khiếu nại kỷ luật tổ chức đảng",
+     "doi_tuong": "to_chuc_dang",
+     "truong": [
+      {
+       "khoa": "tc_so",
+       "dong": 77,
+       "nhan": "Số giải quyết khiếu nại kỷ luật tổ chức đảng"
+      },
+      {
+       "khoa": "tc_rut_don",
+       "dong": 78,
+       "nhan": "Cho rút đơn, không xem xét giải quyết"
+      },
+      {
+       "khoa": "tc_giu_nguyen",
+       "dong": 79,
+       "nhan": "Giữ nguyên mức kỷ luật"
+      },
+      {
+       "khoa": "tc_thay_doi",
+       "dong": 80,
+       "nhan": "Thay đổi mức kỷ luật"
+      },
+      {
+       "khoa": "tc_tang",
+       "dong": 81,
+       "nhan": "Tăng mức kỷ luật"
+      },
+      {
+       "khoa": "tc_giam",
+       "dong": 82,
+       "nhan": "Giảm mức kỷ luật"
+      },
+      {
+       "khoa": "tc_xoa",
+       "dong": 83,
+       "nhan": "Xóa kỷ luật"
+      }
+     ]
+    },
+    {
+     "ten": "Giải quyết khiếu nại kỷ luật đảng viên",
+     "doi_tuong": "dang_vien",
+     "truong": [
+      {
+       "khoa": "dv_so",
+       "dong": 84,
+       "nhan": "Số giải quyết khiếu nại kỷ luật đảng viên"
+      },
+      {
+       "khoa": "dv_rut_don",
+       "dong": 85,
+       "nhan": "Cho rút đơn, không xem xét giải quyết"
+      },
+      {
+       "khoa": "dv_giu_nguyen",
+       "dong": 86,
+       "nhan": "Giữ nguyên mức kỷ luật"
+      },
+      {
+       "khoa": "dv_thay_doi",
+       "dong": 87,
+       "nhan": "Thay đổi mức kỷ luật"
+      },
+      {
+       "khoa": "dv_tang",
+       "dong": 88,
+       "nhan": "Tăng mức kỷ luật"
+      },
+      {
+       "khoa": "dv_giam",
+       "dong": 89,
+       "nhan": "Giảm mức kỷ luật"
+      },
+      {
+       "khoa": "dv_xoa",
+       "dong": 90,
+       "nhan": "Xóa kỷ luật"
+      }
+     ]
+    }
+   ],
+   "le": [],
+   "bang": [
+    [
+     "tc_so",
+     [
+      "tc_rut_don",
+      "tc_giu_nguyen",
+      "tc_thay_doi"
+     ]
+    ],
+    [
+     "tc_thay_doi",
+     [
+      "tc_tang",
+      "tc_giam",
+      "tc_xoa"
+     ]
+    ],
+    [
+     "dv_so",
+     [
+      "dv_rut_don",
+      "dv_giu_nguyen",
+      "dv_thay_doi"
+     ]
+    ],
+    [
+     "dv_thay_doi",
+     [
+      "dv_tang",
+      "dv_giam",
+      "dv_xoa"
+     ]
+    ]
+   ]
+  },
+  {
+   "ma": "II_KDH",
+   "phan": "II",
+   "ten": "Kiểm tra khi có dấu hiệu vi phạm",
+   "kieu": "cuoc",
+   "mo_ta": "",
+   "nhom": [
+    {
+     "ten": "Tổ chức đảng được kiểm tra",
+     "doi_tuong": "to_chuc_dang",
+     "truong": [
+      {
+       "khoa": "so_tc",
+       "dong": 93,
+       "nhan": "Số tổ chức đảng được kiểm tra"
+      },
+      {
+       "khoa": "tc_vi_pham",
+       "dong": 94,
+       "nhan": "Số có vi phạm"
+      },
+      {
+       "khoa": "tc_phai_kl",
+       "dong": 95,
+       "nhan": "Phải thi hành kỷ luật"
+      },
+      {
+       "khoa": "tc_da_kl",
+       "dong": 96,
+       "nhan": "Đã thi hành kỷ luật"
+      },
+      {
+       "khoa": "tc_de_nghi",
+       "dong": 97,
+       "nhan": "Đề nghị cấp có thẩm quyền thi hành kỷ luật"
+      }
+     ]
+    },
+    {
+     "ten": "Đảng viên được kiểm tra",
+     "doi_tuong": "dang_vien",
+     "truong": [
+      {
+       "khoa": "so_dv",
+       "dong": 98,
+       "nhan": "Số đảng viên được kiểm tra"
+      },
+      {
+       "khoa": "dv_cuv",
+       "dong": 99,
+       "nhan": "Là cấp ủy viên các cấp"
+      },
+      {
+       "khoa": "dv_vi_pham",
+       "dong": 100,
+       "nhan": "Số có vi phạm"
+      },
+      {
+       "khoa": "dv_phai_kl",
+       "dong": 101,
+       "nhan": "Đến mức phải kỷ luật"
+      },
+      {
+       "khoa": "dv_da_kl",
+       "dong": 102,
+       "nhan": "Đã thi hành kỷ luật"
+      },
+      {
+       "khoa": "dv_de_nghi",
+       "dong": 103,
+       "nhan": "Đề nghị cấp có thẩm quyền thi hành kỷ luật"
+      }
+     ]
+    }
+   ],
+   "le": [
+    [
+     "tc_vi_pham",
+     "so_tc"
+    ],
+    [
+     "tc_phai_kl",
+     "tc_vi_pham"
+    ],
+    [
+     "tc_da_kl",
+     "tc_phai_kl"
+    ],
+    [
+     "tc_de_nghi",
+     "tc_phai_kl"
+    ],
+    [
+     "dv_cuv",
+     "so_dv"
+    ],
+    [
+     "dv_vi_pham",
+     "so_dv"
+    ],
+    [
+     "dv_phai_kl",
+     "dv_vi_pham"
+    ],
+    [
+     "dv_da_kl",
+     "dv_phai_kl"
+    ],
+    [
+     "dv_de_nghi",
+     "dv_phai_kl"
+    ]
+   ],
+   "bang": []
+  },
+  {
+   "ma": "II_KNV",
+   "phan": "II",
+   "ten": "Kiểm tra thực hiện nhiệm vụ kiểm tra, giám sát của tổ chức đảng và UBKT cấp dưới",
+   "kieu": "cuoc",
+   "mo_ta": "",
+   "nhom": [
+    {
+     "ten": "Tổ chức đảng được kiểm tra",
+     "doi_tuong": "to_chuc_dang",
+     "truong": [
+      {
+       "khoa": "so_tc",
+       "dong": 105,
+       "nhan": "Số tổ chức đảng được kiểm tra"
+      },
+      {
+       "khoa": "tot",
+       "dong": 106,
+       "nhan": "Số tổ chức đảng thực hiện tốt nhiệm vụ kiểm tra, giám sát"
+      },
+      {
+       "khoa": "chua_tot",
+       "dong": 107,
+       "nhan": "Số tổ chức đảng thực hiện chưa tốt nhiệm vụ kiểm tra, giám sát"
+      },
+      {
+       "khoa": "khong_ct",
+       "dong": 108,
+       "nhan": "Số không có chương trình, kế hoạch kiểm tra, giám sát"
+      },
+      {
+       "khoa": "ld_cd",
+       "dong": 109,
+       "nhan": "Số chưa làm tốt công tác lãnh đạo, chỉ đạo thực hiện nhiệm vụ kiểm tra, giám sát"
+      },
+      {
+       "khoa": "chua_tot_nv",
+       "dong": 110,
+       "nhan": "Số chưa thực hiện tốt nhiệm vụ kiểm tra, giám sát"
+      },
+      {
+       "khoa": "ubkt_hd",
+       "dong": 111,
+       "nhan": "Số chưa làm tốt việc lãnh đạo, chỉ đạo, tổ chức hoạt động của UBKT"
+      },
+      {
+       "khoa": "bo_may",
+       "dong": 112,
+       "nhan": "Số chưa làm tốt việc lãnh đạo, chỉ đạo, xây dựng tổ chức bộ máy, đội ngũ cán bộ của cơ quan UBKT cấp dưới"
+      }
+     ]
+    },
+    {
+     "ten": "Vụ việc bị cấp kiểm tra",
+     "doi_tuong": "vu_viec",
+     "truong": [
+      {
+       "khoa": "rut_hs",
+       "dong": 113,
+       "nhan": "Số vụ việc bị cấp kiểm tra rút hồ sơ để kiểm tra trực tiếp"
+      },
+      {
+       "khoa": "yc_kiem_diem",
+       "dong": 114,
+       "nhan": "Số vụ việc bị cấp kiểm tra yêu cầu: kiểm điểm; kiểm tra; giám sát"
+      },
+      {
+       "khoa": "yc_xem_xet_kl",
+       "dong": 115,
+       "nhan": "Số vụ việc bị cấp kiểm tra yêu cầu xem xét thi hành kỷ luật"
+      },
+      {
+       "khoa": "yc_hoan_thanh",
+       "dong": 116,
+       "nhan": "Số vụ việc bị cấp kiểm tra yêu cầu hoàn thành kiểm tra, giám sát"
+      }
+     ]
+    }
+   ],
+   "le": [
+    [
+     "khong_ct",
+     "chua_tot"
+    ],
+    [
+     "ld_cd",
+     "chua_tot"
+    ],
+    [
+     "chua_tot_nv",
+     "chua_tot"
+    ],
+    [
+     "ubkt_hd",
+     "chua_tot"
+    ],
+    [
+     "bo_may",
+     "chua_tot"
+    ]
+   ],
+   "bang": [
+    [
+     "so_tc",
+     [
+      "tot",
+      "chua_tot"
+     ]
+    ]
+   ]
+  },
+  {
+   "ma": "II_KTHKL",
+   "phan": "II",
+   "ten": "Kiểm tra việc thi hành kỷ luật của tổ chức đảng cấp dưới",
+   "kieu": "cuoc",
+   "mo_ta": "",
+   "nhom": [
+    {
+     "ten": "Tổ chức đảng cấp dưới được kiểm tra",
+     "doi_tuong": "to_chuc_dang",
+     "truong": [
+      {
+       "khoa": "so_tc",
+       "dong": 117,
+       "nhan": "Tổng số tổ chức đảng cấp dưới được kiểm tra việc thi hành kỷ luật"
+      },
+      {
+       "khoa": "tot",
+       "dong": 120,
+       "nhan": "Số làm tốt công tác thi hành kỷ luật"
+      },
+      {
+       "khoa": "chua_tot",
+       "dong": 121,
+       "nhan": "Số chưa làm tốt công tác thi hành kỷ luật"
+      }
+     ]
+    },
+    {
+     "ten": "Đối tượng bị kỷ luật trong mốc thời gian kiểm tra",
+     "doi_tuong": "vu_viec",
+     "truong": [
+      {
+       "khoa": "dv_bi_kl",
+       "dong": 118,
+       "nhan": "Số đảng viên bị kỷ luật trong mốc thời gian kiểm tra"
+      },
+      {
+       "khoa": "tc_bi_kl",
+       "dong": 119,
+       "nhan": "Số tổ chức đảng bị kỷ luật trong mốc thời gian kiểm tra"
+      }
+     ]
+    },
+    {
+     "ten": "Kiến nghị thay đổi hình thức kỷ luật",
+     "doi_tuong": "vu_viec",
+     "truong": [
+      {
+       "khoa": "dv_kn_tang",
+       "dong": 122,
+       "nhan": "Số đảng viên bị kiến nghị tăng hình thức kỷ luật"
+      },
+      {
+       "khoa": "tc_kn_tang",
+       "dong": 123,
+       "nhan": "Số tổ chức đảng bị kiến nghị tăng hình thức kỷ luật"
+      },
+      {
+       "khoa": "dv_kn_giam",
+       "dong": 124,
+       "nhan": "Số đảng viên được kiến nghị giảm hình thức kỷ luật"
+      },
+      {
+       "khoa": "tc_kn_giam",
+       "dong": 125,
+       "nhan": "Số tổ chức đảng được kiến nghị giảm hình thức kỷ luật"
+      },
+      {
+       "khoa": "dv_kn_xoa",
+       "dong": 126,
+       "nhan": "Số đảng viên được kiến nghị xóa kỷ luật"
+      },
+      {
+       "khoa": "tc_kn_xoa",
+       "dong": 127,
+       "nhan": "Số tổ chức đảng được kiến nghị xóa kỷ luật"
+      }
+     ]
+    }
+   ],
+   "le": [],
+   "bang": [
+    [
+     "so_tc",
+     [
+      "tot",
+      "chua_tot"
+     ]
+    ]
+   ]
+  },
+  {
+   "ma": "II_GSCD",
+   "phan": "II",
+   "ten": "Giám sát chuyên đề",
+   "kieu": "cuoc",
+   "mo_ta": "",
+   "nhom": [
+    {
+     "ten": "Tổ chức đảng được giám sát",
+     "doi_tuong": "to_chuc_dang",
+     "truong": [
+      {
+       "khoa": "so_tc",
+       "dong": 129,
+       "nhan": "Số tổ chức đảng được giám sát"
+      },
+      {
+       "khoa": "tc_tot",
+       "dong": 130,
+       "nhan": "Số tổ chức đảng thực hiện tốt"
+      },
+      {
+       "khoa": "tc_han_che",
+       "dong": 131,
+       "nhan": "Số có hạn chế, khuyết điểm"
+      },
+      {
+       "khoa": "tc_chuyen_kt",
+       "dong": 132,
+       "nhan": "Số chuyển kiểm tra khi có dấu hiệu vi phạm"
+      }
+     ]
+    },
+    {
+     "ten": "Đảng viên được giám sát",
+     "doi_tuong": "dang_vien",
+     "truong": [
+      {
+       "khoa": "so_dv",
+       "dong": 133,
+       "nhan": "Số đảng viên được giám sát"
+      },
+      {
+       "khoa": "dv_cuv",
+       "dong": 134,
+       "nhan": "Là cấp ủy viên các cấp"
+      },
+      {
+       "khoa": "dv_tot",
+       "dong": 135,
+       "nhan": "Số đảng viên thực hiện tốt"
+      },
+      {
+       "khoa": "dv_han_che",
+       "dong": 136,
+       "nhan": "Số có hạn chế, khuyết điểm"
+      },
+      {
+       "khoa": "dv_chuyen_kt",
+       "dong": 137,
+       "nhan": "Số chuyển kiểm tra khi có dấu hiệu vi phạm"
+      }
+     ]
+    }
+   ],
+   "le": [
+    [
+     "tc_chuyen_kt",
+     "tc_han_che"
+    ],
+    [
+     "dv_cuv",
+     "so_dv"
+    ],
+    [
+     "dv_chuyen_kt",
+     "dv_han_che"
+    ]
+   ],
+   "bang": [
+    [
+     "so_tc",
+     [
+      "tc_tot",
+      "tc_han_che"
+     ]
+    ],
+    [
+     "so_dv",
+     [
+      "dv_tot",
+      "dv_han_che"
+     ]
+    ]
+   ]
+  },
+  {
+   "ma": "II_KL",
+   "phan": "II",
+   "ten": "Thi hành kỷ luật",
+   "kieu": "vu_viec",
+   "mo_ta": "",
+   "nhom": [
+    {
+     "ten": "Tổ chức đảng bị thi hành kỷ luật",
+     "doi_tuong": "to_chuc_dang",
+     "truong": [
+      {
+       "khoa": "tc_kl",
+       "dong": 139,
+       "nhan": "Số tổ chức đảng bị thi hành kỷ luật"
+      },
+      {
+       "khoa": "tc_khien_trach",
+       "dong": 140,
+       "nhan": "Khiển trách"
+      },
+      {
+       "khoa": "tc_canh_cao",
+       "dong": 141,
+       "nhan": "Cảnh cáo"
+      }
+     ]
+    },
+    {
+     "ten": "Đảng viên bị thi hành kỷ luật",
+     "doi_tuong": "dang_vien",
+     "truong": [
+      {
+       "khoa": "dv_kl",
+       "dong": 142,
+       "nhan": "Số đảng viên bị thi hành kỷ luật"
+      },
+      {
+       "khoa": "dv_cuv",
+       "dong": 143,
+       "nhan": "Là cấp ủy viên các cấp"
+      },
+      {
+       "khoa": "dv_khien_trach",
+       "dong": 144,
+       "nhan": "Khiển trách"
+      },
+      {
+       "khoa": "dv_canh_cao",
+       "dong": 145,
+       "nhan": "Cảnh cáo"
+      },
+      {
+       "khoa": "dv_cach_chuc",
+       "dong": 146,
+       "nhan": "Cách chức"
+      },
+      {
+       "khoa": "dv_khai_tru",
+       "dong": 147,
+       "nhan": "Khai trừ"
+      }
+     ]
+    }
+   ],
+   "le": [
+    [
+     "dv_cuv",
+     "dv_kl"
+    ]
+   ],
+   "bang": [
+    [
+     "tc_kl",
+     [
+      "tc_khien_trach",
+      "tc_canh_cao"
+     ]
+    ],
+    [
+     "dv_kl",
+     [
+      "dv_khien_trach",
+      "dv_canh_cao",
+      "dv_cach_chuc",
+      "dv_khai_tru"
+     ]
+    ]
+   ]
+  },
+  {
+   "ma": "II_XLK",
+   "phan": "II",
+   "ten": "Xử lý khác đối với đảng viên",
+   "kieu": "vu_viec",
+   "mo_ta": "",
+   "nhom": [
+    {
+     "ten": "Xử lý khác đối với đảng viên",
+     "doi_tuong": "dang_vien",
+     "truong": [
+      {
+       "khoa": "xlk",
+       "dong": 148,
+       "nhan": "Xử lý khác đối với đảng viên"
+      },
+      {
+       "khoa": "dinh_chi_dang",
+       "dong": 149,
+       "nhan": "Đình chỉ sinh hoạt đảng"
+      },
+      {
+       "khoa": "dinh_chi_cap_uy",
+       "dong": 150,
+       "nhan": "Đình chỉ sinh hoạt cấp ủy"
+      }
+     ]
+    }
+   ],
+   "le": [],
+   "bang": [
+    [
+     "xlk",
+     [
+      "dinh_chi_dang",
+      "dinh_chi_cap_uy"
+     ]
+    ]
+   ]
+  },
+  {
+   "ma": "II_TC",
+   "phan": "II",
+   "ten": "Giải quyết tố cáo",
+   "kieu": "vu_viec",
+   "mo_ta": "",
+   "nhom": [
+    {
+     "ten": "Giải quyết tố cáo tổ chức đảng",
+     "doi_tuong": "to_chuc_dang",
+     "truong": [
+      {
+       "khoa": "tc_so",
+       "dong": 152,
+       "nhan": "Số giải quyết tố cáo tổ chức đảng"
+      },
+      {
+       "khoa": "tc_rut_don",
+       "dong": 153,
+       "nhan": "Cho rút đơn, không xem xét giải quyết"
+      },
+      {
+       "khoa": "tc_chua_co_so",
+       "dong": 154,
+       "nhan": "Chưa có cơ sở kết luận"
+      },
+      {
+       "khoa": "tc_to_sai",
+       "dong": 155,
+       "nhan": "Tố sai"
+      },
+      {
+       "khoa": "tc_to_dung",
+       "dong": 156,
+       "nhan": "Tố đúng và đúng một phần"
+      },
+      {
+       "khoa": "tc_dung_vp",
+       "dong": 157,
+       "nhan": "Đúng, có vi phạm"
+      },
+      {
+       "khoa": "tc_phai_kl",
+       "dong": 158,
+       "nhan": "Phải thi hành kỷ luật"
+      },
+      {
+       "khoa": "tc_da_kl",
+       "dong": 159,
+       "nhan": "Đã thi hành kỷ luật"
+      }
+     ]
+    },
+    {
+     "ten": "Giải quyết tố cáo đảng viên",
+     "doi_tuong": "dang_vien",
+     "truong": [
+      {
+       "khoa": "dv_so",
+       "dong": 160,
+       "nhan": "Số giải quyết tố cáo đảng viên"
+      },
+      {
+       "khoa": "dv_rut_don",
+       "dong": 161,
+       "nhan": "Cho rút đơn, không xem xét giải quyết"
+      },
+      {
+       "khoa": "dv_chua_co_so",
+       "dong": 162,
+       "nhan": "Chưa có cơ sở kết luận"
+      },
+      {
+       "khoa": "dv_to_sai",
+       "dong": 163,
+       "nhan": "Tố sai"
+      },
+      {
+       "khoa": "dv_to_dung",
+       "dong": 164,
+       "nhan": "Tố đúng và đúng một phần"
+      },
+      {
+       "khoa": "dv_dung_vp",
+       "dong": 165,
+       "nhan": "Đúng, có vi phạm"
+      },
+      {
+       "khoa": "dv_phai_kl",
+       "dong": 166,
+       "nhan": "Phải thi hành kỷ luật"
+      },
+      {
+       "khoa": "dv_da_kl",
+       "dong": 167,
+       "nhan": "Đã thi hành kỷ luật"
+      }
+     ]
+    }
+   ],
+   "le": [
+    [
+     "tc_dung_vp",
+     "tc_to_dung"
+    ],
+    [
+     "tc_phai_kl",
+     "tc_dung_vp"
+    ],
+    [
+     "tc_da_kl",
+     "tc_phai_kl"
+    ],
+    [
+     "dv_dung_vp",
+     "dv_to_dung"
+    ],
+    [
+     "dv_phai_kl",
+     "dv_dung_vp"
+    ],
+    [
+     "dv_da_kl",
+     "dv_phai_kl"
+    ]
+   ],
+   "bang": [
+    [
+     "tc_so",
+     [
+      "tc_rut_don",
+      "tc_chua_co_so",
+      "tc_to_sai",
+      "tc_to_dung"
+     ]
+    ],
+    [
+     "dv_so",
+     [
+      "dv_rut_don",
+      "dv_chua_co_so",
+      "dv_to_sai",
+      "dv_to_dung"
+     ]
+    ]
+   ]
+  },
+  {
+   "ma": "II_KN",
+   "phan": "II",
+   "ten": "Giải quyết khiếu nại kỷ luật đảng",
+   "kieu": "vu_viec",
+   "mo_ta": "",
+   "nhom": [
+    {
+     "ten": "Khiếu nại kỷ luật tổ chức đảng",
+     "doi_tuong": "to_chuc_dang",
+     "truong": [
+      {
+       "khoa": "tc_so",
+       "dong": 169,
+       "nhan": "Khiếu nại kỷ luật tổ chức đảng"
+      },
+      {
+       "khoa": "tc_rut_don",
+       "dong": 170,
+       "nhan": "Cho rút đơn, không xem xét giải quyết"
+      },
+      {
+       "khoa": "tc_giu_nguyen",
+       "dong": 171,
+       "nhan": "Giữ nguyên mức kỷ luật"
+      },
+      {
+       "khoa": "tc_thay_doi",
+       "dong": 172,
+       "nhan": "Thay đổi mức kỷ luật"
+      },
+      {
+       "khoa": "tc_tang",
+       "dong": 173,
+       "nhan": "Tăng mức kỷ luật"
+      },
+      {
+       "khoa": "tc_giam",
+       "dong": 174,
+       "nhan": "Giảm mức kỷ luật"
+      },
+      {
+       "khoa": "tc_xoa",
+       "dong": 175,
+       "nhan": "Xóa kỷ luật"
+      }
+     ]
+    },
+    {
+     "ten": "Khiếu nại kỷ luật đảng viên",
+     "doi_tuong": "dang_vien",
+     "truong": [
+      {
+       "khoa": "dv_so",
+       "dong": 176,
+       "nhan": "Khiếu nại kỷ luật đảng viên"
+      },
+      {
+       "khoa": "dv_rut_don",
+       "dong": 177,
+       "nhan": "Cho rút đơn, không xem xét giải quyết"
+      },
+      {
+       "khoa": "dv_giu_nguyen",
+       "dong": 178,
+       "nhan": "Giữ nguyên mức kỷ luật"
+      },
+      {
+       "khoa": "dv_thay_doi",
+       "dong": 179,
+       "nhan": "Thay đổi mức kỷ luật"
+      },
+      {
+       "khoa": "dv_tang",
+       "dong": 180,
+       "nhan": "Tăng mức kỷ luật"
+      },
+      {
+       "khoa": "dv_giam",
+       "dong": 181,
+       "nhan": "Giảm mức kỷ luật"
+      },
+      {
+       "khoa": "dv_xoa",
+       "dong": 182,
+       "nhan": "Xóa kỷ luật"
+      }
+     ]
+    }
+   ],
+   "le": [],
+   "bang": [
+    [
+     "tc_so",
+     [
+      "tc_rut_don",
+      "tc_giu_nguyen",
+      "tc_thay_doi"
+     ]
+    ],
+    [
+     "tc_thay_doi",
+     [
+      "tc_tang",
+      "tc_giam",
+      "tc_xoa"
+     ]
+    ],
+    [
+     "dv_so",
+     [
+      "dv_rut_don",
+      "dv_giu_nguyen",
+      "dv_thay_doi"
+     ]
+    ],
+    [
+     "dv_thay_doi",
+     [
+      "dv_tang",
+      "dv_giam",
+      "dv_xoa"
+     ]
+    ]
+   ]
+  },
+  {
+   "ma": "II_TCD",
+   "phan": "II",
+   "ten": "Kiểm tra tài chính đảng về thu chi ngân sách và sản xuất kinh doanh",
+   "kieu": "cuoc",
+   "mo_ta": "",
+   "nhom": [
+    {
+     "ten": "Tổ chức đảng được kiểm tra",
+     "doi_tuong": "to_chuc_dang",
+     "truong": [
+      {
+       "khoa": "so_tc",
+       "dong": 184,
+       "nhan": "Số tổ chức đảng được kiểm tra"
+      },
+      {
+       "khoa": "tc_vp_chua_kl",
+       "dong": 185,
+       "nhan": "Số tổ chức đảng có vi phạm nhưng chưa đến mức phải kỷ luật"
+      },
+      {
+       "khoa": "tc_vp_phai_kl",
+       "dong": 186,
+       "nhan": "Số tổ chức đảng có vi phạm đến mức phải kỷ luật"
+      },
+      {
+       "khoa": "tc_vp_da_kl",
+       "dong": 187,
+       "nhan": "Số tổ chức đảng có vi phạm đã thi hành kỷ luật"
+      }
+     ]
+    },
+    {
+     "ten": "Đảng viên",
+     "doi_tuong": "dang_vien",
+     "truong": [
+      {
+       "khoa": "dv_vp_chua_kl",
+       "dong": 188,
+       "nhan": "Số đảng viên có vi phạm, khuyết điểm chưa đến mức phải kỷ luật"
+      },
+      {
+       "khoa": "dv_vp_phai_kl",
+       "dong": 189,
+       "nhan": "Số đảng viên có vi phạm, khuyết điểm đến mức phải kỷ luật"
+      },
+      {
+       "khoa": "dv_vp_da_kl",
+       "dong": 190,
+       "nhan": "Số đảng viên có vi phạm, khuyết điểm đã thi hành kỷ luật"
+      },
+      {
+       "khoa": "chuyen_pl",
+       "dong": 191,
+       "nhan": "Số chuyển cơ quan pháp luật xử lý"
+      }
+     ]
+    }
+   ],
+   "le": [
+    [
+     "tc_vp_chua_kl",
+     "so_tc"
+    ],
+    [
+     "tc_vp_phai_kl",
+     "so_tc"
+    ],
+    [
+     "tc_vp_da_kl",
+     "tc_vp_phai_kl"
+    ],
+    [
+     "dv_vp_da_kl",
+     "dv_vp_phai_kl"
+    ]
+   ],
+   "bang": []
+  },
+  {
+   "ma": "II_DP",
+   "phan": "II",
+   "ten": "Kiểm tra tài chính đảng về việc thu, nộp, quản lý và sử dụng đảng phí",
+   "kieu": "cuoc",
+   "mo_ta": "",
+   "nhom": [
+    {
+     "ten": "Tổ chức đảng được kiểm tra",
+     "doi_tuong": "to_chuc_dang",
+     "truong": [
+      {
+       "khoa": "so_tc",
+       "dong": 193,
+       "nhan": "Số tổ chức đảng được kiểm tra"
+      },
+      {
+       "khoa": "tc_vp_phai_kl",
+       "dong": 194,
+       "nhan": "Số tổ chức đảng có vi phạm đến mức phải kỷ luật"
+      },
+      {
+       "khoa": "so_tien",
+       "dong": 195,
+       "nhan": "Tổng số tiền vi phạm (Đơn vị tính: triệu đồng)"
+      }
+     ]
+    },
+    {
+     "ten": "Đảng viên",
+     "doi_tuong": "dang_vien",
+     "truong": [
+      {
+       "khoa": "so_dv_tai_tc",
+       "dong": 196,
+       "nhan": "Số lượng đảng viên tại tổ chức đảng được kiểm tra theo cấp kiểm tra"
+      },
+      {
+       "khoa": "dv_vp_phai_kl",
+       "dong": 197,
+       "nhan": "Số đảng viên có vi phạm đến mức phải kỷ luật"
+      }
+     ]
+    }
+   ],
+   "le": [
+    [
+     "tc_vp_phai_kl",
+     "so_tc"
+    ],
+    [
+     "dv_vp_phai_kl",
+     "so_dv_tai_tc"
+    ]
+   ],
+   "bang": []
+  },
+  {
+   "ma": "II_XMTS",
+   "phan": "II",
+   "ten": "Xác minh tài sản, thu nhập",
+   "kieu": "cuoc",
+   "mo_ta": "",
+   "nhom": [
+    {
+     "ten": "Đảng viên được xác minh tài sản, thu nhập",
+     "doi_tuong": "dang_vien",
+     "truong": [
+      {
+       "khoa": "so_dv",
+       "dong": 200,
+       "nhan": "Số đảng viên được xác minh tài sản, thu nhập"
+      },
+      {
+       "khoa": "tot",
+       "dong": 201,
+       "nhan": "Thực hiện tốt"
+      },
+      {
+       "khoa": "chua_tot",
+       "dong": 202,
+       "nhan": "Thực hiện chưa tốt"
+      },
+      {
+       "khoa": "vp_chua_kl",
+       "dong": 203,
+       "nhan": "Có vi phạm, khuyết điểm chưa đến mức kỷ luật"
+      },
+      {
+       "khoa": "phai_kl",
+       "dong": 204,
+       "nhan": "Phải thi hành kỷ luật"
+      },
+      {
+       "khoa": "da_kl",
+       "dong": 205,
+       "nhan": "Đã thi hành kỷ luật"
+      },
+      {
+       "khoa": "chuyen_kt",
+       "dong": 206,
+       "nhan": "Chuyển kiểm tra khi có dấu hiệu vi phạm"
+      },
+      {
+       "khoa": "chuyen_cq",
+       "dong": 207,
+       "nhan": "Chuyển cơ quan có thẩm quyền xem xét"
+      }
+     ]
+    }
+   ],
+   "le": [
+    [
+     "tot",
+     "so_dv"
+    ],
+    [
+     "chua_tot",
+     "so_dv"
+    ],
+    [
+     "da_kl",
+     "phai_kl"
+    ]
+   ],
+   "bang": []
+  },
+  {
+   "ma": "II_DT",
+   "phan": "II",
+   "ten": "Tiếp nhận, xử lý đơn thư phản ánh, tố cáo",
+   "kieu": "vu_viec",
+   "mo_ta": "",
+   "nhom": [
+    {
+     "ten": "Đơn thư tiếp nhận",
+     "doi_tuong": "vu_viec",
+     "truong": [
+      {
+       "khoa": "tong",
+       "dong": 209,
+       "nhan": "Tổng số đơn thư"
+      },
+      {
+       "khoa": "to_cao",
+       "dong": 211,
+       "nhan": "Đơn tố cáo"
+      },
+      {
+       "khoa": "khieu_nai",
+       "dong": 212,
+       "nhan": "Khiếu nại kỷ luật đảng"
+      },
+      {
+       "khoa": "phan_anh",
+       "dong": 213,
+       "nhan": "Phản ánh, kiến nghị"
+      },
+      {
+       "khoa": "khac",
+       "dong": 214,
+       "nhan": "Khác"
+      }
+     ]
+    },
+    {
+     "ten": "Thành lập đoàn giải quyết",
+     "doi_tuong": "vu_viec",
+     "truong": [
+      {
+       "khoa": "doan_to_cao",
+       "dong": 215,
+       "nhan": "Thành lập đoàn giải quyết tố cáo"
+      },
+      {
+       "khoa": "doan_khieu_nai",
+       "dong": 216,
+       "nhan": "Thành lập đoàn giải quyết khiếu nại kỷ luật đảng"
+      }
+     ]
+    }
+   ],
+   "le": [
+    [
+     "to_cao",
+     "tong"
+    ],
+    [
+     "khieu_nai",
+     "tong"
+    ],
+    [
+     "phan_anh",
+     "tong"
+    ],
+    [
+     "khac",
+     "tong"
+    ]
+   ],
+   "bang": [
+    [
+     "tong",
+     [
+      "to_cao",
+      "khieu_nai",
+      "phan_anh",
+      "khac"
+     ]
+    ]
+   ]
+  }
+ ],
+ "ton": [
+  {
+   "khoa": "dv_phai_ke_khai",
+   "dong": 199,
+   "nhan": "Số đảng viên có nghĩa vụ kê khai tài sản, thu nhập thuộc thẩm quyền quản lý",
+   "phan": "II"
+  }
+ ]
+}

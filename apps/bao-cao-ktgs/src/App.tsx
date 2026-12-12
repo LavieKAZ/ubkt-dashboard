@@ -5,6 +5,7 @@ import { supabase, DEMO } from './lib'
 import type { CatalogItem, Period, Rule, Unit } from './lib'
 import PublicSubmission from './PublicSubmission'
 import Review from './Review'
+import MonthlyReview from './thongKe/MonthlyReview'
 import { Skeleton } from './ui'
 import { Icon, Identity } from './Identity'
 
@@ -66,6 +67,8 @@ function Dashboard({ userId, account, onLogout }: { userId: string; account: str
 
   const period = periods.find(p => p.id === periodId)
   if (denied) return <AccessNotice denied />
+  if (ready && period?.loai === 'thang') return <MonthlyReview units={units} period={period} periods={periods}
+    account={account} onPeriodChange={setPeriodId} onLogout={onLogout} />
   if (ready && period) return <Review units={units} period={period} periods={periods} catalog={catalog} rules={rules}
     account={account} onPeriodChange={setPeriodId} onLogout={onLogout} />
   return <main>

@@ -2,6 +2,7 @@
 // Bo quy tac o day la ban sao JS cua ham SQL tdk_tham_dinh, chi dung cho demo.
 // Khi sua quy tac that, sua supabase/02_tham_dinh.sql; ban nay chi can gan dung.
 import data from './demoData.json'
+import { khoiTaoThang, rpcThang } from './demoThang'
 import { CHU_THE_D, invalidNumber, requiredActivityNumbers, requiredReportNumbers, commonActivityNumbers, civicNumbers, inspectionNumbers, supervisionNumbers, ubktNumbers, UBKT_INSPECTION_TARGET, DOI_TUONG_GIAM_SAT_UBKT } from './numbers'
 
 type Row = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -12,6 +13,7 @@ const db: Record<string, Row[]> = {
   tdk_rules: data.tdk_rules as Row[],
   tdk_profiles: [], tdk_reports: [], tdk_activities: [], tdk_findings: [], tdk_submissions: [],
 }
+khoiTaoThang(db)
 let fid = 1
 const uuid = () => crypto.randomUUID()
 const now = () => new Date().toISOString()
@@ -280,7 +282,9 @@ export const demoClient = {
       delete: () => new Q(table, 'delete'),
     }
   },
-  async rpc(name: string, args: { p?: Row; p_report?: string }) {
+  async rpc(name: string, args: Row) {
+    const thang = rpcThang(db, myProfile()?.role === 'ubkt', session?.user.email ?? 'UBKT', name, args)
+    if (thang) return thang
     if (name === 'tdk_is_ubkt') return { data: myProfile()?.role === 'ubkt', error: null }
     if (name === 'tdk_nop_cong_khai') return submitPublic(args.p ?? {})
     if (name === 'tdk_tham_dinh') {
@@ -353,3 +357,16 @@ seed('TT008', { tong_dv: 64, so_cap_uy_vien: 7, co_ubkt: true, ...Object.fromEnt
 for (const item of data.tdk_hdnd_demo) {
   seed(item.unit_id, {}, item.chu_the.map(chu_the_cu_the => ({ chu_the: 'hdnd', loai_hd: 'giam_sat', chu_the_cu_the })), 'da_nop')
 }
+
+// ---- du lieu mau bao cao thang ----
+const nguoi = { ho_ten: 'Người nộp mẫu', chuc_vu: 'Bí thư' }
+rpcThang(db, false, '', 'tdk_nop_thang', { p: { period_id: '2026-T12', unit_id: 'CB014', nguoi_nop: nguoi, muc: [
+  { loai: 'I_K30', mo_ta: 'Chi ủy viên, 01 đảng viên', so_lieu: { so_dv: 2, dv_cuv: 1, dv_tot: 2 }, thong_tin: {} },
+  { loai: 'I_KL', mo_ta: 'Đảng viên', so_lieu: { dv_kl: 1, dv_khien_trach: 1 }, thong_tin: { doi_tuong: 'dang_vien', so_luong: 1, chon: 'dv_khien_trach' } },
+] } })
+rpcThang(db, false, '', 'tdk_nop_thang', { p: { period_id: '2026-T12', unit_id: 'TT008', nguoi_nop: nguoi, muc: [
+  { loai: 'I_GSCD', mo_ta: 'Chi bộ trực thuộc', so_lieu: { so_tc: 2, tc_tot: 2 }, thong_tin: {} },
+  { loai: 'II_KDH', mo_ta: 'Đảng viên', so_lieu: { so_dv: 1, dv_vi_pham: 1, dv_phai_kl: 2 }, thong_tin: {} },
+] } })
+rpcThang(db, false, '', 'tdk_nop_thang', { p: { period_id: '2026-T12', unit_id: 'CB015', nguoi_nop: nguoi, muc: [] } })
+rpcThang(db, true, 'ubkt', 'tdk_tk_xac_nhan', { p_id: db.tdk_tk_bao_cao.find(b => b.unit_id === 'CB014')!.id, p_dat: true })

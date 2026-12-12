@@ -7,12 +7,27 @@ import { emptyReport, fmtDateTime, supabase } from './lib'
 import type { CatalogItem, Period, ReportDraft, ReportStage, Unit } from './lib'
 import { Field, Skeleton } from './ui'
 import { Icon, Identity } from './Identity'
+import MucThang from './thongKe/MucThang'
+import type { BanNhap } from './thongKe/mau'
+import { coSoLieu, LOAI, ngayISO, quySoLieu } from './thongKe/mau'
 
 const positions = ['Bí thư', 'Phó Bí thư', 'Chi ủy viên/Cấp ủy viên', 'Đảng viên được phân công',
   'Lãnh đạo cơ quan', 'Chuyên viên', 'Khác']
 const stageLabels = {
   info: 'Thông tin', plan: 'Đảng viên, kế hoạch', inspection: 'Kiểm tra', supervision: 'Giám sát',
   commission: 'Ủy ban kiểm tra', discipline: 'Tố cáo, kỷ luật', preview: 'Xem lại, nộp',
+  thang_I: 'Cấp ủy, chi bộ', thang_II: 'Ủy ban kiểm tra',
+}
+const banNhapKey = (unit: Unit, period: Period) => 'tdk-thang:' + unit.id + ':' + period.id
+function docBanNhap(unit: Unit, period: Period): BanNhap {
+  try {
+    const raw = localStorage.getItem(banNhapKey(unit, period))
+    if (raw) {
+      const v = JSON.parse(raw) as BanNhap
+      if (v.v === 1 && Array.isArray(v.muc)) return { ...v, muc: v.muc.filter(m => LOAI[m.loai]) }
+    }
+  } catch { /* Tiếp tục bằng nháp trong bộ nhớ. */ }
+  return { muc: [], dv_phai_ke_khai: null, v: 1 }
 }
 const codeError = 'Mã nộp không đúng.'
 const emptySender = { ho_ten: '', chuc_vu: '', dien_thoai: '' }
@@ -61,9 +76,11 @@ export default function PublicSubmission() {
   const [loadError, setLoadError] = useState('')
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
-  const [receipt, setReceipt] = useState<{ unit: string; period: string; at: string; sender: string; kt: number; gs: number } | null>(null)
+  const [receipt, setReceipt] = useState<{ unit: string; period: string; at: string; sender: string; kt: number; gs: number; muc?: number } | null>(null)
+  const [banNhap, setBanNhap] = useState<BanNhap | null>(null)
   const drafts = useRef(new Map<string, ReportDraft>())
   const period = periods.find(p => p.id === periodId)
+  const laThang = period?.loai === 'thang'
   const unitName = (u: Unit) => {
     const upper = u.cap_tren && units.find(p => p.id === u.cap_tren)
     return upper ? u.ten + ' – ' + upper.ten : u.ten
@@ -108,6 +125,7 @@ export default function PublicSubmission() {
     setAskCode(false)
     setUnit(u)
     setDraft(drafts.current.get(draftKey(u, period)) ?? readDraft(u, period))
+    setBanNhap(docBanNhap(u, period))
     setSearch(unitName(u))
     setPickerOpen(false)
   }
@@ -120,6 +138,38 @@ export default function PublicSubmission() {
     catch { /* Tiếp tục bằng nháp trong bộ nhớ. */ }
   }
 
+  function saveBanNhap(next: BanNhap) {
+    setBanNhap(next)
+    if (!unit || !period) return
+    try { localStorage.setItem(banNhapKey(unit, period), JSON.stringify(next)) }
+    catch { /* Tiếp tục bằng nháp trong bộ nhớ. */ }
+  }
+
+  async function submitThang() {
+    if (!unit || !period || !banNhap) return
+    const sai = banNhap.muc.find(m => m.ngay_vb.trim() && !ngayISO(m.ngay_vb))
+    if (sai) { setNotice('Ngày văn bản ghi theo dạng dd/mm/yyyy.'); return }
+    const muc = banNhap.muc.filter(coSoLieu).filter(m => unit.bieu !== 'A' || LOAI[m.loai].phan === 'I')
+    const { data, error } = await supabase.rpc('tdk_nop_thang', {
+      p: { period_id: period.id, unit_id: unit.id, ...(askCode ? { ma_nop: code } : {}), nguoi_nop: sender,
+        muc: muc.map(m => ({ loai: m.loai, mo_ta: m.mo_ta, so_vb: m.so_vb, ngay_vb: ngayISO(m.ngay_vb), so_lieu: quySoLieu(m), thong_tin: m.thong_tin })) },
+    })
+    if (error) {
+      if (error.message === codeError) setAskCode(true)
+      setNotice(error.message)
+      return
+    }
+    if (data !== 'ok') throw new Error()
+    try { localStorage.removeItem(banNhapKey(unit, period)) } catch { /* Bỏ qua. */ }
+    setReceipt({ unit: unitName(unit), period: period.ten, at: new Date().toISOString(), sender: sender.ho_ten.trim(), kt: 0, gs: 0, muc: muc.length })
+    setBanNhap(null)
+    setSender(emptySender)
+    setPosition('')
+    setCode('')
+    setAskCode(false)
+    window.scrollTo(0, 0)
+  }
+
   function updateSender(field: keyof typeof emptySender, value: string) {
     setSender(current => ({ ...current, [field]: value }))
     setNotice('')
@@ -127,10 +177,13 @@ export default function PublicSubmission() {
 
   async function submit(event: FormEvent) {
     event.preventDefault()
-    if (!unit || !period || !draft || busy) return
+    if (!unit || !period || busy) return
+    if (!laThang && !draft) return
     setBusy(true)
     setNotice('')
     try {
+      if (laThang) { await submitThang(); return }
+      if (!draft) return
       const h = draft.report
       const bao_cao = {
         van_ban_kh: h.van_ban_kh.filter(hasPlanDocument),
@@ -174,11 +227,16 @@ export default function PublicSubmission() {
   }
 
   const selectedForm = unit?.bieu ?? 'A'
-  const stages: ('info' | 'preview' | ReportStage)[] = ['info']
-  if (['A', 'B', 'C'].includes(selectedForm)) stages.push('plan', 'inspection')
-  stages.push('supervision')
-  if (selectedForm === 'B' && draft?.report.co_ubkt === true) stages.push('commission')
-  if (selectedForm === 'A' || selectedForm === 'B') stages.push('discipline')
+  const stages: ('info' | 'preview' | 'thang_I' | 'thang_II' | ReportStage)[] = ['info']
+  if (laThang) {
+    stages.push('thang_I')
+    if (selectedForm === 'B') stages.push('thang_II')
+  } else {
+    if (['A', 'B', 'C'].includes(selectedForm)) stages.push('plan', 'inspection')
+    stages.push('supervision')
+    if (selectedForm === 'B' && draft?.report.co_ubkt === true) stages.push('commission')
+    if (selectedForm === 'A' || selectedForm === 'B') stages.push('discipline')
+  }
   stages.push('preview')
   const stage = stages[step]
   // Đổi câu trả lời "đã có ủy ban kiểm tra" làm đổi số bước: không để người nhập kẹt ở bước đã ẩn.
@@ -189,16 +247,20 @@ export default function PublicSubmission() {
     : key === 'supervision' && ['D', 'E'].includes(selectedForm) ? 'Các cuộc giám sát' : stageLabels[key]
   const matches = (u: Unit) => normalize(unitName(u)).includes(normalize(search.trim()))
   const children = (parent: Unit) => units.filter(u => u.bieu === 'A' && u.cap_tren === parent.id && matches(u))
-  const groups = [
+  const groups = (laThang ? [
+    { name: 'Chi bộ trực thuộc Đảng ủy phường', items: units.filter(u => u.bieu === 'A' && !u.cap_tren && matches(u)) },
+    { name: 'Đảng bộ trực thuộc', items: units.filter(u => u.bieu === 'B' && (matches(u) || children(u).length))
+      .flatMap(u => [u, ...children(u)]) },
+  ] : [
     { name: 'Chi bộ trực thuộc Đảng ủy phường', items: units.filter(u => u.bieu === 'A' && !u.cap_tren && matches(u)) },
     { name: 'Đảng bộ trực thuộc', items: units.filter(u => u.bieu === 'B' && (matches(u) || children(u).length))
       .flatMap(u => [u, ...children(u)]) },
     { name: 'Cơ quan tham mưu, giúp việc Đảng ủy', items: units.filter(u => u.bieu === 'C' && matches(u)) },
     { name: 'Hội đồng nhân dân phường', items: units.filter(u => u.bieu === 'D' && matches(u)) },
     { name: 'Mặt trận Tổ quốc và các đoàn thể', items: units.filter(u => u.bieu === 'E' && matches(u)) },
-  ].filter(group => group.items.length)
+  ]).filter(group => group.items.length)
   const activities = draft?.activities.filter(a => a.chu_the !== 'ubkt' || draft.report.co_ubkt === true) ?? []
-  const entryStage = stage !== 'info' && stage !== 'preview' ? stage : undefined
+  const entryStage = stage !== 'info' && stage !== 'preview' && stage !== 'thang_I' && stage !== 'thang_II' ? stage : undefined
   const numbersMissing = Boolean(draft && unit && entryStage && (
     requiredReportNumbers(unit.bieu, entryStage, draft.report.co_ubkt).some(key => invalidNumber(draft.report[key]))
     || (unit.bieu === 'B' && entryStage === 'plan' && draft.report.co_ubkt == null)
@@ -212,6 +274,7 @@ export default function PublicSubmission() {
         sender.ho_ten.trim().length < 2 && 'nhập Họ và tên người lập báo cáo',
         sender.chuc_vu.trim().length < 2 && (position === 'Khác' ? 'nhập Chức danh khác' : 'chọn Chức danh'),
       ].filter(Boolean)
+      if (laThang && unit && !['A', 'B'].includes(unit.bieu)) missing.unshift('chọn chi bộ hoặc đảng bộ')
       if (missing.length) {
         setNotice(`Vui lòng ${missing.join(', ')}.`)
         if (!unit) setPickerOpen(true)
@@ -251,8 +314,9 @@ export default function PublicSubmission() {
           <div><dt>Kỳ báo cáo</dt><dd>{receipt.period}</dd></div>
           <div><dt>Giờ nộp</dt><dd>{fmtDateTime(receipt.at)}</dd></div>
           <div><dt>Người nộp</dt><dd>{receipt.sender}</dd></div>
+          {receipt.muc !== undefined ? <div><dt>Số cuộc, vụ việc đã khai</dt><dd>{receipt.muc || 'Không phát sinh'}</dd></div> : <>
           <div><dt>Số cuộc kiểm tra</dt><dd>{receipt.kt}</dd></div>
-          <div><dt>Số cuộc giám sát</dt><dd>{receipt.gs}</dd></div>
+          <div><dt>Số cuộc giám sát</dt><dd>{receipt.gs}</dd></div></>}
         </dl>
         <button className="primary" onClick={() => { setReceipt(null); setUnit(null); setSearch(''); go(0) }}><Icon name="next" />Nộp báo cáo cho đơn vị khác</button>
       </section>}
@@ -276,7 +340,8 @@ export default function PublicSubmission() {
             const next = periods.find(p => p.id === e.target.value)
             if (!next) return
             setPeriodId(next.id)
-            if (unit) setDraft(drafts.current.get(draftKey(unit, next)) ?? readDraft(unit, next))
+            if (unit) { setDraft(drafts.current.get(draftKey(unit, next)) ?? readDraft(unit, next)); setBanNhap(docBanNhap(unit, next)) }
+            if (next.loai === 'thang' && unit && !['A', 'B'].includes(unit.bieu)) { setUnit(null); setSearch('') }
           }}>{periods.map(p => <option key={p.id} value={p.id}>{p.ten}</option>)}</select></Field>}
           <div className="unit-picker" onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setPickerOpen(false) }}
             onKeyDown={e => { if (e.key === 'Escape') setPickerOpen(false) }}>
@@ -312,15 +377,25 @@ export default function PublicSubmission() {
             value={sender.chuc_vu} onChange={e => updateSender('chuc_vu', e.target.value)} />}
           {notice && <p className="alert err" role="alert">{notice}</p>}
         </section>}
-        {stage !== 'info' && stage !== 'preview' && unit && draft && <ReportForm
-          mode="public" stage={stage} validateNumbers={validateNumbers} draft={draft} onDraftChange={saveDraft} unit={unit} period={period} catalog={catalog} />}
+        {(stage === 'thang_I' || stage === 'thang_II') && unit && banNhap && <section>
+          <h2>{stage === 'thang_I' ? 'I. Kiểm tra, giám sát của cấp ủy các cấp và chi bộ' : 'II. Kiểm tra, giám sát của UBKT các cấp'}</h2>
+          <MucThang bieu={unit.bieu} phan={stage === 'thang_I' ? 'I' : 'II'} muc={banNhap.muc} onChange={muc => saveBanNhap({ ...banNhap, muc })} />
+        </section>}
+        {entryStage && unit && draft && <ReportForm
+          mode="public" stage={entryStage} validateNumbers={validateNumbers} draft={draft} onDraftChange={saveDraft} unit={unit} period={period} catalog={catalog} />}
         {stage === 'preview' && unit && <section>
           <h2>Xem lại, nộp</h2>
           <dl className="facts">
             <div><dt>Đơn vị</dt><dd>{unitName(unit)}</dd></div>
             <div><dt>Người lập báo cáo</dt><dd>{sender.ho_ten.trim()}</dd></div>
+            {laThang ? (() => {
+              const ds = (banNhap?.muc ?? []).filter(coSoLieu).filter(m => unit.bieu !== 'A' || LOAI[m.loai].phan === 'I')
+              return ds.length ? Object.entries(ds.reduce<Record<string, number>>((acc, m) => ({ ...acc, [m.loai]: (acc[m.loai] ?? 0) + 1 }), {}))
+                .map(([loai, n]) => <div key={loai}><dt>{(LOAI[loai].phan === 'II' ? 'UBKT: ' : '') + LOAI[loai].ten}</dt><dd>{n}</dd></div>)
+                : <div><dt>Tháng này</dt><dd>Không phát sinh</dd></div>
+            })() : <>
             <div><dt>Số cuộc kiểm tra</dt><dd>{inspections}</dd></div>
-            <div><dt>Số cuộc giám sát</dt><dd>{activities.length - inspections}</dd></div>
+            <div><dt>Số cuộc giám sát</dt><dd>{activities.length - inspections}</dd></div></>}
           </dl>
           <form id="submit-report" onSubmit={submit}>
             {askCode && <Field label="Mã nộp" type="password" autoComplete="off" disabled={busy}
