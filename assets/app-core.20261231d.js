@@ -1318,6 +1318,7 @@
   accounts:"Tài khoản đơn vị",
   approvals:"Việc cần xử lý"
 };
+      if(typeof isUnitUser==="function"&&isUnitUser())titles.tasks="Nhiệm vụ của đơn vị";
       document.getElementById("pageTitle").textContent=titles[page];
       const sections={
         dashboard:"Tổng quan",
@@ -1331,6 +1332,7 @@
         accounts:"Quản trị / Tài khoản",
         approvals:"Quản lý / Việc cần xử lý"
       };
+      if(typeof isUnitUser==="function"&&isUnitUser()){sections.tasks="Đơn vị / Nhiệm vụ";sections.resolutions="Đơn vị / Theo dõi Nghị quyết";}
       const sectionEl=document.getElementById("pageSection");
       if(sectionEl)sectionEl.textContent=sections[page]||"Hệ thống";
       const taskBtn=document.getElementById("headerTaskBtn");

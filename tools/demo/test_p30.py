@@ -65,7 +65,7 @@ def run(browser):
     shot(unit, "05-luu-cap-nhat-va-toast")
     unit.evaluate("closeTaskLogModal()"); unit.wait_for_timeout(400)
 
-    unit.locator(".unit-extension-button").first.click()
+    unit.locator(".unit-extension-request").first.click()
     expect(unit.locator(".task-extension-current")).to_contain_text("Hạn hiện tại")
     shot(unit, "06-gia-han-han-hien-tai")
     unit.locator("[data-extension-date]").fill("01/12/2026")

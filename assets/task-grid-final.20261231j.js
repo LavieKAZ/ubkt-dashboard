@@ -34,7 +34,9 @@
     if(width<=1100)return 2;
     return 3;
   }
-  const SOURCE_STORE_KEY="ubkt.taskGrid.source.v1";
+  const SOURCE_STORE_KEY="ubkt.taskGrid.source.v1",UNIT_SOURCE_STORE_KEY="ubkt.taskGrid.source.unit.v1";
+  const sourceStoreKey=()=>typeof isUnitUser==="function"&&isUnitUser()?UNIT_SOURCE_STORE_KEY:SOURCE_STORE_KEY;
+  let unitSourceScope="";
   let savedSource="conclusion";
   try{savedSource=window.localStorage.getItem(SOURCE_STORE_KEY)||"conclusion";}catch{}
   const gridState={search:"",month:"",assessment:"",sheet:"all",source:["conclusion","directive","resolution","all"].includes(savedSource)?savedSource:"conclusion",density:"comfortable",selection:null,unitFilter:"",widths:loadColumnWidths(),frozen:frozenColumnCount(),columns:{flag:"",doc:"",content:"",unit:"",deadline:"",result:"",self:"",final:""}};
@@ -199,6 +201,17 @@
     return true;
   }
   window.taskMatchesFilter=function(task,filter){return unitFilterMatches(task,filter);};
+  // Nhóm theo hạn: 0 quá hạn; 1 đến hạn tuần này (gồm nhiệm vụ chủ trì chưa báo cáo tuần, bị trả lại); 2 còn lại.
+  function unitSundayISO(){const d=parseDate(unitMondayISO());if(!d)return todayISO();d.setDate(d.getDate()+6);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
+  function unitDueGroup(task){
+    if(unitClosedTask(task))return 2;
+    const days=unitDueDays(task),lead=unitLeadTask(task);
+    if(lead&&days!==null&&days<0)return 0;
+    const deadline=taskDeadline(task);
+    if(deadline&&deadline<=unitSundayISO()&&days!==null&&days>=0)return 1;
+    if(lead&&(unitReturned(task)>0||unitWeekMissing(task)&&!unitCompletionPending(task)))return 1;
+    return 2;
+  }
   function unitPriority(task){
     if(unitReturned(task)>0&&!unitClosedTask(task))return 0;
     if(unitDueDays(task)!==null&&unitDueDays(task)<0&&!unitClosedTask(task))return 1;
@@ -339,15 +352,19 @@
   }
   const WRAP_FIELD_LABELS={doc:"Số văn bản",conclusion:"Nội dung kết luận"};
   const viDate=value=>/^\d{4}-\d{2}-\d{2}$/.test(value||"")?value.split("-").reverse().join("/"):(value||"");
+  function sourceChipMarkup(key){
+    const label={conclusion:"Kết luận",directive:"Chỉ đạo TTĐU",resolution:"Nghị quyết"}[key]||"Kết luận";
+    return `<span class="task-source-chip is-${key||"conclusion"}">${label}</span>`;
+  }
   function sourceChip(task){
     const key=typeof taskSource==="function"?taskSource(task):"";
-    if(gridState.source!=="all"||!["directive","resolution"].includes(key))return "";
-    return `<span class="task-source-chip${key==="resolution"?" is-resolution":""}">${key==="resolution"?"Nghị quyết":"Chỉ đạo TTĐU"}</span>`;
+    if(gridState.source!=="all"||!(["directive","resolution"].includes(key)||key==="conclusion"&&isUnitUser()))return "";
+    return sourceChipMarkup(key);
   }
   function sourceDocCell(task){
     if(typeof taskSource==="function"&&taskSource(task)==="resolution"){
       const short=String(taskValue(task,"trichYeu","")||"").trim();
-      return `<div class="task-grid-text-cell task-directive-doc">${sourceChip(task)}<div class="task-grid-readonly task-grid-wrap task-grid-doc" title="Số hiệu, trích yếu điều chỉnh tại Tab Theo dõi Nghị quyết"><b>${html(taskDoc(task)||"—")}</b>${short?`<small>${html(short)}</small>`:""}</div></div>`;
+      return `<div class="task-grid-text-cell task-directive-doc"><div class="task-grid-readonly task-grid-wrap task-grid-doc" title="Số hiệu, trích yếu điều chỉnh tại Tab Theo dõi Nghị quyết"><b>${html(taskDoc(task)||"—")}</b>${short?`<small>${html(short)}</small>`:""}</div></div>`;
     }
     if(typeof taskSource!=="function"||taskSource(task)!=="directive")return wrapTextCell(task,"doc",taskDoc(task));
     const data=directiveFields(task);
@@ -356,7 +373,7 @@
   }
   function sourceConclusionCell(task){
     if(typeof taskSource==="function"&&taskSource(task)==="resolution")return `<div class="task-grid-conclusion-cell">${sourceChip(task)}${conclusionCell(task)}</div>`;
-    if(typeof taskSource!=="function"||taskSource(task)!=="directive")return conclusionCell(task);
+    if(typeof taskSource!=="function"||taskSource(task)!=="directive"){const chip=sourceChip(task);return chip?`<div class="task-grid-conclusion-cell">${chip}${conclusionCell(task)}</div>`:conclusionCell(task);}
     const data=directiveFields(task), director=typeof directorLabel==="function"?directorLabel(data.nguoiChiDao):data.nguoiChiDao;
     return `<div class="task-grid-conclusion-cell">${sourceChip(task)}<div class="task-grid-readonly task-grid-wrap task-grid-conclusion" title="${html(data.trichYeu)}"><span class="task-directive-trich">${html(data.trichYeu||"—")}</span><span class="task-directive-body"><b class="task-directive-by">${html([director,viDate(data.ngayButPhe)].filter(Boolean).join(" · "))}</b>${html(data.conclusion||"—")}</span></div></div>`;
   }
@@ -420,7 +437,10 @@
     const primary=partner?"Gửi ý kiến":"Báo cáo";
     const weekly=unitWeekMissing(task)&&!partner;
     const canFinish=!partner&&taskDeadline(task)&&finalAssessment(task)==="Chưa thẩm định"&&!unitCompletionPending(task);
-    const finish=canFinish?`<button class="unit-finish-request" type="button" onclick="openTaskLogModal('${html(task.id)}',null,{state:'de_nghi_ket_thuc'})">Đề nghị kết thúc</button>`:"";
+    const extendable=!partner&&!unitCompletionPending(task)&&taskProgress.type(task)==="co_thoi_han"&&taskDeadline(task)&&!(typeof taskUpdateRequests!=="undefined"&&(taskUpdateRequests||[]).some(request=>String(request.task_id)===String(task.id)&&request.status==="pending"&&request.proposed_data?.loai==="gia_han"));
+    const secondary=[canFinish?`<button class="unit-finish-request" type="button" onclick="openTaskLogModal('${html(task.id)}',null,{state:'de_nghi_ket_thuc'})">Đề nghị kết thúc</button>`:"",
+      extendable?`<button class="unit-extension-request" type="button" onclick="openTaskExtension('${html(task.id)}')">Đề nghị gia hạn</button>`:""].filter(Boolean).join("");
+    const finish=secondary?`<div class="unit-secondary-actions">${secondary}</div>`:"";
     if(!hasSummary)return `<div class="unit-result-actions">${unitReturnMarkup(task)}${unitPartnerSignalMarkup(task)}<button class="unit-report-button" type="button" onclick="openTaskLogModal('${html(task.id)}',null,true)">${primary}</button>${finish}</div>`;
     return `<div class="unit-result-actions">${unitReturnMarkup(task)}${unitPartnerSignalMarkup(task)}<button class="task-progress-result" type="button" data-task-id="${html(task.id)}" onclick="openTaskLogModal(this.dataset.taskId)">${resultCellContent(task)}</button>${weekly?`<button class="unit-report-again" type="button" onclick="openTaskLogModal('${html(task.id)}',null,true)">Báo cáo tuần này</button>`:""}${finish}</div>`;
   }
@@ -489,7 +509,7 @@
     const extension=task.lichSuGiaHan?.length;
     const hint=extension?` <span title="Hạn ban đầu: ${html(fmt(task.hanBanDau))} · Gia hạn ${extension} lần" aria-label="Đã gia hạn">↻</span>`:"";
     const pending=typeof taskUpdateRequests!=="undefined"&&(taskUpdateRequests||[]).some(request=>String(request.task_id)===String(task.id)&&request.status==="pending"&&request.proposed_data?.loai==="gia_han");
-    if(isUnitUser()&&value&&!taskProgress.partner(task)&&!unitCompletionPending(task))return `<span>${html(fmt(value))}${hint}</span> ${pending?'<span class="unit-extension-pending">Chờ duyệt gia hạn</span>':`<button class="btn btn-ghost unit-extension-button" type="button" onclick="openTaskExtension('${html(task.id)}')">Đề nghị gia hạn</button>`}`;
+    if(isUnitUser()&&value&&!taskProgress.partner(task)&&!unitCompletionPending(task))return `<span>${html(fmt(value))}${hint}</span>${pending?' <span class="unit-extension-pending">Chờ duyệt gia hạn</span>':""}`;
     if(extension&&!isOversightUser())return `<span>${html(fmt(value))}${hint}</span>`;
     if(taskProgress.partner(task)||!canEditTaskCell(task,"deadline"))return `<div class="task-grid-readonly task-grid-date" title="Chỉ Quản trị/UBKT hoặc đơn vị chủ trì được chỉnh sửa mục này.">${html(fmt(value))}</div>`;
     return `<input class="task-grid-cell-input date-input-vi" placeholder="Thời hạn" value="${html(taskProgress.type(task)==="thuong_xuyen"?"Thường xuyên":formatDateInputValue(value))}" onblur="commitTaskGridDeadline('${html(task.id)}',this)">${hint}`;
@@ -580,11 +600,22 @@
   }
 
   function unitSourceMatches(task){return gridState.source==="all"||typeof taskSource!=="function"||taskSource(task)===gridState.source;}
+  function unitWeekDeadlineLine(counts){
+    if(!counts.weekDue)return "";
+    const monday=parseDate(unitMondayISO());if(!monday)return "";
+    const friday=new Date(monday);friday.setDate(friday.getDate()+4);
+    const fridayISO=`${friday.getFullYear()}-${String(friday.getMonth()+1).padStart(2,"0")}-${String(friday.getDate()).padStart(2,"0")}`;
+    const left=diffDays(fridayISO),done=counts.weekDue-counts.week;
+    const when=left>0?`còn ${left} ngày`:left===0?"hôm nay":"đã qua hạn";
+    const tone=counts.week===0?"is-done":left<0?"is-late":left<=1?"is-soon":"";
+    return `<div class="unit-week-deadline ${tone}" role="status"><span>Hạn báo cáo tuần: thứ Sáu, ${html(fmt(fridayISO))} · ${when}</span><b>Đã báo cáo ${done}/${counts.weekDue} nhiệm vụ chủ trì</b></div>`;
+  }
   function unitTaskCounts(){
     const all=activeTasks().filter(unitSourceMatches),lead=all.filter(unitLeadTask),partner=all.filter(unitPartnerTask);
     const count=(rows,predicate)=>rows.filter(predicate).length;
     return {
       week:count(lead,task=>unitWeekMissing(task)&&!unitCompletionPending(task)),
+      weekDue:count(lead,task=>!unitClosedTask(task)&&!unitCompletionPending(task)),
       due:count(lead,task=>{const days=unitDueDays(task);return !unitClosedTask(task)&&!unitCompletionPending(task)&&days!==null&&days>=0&&days<=7;}),
       late:count(lead,task=>{const days=unitDueDays(task);return !unitClosedTask(task)&&!unitCompletionPending(task)&&days!==null&&days<0;}),
       returned:count(lead,task=>unitReturned(task)>0&&!unitClosedTask(task)),
@@ -610,8 +641,9 @@
     if(title)title.textContent=`Nhiệm vụ của ${canonicalUnitValue(currentProfile?.unit_name)||"đơn vị"}`;
     const counts=unitTaskCounts(),friday=parseDate(todayISO())?.getDay()>=5,active=gridState.unitFilter;
     const sequence=counts.week>0?`<button type="button" class="unit-report-sequence" onclick="startUnitReportRun()">Báo cáo lần lượt (${counts.week})</button>`:"";
+    const deadlineLine=unitWeekDeadlineLine(counts);
     if(counts.total>0&&counts.week===0&&counts.late===0&&counts.returned===0){
-      summary.innerHTML='<div class="unit-week-complete" role="status">Đã cập nhật đủ các nhiệm vụ trong tuần.</div>';
+      summary.innerHTML=deadlineLine+'<div class="unit-week-complete" role="status">Đã cập nhật đủ các nhiệm vụ trong tuần.</div>';
     }else{
       const items=[
         ["unit_week","Chưa báo cáo tuần này",counts.week,"is-warn",friday&&counts.week?"is-friday":""],
@@ -620,11 +652,14 @@
         ["unit_returned","Bị trả lại",counts.returned,"is-error",""],
         ["unit_partner","Đang phối hợp",counts.partner,"is-done",""]
       ];
-      summary.innerHTML=sequence+`<div class="unit-kpi-row">${items.map(([filter,label,value,tone,extra])=>`<button type="button" class="unit-kpi ${tone} ${extra} ${active===filter?"is-active":""}" data-filter="${filter}" aria-pressed="${active===filter}" onclick="setTaskGridUnitFilter('${filter}')"><span>${label}</span><b>${value}</b></button>`).join("")}</div>`;
+      summary.innerHTML=deadlineLine+sequence+`<div class="unit-kpi-row">${items.map(([filter,label,value,tone,extra])=>`<button type="button" class="unit-kpi ${tone} ${extra} ${active===filter?"is-active":""}" data-filter="${filter}" aria-pressed="${active===filter}" onclick="setTaskGridUnitFilter('${filter}')"><span>${label}</span><b>${value}</b></button>`).join("")}</div>`;
     }
     if(cards){
       cards.hidden=false;
-      cards.innerHTML=filtered.map((task,index)=>unitTaskCard(task,index+1)).join("");
+      const groups=[["late","Quá hạn",[]],["week","Đến hạn tuần này",[]],["other","Các nhiệm vụ khác",[]]];
+      filtered.forEach(task=>groups[unitDueGroup(task)][2].push(task));
+      let n=0;
+      cards.innerHTML=groups.filter(g=>g[2].length).map(([key,label,list])=>`<section class="unit-card-group is-${key}"><h4>${label} <small>${list.length}</small></h4>${list.map(task=>unitTaskCard(task,++n)).join("")}</section>`).join("");
     }
   }
   function unitTaskCard(task,index){
@@ -636,7 +671,8 @@
     const extensionAction=!partner&&!waiting&&taskProgress.type(task)==="co_thoi_han"&&taskDeadline(task)?(pending?'<span class="unit-extension-pending">Chờ duyệt gia hạn</span>':`<button type="button" class="unit-card-secondary" onclick="openTaskExtension('${html(task.id)}')">Gia hạn</button>`):"";
     const finish=!partner&&taskDeadline(task)&&finalAssessment(task)==="Chưa thẩm định"&&!unitCompletionPending(task)?`<button type="button" class="unit-card-finish" onclick="openTaskLogModal('${html(task.id)}',null,{state:'de_nghi_ket_thuc'})">Đề nghị kết thúc</button>`:"";
     const result=summary?`<span>${unitReportAt(task)?html(fmt(unitReportAt(task))+" · "):""}${html(summary)}</span>`:'<span class="is-muted">Chưa có báo cáo</span>';
-    const date=taskSourceDate(task);return `<article class="unit-task-card ${unitReturned(task)?"is-returned":""}" data-task-card="${html(task.id)}"><header><span class="task-role-chip ${partner?"is-partner":"is-lead"}">${partner?"Phối hợp":"Chủ trì"}</span><b>${html(taskDoc(task)||"Chưa có số văn bản")}${date?` ngày ${html(fmt(date))}`:""}</b><span class="task-card-status ${waiting?"is-waiting":statusTone(status)}">${html(statusLabel)}</span></header><button type="button" class="unit-card-content" onclick="openTaskRowViewer('${html(task.id)}')"><strong>${html(taskConclusion(task)||taskValue(task,"task","Chưa có nội dung"))}</strong></button><p class="unit-card-due ${days!==null&&days<0?"is-late":""}">${html(due)}</p><div class="unit-card-result">${unitReturnMarkup(task)}${unitPartnerSignalMarkup(task)}${result}</div><footer><button type="button" class="unit-card-primary" onclick="openTaskLogModal('${html(task.id)}',null,true)">${reportLabel}</button><button type="button" class="unit-card-secondary" onclick="openTaskLogModal('${html(task.id)}')">Nhật ký</button>${extensionAction}${finish}</footer></article>`;
+    const returned=unitReturned(task)>0&&!unitClosedTask(task),source=gridState.source==="all"&&typeof taskSource==="function"?sourceChipMarkup(taskSource(task)):"";
+    const date=taskSourceDate(task);return `<article class="unit-task-card ${returned?"is-returned":""}" data-task-card="${html(task.id)}"><header><span class="task-role-chip ${partner?"is-partner":"is-lead"}">${partner?"Phối hợp":"Chủ trì"}</span>${source}<b>${html(taskDoc(task)||"Chưa có số văn bản")}${date?` ngày ${html(fmt(date))}`:""}</b><span class="task-card-status ${returned?"is-returned":waiting?"is-waiting":statusTone(status)}">${html(returned?"Cần bổ sung":statusLabel)}</span></header><button type="button" class="unit-card-content" onclick="openTaskRowViewer('${html(task.id)}')"><strong>${html(taskConclusion(task)||taskValue(task,"task","Chưa có nội dung"))}</strong></button><p class="unit-card-due ${days!==null&&days<0?"is-late":""}">${html(due)}</p><div class="unit-card-result">${unitReturnMarkup(task)}${unitPartnerSignalMarkup(task)}${result}</div><footer><button type="button" class="unit-card-primary" onclick="openTaskLogModal('${html(task.id)}',null,true)">${reportLabel}</button><div class="unit-card-more"><button type="button" class="unit-card-secondary" onclick="openTaskLogModal('${html(task.id)}')">Nhật ký</button>${extensionAction}${finish}</div></footer></article>`;
   }
   function unitReportRunRows(){
     const saved=gridState.unitFilter;gridState.unitFilter="";
@@ -646,7 +682,7 @@
   function updateUnitReportRunUi(task){
     const label=logField("taskLogRunProgress"),skip=logField("taskLogRunSkip");
     const run=unitReportRun,index=run?run.ids.indexOf(String(task?.id)): -1;
-    if(label){label.hidden=!run;label.textContent=run?`Nhiệm vụ ${Math.max(1,index+1)}/${run.ids.length}`:"";}
+    if(label){label.hidden=!run;label.textContent=run?`Nhiệm vụ ${Math.max(1,index+1)}/${run.ids.length} · Đã gửi ${run.saved}/${run.ids.length}${task?` · ${taskDoc(task)||""}`:""}`:"";}
     if(skip)skip.hidden=!run;
   }
   window.startUnitReportRun=()=>{
@@ -698,6 +734,10 @@
     if(!wrap)return;
     const scope=[currentProfile?.id,currentProfile?.role,currentProfile?.unit_name].join("|");
     if(gridLogScope!==scope){gridLogScope=scope;resetGridLogPreviews();}
+    if(isUnitUser()&&unitSourceScope!==scope){
+      unitSourceScope=scope;let saved="";try{saved=window.localStorage.getItem(UNIT_SOURCE_STORE_KEY)||"";}catch{}
+      gridState.source=["conclusion","directive","resolution","all"].includes(saved)?saved:"all";window.currentTaskSource=gridState.source;
+    }
     gridObserver?.disconnect();
     wrap._headObserver?.disconnect();
     const filtered=filteredGridRows();
@@ -1415,7 +1455,7 @@
   /** Mở Tab Nhiệm vụ với bộ lọc có sẵn. options: {assessment, sheet, taskId}. Các bộ lọc khác được xóa để kết quả khớp số liệu trên Dashboard. */
   window.openTaskGridView=function(options={}){
     if(ledgerYearFromHash())switchProgressLedger(false);
-    if(options.source&&["conclusion","directive","resolution","all"].includes(options.source)){gridState.source=options.source;window.currentTaskSource=options.source;try{window.localStorage.setItem(SOURCE_STORE_KEY,options.source);}catch{}}
+    if(options.source&&["conclusion","directive","resolution","all"].includes(options.source)){gridState.source=options.source;window.currentTaskSource=options.source;try{window.localStorage.setItem(sourceStoreKey(),options.source);}catch{}}
     Object.assign(gridState,{search:"",month:"",type:options.type||"",assignment:"",assessment:String(options.assessment||""),sheet:String(options.sheet||"all"),selection:null,unitFilter:""});
     Object.keys(gridState.columns).forEach(key=>gridState.columns[key]="");
     gridState.columns.unit=options.role||"";
@@ -1441,7 +1481,7 @@
     row.scrollIntoView({block:"center",inline:"nearest"});
   };
   window.setTaskGridSheet=function(unit){gridState.sheet=unit||"all";gridState.columns.unit=unit==="all"?"":"both";renderTaskListFull();};
-  window.setTaskGridSource=function(source){gridState.source=["conclusion","directive","resolution","all"].includes(source)?source:"conclusion";gridState.unitFilter="";window.currentTaskSource=gridState.source;try{window.localStorage.setItem(SOURCE_STORE_KEY,gridState.source);}catch{};renderTaskListFull();};
+  window.setTaskGridSource=function(source){gridState.source=["conclusion","directive","resolution","all"].includes(source)?source:"conclusion";gridState.unitFilter="";window.currentTaskSource=gridState.source;try{window.localStorage.setItem(sourceStoreKey(),gridState.source);}catch{};renderTaskListFull();};
   window.renderTaskSourceSwitcher=function(){const el=document.getElementById("taskSourceSwitcher");if(!el)return;const all=isUnitUser()?activeTasks().filter(task=>unitLeadTask(task)||unitPartnerTask(task)):activeTasks();const unit=gridState.sheet;const rows=unit==="all"?all:unit==="__unassigned"?all.filter(task=>!taskUnit(task)):all.filter(task=>taskUnit(task)===unit||taskCoUnits(task).includes(unit));const items=[{key:"conclusion",label:"Kết luận"},{key:"directive",label:"Chỉ đạo TTĐU"},{key:"resolution",label:"Nghị quyết"},{key:"all",label:"Tất cả"}];const pending=rows.filter(task=>completionPending(task)&&finalAssessment(task)!=="Hoàn thành").length;el.innerHTML=items.map(item=>{const count=item.key==="all"?rows.length:rows.filter(task=>typeof taskSource!=="function"||taskSource(task)===item.key).length;return `<button type="button" class="task-source-toggle ${gridState.source===item.key?"is-active":""}" aria-pressed="${gridState.source===item.key}" onclick="setTaskGridSource('${item.key}')">${item.label} · ${count}</button>`;}).join("")+(isOversightUser()&&pending?`<button type="button" class="task-completion-filter ${gridState.assessment==="completion_pending"?"is-active":""}" aria-pressed="${gridState.assessment==="completion_pending"}" onclick="setTaskCompletionFilter()">Chờ thẩm định kết thúc · ${pending}</button>`:"");};
   window.setTaskCompletionFilter=()=>{if(!isOversightUser())return;gridState.assessment=gridState.assessment==="completion_pending"?"":"completion_pending";renderTaskListFull();};
   window.renderTaskSheetTabs=function(){
@@ -1914,10 +1954,10 @@
   function renderLogAssist(task){
     const previous=logField("taskLogPreviousReport"),returnNote=logField("taskLogReturnNote"),opinions=logField("taskLogPartnerOpinions");
     unitReportPrevious=null;unitPartnerInsertions=new Set();
-    const own=ownReportRows(task),latest=own[0];
+    const own=ownReportRows(task),latest=own[0]||(!taskProgress.partner(task)&&(displayTaskText(task.latestProgressSummary)||displayTaskText(task.result))?{content:displayTaskText(task.latestProgressSummary)||displayTaskText(task.result),created_at:task.latestProgressAt||""}:null);
     if(previous&&isUnitUser()&&latest){
-      const stamp=logStamp(latest.created_at),date=stamp?`${stamp.day}/${stamp.month}/${stamp.year}`:"";
-      unitReportPrevious=latest;previous.hidden=false;previous.textContent=`Dùng nội dung báo cáo trước (${date})`;previous.onclick=()=>copyPreviousReport();
+      const stamp=logStamp(latest.created_at),date=stamp?` (${stamp.day}/${stamp.month}/${stamp.year})`:"";
+      unitReportPrevious=latest;previous.hidden=false;previous.textContent=`Dùng lại báo cáo gần nhất${date}`;previous.onclick=()=>copyPreviousReport();
     }else if(previous)previous.hidden=true;
     const signal=unitReturnSignals.get(String(task.id)),returned=signal&&unitReturned(task);
     if(returnNote&&returned){

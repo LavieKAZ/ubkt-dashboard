@@ -273,25 +273,29 @@ def run(browser):
     expect(card).to_contain_text("Kế hoạch số 18-KH/ĐU ngày 10/12/2026")
     expect(kpi(unit, "Văn bản phải ban hành")).to_have_text("0")
 
-    # Cập nhật tiến độ: đúng hộp cập nhật của Tab Nhiệm vụ, có nhật ký.
+    # Tab Theo dõi Nghị quyết của đơn vị chỉ để xem: báo cáo tại Tab Nhiệm vụ, mở đúng nhiệm vụ.
+    expect(unit.locator(".nq-unit-item").get_by_role("button", name="Cập nhật tiến độ")).to_have_count(0)
+    expect(kpi(unit, "Chưa báo cáo trong kỳ").locator("xpath=..")).to_contain_text("quý IV/2026 · 01/10/2026–31/12/2026")
     missing = unit.locator(".nq-unit-item", has=unit.locator(".nq-chip.is-missing")).first
     item_id = missing.get_attribute("id").removeprefix("nq-item-")
-    missing.get_by_role("button", name="Cập nhật tiến độ").click()
+    missing.get_by_role("button", name="Báo cáo tại Tab Nhiệm vụ").click()
+    expect(unit.locator("#page-tasks")).to_be_visible()
+    expect(unit.locator("#taskSourceSwitcher .task-source-toggle.is-active")).to_contain_text("Nghị quyết")
+    unit.locator(f"button[onclick*=\"openTaskLogModal('{item_id}',null,true)\"]:visible").first.click()
     expect(unit.locator("#taskLogModal.open")).to_be_visible()
     unit.locator("#taskLogState").select_option("dang_thuc_hien")
     unit.locator("#taskLogContent").fill("Đã triển khai đến các khu phố; tổ chức 02 hội nghị quán triệt.")
     shot(unit, "12-cap-nhat-tien-do", full_page=False)
     unit.locator("#taskProgressLogForm button[type=submit]").click()
-    expect(unit.locator(f"#nq-item-{item_id} .nq-chip.is-wait")).to_have_text("Đã báo cáo trong kỳ", timeout=8000)
+    expect(unit.locator("tbody.task-grid-records")).to_contain_text("Đã triển khai đến các khu phố", timeout=8000)
     if unit.locator("#taskLogModal.open").count():
         close_log(unit)
+    expect(unit.locator("#taskSourceSwitcher")).to_contain_text("Nghị quyết · 5")
+    unit.evaluate("switchPage('resolutions')")
+    expect(unit.locator(f"#nq-item-{item_id} .nq-chip.is-wait")).to_have_text("Đã báo cáo trong kỳ", timeout=8000)
     expect(kpi(unit, "Chưa báo cáo trong kỳ")).to_have_text("1")
     expect(unit.locator(f"#nq-item-{item_id}")).to_contain_text("Đã triển khai đến các khu phố")
-    # Cùng nhiệm vụ đó ở Tab Nhiệm vụ của đơn vị.
     unit.evaluate("switchPage('tasks')")
-    unit.evaluate("setTaskGridSource('resolution')")
-    expect(unit.locator("#taskSourceSwitcher")).to_contain_text("Nghị quyết · 5")
-    expect(unit.locator("tbody.task-grid-records")).to_contain_text("Đã triển khai đến các khu phố")
     shot(unit, "13-don-vi-tab-nhiem-vu", full_page=False)
     unit.context.close()
 

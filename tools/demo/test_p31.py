@@ -78,15 +78,15 @@ def run(browser):
     assert total >= 3, total
     shot(unit, "01-bao-cao-lan-luot-1366")
     run_button.click()
-    expect(unit.locator("#taskLogRunProgress")).to_have_text(f"Nhiệm vụ 1/{total}")
+    expect(unit.locator("#taskLogRunProgress")).to_contain_text(f"Nhiệm vụ 1/{total} · Đã gửi 0/{total}")
     expect(unit.locator("#taskLogRunSkip")).to_be_visible()
     unit.locator("#taskLogRunSkip").click()
-    expect(unit.locator("#taskLogRunProgress")).to_have_text(f"Nhiệm vụ 2/{total}")
+    expect(unit.locator("#taskLogRunProgress")).to_contain_text(f"Nhiệm vụ 2/{total} · Đã gửi 0/{total}")
     unit.locator("#taskLogState").select_option("dang_thuc_hien")
     unit.locator("#taskLogContent").fill("Đã triển khai theo kế hoạch tuần.")
     shot(unit, "02-phieu-trong-luot")
     unit.locator("#taskProgressLogForm button[type=submit]").click()
-    expect(unit.locator("#taskLogRunProgress")).to_have_text(f"Nhiệm vụ 3/{total}")
+    expect(unit.locator("#taskLogRunProgress")).to_contain_text(f"Nhiệm vụ 3/{total} · Đã gửi 1/{total}")
     expect(unit.locator("#taskLogContent")).to_be_focused()
     for _ in range(total - 2):
         unit.locator("#taskLogRunSkip").click()
@@ -103,7 +103,7 @@ def run(browser):
     unit.evaluate("openTaskLogModal('demo-ubnd-3',null,true)")
     expect(unit.locator("#taskLogReturnNote")).to_contain_text("bổ sung số liệu")
     prev = unit.locator("#taskLogPreviousReport")
-    expect(prev).to_have_text("Dùng nội dung báo cáo trước (08/12/2026)")
+    expect(prev).to_have_text("Dùng lại báo cáo gần nhất (08/12/2026)")
     unit.locator("#taskLogLimit").fill("Đã có nội dung riêng.")
     prev.click()
     expect(unit.locator("#taskLogContent")).to_have_value("Đã rà soát 12/15 kiến nghị, đang đôn đốc 3 kiến nghị còn lại.")
@@ -140,7 +140,7 @@ def run(browser):
     row = unit.locator("tr", has=unit.locator("text=907-TB/ĐU")).first
     expect(row.locator(".task-final-chip.is-waiting")).to_have_text("Chờ thẩm định kết thúc")
     expect(row.locator(".unit-finish-request")).to_have_count(0)
-    expect(row.locator(".unit-extension-button")).to_have_count(0)
+    expect(row.get_by_role("button", name="Đề nghị gia hạn")).to_have_count(0)
     shot(unit, "08-cho-tham-dinh-1366")
     unit.context.close()
 

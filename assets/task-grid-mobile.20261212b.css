@@ -1,0 +1,46 @@
+/* Điện thoại: nút chọn nguồn và nhãn vai trò không chồng chữ */
+.unit-task-card>header .task-role-chip{flex:none}
+.unit-task-card>header>b{flex:1 1 auto;min-width:0}
+@media (max-width:720px){
+  .task-source-switcher{display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:100%;gap:3px}
+  .task-source-toggle{min-width:0;padding:0 8px}
+  .task-grid-unit-mode .task-grid-top-filters{grid-template-columns:1fr}
+}
+
+/* Nhãn nguồn nhiệm vụ */
+.task-source-chip.is-conclusion{background:#E6F1FB;color:#0C447C;border-color:transparent}
+.task-source-chip.is-directive{background:color-mix(in srgb,#7c3aed 10%,var(--ui-surface));color:#5b21b6}
+.task-source-chip.is-resolution{background:#fdf2e9;color:#8f1d1d}
+.unit-task-card>header .task-source-chip{flex:none;margin:0}
+
+/* Hạn báo cáo tuần của đơn vị */
+.unit-week-deadline{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;margin:0 0 10px;padding:10px 14px;border:1px solid var(--ui-border);border-left:4px solid var(--ui-primary);border-radius:var(--ui-control-radius);background:var(--ui-surface);font-size:14px;color:var(--ui-heading)}
+.unit-week-deadline b{font-weight:700}
+.unit-week-deadline.is-soon{border-left-color:#d97706}
+.unit-week-deadline.is-late{border-left-color:var(--ui-error);background:color-mix(in srgb,var(--ui-error) 5%,var(--ui-surface))}
+.unit-week-deadline.is-done{border-left-color:var(--ui-done)}
+
+/* Nhóm thẻ theo hạn */
+.unit-card-group{display:grid;gap:10px}
+.unit-card-group>h4{margin:6px 2px 0;font-size:13px;font-weight:700;color:var(--ui-muted);text-transform:none}
+.unit-card-group>h4 small{display:inline-block;min-width:20px;margin-left:4px;padding:0 6px;border-radius:999px;background:var(--ui-page);color:var(--ui-heading);font-size:12px;text-align:center}
+.unit-card-group.is-late>h4{color:var(--ui-error)}
+.unit-card-group.is-week>h4{color:#b45309}
+
+/* Thẻ: thao tác chính nổi bật, thao tác phụ gọn một hàng */
+.unit-task-card>footer,.task-grid-unit-mode .unit-task-card>footer{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+.unit-task-card>footer .unit-card-primary{width:100%}
+.unit-card-more{display:flex;flex-wrap:wrap;gap:7px}
+.unit-card-more>*{flex:1 1 auto;min-height:40px;padding:0 12px;white-space:nowrap}
+.task-card-status.is-returned{background:color-mix(in srgb,var(--ui-error) 12%,var(--ui-surface));color:var(--ui-error)}
+
+/* Máy tính: thao tác phụ trong cột kết quả */
+.unit-secondary-actions{display:flex;flex-wrap:wrap;gap:6px}
+.unit-secondary-actions .unit-finish-request{flex:1 1 auto}
+.unit-task-card.is-focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--ui-primary) 40%,transparent);transition:box-shadow .3s}
+.unit-extension-request{flex:1 1 auto;min-height:30px;border:1px solid var(--ui-border);border-radius:var(--ui-control-radius);background:var(--ui-surface);padding:4px 12px;color:var(--ui-text);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.unit-extension-request:hover{border-color:var(--ui-primary);color:var(--ui-primary)}
+.task-grid-conclusion-cell>.task-source-chip,.task-directive-doc>.task-source-chip{display:inline-flex;width:max-content;max-width:100%;margin:0 0 6px}
+.unit-result-actions .unit-secondary-actions{flex-direction:column;align-items:flex-start}
+.unit-result-actions .unit-secondary-actions>button{flex:none;white-space:nowrap}
+.unit-task-card>footer>.unit-card-more{padding:0}
