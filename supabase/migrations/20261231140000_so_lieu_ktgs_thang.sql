@@ -354,10 +354,10 @@ insert into public.tdk_tk_loai (ma, phan, ten, kieu, stt, le, bang) values
 ('II_XLK', 'II', 'Xử lý khác đối với đảng viên', 'vu_viec', 13, '[]'::jsonb, '[["xlk", ["dinh_chi_dang", "dinh_chi_cap_uy"]]]'::jsonb),
 ('II_TC', 'II', 'Giải quyết tố cáo', 'vu_viec', 14, '[["tc_dung_vp", "tc_to_dung"], ["tc_phai_kl", "tc_dung_vp"], ["tc_da_kl", "tc_phai_kl"], ["dv_dung_vp", "dv_to_dung"], ["dv_phai_kl", "dv_dung_vp"], ["dv_da_kl", "dv_phai_kl"]]'::jsonb, '[["tc_so", ["tc_rut_don", "tc_chua_co_so", "tc_to_sai", "tc_to_dung"]], ["dv_so", ["dv_rut_don", "dv_chua_co_so", "dv_to_sai", "dv_to_dung"]]]'::jsonb),
 ('II_KN', 'II', 'Giải quyết khiếu nại kỷ luật đảng', 'vu_viec', 15, '[]'::jsonb, '[["tc_so", ["tc_rut_don", "tc_giu_nguyen", "tc_thay_doi"]], ["tc_thay_doi", ["tc_tang", "tc_giam", "tc_xoa"]], ["dv_so", ["dv_rut_don", "dv_giu_nguyen", "dv_thay_doi"]], ["dv_thay_doi", ["dv_tang", "dv_giam", "dv_xoa"]]]'::jsonb),
-('II_TCD', 'II', 'Kiểm tra tài chính đảng về thu chi ngân sách và sản xuất kinh doanh', 'cuoc', 16, '[["tc_vp_da_kl", "tc_vp_phai_kl"], ["dv_vp_da_kl", "dv_vp_phai_kl"]]'::jsonb, '[]'::jsonb),
+('II_TCD', 'II', 'Kiểm tra tài chính đảng về thu chi ngân sách và sản xuất kinh doanh', 'cuoc', 16, '[["tc_vp_chua_kl", "so_tc"], ["tc_vp_phai_kl", "so_tc"], ["tc_vp_da_kl", "tc_vp_phai_kl"], ["dv_vp_da_kl", "dv_vp_phai_kl"]]'::jsonb, '[]'::jsonb),
 ('II_DP', 'II', 'Kiểm tra tài chính đảng về việc thu, nộp, quản lý và sử dụng đảng phí', 'cuoc', 17, '[["tc_vp_phai_kl", "so_tc"], ["dv_vp_phai_kl", "so_dv_tai_tc"]]'::jsonb, '[]'::jsonb),
-('II_XMTS', 'II', 'Xác minh tài sản, thu nhập', 'cuoc', 18, '[["da_kl", "phai_kl"]]'::jsonb, '[["so_dv", ["tot", "chua_tot"]]]'::jsonb),
-('II_DT', 'II', 'Tiếp nhận, xử lý đơn thư phản ánh, tố cáo', 'vu_viec', 19, '[]'::jsonb, '[["tong", ["to_cao", "khieu_nai", "phan_anh", "khac"]]]'::jsonb)
+('II_XMTS', 'II', 'Xác minh tài sản, thu nhập', 'cuoc', 18, '[["tot", "so_dv"], ["chua_tot", "so_dv"], ["da_kl", "phai_kl"]]'::jsonb, '[]'::jsonb),
+('II_DT', 'II', 'Tiếp nhận, xử lý đơn thư phản ánh, tố cáo', 'vu_viec', 19, '[["to_cao", "tong"], ["khieu_nai", "tong"], ["phan_anh", "tong"], ["khac", "tong"]]'::jsonb, '[["tong", ["to_cao", "khieu_nai", "phan_anh", "khac"]]]'::jsonb)
 on conflict (ma) do update set phan = excluded.phan, ten = excluded.ten, kieu = excluded.kieu, stt = excluded.stt, le = excluded.le, bang = excluded.bang;
 insert into public.tdk_tk_anh_xa (loai, khoa, dong) values
 ('I_K30', 'so_tc', 9),

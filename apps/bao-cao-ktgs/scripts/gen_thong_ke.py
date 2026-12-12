@@ -145,7 +145,7 @@ loai('II_KN', 'II', 'Giải quyết khiếu nại kỷ luật đảng', [
 loai('II_TCD', 'II', 'Kiểm tra tài chính đảng về thu chi ngân sách và sản xuất kinh doanh', [
     ('Tổ chức đảng được kiểm tra', 'to_chuc_dang', [('so_tc', 184), ('tc_vp_chua_kl', 185), ('tc_vp_phai_kl', 186), ('tc_vp_da_kl', 187)]),
     ('Đảng viên', 'dang_vien', [('dv_vp_chua_kl', 188), ('dv_vp_phai_kl', 189), ('dv_vp_da_kl', 190), ('chuyen_pl', 191)]),
-], le=[('tc_vp_da_kl', 'tc_vp_phai_kl'), ('dv_vp_da_kl', 'dv_vp_phai_kl')])
+], le=[('tc_vp_chua_kl', 'so_tc'), ('tc_vp_phai_kl', 'so_tc'), ('tc_vp_da_kl', 'tc_vp_phai_kl'), ('dv_vp_da_kl', 'dv_vp_phai_kl')])
 
 loai('II_DP', 'II', 'Kiểm tra tài chính đảng về việc thu, nộp, quản lý và sử dụng đảng phí', [
     ('Tổ chức đảng được kiểm tra', 'to_chuc_dang', [('so_tc', 193), ('tc_vp_phai_kl', 194), ('so_tien', 195)]),
@@ -154,12 +154,12 @@ loai('II_DP', 'II', 'Kiểm tra tài chính đảng về việc thu, nộp, qu�
 
 loai('II_XMTS', 'II', 'Xác minh tài sản, thu nhập', [
     ('Đảng viên được xác minh tài sản, thu nhập', 'dang_vien', [('so_dv', 200), ('tot', 201), ('chua_tot', 202), ('vp_chua_kl', 203), ('phai_kl', 204), ('da_kl', 205), ('chuyen_kt', 206), ('chuyen_cq', 207)]),
-], le=[('da_kl', 'phai_kl')], bang=[('so_dv', ['tot', 'chua_tot'])])
+], le=[('tot', 'so_dv'), ('chua_tot', 'so_dv'), ('da_kl', 'phai_kl')])
 
 loai('II_DT', 'II', 'Tiếp nhận, xử lý đơn thư phản ánh, tố cáo', [
     ('Đơn thư tiếp nhận', 'vu_viec', [('tong', 209), ('to_cao', 211), ('khieu_nai', 212), ('phan_anh', 213), ('khac', 214)]),
     ('Thành lập đoàn giải quyết', 'vu_viec', [('doan_to_cao', 215), ('doan_khieu_nai', 216)]),
-], bang=[('tong', ['to_cao', 'khieu_nai', 'phan_anh', 'khac'])], kieu='vu_viec')
+], le=[('to_cao', 'tong'), ('khieu_nai', 'tong'), ('phan_anh', 'tong'), ('khac', 'tong')], bang=[('tong', ['to_cao', 'khieu_nai', 'phan_anh', 'khac'])], kieu='vu_viec')
 
 # Dòng số liệu thời điểm (không cộng dồn theo tháng, lấy số mới nhất).
 TON = [199]

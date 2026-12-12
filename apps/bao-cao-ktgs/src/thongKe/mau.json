@@ -3118,6 +3118,14 @@
    ],
    "le": [
     [
+     "tc_vp_chua_kl",
+     "so_tc"
+    ],
+    [
+     "tc_vp_phai_kl",
+     "so_tc"
+    ],
+    [
      "tc_vp_da_kl",
      "tc_vp_phai_kl"
     ],
@@ -3241,19 +3249,19 @@
    ],
    "le": [
     [
+     "tot",
+     "so_dv"
+    ],
+    [
+     "chua_tot",
+     "so_dv"
+    ],
+    [
      "da_kl",
      "phai_kl"
     ]
    ],
-   "bang": [
-    [
-     "so_dv",
-     [
-      "tot",
-      "chua_tot"
-     ]
-    ]
-   ]
+   "bang": []
   },
   {
    "ma": "II_DT",
@@ -3310,7 +3318,24 @@
      ]
     }
    ],
-   "le": [],
+   "le": [
+    [
+     "to_cao",
+     "tong"
+    ],
+    [
+     "khieu_nai",
+     "tong"
+    ],
+    [
+     "phan_anh",
+     "tong"
+    ],
+    [
+     "khac",
+     "tong"
+    ]
+   ],
    "bang": [
     [
      "tong",
