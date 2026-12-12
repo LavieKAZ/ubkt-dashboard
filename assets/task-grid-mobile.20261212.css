@@ -1,0 +1,8 @@
+/* Điện thoại: nút chọn nguồn và nhãn vai trò không chồng chữ */
+.unit-task-card>header .task-role-chip{flex:none}
+.unit-task-card>header>b{flex:1 1 auto;min-width:0}
+@media (max-width:720px){
+  .task-source-switcher{display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:100%;gap:3px}
+  .task-source-toggle{min-width:0;padding:0 8px}
+  .task-grid-unit-mode .task-grid-top-filters{grid-template-columns:1fr}
+}
