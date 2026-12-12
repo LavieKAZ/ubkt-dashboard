@@ -254,7 +254,8 @@
       const sheet=gridState.sheet,role=gridState.columns.unit||"lead";
       if(!unitFilterMatches(task,gridState.unitFilter))return false;
       if(sheet==="all"&&role==="partner"&&!taskCoUnits(task).length)return false;
-      if(sheet!=="all"&&!(role!=="partner"&&unit===sheet||role!=="lead"&&taskCoUnits(task).includes(sheet)))return false;
+      if(sheet==="__unassigned"){if(unit)return false;}
+      else if(sheet!=="all"&&!(role!=="partner"&&unit===sheet||role!=="lead"&&taskCoUnits(task).includes(sheet)))return false;
       if(gridState.assessment&&!assessmentMatches(task,gridState.assessment))return false;
       if(gridState.type&&taskProgress.type(task)!==gridState.type)return false;
       if(gridState.assignment&&(isUnitUser()?taskProgress.partner(task):taskCoUnits(task).length>0)!==(gridState.assignment==="partner"))return false;
@@ -1414,6 +1415,7 @@
   /** Mở Tab Nhiệm vụ với bộ lọc có sẵn. options: {assessment, sheet, taskId}. Các bộ lọc khác được xóa để kết quả khớp số liệu trên Dashboard. */
   window.openTaskGridView=function(options={}){
     if(ledgerYearFromHash())switchProgressLedger(false);
+    if(options.source&&["conclusion","directive","resolution","all"].includes(options.source)){gridState.source=options.source;window.currentTaskSource=options.source;try{window.localStorage.setItem(SOURCE_STORE_KEY,options.source);}catch{}}
     Object.assign(gridState,{search:"",month:"",type:options.type||"",assignment:"",assessment:String(options.assessment||""),sheet:String(options.sheet||"all"),selection:null,unitFilter:""});
     Object.keys(gridState.columns).forEach(key=>gridState.columns[key]="");
     gridState.columns.unit=options.role||"";
@@ -1440,13 +1442,15 @@
   };
   window.setTaskGridSheet=function(unit){gridState.sheet=unit||"all";gridState.columns.unit=unit==="all"?"":"both";renderTaskListFull();};
   window.setTaskGridSource=function(source){gridState.source=["conclusion","directive","resolution","all"].includes(source)?source:"conclusion";gridState.unitFilter="";window.currentTaskSource=gridState.source;try{window.localStorage.setItem(SOURCE_STORE_KEY,gridState.source);}catch{};renderTaskListFull();};
-  window.renderTaskSourceSwitcher=function(){const el=document.getElementById("taskSourceSwitcher");if(!el)return;const all=isUnitUser()?activeTasks().filter(task=>unitLeadTask(task)||unitPartnerTask(task)):activeTasks();const unit=gridState.sheet;const rows=unit==="all"?all:all.filter(task=>taskUnit(task)===unit||taskCoUnits(task).includes(unit));const items=[{key:"conclusion",label:"Kết luận"},{key:"directive",label:"Chỉ đạo TTĐU"},{key:"resolution",label:"Nghị quyết"},{key:"all",label:"Tất cả"}];const pending=rows.filter(task=>completionPending(task)&&finalAssessment(task)!=="Hoàn thành").length;el.innerHTML=items.map(item=>{const count=item.key==="all"?rows.length:rows.filter(task=>typeof taskSource!=="function"||taskSource(task)===item.key).length;return `<button type="button" class="task-source-toggle ${gridState.source===item.key?"is-active":""}" aria-pressed="${gridState.source===item.key}" onclick="setTaskGridSource('${item.key}')">${item.label} · ${count}</button>`;}).join("")+(isOversightUser()&&pending?`<button type="button" class="task-completion-filter ${gridState.assessment==="completion_pending"?"is-active":""}" aria-pressed="${gridState.assessment==="completion_pending"}" onclick="setTaskCompletionFilter()">Chờ thẩm định kết thúc · ${pending}</button>`:"");};
+  window.renderTaskSourceSwitcher=function(){const el=document.getElementById("taskSourceSwitcher");if(!el)return;const all=isUnitUser()?activeTasks().filter(task=>unitLeadTask(task)||unitPartnerTask(task)):activeTasks();const unit=gridState.sheet;const rows=unit==="all"?all:unit==="__unassigned"?all.filter(task=>!taskUnit(task)):all.filter(task=>taskUnit(task)===unit||taskCoUnits(task).includes(unit));const items=[{key:"conclusion",label:"Kết luận"},{key:"directive",label:"Chỉ đạo TTĐU"},{key:"resolution",label:"Nghị quyết"},{key:"all",label:"Tất cả"}];const pending=rows.filter(task=>completionPending(task)&&finalAssessment(task)!=="Hoàn thành").length;el.innerHTML=items.map(item=>{const count=item.key==="all"?rows.length:rows.filter(task=>typeof taskSource!=="function"||taskSource(task)===item.key).length;return `<button type="button" class="task-source-toggle ${gridState.source===item.key?"is-active":""}" aria-pressed="${gridState.source===item.key}" onclick="setTaskGridSource('${item.key}')">${item.label} · ${count}</button>`;}).join("")+(isOversightUser()&&pending?`<button type="button" class="task-completion-filter ${gridState.assessment==="completion_pending"?"is-active":""}" aria-pressed="${gridState.assessment==="completion_pending"}" onclick="setTaskCompletionFilter()">Chờ thẩm định kết thúc · ${pending}</button>`:"");};
   window.setTaskCompletionFilter=()=>{if(!isOversightUser())return;gridState.assessment=gridState.assessment==="completion_pending"?"":"completion_pending";renderTaskListFull();};
   window.renderTaskSheetTabs=function(){
     const tabs=document.getElementById("taskSheetTabs");
     if(!tabs||!isOversightUser())return;
-    const all=activeTasks();
-    const items=[{key:"all",label:"Tất cả nhiệm vụ",count:all.length},...uniqueUnits().map(unit=>({key:unit,label:unit,count:all.filter(task=>taskUnit(task)===unit).length}))];
+    const all=activeTasks().filter(unitSourceMatches);
+    const unassigned=all.filter(task=>!taskUnit(task)).length;
+    const items=[{key:"all",label:"Tất cả nhiệm vụ",count:all.length},...uniqueUnits().map(unit=>({key:unit,label:unit,count:all.filter(task=>taskUnit(task)===unit).length})),
+      ...(unassigned||gridState.sheet==="__unassigned"?[{key:"__unassigned",label:"Chưa giao đơn vị",count:unassigned}]:[])];
     const select=document.getElementById("taskGridUnitSelect");
     select.innerHTML=items.map(({key,label,count})=>`<option value="${html(key)}">${html(key==="all"?"Tất cả đơn vị":label)} · ${count}</option>`).join("");
     if(isFullOversightUser())select.add(new Option("Rà soát trùng chủ trì","review-duplicates"));

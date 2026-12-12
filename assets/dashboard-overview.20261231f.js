@@ -62,17 +62,19 @@
     }
     const weeklyState=typeof window.weeklyReports==="function"?window.weeklyReports():null;
     s.weeklyLoaded=!!weeklyState?.loaded;
+    // Nhiệm vụ thực hiện Nghị quyết đều là nhiệm vụ thường xuyên: thống kê đầy đủ như nhiệm vụ có thời hạn.
+    const countRecurring=dashboardSource==="resolution";
     for(const task of source){
       if(isDeleted(task))continue;
-      // Báo cáo tuần: tính trên mọi nguồn, cùng cách tính với chức năng nhắc đơn vị trên máy chủ.
+      if(dashboardSource!=="all"&&typeof taskSource==="function"&&taskSource(task)!==dashboardSource)continue;
+      // Báo cáo tuần: tính trong nguồn đang chọn; "Tất cả" trùng cách tính với chức năng nhắc đơn vị trên máy chủ.
       const finalAll=taskFinalAssessment(task),waiting=task.tinhTrangThucHien==="de_nghi_ket_thuc";
       if(!["Hoàn thành","Tạm dừng","Không hoàn thành"].includes(finalAll)&&taskUnit(task)){
         const week=s.weekly.get(taskUnit(task))||{due:0,done:0};
         if(!waiting){week.due++;if(weeklyState?.reported.has(String(task.id)))week.done++;}
         s.weekly.set(taskUnit(task),week);
       }
-      if(dashboardSource!=="all"&&typeof taskSource==="function"&&taskSource(task)!==dashboardSource)continue;
-      const unitName=taskUnit(task)||"Chưa phân công";
+      const unitName=taskUnit(task)||"Chưa giao đơn vị";
       const unit=unitRecord(unitName);
       for(const partner of taskCoUnits(task))unitRecord(partner).partners++;
       if(taskProgress.staleDays(task)){s.stale++;unit.stale++;}
@@ -81,7 +83,7 @@
       if(taskProgress.type(task)==="thuong_xuyen"){
         s.recurring++;
         if(task.kyDaBaoCao?.[taskProgress.month()]||task.lastReportedPeriod===taskProgress.month())s.reported++;
-        continue;
+        if(!countRecurring)continue;
       }
       s.total++;
       const final=taskFinalAssessment(task);
@@ -134,7 +136,7 @@
 
   /* ---------------- B. KPI ---------------- */
   function kpiCard({key,label,value,foot,filter,tone}){
-    const action=filter==="recurring"?'openTaskGridView({type:&quot;thuong_xuyen&quot;})':filter===null?"openTaskGridView({})":`openTaskGridView({assessment:${JSON.stringify(filter).replace(/"/g,"&quot;")}})`;
+    const action=filter==="recurring"?'openDashboardGrid({type:&quot;thuong_xuyen&quot;})':filter===null?"openDashboardGrid({})":`openDashboardGrid({assessment:${JSON.stringify(filter).replace(/"/g,"&quot;")}})`;
     return `<button type="button" class="dov-kpi is-${tone}" title="${esc(foot)}" onclick="${action}" aria-label="${esc(label)}: ${value}. Mở Tab Nhiệm vụ với bộ lọc này">
       <span class="dov-kpi-top"><span class="dov-kpi-label">${esc(label)}</span><span class="dov-kpi-icon">${icon(key)}</span></span>
       <span class="dov-kpi-value">${value}</span>
@@ -143,7 +145,7 @@
   }
   function renderKpis(s){
     return [
-      kpiCard({key:"total",tone:"total",label:"Tổng nhiệm vụ",value:s.total,foot:s.noDeadline?`${s.noDeadline} nhiệm vụ chưa có thời hạn`:"Tất cả đều có thời hạn",filter:null}),
+      kpiCard({key:"total",tone:"total",label:"Tổng nhiệm vụ",value:s.total,foot:dashboardSource==="resolution"?`${s.recurring} nhiệm vụ thường xuyên`:s.noDeadline?`${s.noDeadline} nhiệm vụ chưa có thời hạn`:"Tất cả đều có thời hạn",filter:null}),
       kpiCard({key:"done",tone:"done",label:"Đã hoàn thành",value:s.done,foot:`${pct(s.done,s.total)}% tổng số nhiệm vụ`,filter:"Hoàn thành"}),
       kpiCard({key:"processing",tone:"processing",label:"Đang xử lý",value:s.processingOnly??s.processing,foot:"VPĐU đánh giá Đang xử lý",filter:"Đang xử lý"}),
       kpiCard({key:"late",tone:"overdue",label:"Quá hạn theo ngày",value:s.overdue,foot:"Theo ngày hết hạn ghi trong nhiệm vụ",filter:"date:overdue"}),
@@ -169,7 +171,7 @@
     }).join("");
     const legend=SEGMENTS.map(seg=>{
       const value=seg.key==="processing"?s.processingOnly:s[seg.key];
-      return `<button type="button" class="dov-legend-row" onclick="openTaskGridView({assessment:${JSON.stringify(seg.filter).replace(/"/g,"&quot;")}})"><i class="dov-dot is-${seg.key}" aria-hidden="true"></i><span>${esc(seg.label)}</span><b>${value}</b><small>${pct(value,s.total)}%</small></button>`;
+      return `<button type="button" class="dov-legend-row" onclick="openDashboardGrid({assessment:${JSON.stringify(seg.filter).replace(/"/g,"&quot;")}})"><i class="dov-dot is-${seg.key}" aria-hidden="true"></i><span>${esc(seg.label)}</span><b>${value}</b><small>${pct(value,s.total)}%</small></button>`;
     }).join("");
     return `<div class="dov-overall">
       <div class="dov-donut" role="img" aria-label="Hoàn thành ${pct(s.done,s.total)}% trên ${s.total} nhiệm vụ">
@@ -207,11 +209,11 @@
       const weekTone=week&&s.weeklyLoaded&&week.done<week.due?"is-week-missing":"";
       const paused=u.paused?` · ${u.paused} tạm dừng`:"";
       return `<div class="dov-unit-row">
-        <button type="button" class="dov-unit-name" data-unit="${esc(u.name)}" onclick="openTaskGridView({sheet:this.dataset.unit})" ${s.historical?"disabled":""}><b>${esc(u.name)}</b><small>${u.total} nhiệm vụ${paused}</small></button>
+        <button type="button" class="dov-unit-name" data-unit="${esc(u.name)}" onclick="openDashboardGrid({sheet:this.dataset.unit})" ${s.historical?"disabled":""}><b>${esc(u.name)}</b><small>${u.total} nhiệm vụ${paused}</small></button>
         <span class="dov-unit-bar" aria-hidden="true">${bar}</span>
         ${num(u.done,"is-done","Hoàn thành")}${num(u.processing,"is-processing","Đang xử lý")}${num(u.unappraised,"is-unappraised","Chưa thẩm định")}${num(u.overdue,"is-late is-overdue","Quá hạn","Quá hạn theo ngày")}${num(u.late,"is-late","Trễ hạn (VPĐU)","Trễ hạn / Không hoàn thành theo VPĐU")}
         ${num(weekText,weekTone,"Báo cáo tuần","Nhiệm vụ chủ trì đã báo cáo tuần này / cần báo cáo")}${num(u.stale??"—","","Chưa cập nhật")}${num(u.returned,"","Trả lại")}<span class="dov-unit-pct"><b>${pct(u.done,u.total)}%</b></span>
-        ${s.historical?num("—","","Phối hợp"):`<button type="button" class="dov-unit-partners" data-unit="${esc(u.name)}" onclick="openTaskGridView({sheet:this.dataset.unit,role:'partner'})" aria-label="Phối hợp · ${esc(u.name)}: ${u.partners}">${num(u.partners,"","Phối hợp")}</button>`}
+        ${s.historical?num("—","","Phối hợp"):`<button type="button" class="dov-unit-partners" data-unit="${esc(u.name)}" onclick="openDashboardGrid({sheet:this.dataset.unit,role:'partner'})" aria-label="Phối hợp · ${esc(u.name)}: ${u.partners}">${num(u.partners,"","Phối hợp")}</button>`}
       </div>`;
     }).join("");
     const title=(key,label)=>`<button type="button" data-sort="${key}" onclick="sortDashboardUnits(this.dataset.sort)" aria-pressed="${key===unitSort}">${label}${key===unitSort?(unitSortDirection<0?" ↓":" ↑"):""}</button>`;
@@ -240,7 +242,7 @@
       <div class="dov-due-main">
         <b class="dov-due-doc">${esc(taskDoc(task)||"Chưa có số văn bản")}</b>
         <p class="dov-due-text" title="${esc(conclusion)}">${esc(conclusion)}</p>
-        <span class="dov-due-unit">${esc(taskUnit(task)||"Chưa phân công")} · ${esc(entry.final)}</span>
+        <span class="dov-due-unit">${esc(taskUnit(task)||"Chưa giao đơn vị")} · ${esc(entry.final)}</span>
       </div>
       <button type="button" class="dov-view-btn" onclick="openDashboardDeadlineTask(${esc(JSON.stringify(String(task.id)))})">${icon("eye")}<span>Xem nhiệm vụ</span></button>
     </li>`;
@@ -288,7 +290,7 @@
           <p class="dov-due-text" title="${esc(conclusionOf(task))}">${esc(conclusionOf(task)||"Chưa có nội dung kết luận")}</p>
           ${note?`<p class="dov-red-note">Ghi chú cần theo dõi: ${esc(note)}</p>`:""}
         </div>
-        <span class="dov-backlog-unit">${esc(taskUnit(task)||"Chưa phân công")}</span>
+        <span class="dov-backlog-unit">${esc(taskUnit(task)||"Chưa giao đơn vị")}</span>
         <span class="dov-backlog-due"><span>${entry.deadline?esc(fmt(entry.deadline)):"—"}</span><em class="dov-due-badge ${due.tone}">${esc(due.text)}</em></span>
         <span class="dov-status is-${entry.final==="Chưa thẩm định"?"unappraised":entry.group}">${esc(entry.final)}</span>
         <button type="button" class="dov-view-btn" onclick="openTaskLogModal(${esc(JSON.stringify(String(task.id)))})">${icon("eye")}<span>Xem</span></button>
@@ -397,6 +399,12 @@
     const items=[{key:"conclusion",label:"Kết luận"},{key:"directive",label:"Chỉ đạo TTĐU"},{key:"resolution",label:"Nghị quyết"},{key:"all",label:"Tất cả"}];
     el.innerHTML=items.map(item=>{const count=item.key==="all"?source.length:source.filter(task=>typeof taskSource!=="function"||taskSource(task)===item.key).length;return `<button type="button" class="task-source-toggle ${dashboardSource===item.key?"is-active":""}" aria-pressed="${dashboardSource===item.key}" onclick="setDashboardSource('${item.key}')">${item.label} · ${count}</button>`;}).join("");
   }
+  // Từ Tổng quan mở Tab Nhiệm vụ theo đúng nguồn đang xem.
+  window.openDashboardGrid=function(options={}){
+    const opts={...options,source:options.taskId!=null?"all":dashboardSource};
+    if(opts.sheet==="Chưa giao đơn vị")opts.sheet="__unassigned";
+    return window.openTaskGridView(opts);
+  };
   window.setDashboardSource=function(value){dashboardSource=["conclusion","directive","resolution","all"].includes(value)?value:"all";window.currentTaskSource=dashboardSource;try{localStorage.setItem(DASHBOARD_SOURCE_KEY,dashboardSource);}catch{};renderDashboardOverview();};
 
   /* ---------------- Tương tác ---------------- */
@@ -426,7 +434,7 @@
     dailyBriefKey=key;
     try{localStorage.setItem(key,"1");}catch{}
     bar.hidden=false;
-    bar.innerHTML='<span>Hôm nay: '+s.overdue+' nhiệm vụ quá hạn theo ngày, '+s.unappraised+' nhiệm vụ chờ VPĐU thẩm định.</span> <button class="btn btn-ghost" type="button" onclick="openTaskGridView({assessment:&quot;date:overdue&quot;})">Xem việc quá hạn</button> <button class="btn btn-ghost" type="button" onclick="dismissDailyBrief()">Ẩn hôm nay</button>';
+    bar.innerHTML='<span>Hôm nay: '+s.overdue+' nhiệm vụ quá hạn theo ngày, '+s.unappraised+' nhiệm vụ chờ VPĐU thẩm định.</span> <button class="btn btn-ghost" type="button" onclick="openDashboardGrid({assessment:&quot;date:overdue&quot;})">Xem việc quá hạn</button> <button class="btn btn-ghost" type="button" onclick="dismissDailyBrief()">Ẩn hôm nay</button>';
   }
   window.dismissDailyBrief=function(){const bar=document.getElementById("dovDailyBrief");bar.dataset.dismissed=dailyBriefKey;bar.hidden=true;};
 
@@ -446,7 +454,7 @@
     paintDeadlines(lastSummary);
   };
   window.openDashboardDeadlineTask=function(taskId){
-    openTaskGridView({taskId});
+    openDashboardGrid({taskId});
     openTaskLogModal(taskId);
   };
 

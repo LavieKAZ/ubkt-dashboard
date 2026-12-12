@@ -151,6 +151,28 @@ def run(browser):
     expect(admin.locator(".nq-tabs [data-view=cay]")).to_have_attribute("aria-selected", "true")
     admin.evaluate("setTaskGridSource('conclusion')")
 
+    # Tổng quan theo nguồn "Nghị quyết": thống kê riêng, kể cả nhiệm vụ thường xuyên; bấm đơn vị mở đúng nguồn.
+    admin.evaluate("switchPage('dashboard')")
+    admin.evaluate("setDashboardSource('resolution')")
+    expect(admin.locator(".dov-kpi[aria-label^='Tổng nhiệm vụ']")).to_contain_text("9")
+    expect(admin.locator(".dov-unit-name[data-unit='Chưa giao đơn vị']")).to_have_count(0)
+    week = admin.locator(".dov-unit-row", has=admin.locator(".dov-unit-name[data-unit='UBND Phường']")).locator(".dov-unit-num", has_text="Báo cáo tuần").locator("b")
+    total_ubnd = admin.evaluate("tasks.filter(t=>t.ldVanBanId&&t.unit==='UBND Phường'&&!['Hoàn thành','Tạm dừng','Không hoàn thành'].includes(taskFinalAssessment(t))&&t.tinhTrangThucHien!=='de_nghi_ket_thuc').length")
+    expect(week).to_have_text(re.compile(r"^\d+/" + str(total_ubnd) + "$"))
+    shot(admin, "06b-tong-quan-nghi-quyet", full_page=False)
+    admin.locator(".dov-unit-name[data-unit='UBND Phường']").click()
+    expect(admin.locator("#taskSourceSwitcher .task-source-toggle.is-active")).to_contain_text("Nghị quyết")
+    rows = admin.locator(".task-grid-records > tr")
+    expect(rows.first).to_be_visible()
+    assert admin.evaluate("[...document.querySelectorAll('.task-grid-records > tr')].length") == admin.evaluate("tasks.filter(t=>t.ldVanBanId&&t.unit==='UBND Phường'&&!t.mergedInto).length")
+    expect(admin.locator(".task-sheet-tab.is-active")).to_contain_text("UBND Phường")
+    # Nhiệm vụ chưa giao đơn vị có thẻ riêng.
+    admin.evaluate("tasks.find(t=>t.id==='CTR15-3').unit='';setTaskGridSheet('all');")
+    expect(admin.locator(".task-sheet-tab", has_text="Chưa giao đơn vị")).to_contain_text("1")
+    admin.locator(".task-sheet-tab", has_text="Chưa giao đơn vị").click()
+    expect(admin.locator(".task-grid-records > tr")).to_have_count(1)
+    admin.evaluate("tasks.find(t=>t.id==='CTR15-3').unit='UBND Phường';setTaskGridSheet('all');setTaskGridSource('conclusion');setDashboardSource('all');switchPage('resolutions')")
+
     # ---------- Thẩm định kỳ quý ----------
     admin.locator(".nq-tabs [data-view=tham-dinh]").click()
     expect(admin.locator("#nqKySel")).to_have_value("ky-q4")
