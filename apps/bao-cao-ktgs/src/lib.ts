@@ -21,7 +21,7 @@ export type Unit = {
   id: string; ten: string; nhom: string; bieu: 'A' | 'B' | 'C' | 'D' | 'E' | 'X'
   cap_tren: string | null; linh_vuc: string[]; tai_khoan: string | null; stt: number | null
 }
-export type Period = { id: string; ten: string; loai: 'nam' | '6_thang'; tu_ngay: string; den_ngay: string; han_nop: string | null; han_nop_luc?: string | null; mo: boolean }
+export type Period = { id: string; ten: string; loai: 'nam' | '6_thang' | 'thang'; tu_ngay: string; den_ngay: string; han_nop: string | null; han_nop_luc?: string | null; mo: boolean }
 export type CatalogItem = {
   ma: string; ten: string; loai_hd: string; hinh_thuc: string | null; dung_cho: string[]
   linh_vuc: string | null; thuoc_ubkt: boolean; cap_tren_giao: boolean; chi_ubkt_cap_tren: boolean; stt: number

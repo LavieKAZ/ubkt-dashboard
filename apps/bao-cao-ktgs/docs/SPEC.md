@@ -24,6 +24,17 @@ Bản đầy đủ: Đề án Hệ thống thu thập, thẩm định báo cáo 
 
 - Theo Phiếu 13, A–C thu danh sách chương trình, kế hoạch gồm loại, số, ngày ban hành và trích yếu. Không thu số cuộc dự kiến. Các ô văn bản đều không bắt buộc. Dòng có dữ liệu nhưng bỏ trống loại được ghi là Kế hoạch. R01 xét có ít nhất một số văn bản. Chức danh người lập lấy từ chức vụ người nộp.
 
+## Số liệu kiểm tra, giám sát hằng tháng (đợt 1, 12/12/2026)
+
+- Mục đích: thu số liệu của chi bộ, đảng bộ cơ sở để lập tệp nộp UBKT Thành ủy hằng tháng trên hệ thống iCPV, đúng mẫu "Biểu thống kê tình hình thực hiện nhiệm vụ kiểm tra, giám sát và kỷ luật Đảng" (`public/mau/mau-thong-ke-ktgs.xlsx`).
+- Đơn vị khai từng cuộc, vụ việc phát sinh trong tháng (không khai số tổng); hệ thống cộng dồn lũy kế từ đầu năm. Không phát sinh thì nộp không có mục nào.
+- Cột theo cấp của chủ thể thực hiện (`tdk_units.cap_tk`): F = Đảng ủy phường và UBKT Đảng ủy phường (UBKT nhập), G = đảng ủy cơ sở, I = chi bộ trực thuộc Đảng ủy phường, J = chi bộ trực thuộc đảng ủy cơ sở.
+- Chi bộ chỉ khai phần I; đảng bộ khai phần I và phần II. Chi bộ không có nhóm "tổ chức đảng".
+- UBKT thẩm định: xác nhận đạt hoặc trả lại có lý do. Chỉ báo cáo đã xác nhận mới vào lũy kế và tệp xuất.
+- Số đầu kỳ: UBKT nạp tệp đã nộp UBKT Thành ủy tháng trước; lũy kế = đầu kỳ + các tháng sau đó.
+- Tệp xuất giữ nguyên mẫu (sheet "Tong hop", cột "TT"), ghi ô K1 "Đảng ủy phường Tân Mỹ".
+- Danh mục dòng, loại mục và ánh xạ sinh bằng `scripts/gen_thong_ke.py`; quy tắc đối chiếu (con không lớn hơn cha, tổng các nhánh bằng dòng tổng) ở `tdk_tk_loai`, thẩm định trong hàm `tdk_private.tham_dinh_thang`.
+
 ## Quy trình
 
 Đơn vị vào trang chung → chọn loại hình, đơn vị → nhập → thông tin người nộp → "Nộp báo cáo" (`tdk_nop_cong_khai`, không chặn; hệ thống thẩm định ngầm) → cán bộ UBKT mở, ghi nhận định → "Xác nhận đạt" hoặc "Trả lại đơn vị" → đơn vị sửa, nộp lại.
