@@ -174,6 +174,7 @@
     const inner=`<span>${label}</span><b>${value}</b>${sub?`<small>${sub}</small>`:""}`;
     return filter?`<button type="button" class="nq-kpi" data-filter="${filter}" aria-pressed="${pressed}">${inner}</button>`:`<div class="nq-kpi">${inner}</div>`;
   }
+  const kySpan=k=>esc(`${kyShort(k)} · ${fmtISO(k.tu_ngay)}–${fmtISO(k.den_ngay)}`);
   const kyShort=k=>{const m=String(k?.ten||"").match(/quý\s+[IV]+\/\d{4}/i);return m?m[0]:(k?.ten||"");};
   const docTitle=v=>`${LOAI[v.loai]||"Văn bản"} số ${v.so_hieu}${v.ngay?` ngày ${fmtISO(v.ngay)}`:""}`;
   const docShort=v=>v?.ten_ngan||v?.trich_yeu||"";
@@ -439,9 +440,9 @@
     const groups=[...byVb.entries()].map(([vbId,list])=>`<section class="nq-unit-doc"><header>${breadcrumb(vbId)}<h4>${esc(docShort(vbById(vbId)))}</h4></header>${list.map(n=>unitItem(n,s)).join("")}</section>`).join("");
     const lastClosed=state.ky.find(k=>k.trang_thai==="da_chot");
     return `<header class="nq-hero"><div><span class="nq-eyebrow">${esc(unitLabel(s.unit))}</span><h3>Nghị quyết, chương trình, kế hoạch đơn vị thực hiện</h3>${kyBanner()}</div>
-        <div class="nq-actions"><button type="button" class="btn btn-ghost" data-action="open-tasks">Báo cáo tại Tab Nhiệm vụ</button></div></header>
+        <div class="nq-actions"><button type="button" class="btn btn-primary" data-action="open-tasks">Báo cáo tại Tab Nhiệm vụ</button></div></header>
       <div class="nq-kpis is-unit">${kpi("Nhiệm vụ được giao",s.mine.length,"",`${s.lead.length} chủ trì · ${s.mine.length-s.lead.length} phối hợp`)}
-        ${s.k?kpi("Đã báo cáo trong kỳ",`${s.reported}/${s.lead.length}`,"reported",esc(kyShort(s.k))):""}${s.k?kpi("Chưa báo cáo trong kỳ",s.missing,"missing"):""}
+        ${s.k?kpi("Đã báo cáo trong kỳ",`${s.reported}/${s.lead.length}`,"reported",kySpan(s.k)):""}${s.k?kpi("Chưa báo cáo trong kỳ",s.missing,"missing",kySpan(s.k)):""}
         ${s.build.length?kpi("Văn bản phải ban hành",s.buildPending,"build"):""}
         ${lastClosed?kpi("Kết quả thẩm định gần nhất",unitScore(s.unit,lastClosed),"",`Hoàn thành, đúng tiến độ · ${esc(kyShort(lastClosed))}`):""}</div>
       ${state.filter?`<div class="nq-toolbar"><button type="button" class="btn btn-ghost" data-action="clear-filter">Xem tất cả</button></div>`:""}
@@ -464,8 +465,8 @@
       ${latestText(n)?`<div class="nq-report"><p>${esc(latestText(n))}</p></div>${latestAt(n)?`<span class="nq-sent">Cập nhật ngày ${esc(fmtDate(latestAt(n)))}</span>`:""}`:'<span class="nq-sent">Chưa cập nhật tiến độ</span>'}
       ${td?.nhan_xet?`<div class="nq-partner"><b>Nhận xét thẩm định:</b> ${esc(td.nhan_xet)}</div>`:""}
       ${notes.map(r=>`<div class="nq-partner"><b>Ý kiến phối hợp – ${esc(r.author_name)}:</b> ${esc(r.content)}</div>`).join("")}</div>
-      <div class="nq-unit-buttons"><button type="button" class="btn btn-primary nq-report-button" data-action="report" data-nv="${esc(n.id)}">${role==="chu_tri"?"Cập nhật tiến độ":"Gửi ý kiến phối hợp"}</button>
-        <button type="button" class="btn btn-ghost nq-report-button" data-action="log" data-nv="${esc(n.id)}">Nhật ký tiến độ</button></div></article>`;
+      <div class="nq-unit-buttons"><button type="button" class="btn btn-primary nq-report-button" data-action="go-task" data-nv="${esc(n.id)}">${role==="chu_tri"?"Báo cáo tại Tab Nhiệm vụ":"Gửi ý kiến tại Tab Nhiệm vụ"}</button>
+        <button type="button" class="btn btn-ghost nq-report-button" data-action="log" data-nv="${esc(n.id)}">Xem nhật ký tiến độ</button></div></article>`;
   }
   function paintBadge(){
     const nav=document.querySelector('.nav-item[data-page="resolutions"]');if(!nav)return;
@@ -687,6 +688,15 @@
     render();
   }
 
+  // Đơn vị báo cáo tại Tab Nhiệm vụ: mở đúng nhiệm vụ trong nguồn "Nghị quyết".
+  function goToTask(nvId){
+    if(typeof window.openTaskGridView!=="function"){openLog(nvId,true);return;}
+    window.openTaskGridView({source:"resolution",taskId:nvId});
+    setTimeout(()=>{
+      const card=document.querySelector(`[data-task-card="${CSS.escape(String(nvId))}"]`);
+      if(card&&card.offsetParent){card.scrollIntoView({block:"center",behavior:"smooth"});card.classList.add("is-focus");setTimeout(()=>card.classList.remove("is-focus"),2400);}
+    },200);
+  }
   // Báo cáo tiến độ: dùng đúng hộp nhật ký, cập nhật của Tab Nhiệm vụ.
   function openLog(nvId,form=false){
     if(typeof window.openTaskLogModal!=="function"){toast("Chưa mở được nhật ký tiến độ","");return;}
@@ -774,7 +784,7 @@
     const d=el.dataset;
     const map={
       "new-vb":()=>editVb(),"new-child":()=>editVb("",d.vb),"edit-vb":()=>editVb(d.vb),"new-nv":()=>editNv("",d.vb),"edit-nv":()=>editNv(d.nv),
-      "report":()=>openLog(d.nv,true),"log":()=>openLog(d.nv),"ban-hanh":()=>banHanhForm(d.vb),"open-tasks":()=>openTasks(),
+      "report":()=>openLog(d.nv,true),"log":()=>openLog(d.nv),"go-task":()=>goToTask(d.nv),"ban-hanh":()=>banHanhForm(d.vb),"open-tasks":()=>openTasks(),
       "history":()=>history(d.nv),"open-file":()=>openFile(d.path),"remind":()=>remindAll(el),
       "save-td":()=>saveTd(),"accept-self":()=>acceptSelf(),"ky-state":()=>setKyState(d.state),"ky-close":()=>setKyState("da_chot"),
       "new-ky":()=>editKy(),"edit-ky":()=>editKy(d.ky),"review-ky":()=>{state.kySel=d.ky;state.view="tham-dinh";state.drafts={};render();},
