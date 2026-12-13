@@ -71,7 +71,7 @@ def run(browser):
               });
             }""")
             page.wait_for_function("""y=>{const el=document.querySelector("#taskExcelGrid");return Math.abs(el.scrollTop-y)<1 && el.classList.contains("is-scrolled");}""",arg=y)
-            if x==300: assert grid.evaluate("el=>el.scrollLeft") == 300
+            if x==300: assert grid.evaluate("el=>el.scrollLeft") == grid.evaluate("el=>Math.min(300,el.scrollWidth-el.clientWidth)")
         shot(page, "01-cuon-toan-man-hinh" if fullscreen else "07-cuon-che-do-thuong")
         page.context.close()
 

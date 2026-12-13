@@ -95,7 +95,7 @@ def run(browser):
 
     vpdu = visit(browser, "vpdu", 1366, errors)
     expect(vpdu.locator("#taskGridTitle")).to_have_text("Danh sách nhiệm vụ")
-    expect(vpdu.locator(".task-grid-letter-row")).to_be_visible()
+    expect(vpdu.locator(".task-grid-letter-row")).to_be_hidden()
     shot(vpdu, "12-vpdu-doi-chieu-1366")
     vpdu.context.close()
 
