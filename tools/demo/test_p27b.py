@@ -169,9 +169,9 @@ def run(browser):
     expect(change).to_contain_text("Văn phòng Đảng ủy")
     expect(change).to_contain_text("Điều chỉnh theo lịch triển khai")
     expect(change).to_contain_text("31/12/2027")
-    page.locator("#taskLogFilter").select_option("core_change")
+    page.locator("#taskLogTabs [data-log-tab=\"core_change\"]").click()
     expect(page.locator("#taskLogHistory article")).to_have_count(1)
-    page.locator("#taskLogFilter").select_option("")
+    page.locator("#taskLogTabs [data-log-tab=\"\"]").click()
     shot(page, "08-lich-su-chinh-sua")
     page.evaluate("""async () => {
       await writeTaskCoreChanges(tasks.find(task=>task.id==='demo-01'),

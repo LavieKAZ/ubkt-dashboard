@@ -1,0 +1,45 @@
+/* Nhật ký tiến độ: trình bày dạng sổ nhật ký (13/12/2026) */
+.hl-blue{color:#1D4ED8;background:linear-gradient(transparent 58%,#D6E4FF 58%,#D6E4FF 94%,transparent 94%);padding:0 .06em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+/* Tiêu đề khung: đường kẻ xanh trên cùng */
+#taskLogModal .progress-drawer-head{border-top:3px solid #1D4ED8}
+#taskLogModal .progress-drawer-doc{font-variant-numeric:tabular-nums;font-size:12.5px;color:#64748B}
+
+/* Ô số liệu */
+#taskLogModal .progress-drawer-kpis{margin:14px var(--drawer-pad) 4px;border:1px solid #E2E8F0;border-top:3px solid #1D4ED8;border-radius:12px;overflow:hidden}
+#taskLogModal .progress-drawer-kpis>div{padding:12px 14px}
+#taskLogModal .progress-drawer-kpis span{font-size:12px;color:#64748B}
+#taskLogModal .progress-drawer-kpis b{font-size:22px;font-weight:750;color:#0F172A;letter-spacing:-.01em}
+
+/* Thẻ lọc có số đếm, gạch chân xanh */
+.progress-log-tabs{display:flex;gap:20px;overflow-x:auto;margin:0 var(--drawer-pad);border-bottom:1px solid #E2E8F0;scrollbar-width:none}
+.progress-log-tabs[hidden]{display:none}
+.progress-log-tabs button{position:relative;flex:none;padding:12px 0 10px;border:0;background:none;color:#475569;font:inherit;font-size:13.5px;font-weight:600;white-space:nowrap;cursor:pointer}
+.progress-log-tabs button span{margin-left:5px;font-variant-numeric:tabular-nums;font-size:12px;font-weight:600;color:#94A3B8}
+.progress-log-tabs button.is-active{color:#0F172A}
+.progress-log-tabs button.is-active:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#1D4ED8}
+#taskLogFilter{display:none}
+
+/* Tiêu đề tháng */
+#taskLogModal .progress-log-month{padding:20px var(--drawer-pad) 6px;font-variant-numeric:tabular-nums;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#64748B}
+
+/* Mỗi mục: ô ngày bên trái, nội dung bên phải, kẻ ngang ngăn cách */
+#taskLogModal .task-progress-entry{grid-template-columns:76px minmax(0,1fr);gap:16px;margin:0 var(--drawer-pad);padding:14px 0 16px;border-bottom:1px solid #EEF2F6}
+#taskLogModal .task-progress-entry .progress-log-axis{display:none}
+#taskLogModal .progress-log-date{display:flex;flex-direction:column;align-items:center;justify-content:center;height:68px;border-radius:10px;background:#EEF4FF;color:#1D4ED8;font-size:13px}
+#taskLogModal .progress-log-date b{font-size:26px;font-weight:700;line-height:1;letter-spacing:-.02em}
+#taskLogModal .progress-log-date small{margin-top:4px;font-variant-numeric:tabular-nums;font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#64748B}
+#taskLogModal .progress-log-date>span{display:none}
+#taskLogModal .progress-log-content header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-variant-numeric:tabular-nums;font-size:12.5px}
+#taskLogModal .progress-log-content header span{display:inline;color:#64748B;font-size:12.5px;white-space:nowrap}
+#taskLogModal .progress-log-meta-time{margin-left:auto}
+#taskLogModal .progress-log-tag{padding:0;border-radius:0;background:none!important;color:#1D4ED8!important;font-weight:600}
+#taskLogModal .task-progress-entry.is-tra_lai .progress-log-tag{color:#B91C1C!important}
+#taskLogModal .task-progress-entry.is-chi_dao .progress-log-tag{color:#B45309!important}
+#taskLogModal .progress-log-content p{margin:6px 0 0;color:#334155;font-size:14.5px;line-height:1.6}
+#taskLogModal .task-progress-entry .task-role-chip{font-family:var(--ui-font)}
+@media(max-width:560px){
+  #taskLogModal .task-progress-entry{grid-template-columns:58px minmax(0,1fr);gap:12px}
+  #taskLogModal .progress-log-date{height:58px}
+  #taskLogModal .progress-log-date b{font-size:22px}
+}
