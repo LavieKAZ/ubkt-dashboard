@@ -1,0 +1,66 @@
+/* Tab Nhiệm vụ: bảng gọn, khung chi tiết bên phải (13/12/2026) */
+
+/* Bỏ hàng chữ cột A B C; tiêu đề cột dính đầu bảng */
+.task-excel-table .task-grid-letter-row{display:none!important}
+.task-excel-table .task-grid-column-row th{top:0}
+
+/* Tiêu đề cột */
+.task-excel-table .task-grid-column-row th{padding:.7rem .75rem;background:#F8FAFC;color:#475569;font-size:.8rem;font-weight:700;border-right:0;border-bottom:1px solid #E2E8F0}
+.task-excel-table.freeze-1 .task-grid-column-row th:nth-child(1),.task-excel-table.freeze-2 .task-grid-column-row th:nth-child(-n+2),.task-excel-table.freeze-3 .task-grid-column-row th:nth-child(-n+3){background:#F8FAFC}
+.task-excel-table .task-grid-column-row th .task-grid-col-resizer{right:-4px}
+.task-excel-table .task-grid-column-row th:hover .task-grid-col-resizer:after{background:#CBD5E1}
+
+/* Ô dữ liệu: chỉ giữ đường kẻ ngang, nền trắng, khoảng cách thoáng */
+.task-excel-table td{padding:.8rem .75rem;border-right:0;border-bottom:1px solid #EEF2F6;line-height:1.55}
+.task-excel-table td:nth-child(1){background:var(--ui-surface);color:#64748B;font-weight:700}
+.task-excel-table tbody tr:hover td,
+.task-excel-table.freeze-1 tbody tr:hover td:nth-child(1),.task-excel-table.freeze-2 tbody tr:hover td:nth-child(-n+2),.task-excel-table.freeze-3 tbody tr:hover td:nth-child(-n+3){background:#F6F9FF}
+.task-excel-table tbody tr{cursor:default}
+.task-excel-table tbody tr.is-detail-row td{background:#EEF4FF!important}
+.task-excel-table tbody tr.is-detail-row td:nth-child(1){box-shadow:inset 3px 0 0 var(--ui-primary)!important}
+.task-excel-table td.is-selected-cell{box-shadow:inset 0 0 0 1.5px rgba(37,99,235,.55)!important}
+.task-excel-table.freeze-1 td:nth-child(1),.task-excel-table.freeze-2 td:nth-child(2),.task-excel-table.freeze-3 td:nth-child(3),.task-excel-table.freeze-1 .task-grid-column-row th:nth-child(1),.task-excel-table.freeze-2 .task-grid-column-row th:nth-child(2),.task-excel-table.freeze-3 .task-grid-column-row th:nth-child(3){box-shadow:1px 0 0 #E2E8F0}
+
+/* Cột STT */
+.task-excel-table td:nth-child(1) .task-row-open{gap:4px;color:#64748B}
+.task-excel-table td:nth-child(1) .task-row-open:hover{color:var(--ui-primary)}
+
+/* Số văn bản đậm vừa phải, nội dung dễ đọc */
+.task-excel-table .task-grid-doc{font-weight:650;color:#0F172A}
+.task-excel-table .task-grid-conclusion{color:#1E293B}
+
+/* Kết quả thực hiện: gọn hai dòng, xem đầy đủ trong khung chi tiết */
+.task-excel-table .grid-result-summary{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;color:#334155}
+.task-excel-table .grid-result-meta{font-size:.78rem;color:#64748B}
+.task-excel-table .grid-result-empty{color:#94A3B8;font-style:normal}
+.task-excel-table .task-progress-result{width:100%;text-align:left}
+
+/* Chip tình trạng */
+.task-excel-table .task-final-chip{border-radius:999px;padding:.22rem .6rem;font-size:.76rem;font-weight:650;white-space:nowrap}
+.task-excel-table td:nth-child(5){color:#0F172A;font-variant-numeric:tabular-nums}
+
+/* Khung chi tiết nhiệm vụ trượt từ bên phải */
+#taskTextViewer.modal.is-row-view{align-items:stretch;justify-content:flex-end;padding:0!important;background:rgba(15,23,42,.28)}
+.task-text-viewer.is-row-view .task-text-viewer-card{width:min(600px,100%);height:100dvh;max-height:none;border:0;border-left:1px solid #E2E8F0;border-radius:0;box-shadow:-18px 0 40px rgba(15,23,42,.14);animation:taskDrawerIn .2s ease-out}
+@keyframes taskDrawerIn{from{transform:translateX(32px);opacity:0}to{transform:none;opacity:1}}
+.task-text-viewer.is-row-view .task-text-viewer-body{flex:1;overflow:auto}
+.task-text-viewer.is-row-view .task-text-viewer-foot{position:sticky;bottom:0;flex-wrap:wrap;gap:8px;padding:12px 22px;border-top:1px solid #E2E8F0;background:var(--ui-surface)}
+.task-text-viewer.is-row-view .trv-foot-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-left:auto}
+.task-text-viewer.is-row-view .trv-original-doc{margin-top:14px;padding:16px 18px;border:1px solid var(--ui-border);background:var(--ui-surface)}
+.task-text-viewer.is-row-view .trv-original-doc h4{margin:0 0 10px;color:var(--ui-muted);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.task-text-viewer.is-row-view .trv-original-doc dl{margin:0}.task-text-viewer.is-row-view .trv-original-doc dt{color:var(--ui-muted);font-size:13px}.task-text-viewer.is-row-view .trv-original-doc dd{margin:2px 0 0;font-weight:600}
+.task-text-viewer.is-row-view .trv-block,.task-text-viewer.is-row-view .trv-content,.task-text-viewer.is-row-view .trv-original-doc{border-radius:12px}
+@media(max-width:640px){
+  .task-text-viewer.is-row-view .task-text-viewer-card{height:auto;max-height:92dvh;margin-top:auto;border-radius:16px 16px 0 0;border-left:0}
+  #taskTextViewer.modal.is-row-view{align-items:flex-end;padding-bottom:0!important}
+  .task-text-viewer.is-row-view .trv-foot-actions{display:grid;grid-template-columns:1fr 1fr;width:100%;margin-left:0}
+  .task-text-viewer.is-row-view .trv-foot-actions>button{white-space:nowrap;padding-inline:.5rem}
+  .task-text-viewer.is-row-view .trv-foot-actions>.is-primary{grid-column:1/-1;order:-1}
+}
+@media(prefers-reduced-motion:reduce){.task-text-viewer.is-row-view .task-text-viewer-card{animation:none}}
+
+/* Đơn vị: thao tác phụ trong ô kết quả gọn trên một hàng */
+.task-excel-table .unit-secondary-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.task-excel-table .unit-secondary-actions button{min-height:28px;padding:.2rem .6rem;border:1px solid #E2E8F0;border-radius:8px;background:#fff;color:#334155;font-size:.78rem;font-weight:600}
+.task-excel-table .unit-secondary-actions button:hover{border-color:var(--ui-primary);color:var(--ui-primary)}
+.task-excel-table .unit-report-again{margin-top:4px;font-size:.78rem}
