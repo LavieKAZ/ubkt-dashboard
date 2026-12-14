@@ -1,0 +1,15 @@
+/* Tài khoản đơn vị: hiện nút Toàn màn hình, Hiển thị; bố cục phần tóm tắt cân đối */
+body.task-grid-unit-mode.task-grid-unit-mode #taskWmFullBtn{display:flex!important}
+body.task-grid-unit-mode.task-grid-unit-mode #taskGridViewButton{display:inline-flex!important}
+@media (min-width:768px){
+  .task-unit-summary:has(.unit-kpi-row){grid-template-columns:minmax(0,1fr)}
+  .task-unit-summary:has(.unit-report-sequence){grid-template-columns:minmax(0,1fr) minmax(260px,auto);align-items:stretch}
+  .task-unit-summary .unit-kpi-row,
+  .task-unit-summary .unit-week-complete{grid-column:1/-1}
+  .task-unit-summary .unit-report-sequence{grid-column:2;justify-self:stretch;width:auto;padding:0 28px}
+  .task-unit-summary .unit-kpi-row{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .task-unit-summary .unit-kpi{min-height:72px}
+}
+/* Ô Kết quả thực hiện: dòng đầu thẳng hàng với các ô cùng dòng */
+.task-grid-unit-mode .unit-result-actions{padding-top:12.8px}
+body.task-grid-unit-mode .unit-result-actions>.task-progress-result:first-child{margin:0 0 0 -12px;padding-top:0!important}
