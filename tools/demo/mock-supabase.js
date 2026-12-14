@@ -98,7 +98,31 @@
 
   function source(fixture, table) {
     if (table === "user_profiles") return active ? [profile(fixture)] : [];
+    if (table.startsWith("gs_") && !fixture.tables[table]) seedGs(fixture);
     return fixture.tables[table] ??= [];
+  }
+  function seedGs(fixture) {
+    const d = days => new Date(epoch - days * 86400000).toISOString().slice(0, 10);
+    const t = days => new Date(epoch - days * 86400000).toISOString();
+    fixture.tables.gs_phan_anh = [
+      { id: "pa-1", so_thu_tu: "01", ngay_tiep_nhan: d(40), nguon: "don_thu", nguon_chi_tiet: "Đơn gửi Đảng ủy phường", tieu_de: "Phản ánh xây dựng không phép tại khu phố 5", noi_dung: "Công trình xây dựng không phép, cán bộ phụ trách địa bàn chậm xử lý.", doi_tuong: "Cán bộ phụ trách trật tự đô thị khu phố 5", linh_vuc: "Trật tự xây dựng", huong_xu_ly: "Giao xác minh", don_vi_xac_minh: "UBND phường", han_xu_ly: d(5), tinh_trang: "dang_xac_minh", created_at: t(40) },
+      { id: "pa-2", so_thu_tu: "02", ngay_tiep_nhan: d(25), nguon: "bao_chi", nguon_chi_tiet: "Báo điện tử", tieu_de: "Thái độ phục vụ tại bộ phận một cửa", noi_dung: "Báo phản ánh người dân chờ lâu, thiếu hướng dẫn khi làm thủ tục.", doi_tuong: "Bộ phận một cửa", linh_vuc: "Cải cách hành chính", don_vi_xac_minh: "UBND phường", han_xu_ly: d(-10), tinh_trang: "tiep_nhan", created_at: t(25) },
+      { id: "pa-3", so_thu_tu: "03", ngay_tiep_nhan: d(60), nguon: "cu_tri", nguon_chi_tiet: "Tiếp xúc cử tri", tieu_de: "Thu chi quỹ khu phố chưa công khai", noi_dung: "Cử tri phản ánh việc thu chi quỹ khu phố chưa được công khai đầy đủ.", doi_tuong: "Ban điều hành khu phố 3", linh_vuc: "Tài chính", don_vi_xac_minh: "Ủy ban MTTQ phường", han_xu_ly: d(20), tinh_trang: "da_co_ket_qua", ket_luan: "dung_mot_phan", ket_qua: "Đã yêu cầu công khai thu chi; nhắc nhở Trưởng ban.", hinh_thuc_xu_ly: "Nhắc nhở", created_at: t(60) }
+    ];
+    fixture.tables.gs_tt_ket_luan = [
+      { id: "kl-1", so_hieu: "83/KL-TTTP", ngay: d(360), co_quan_ban_hanh: "Thanh tra Thành phố", don_vi_duoc_thanh_tra: "UBND phường", trich_yeu: "Kết luận thanh tra công tác quản lý đất đai, trật tự xây dựng", han_thuc_hien: d(-30), dang_theo_doi: true, created_at: t(360) },
+      { id: "kl-2", so_hieu: "12/KL-TTQ", ngay: d(500), co_quan_ban_hanh: "Thanh tra Quận 7", don_vi_duoc_thanh_tra: "UBND phường", trich_yeu: "Kết luận thanh tra việc quản lý, sử dụng kinh phí chi thường xuyên", han_thuc_hien: d(10), dang_theo_doi: true, created_at: t(500) }
+    ];
+    fixture.tables.gs_tt_kien_nghi = [
+      { id: "kn-1", ket_luan_id: "kl-1", thu_tu: 1, noi_dung: "Tổ chức cưỡng chế các công trình xây dựng vi phạm theo danh sách kèm kết luận.", nhom: "hanh_chinh", don_vi_thuc_hien: "UBND phường", han: d(30), tinh_trang: "dang_thuc_hien", ket_qua: "Đã cưỡng chế 41/42 công trình.", created_at: t(360) },
+      { id: "kn-2", ket_luan_id: "kl-1", thu_tu: 2, noi_dung: "Kiểm điểm trách nhiệm tập thể, cá nhân có liên quan.", nhom: "trach_nhiem", don_vi_thuc_hien: "UBND phường", han: d(100), tinh_trang: "hoan_thanh", ket_qua: "Đã kiểm điểm 21 trường hợp.", created_at: t(360) },
+      { id: "kn-3", ket_luan_id: "kl-2", thu_tu: 1, noi_dung: "Thu hồi khoản chi sai chế độ nộp ngân sách.", nhom: "kinh_te", so_tien_kien_nghi: 125000000, so_tien_da_thu: 80000000, don_vi_thuc_hien: "UBND phường", han: d(-25), tinh_trang: "dang_thuc_hien", created_at: t(500) }
+    ];
+    fixture.tables.gs_nhat_ky = [
+      { id: "nk-1", doi_tuong: "phan_anh", doi_tuong_id: "pa-1", tinh_trang: "tiep_nhan", noi_dung: "Tiếp nhận thông tin.", author_label: "Ủy ban Kiểm tra", created_at: t(40) },
+      { id: "nk-2", doi_tuong: "phan_anh", doi_tuong_id: "pa-1", tinh_trang: "dang_xac_minh", noi_dung: "Giao UBND phường xác minh, báo cáo kết quả.", author_label: "Ủy ban Kiểm tra", created_at: t(38) },
+      { id: "nk-3", doi_tuong: "kien_nghi", doi_tuong_id: "kn-3", tinh_trang: "dang_thuc_hien", noi_dung: "Đã nộp 80 triệu đồng vào ngân sách.", author_label: "Ủy ban Kiểm tra", created_at: t(20) }
+    ];
   }
   let demoAccountRows = null;
   function demoAccounts(fixture) {
@@ -127,6 +151,7 @@
   function canRead(fixture, table, row) {
     if (!active) return false;
     if (table === "ubkt_tasks") return canSeeTask(fixture, row);
+    if (table.startsWith("gs_")) return ["ubkt", "admin"].includes(role);
     if (table === "system_notifications" && row.unit_name) return role === "unit" && canonical(row.unit_name) === canonical(profile(fixture).unit_name);
     if (role === "unit" && ["task_progress_logs","task_change_logs"].includes(table)) {
       return canSeeTask(fixture, fixture.tables.ubkt_tasks.find(task => task.id === row.task_id));
@@ -157,6 +182,7 @@
           await pauseWrite();
           if (!active) throw Error("Chưa đăng nhập.");
           if (table === "ubkt_tasks" && role === "unit") throw Error("Không có quyền ghi nhiệm vụ.");
+          if (table.startsWith("gs_") && !["ubkt", "admin"].includes(role)) throw Error("new row violates row-level security policy");
           if (table.startsWith("ld_") && (role === "unit" || table === "ld_tham_dinh")) throw Error("new row violates row-level security policy");
           if (table === "ld_ky_danh_gia" && operation !== "insert" && rows.some(row => matching(row) && row.trang_thai === "da_chot")) throw Error("Kỳ đánh giá đã kết thúc, không sửa được.");
           if (table === "ld_ky_danh_gia" && operation === "insert" && rows.some(row => row.trang_thai === "mo" && (row.loai_ky || "quy") === ((Array.isArray(payload) ? payload[0] : payload).loai_ky || "quy"))) throw Error("duplicate key value violates unique constraint");
