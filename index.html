@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="./assets/task-queue.20261231.css">
   <link rel="stylesheet" href="./assets/task-grid-pro.20261231a.css">
   <link rel="stylesheet" href="./assets/task-unit-layout.20261231a.css">
+  <link rel="stylesheet" href="./assets/accounts-cobalt.20261214a.css">
   <link rel="stylesheet" href="./assets/auth-experience.20261213.css">
   <link rel="stylesheet" href="./assets/auth-register.20261208.css">
   <link rel="stylesheet" href="./assets/auth-cobalt.20261213a.css">
@@ -704,55 +705,43 @@
           </section>
 
 
-          <section id="page-accounts" class="page hidden pm-admin-workspace" data-admin-only>
-            <header class="pm-admin-hero">
-              <div>
-                <div class="antd-eyebrow">PERMISSIONS · USER MANAGEMENT</div>
-                <h3>Tài khoản đơn vị</h3>
-                <p>Kiểm tra đăng ký, xác nhận Supabase Auth, gán đơn vị và quản lý quyền truy cập trên một luồng thống nhất.</p>
-              </div>
-              <button type="button" class="btn btn-ghost" onclick="loadAdminQueues(true)">
-                <span aria-hidden="true">↻</span> Đồng bộ Supabase
-              </button>
-            </header>
-
-            <div class="pm-admin-kpis" aria-label="Thống kê tài khoản">
-              <article><span class="is-blue">∑</span><div><small>Tổng tài khoản</small><b id="accountTotal">0</b><p>Gồm Quản trị và đơn vị</p></div></article>
-              <article><span class="is-amber">⌛</span><div><small>Chờ duyệt</small><b id="accountPending">0</b><p>Cần kiểm tra và gán đơn vị</p></div></article>
-              <article><span class="is-green">✓</span><div><small>Đang hoạt động</small><b id="accountApproved">0</b><p>Đã kích hoạt đăng nhập</p></div></article>
-              <article><span class="is-red">⊘</span><div><small>Tạm ngưng / từ chối</small><b id="accountBlocked">0</b><p>Không được truy cập hệ thống</p></div></article>
-            </div>
-
-            <section class="pm-admin-panel">
-              <div class="pm-admin-panel-head">
-                <div>
-                  <h4>Danh sách người dùng</h4>
-                  <p>Theo cấu trúc Filament: tìm kiếm, lọc trạng thái và thao tác trên từng người dùng.</p>
+          <section id="page-accounts" class="page hidden acc-page" data-admin-only>
+            <div class="acc-card">
+              <header class="acc-head">
+                <div class="acc-title">
+                  <span class="acc-title-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766v-.109a6.375 6.375 0 0 1 11.964-3.07M12 7.875a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 1.875a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z"/></svg></span>
+                  <h3>Danh sách tài khoản</h3>
                 </div>
-                <div class="pm-admin-segmented" role="tablist" aria-label="Lọc tài khoản">
-                  <button type="button" class="active" data-account-filter="all" onclick="setAccountFilter('all')">Tất cả</button>
-                  <button type="button" data-account-filter="pending" onclick="setAccountFilter('pending')">Chờ duyệt</button>
-                  <button type="button" data-account-filter="approved" onclick="setAccountFilter('approved')">Hoạt động</button>
-                  <button type="button" data-account-filter="blocked" onclick="setAccountFilter('blocked')">Đã khóa</button>
-                </div>
+                <button type="button" class="acc-btn" onclick="loadAdminQueues(true)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.023 9.348h4.992V4.356M2.985 19.644v-4.992h4.992m0 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182"/></svg>
+                  Làm mới
+                </button>
+              </header>
+              <div class="acc-kpis" role="group" aria-label="Lọc tài khoản">
+                <button type="button" class="acc-kpi active" aria-pressed="true" data-account-filter="all" onclick="setAccountFilter('all')"><span>Tất cả</span><b id="accountTotal">0</b></button>
+                <button type="button" class="acc-kpi is-amber" aria-pressed="false" data-account-filter="pending" onclick="setAccountFilter('pending')"><span>Chờ duyệt</span><b id="accountPending">0</b></button>
+                <button type="button" class="acc-kpi is-green" aria-pressed="false" data-account-filter="approved" onclick="setAccountFilter('approved')"><span>Đang hoạt động</span><b id="accountApproved">0</b></button>
+                <button type="button" class="acc-kpi is-red" aria-pressed="false" data-account-filter="blocked" onclick="setAccountFilter('blocked')"><span>Tạm ngưng, từ chối</span><b id="accountBlocked">0</b></button>
               </div>
-              <div class="pm-admin-toolbar">
-                <label class="pm-admin-search">
-                  <span aria-hidden="true">⌕</span>
-                  <input id="accountSearch" type="search" placeholder="Tìm họ tên, email, đơn vị..." oninput="renderAdminAccounts()">
+              <div class="acc-tools">
+                <label class="acc-search">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg>
+                  <input id="accountSearch" type="search" placeholder="Tìm họ tên, thư điện tử, đơn vị" oninput="renderAdminAccounts()" aria-label="Tìm tài khoản">
                 </label>
-                <select id="accountUnitFilter" class="field" onchange="renderAdminAccounts()">
+                <select id="accountUnitFilter" class="acc-select" onchange="renderAdminAccounts()" aria-label="Lọc theo đơn vị">
                   <option value="">Tất cả đơn vị</option>
                 </select>
-                <select id="accountRoleFilter" class="field" onchange="renderAdminAccounts()">
+                <select id="accountRoleFilter" class="acc-select" onchange="renderAdminAccounts()" aria-label="Lọc theo vai trò">
                   <option value="">Tất cả vai trò</option>
-                  <option value="admin">Quản trị hệ thống</option>
                   <option value="unit">Tài khoản đơn vị</option>
+                  <option value="vpdu">Văn phòng Đảng ủy</option>
+                  <option value="ubkt">Ủy ban Kiểm tra</option>
+                  <option value="admin">Quản trị hệ thống</option>
                 </select>
               </div>
               <datalist id="unitNameOptions"></datalist>
-              <div id="accountAdminList" class="pm-admin-table-wrap"></div>
-            </section>
+              <div id="accountAdminList" class="acc-list"></div>
+            </div>
           </section>
 
           <section id="page-approvals" class="page hidden tap-page" data-admin-only data-update-reviewer aria-labelledby="tapTitle">
@@ -1217,64 +1206,59 @@
 
 
   <!-- EDIT USER -->
-  <div id="userEditModal" class="modal">
-    <div class="modal-card card w-full max-w-3xl pm-filament-modal">
-      <div class="pm-modal-heading">
-        <div class="pm-modal-heading-icon is-violet" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"/></svg>
-        </div>
-        <div>
-          <div class="antd-modal-kicker">USER MANAGEMENT</div>
-          <h3>Chỉnh sửa người dùng</h3>
-          <p>Quản trị gán đơn vị và trạng thái truy cập; email đăng nhập được giữ nguyên để bảo đảm an toàn tài khoản.</p>
-        </div>
-        <button type="button" class="pm-modal-close" onclick="closeUserEditModal()" aria-label="Đóng">✕</button>
-      </div>
+  <div id="userEditModal" class="modal acc-modal" role="dialog" aria-modal="true" aria-labelledby="userEditTitle" onclick="if(event.target===this)closeUserEditModal()">
+    <section class="acc-modal-card">
+      <header class="acc-modal-head">
+        <h3 id="userEditTitle">Điều chỉnh tài khoản</h3>
+        <button type="button" class="acc-icon-btn" onclick="closeUserEditModal()" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </header>
       <input id="userEditId" type="hidden">
-      <div id="userEditAuthStatus" class="pm-auth-status-banner"></div>
-      <div class="pm-filament-form">
-        <div class="pm-form-grid">
-          <label class="pm-form-field">Họ và tên
-            <input id="userEditFullName" class="field" readonly>
+      <div class="acc-modal-body">
+        <div id="userEditAuthStatus" class="acc-modal-state" hidden></div>
+        <div class="acc-form">
+          <label class="acc-field">Họ và tên
+            <input id="userEditFullName" class="acc-input" readonly>
           </label>
-          <label class="pm-form-field">Email đăng nhập
-            <input id="userEditEmail" class="field" readonly>
+          <label class="acc-field">Thư điện tử đăng nhập
+            <input id="userEditEmail" class="acc-input" readonly>
           </label>
-          <label class="pm-form-field">Số điện thoại
-            <input id="userEditPhone" class="field" readonly>
+          <label class="acc-field">Số điện thoại
+            <input id="userEditPhone" class="acc-input" readonly>
           </label>
-          <label class="pm-form-field">Đơn vị đăng ký
-            <input id="userEditRequestedUnit" class="field" readonly>
+          <label class="acc-field">Đơn vị đăng ký
+            <input id="userEditRequestedUnit" class="acc-input" readonly>
           </label>
-          <label id="userEditUnitField" class="pm-form-field pm-span-2">Đơn vị được cấp quyền <span id="userEditUnitRequired">*</span>
-            <select id="userEditUnit" class="field">
-              <option value="">Chọn đơn vị được cấp quyền</option>
-            </select>
-            <small id="userEditUnitHelp" class="pm-field-help">Tài khoản đơn vị chỉ xem nhiệm vụ được giao cho đơn vị này.</small>
-          </label>
-          <label class="pm-form-field">Vai trò hệ thống
-            <select id="userEditRole" class="field" onchange="syncUserEditRoleFields()">
+          <label class="acc-field">Vai trò
+            <select id="userEditRole" class="acc-input" onchange="syncUserEditRoleFields()">
               <option value="unit">Tài khoản đơn vị</option>
+              <option value="vpdu">Văn phòng Đảng ủy</option>
+              <option value="ubkt">Ủy ban Kiểm tra</option>
               <option value="admin">Quản trị hệ thống</option>
             </select>
           </label>
-          <label class="pm-form-field">Trạng thái truy cập
-            <select id="userEditStatus" class="field">
+          <label class="acc-field">Trạng thái
+            <select id="userEditStatus" class="acc-input">
               <option value="approved">Đang hoạt động</option>
               <option value="suspended">Tạm ngưng</option>
               <option value="rejected">Từ chối</option>
             </select>
           </label>
-          <label class="pm-form-field pm-span-2">Ghi chú của Quản trị
-            <textarea id="userEditNote" class="field" rows="4" placeholder="Lý do điều chỉnh hoặc lưu ý khi cấp quyền"></textarea>
+          <label id="userEditUnitField" class="acc-field acc-span-2">Đơn vị được cấp quyền <span id="userEditUnitRequired" class="acc-req">*</span>
+            <select id="userEditUnit" class="acc-input">
+              <option value="">Chọn đơn vị</option>
+            </select>
+            <small id="userEditUnitHelp" hidden></small>
+          </label>
+          <label class="acc-field acc-span-2">Ý kiến của Quản trị
+            <textarea id="userEditNote" class="acc-input" rows="3" placeholder="Lý do điều chỉnh, tạm ngưng hoặc từ chối"></textarea>
           </label>
         </div>
       </div>
-      <div class="pm-modal-footer">
-        <button type="button" class="btn btn-ghost" onclick="closeUserEditModal()">Hủy</button>
-        <button type="button" class="btn btn-primary" onclick="saveUserProfileEdit()">Lưu người dùng</button>
-      </div>
-    </div>
+      <footer class="acc-modal-foot">
+        <button type="button" class="acc-btn" onclick="closeUserEditModal()">Hủy</button>
+        <button type="button" class="acc-btn is-primary" onclick="saveUserProfileEdit()">Lưu</button>
+      </footer>
+    </section>
   </div>
 
   <!-- REVIEW TASK UPDATE -->
@@ -1336,7 +1320,7 @@
 
   <script src="./assets/task-sources.20261231.js"></script>
   <script src="./assets/task-units.20261230.js"></script>
-  <script src="./assets/app-core.20261231d.js"></script>
+  <script src="./assets/app-core.20261231e.js"></script>
   <script src="./assets/task-progress.20261231b.js"></script>
   <link rel="stylesheet" href="./assets/task-progress.20261218.css">
   <script src="./assets/lanh-dao.20261231d.js"></script>
