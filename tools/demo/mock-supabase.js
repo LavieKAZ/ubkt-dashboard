@@ -54,7 +54,7 @@
   const failure = error => ({ data: null, error: { message: error.message } });
   let active = !["login", "register"].includes(demo);
   if (demo === "register") window.addEventListener("load", () => window.openRegisterModal());
-  let role = demo === "ubkt" ? "ubkt" : demo.startsWith("unit:") ? "unit" : "vpdu";
+  let role = demo === "ubkt" ? "ubkt" : demo === "admin" ? "admin" : demo.startsWith("unit:") ? "unit" : "vpdu";
   if (active) {
     sessionStorage.setItem("ubkt.session.tab", JSON.stringify({ id: "demo-" + role, last: liveNow(), remember: false }));
   } else {
@@ -78,6 +78,7 @@
 
   function profile(fixture) {
     if (role === "vpdu") return fixture.profile;
+    if (role === "admin") return { ...fixture.profile, id: "demo-admin", email: "quantri.demo@example.test", full_name: "Quản trị hệ thống", unit_name: null, role };
     if (role === "ubkt") return { ...fixture.profile, id: "demo-ubkt", email: "ubkt@example.test", full_name: "Ủy ban Kiểm tra", unit_name: "Ủy ban Kiểm tra", role };
     const requestedUnit = demo.slice(5);
     const unit = fixture.units.find(name => canonical(name) === canonical(requestedUnit)) || fixture.units[0];
@@ -98,6 +99,24 @@
   function source(fixture, table) {
     if (table === "user_profiles") return active ? [profile(fixture)] : [];
     return fixture.tables[table] ??= [];
+  }
+  let demoAccountRows = null;
+  function demoAccounts(fixture) {
+    if (demoAccountRows) return demoAccountRows;
+    const d = days => new Date(epoch - days * 86400000).toISOString();
+    const base = { phone: null, position_title: null, review_note: null, last_sign_in_at: null, banned_until: null, auth_providers: ["email"] };
+    demoAccountRows = [
+      { ...profile(fixture), ...base, created_at: d(200), reviewed_at: d(199), approval_status: "approved", is_active: true, email_confirmed_at: d(199), last_sign_in_at: d(0) },
+      { ...base, id: "acc-p1", email: "donvi.mttq@example.test", full_name: "Văn thư Ủy ban MTTQ", phone: "0900 000 001", position_title: "Chuyên viên", role: "unit", requested_unit: "Ủy ban MTTQ phường", unit_name: null, approval_status: "pending", is_active: false, created_at: d(1), reviewed_at: null, email_confirmed_at: null },
+      { ...base, id: "acc-p2", email: "chibo.kp3@example.test", full_name: "Chi bộ Khu phố 3", phone: "0900 000 002", position_title: "Bí thư Chi bộ", role: "unit", requested_unit: "Chi bộ Khu phố 3", unit_name: null, approval_status: "pending", is_active: false, created_at: d(2), reviewed_at: null, email_confirmed_at: d(2), auth_providers: ["google"] },
+      { ...base, id: "acc-a1", email: "vpdu@example.test", full_name: "Văn phòng Đảng ủy", role: "vpdu", requested_unit: "Văn phòng Đảng ủy", unit_name: null, approval_status: "approved", is_active: true, created_at: d(150), reviewed_at: d(149), email_confirmed_at: d(149), last_sign_in_at: d(1), auth_providers: ["email", "google"] },
+      { ...base, id: "acc-a2", email: "ubndphuong@example.test", full_name: "Văn phòng UBND phường", position_title: "Chuyên viên", role: "unit", requested_unit: "UBND phường", unit_name: "UBND phường", approval_status: "approved", is_active: true, created_at: d(120), reviewed_at: d(119), email_confirmed_at: d(119), last_sign_in_at: d(3) },
+      { ...base, id: "acc-a3", email: "congan@example.test", full_name: "Đảng ủy Công an phường", role: "unit", requested_unit: "Đảng ủy Công an phường", unit_name: "Đảng ủy Công an phường", approval_status: "approved", is_active: true, created_at: d(90), reviewed_at: d(89), email_confirmed_at: null },
+      { ...base, id: "acc-q1", email: "quantri@example.test", full_name: "Quản trị hệ thống", role: "admin", requested_unit: null, unit_name: null, approval_status: "approved", is_active: true, created_at: d(220), reviewed_at: d(220), email_confirmed_at: d(220), last_sign_in_at: d(5) },
+      { ...base, id: "acc-s1", email: "doanphuong@example.test", full_name: "Đoàn phường", role: "unit", requested_unit: "Đoàn Thanh niên phường", unit_name: "Đoàn Thanh niên phường", approval_status: "suspended", is_active: false, review_note: "Đơn vị đề nghị cấp lại tài khoản mới.", created_at: d(60), reviewed_at: d(10), email_confirmed_at: d(59) },
+      { ...base, id: "acc-r1", email: "canhan@example.test", full_name: "Tài khoản cá nhân", role: "unit", requested_unit: "Không rõ", unit_name: null, approval_status: "rejected", is_active: false, review_note: "Không thuộc cơ quan, đơn vị sử dụng hệ thống.", created_at: d(30), reviewed_at: d(29), email_confirmed_at: null }
+    ];
+    return demoAccountRows;
   }
   function canSeeTask(fixture, task) {
     if (role !== "unit") return true;
@@ -243,7 +262,15 @@
       const fixture = await ready;
       if (!active) throw Error("Chưa đăng nhập.");
       if (name === "list_task_update_requests") return ok(source(fixture, "task_update_requests").filter(row => canRead(fixture, "task_update_requests", row)));
-      if (name === "admin_list_user_accounts") return ok(source(fixture, "user_profiles"));
+      if (name === "admin_list_user_accounts") return ok(demoAccounts(fixture));
+      if (name === "set_user_account_access") {
+        const list = demoAccounts(fixture); const row = list.find(item => item.id === args.p_user_id);
+        if (!row) throw Error("Không tìm thấy tài khoản.");
+        Object.assign(row, { role: args.p_role, approval_status: args.p_decision, is_active: args.p_decision === "approved",
+          unit_name: args.p_role === "unit" ? args.p_unit_name : null, review_note: args.p_note, reviewed_at: new Date(epoch).toISOString(),
+          email_confirmed_at: args.p_decision === "approved" ? (row.email_confirmed_at || new Date(epoch).toISOString()) : row.email_confirmed_at });
+        return ok(row);
+      }
       await pauseWrite();
       const tasks = source(fixture, "ubkt_tasks");
       if(name==="resolve_task_lead_duplicates"){
