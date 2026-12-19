@@ -21,10 +21,12 @@ class FakeR2 {
     return { size: buf.length };
   }
   async head(key) { const i = this.items.get(key); return i ? { size: i.buf.length, checksums: i.checksums } : null; }
-  async get(key) {
+  async get(key, opt = {}) {
     const i = this.items.get(key); if (!i) return null;
-    return { body: new Blob([i.buf]).stream(), size: i.buf.length, httpMetadata: i.opt.httpMetadata, customMetadata: i.opt.customMetadata };
+    const buf = opt.range ? i.buf.subarray(opt.range.offset, opt.range.offset + opt.range.length) : i.buf;
+    return { body: new Blob([buf]).stream(), size: i.buf.length, httpMetadata: i.opt.httpMetadata, customMetadata: i.opt.customMetadata };
   }
+  async delete(key) { this.items.delete(key); }
 }
 const env = { SUPABASE_URL: "https://sb.test", SUPABASE_ANON_KEY: "anon", SUPABASE_SERVICE_ROLE_KEY: "svc", ALLOWED_ORIGINS: ORIGIN, KHO: new FakeR2() };
 
@@ -62,6 +64,10 @@ assert.equal((await upload("tok-unit", "t2", "a.pdf", pdf)).status, 403, "đơn 
 assert.equal((await upload(null, "t1", "a.pdf", pdf)).status, 401);
 assert.equal((await upload("tok-bad", "t1", "a.pdf", pdf)).status, 401);
 assert.equal((await upload("tok-unit", "t1", "a.exe", pdf)).status, 415);
+const before = env.KHO.items.size;
+assert.equal((await upload("tok-unit", "t1", "gia.pdf", Buffer.from("<html><script>x</script></html>"))).status, 415, "chặn tệp giả đuôi");
+assert.equal(env.KHO.items.size, before, "tệp giả đuôi bị xóa khỏi kho");
+assert.equal((await upload("tok-unit", "t1", "anh.png", Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))).status, 200);
 assert.equal((await upload("tok-unit", "t1", "../x.pdf", pdf)).status, 200, "tên tệp được làm sạch");
 assert.equal((await upload("tok-unit", "t1/../t2", "a.pdf", pdf)).status, 400);
 assert.equal((await upload("tok-unit", "t1", "a.pdf", pdf, "0".repeat(64))).status, 422, "R2 từ chối khi mã kiểm tra sai");

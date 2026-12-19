@@ -16,6 +16,15 @@ const MIME = new Map([
   ["png", "image/png"],
 ]);
 const KEEP_MONTHS = 6;
+// Chữ ký đầu tệp theo loại: chặn tệp giả đuôi (ví dụ trang web đổi tên thành .pdf).
+const SIGNATURES = {
+  pdf: [[0x25, 0x50, 0x44, 0x46]],
+  png: [[0x89, 0x50, 0x4e, 0x47]],
+  jpg: [[0xff, 0xd8, 0xff]], jpeg: [[0xff, 0xd8, 0xff]],
+  docx: [[0x50, 0x4b, 0x03, 0x04]], xlsx: [[0x50, 0x4b, 0x03, 0x04]],
+  doc: [[0xd0, 0xcf, 0x11, 0xe0]], xls: [[0xd0, 0xcf, 0x11, 0xe0]],
+};
+const matchesSignature = (ext, bytes) => (SIGNATURES[ext] || []).some(sig => sig.every((b, i) => bytes[i] === b));
 
 class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -137,6 +146,12 @@ async function uploadEvidence(request, env) {
     throw new HttpError(422, "Tệp bị lỗi trong lúc gửi, vui lòng gửi lại.");
   }
   if (!stored) throw new HttpError(409, "Tệp đã tồn tại.");
+  const head = await env.KHO.get(key, { range: { offset: 0, length: 8 } });
+  const bytes = head ? new Uint8Array(await new Response(head.body).arrayBuffer()) : new Uint8Array();
+  if (!matchesSignature(extOf(fileName), bytes)) {
+    await env.KHO.delete(key);
+    throw new HttpError(415, "Nội dung tệp không đúng loại tệp đã chọn.");
+  }
   return json({ path: `r2:${key}`, size: stored.size, sha256 });
 }
 
