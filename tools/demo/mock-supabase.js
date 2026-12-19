@@ -299,6 +299,13 @@
       if (!active) throw Error("Chưa đăng nhập.");
       if (name === "list_task_update_requests") return ok(source(fixture, "task_update_requests").filter(row => canRead(fixture, "task_update_requests", row)));
       if (name === "admin_list_user_accounts") return ok(demoAccounts(fixture));
+      if (name === "xuat_nhiem_vu_luu_tru") {
+        if (!["admin", "vpdu", "ubkt"].includes(role)) throw Error("Không có quyền xem dữ liệu lưu trữ.");
+        return ok([
+          { nguon: "Thông báo kết luận", van_ban: "Thông báo số 117-TB/VPĐU ngày 25/6/2026", noi_dung: "Rà soát, đề xuất nhân sự Bí thư Chi đoàn các khu phố sau sắp xếp.", don_vi_chu_tri: "Đoàn phường", don_vi_phoi_hop: "", thoi_han: "2026-10-30", ket_qua: "Đã đề xuất.", tinh_trang: "hoàn thành", tham_dinh: "Hoàn thành", ngay_tao: "2026-06-26T02:00:00Z", thu_tu: 1, dot_luu_tru: "Lưu trữ ngày 15/12/2026" },
+          { nguon: "Ý kiến chỉ đạo của TTĐU", van_ban: "Công văn đến số 15", noi_dung: "Tham mưu báo cáo.", don_vi_chu_tri: "UBND phường", don_vi_phoi_hop: "MTTQ", thoi_han: "", ket_qua: "", tinh_trang: "đang thực hiện", tham_dinh: "Đang xử lý", ngay_tao: "2026-12-01T02:00:00Z", thu_tu: 2, dot_luu_tru: "Lưu trữ ngày 15/12/2026" }
+        ]);
+      }
       if (name === "set_user_account_access") {
         const list = demoAccounts(fixture); const row = list.find(item => item.id === args.p_user_id);
         if (!row) throw Error("Không tìm thấy tài khoản.");
