@@ -99,6 +99,13 @@
   function source(fixture, table) {
     if (table === "user_profiles") return active ? [profile(fixture)] : [];
     if (table.startsWith("gs_") && !fixture.tables[table]) seedGs(fixture);
+    if (table === "ubnd_phan_cong" && !fixture.tables[table]) fixture.tables[table] = [
+      { id: "pc-1", task_id: "demo-ubnd-3", don_vi: "Phòng Nội vụ", noi_dung: "Rà soát hồ sơ cán bộ liên quan, báo cáo kết quả khắc phục.", thoi_han: "2026-12-20",
+        trang_thai: "de_nghi_hoan_thanh", ket_qua: "Đã rà soát 12 hồ sơ, hoàn thiện danh sách khắc phục.", van_ban_so: "45/BC-NV", van_ban_ngay: "2026-12-12",
+        nhan_xet: null, giao_luc: "2026-12-05T08:00:00+07:00", updated_at: "2026-12-12T08:00:00+07:00" },
+      { id: "pc-2", task_id: "demo-ubnd-3", don_vi: "Trạm Y tế", noi_dung: "Cung cấp số liệu kiểm tra an toàn thực phẩm quý IV.", thoi_han: "2026-12-20",
+        trang_thai: "dang_thuc_hien", ket_qua: null, van_ban_so: null, van_ban_ngay: null, nhan_xet: null, giao_luc: "2026-12-05T08:00:00+07:00", updated_at: "2026-12-05T08:00:00+07:00" }
+    ];
     return fixture.tables[table] ??= [];
   }
   function seedGs(fixture) {
@@ -146,6 +153,7 @@
   function canSeeTask(fixture, task) {
     if (role !== "unit") return true;
     const unit = canonical(profile(fixture).unit_name);
+    if (source(fixture, "ubnd_phan_cong").some(row => row.task_id === task?.id && canonical(row.don_vi) === unit)) return true;
     return [task?.data?.unit, ...(Array.isArray(task?.data?.coUnits)?task.data.coUnits:String(task?.data?.coUnit||"").split(/[;,]/))].some(value => canonical(value) === unit);
   }
   const ldTask = (fixture, id) => source(fixture, "ubkt_tasks").find(item => item.id === id && item.data.ldVanBanId);
@@ -153,6 +161,7 @@
     if (!active) return false;
     if (table === "ubkt_tasks") return canSeeTask(fixture, row);
     if (table.startsWith("gs_")) return ["ubkt", "admin"].includes(role);
+    if (table === "ubnd_phan_cong") { if (role !== "unit") return true; const unit = canonical(profile(fixture).unit_name); return unit === "ubnd phường" || canonical(row.don_vi) === unit; }
     if (table === "system_notifications" && row.unit_name) return role === "unit" && canonical(row.unit_name) === canonical(profile(fixture).unit_name);
     if (role === "unit" && ["task_progress_logs","task_change_logs"].includes(table)) {
       return canSeeTask(fixture, fixture.tables.ubkt_tasks.find(task => task.id === row.task_id));
@@ -307,6 +316,29 @@
       }
       await pauseWrite();
       const tasks = source(fixture, "ubkt_tasks");
+      if (["ubnd_giao_don_vi","ubnd_thu_hoi_don_vi","don_vi_de_nghi_xong","ubnd_tham_dinh_don_vi"].includes(name)) {
+        const pc = source(fixture, "ubnd_phan_cong"), me = canonical(profile(fixture).unit_name), task = tasks.find(t => t.id === args.p_task_id);
+        const log = content => source(fixture, "task_progress_logs").unshift({ id: demoId(), task_id: args.p_task_id, author_id: profile(fixture).id, author_name: profile(fixture).full_name,
+          author_role: "unit", entry_type: name === "don_vi_de_nghi_xong" ? "de_nghi_xong_phan_viec" : name === "ubnd_tham_dinh_don_vi" ? "tham_dinh_cap_mot" : "phan_cong", content, created_at: iso() });
+        const lead = role === "unit" && me === "ubnd phường" && canonical(task?.data?.unit) === "ubnd phường";
+        if (name === "don_vi_de_nghi_xong") {
+          const row = pc.find(r => r.task_id === args.p_task_id && canonical(r.don_vi) === me && ["dang_thuc_hien","tra_lai"].includes(r.trang_thai));
+          if (!row) throw Error("Không có phần việc đang thực hiện để đề nghị hoàn thành");
+          Object.assign(row, { trang_thai: "de_nghi_hoan_thanh", ket_qua: args.p_ket_qua, van_ban_so: args.p_van_ban_so, van_ban_ngay: args.p_van_ban_ngay, updated_at: iso() });
+          log(profile(fixture).unit_name + " đề nghị công nhận hoàn thành phần việc: " + args.p_ket_qua); return ok(row);
+        }
+        if (!lead) throw Error("Chỉ Ủy ban nhân dân phường phân công nhiệm vụ do mình chủ trì");
+        if (name === "ubnd_giao_don_vi") {
+          args.p_don_vi.forEach(dv => { const old = pc.find(r => r.task_id === args.p_task_id && r.don_vi === dv);
+            if (old) Object.assign(old, { noi_dung: args.p_noi_dung, thoi_han: args.p_thoi_han }); else pc.push({ id: demoId(), task_id: args.p_task_id, don_vi: dv, noi_dung: args.p_noi_dung, thoi_han: args.p_thoi_han, trang_thai: "dang_thuc_hien", giao_luc: iso(), updated_at: iso() }); });
+          log("Giao " + args.p_don_vi.join(", ") + ": " + args.p_noi_dung); return ok(pc.filter(r => r.task_id === args.p_task_id));
+        }
+        const row = pc.find(r => r.task_id === args.p_task_id && r.don_vi === args.p_don_vi);
+        if (name === "ubnd_thu_hoi_don_vi") { if (!row || row.trang_thai === "hoan_thanh") throw Error("Không thu hồi được phần việc"); pc.splice(pc.indexOf(row), 1); log("Thu hồi phần việc đã giao " + args.p_don_vi); return ok(null); }
+        if (!row || row.trang_thai !== "de_nghi_hoan_thanh") throw Error("Phần việc chưa có đề nghị công nhận");
+        Object.assign(row, { trang_thai: args.p_dat ? "hoan_thanh" : "tra_lai", nhan_xet: args.p_nhan_xet, updated_at: iso() });
+        log((args.p_dat ? "Công nhận hoàn thành phần việc của " : "Trả lại phần việc của ") + args.p_don_vi + (args.p_nhan_xet ? ": " + args.p_nhan_xet : "")); return ok(row);
+      }
       if(name==="resolve_task_lead_duplicates"){
         if(role!=="ubkt")throw Error("Chỉ Quản trị và UBKT được rà soát trùng chủ trì.");
         const selected=tasks.filter(item=>args.p_ids.includes(item.id));
