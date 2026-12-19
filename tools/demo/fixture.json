@@ -16,7 +16,14 @@
     "Ban Chỉ huy Quân sự phường",
     "Hội đồng nhân dân phường",
     "Văn phòng Đảng ủy",
-    "UBND phường"
+    "UBND phường",
+    "Văn phòng UBND và HĐND",
+    "Phòng Nội vụ",
+    "Phòng Kinh tế - Hạ tầng",
+    "Phòng Văn hóa - Khoa học",
+    "Trung tâm Phục vụ hành chính công",
+    "Trung tâm Cung ứng dịch vụ công",
+    "Trạm Y tế"
   ],
   "tables": {
     "ubkt_tasks": [
