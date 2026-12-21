@@ -6,6 +6,8 @@ Module báo cáo, thẩm định KT-GS nằm tại `apps/bao-cao-ktgs/`. Đọc 
 
 Trước khi sửa giao diện, cơ sở dữ liệu hoặc rà soát trải nghiệm, đọc `docs/ky-nang/nang-cap-ubkt-dashboard.md` (vai trò, quy tắc câu chữ, cách rà soát, giới hạn khi viết mã).
 
+Khi thiết kế màn hình hoặc phân tích luồng xử lý, đọc thêm `docs/ky-nang/giao-dien-va-logic.md` (ngôn ngữ thiết kế, mô hình nghiệp vụ, cách phân tích logic, phiếu thiết kế, tự kiểm).
+
 ## Rà soát cấu trúc mã bằng deslop-please
 
 Dùng [`deslop-please`](https://github.com/deterministic-machines/deslop-please) để kiểm tra cấu trúc mã theo nguyên tắc "mô-đun sâu, giao diện hẹp".
