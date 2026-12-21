@@ -32,6 +32,7 @@
   <link rel="stylesheet" href="./assets/auth-cobalt.20261213a.css">
   <link rel="stylesheet" href="./assets/progress-journal.20261231a.css">
   <link rel="stylesheet" href="./assets/ui-motion.20261210.css">
+  <style>#registerSubUnitField[hidden],#completeSubUnitField[hidden]{display:none!important}</style>
 </head>
 <body class="sidebar-collapsed">
   <!-- LANDING -->
@@ -123,9 +124,13 @@
               <select id="completeUnit" required aria-required="true" aria-describedby="completeUnitHelp"><option value="">Chọn đơn vị trong danh mục</option></select>
               <small id="completeUnitHelp" class="ax-help">Sau khi được duyệt, tài khoản chỉ làm việc với nhiệm vụ của đơn vị này.</small>
             </div>
+            <div class="ax-field" id="completeSubUnitField" hidden>
+              <label for="completeSubUnit">Bộ phận thuộc Ủy ban nhân dân phường <span class="ax-req" aria-hidden="true">*</span></label>
+              <select id="completeSubUnit" aria-required="true"><option value="">Chọn bộ phận</option></select>
+            </div>
             <div class="ax-field">
-              <label for="completePosition">Chức vụ / bộ phận <span class="ax-optional">(không bắt buộc)</span></label>
-              <input id="completePosition" type="text" autocomplete="organization-title" maxlength="120">
+              <label for="completePosition">Chức danh <span class="ax-req" aria-hidden="true">*</span></label>
+              <input id="completePosition" type="text" autocomplete="organization-title" maxlength="120" required aria-required="true">
             </div>
             <p id="completeMessage" class="ax-error" role="alert" hidden></p>
             <button id="completeSubmit" type="submit" class="ax-btn ax-btn-primary">
@@ -843,9 +848,15 @@
                 <select id="registerUnit" class="rg-input" required aria-required="true" aria-describedby="registerUnitError"><option value="">Chọn đơn vị trong danh mục</option></select>
                 <p id="registerUnitError" class="rg-field-error" hidden></p>
               </div>
+              <div class="rg-field" id="registerSubUnitField" hidden>
+                <label for="registerSubUnit" class="rg-label">Bộ phận thuộc Ủy ban nhân dân phường<span class="rg-req" aria-hidden="true">*</span></label>
+                <select id="registerSubUnit" class="rg-input" aria-required="true" aria-describedby="registerSubUnitError"><option value="">Chọn bộ phận</option></select>
+                <p id="registerSubUnitError" class="rg-field-error" hidden></p>
+              </div>
               <div class="rg-field">
-                <label for="registerPosition" class="rg-label">Chức vụ / bộ phận <span class="rg-optional">(không bắt buộc)</span></label>
-                <input id="registerPosition" class="rg-input" type="text" autocomplete="organization-title" maxlength="120" placeholder="VD: Chuyên viên">
+                <label for="registerPosition" class="rg-label">Chức danh<span class="rg-req" aria-hidden="true">*</span></label>
+                <input id="registerPosition" class="rg-input" type="text" autocomplete="organization-title" maxlength="120" placeholder="VD: Chuyên viên" required aria-required="true" aria-describedby="registerPositionError">
+                <p id="registerPositionError" class="rg-field-error" hidden></p>
               </div>
             </div>
           </section>
@@ -1326,11 +1337,11 @@
 
   <script src="./assets/task-sources.20261231.js"></script>
   <script src="./assets/task-units.20261230.js"></script>
-  <script src="./assets/app-core.20261219i.js"></script>
+  <script src="./assets/app-core.20261221a.js"></script>
   <script src="./assets/task-progress.20261219a.js"></script>
   <link rel="stylesheet" href="./assets/task-progress.20261218.css">
   <script src="./assets/lanh-dao.20261231d.js"></script>
-  <script src="./assets/task-grid-final.20261231n.js"></script>
+  <script src="./assets/task-grid-final.20261231o.js"></script>
   <script src="./assets/ubnd-phan-cong.20261219a.js"></script>
   <link rel="stylesheet" href="./assets/ubnd-phan-cong.20261219a.css">
   <script src="./assets/title-highlight.20261231a.js"></script>
@@ -1339,7 +1350,7 @@
   <script src="./assets/task-approvals.20261221.js"></script>
   <script src="./assets/dashboard-overview.20261231f.js"></script>
   <script src="./assets/task-queue.20261231b.js"></script>
-  <script src="./assets/auth-experience.20261219a.js"></script>
+  <script src="./assets/auth-experience.20261221a.js"></script>
   <script src="./assets/auth-register.20261006rg2.js"></script>
   <div id="moduleToast" class="module-toast" role="status" aria-live="polite" aria-atomic="true" data-tone="info">
     <div class="module-toast-icon" aria-hidden="true">

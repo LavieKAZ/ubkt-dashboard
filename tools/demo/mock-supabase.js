@@ -48,7 +48,7 @@
   // Cột thật của bảng trên CSDL: chặn truy vấn cột không tồn tại như PostgREST.
   const KNOWN_COLUMNS = { task_progress_logs: ["id","task_id","author_id","author_name","content","self_assessment","assessment_note",
     "reporting_period","evidence_url","evidence_path","evidence_name","created_at","entry_type","han_che","kien_nghi","van_ban_so",
-    "van_ban_ngay","van_ban_trich_yeu","author_role","author_position","corrects_log_id","ky_bao_cao"] };
+    "van_ban_ngay","van_ban_trich_yeu","author_role","author_position","author_unit","corrects_log_id","ky_bao_cao"] };
   const pauseWrite = () => new Promise(resolve => setTimeout(resolve, 250));
   const ok = data => ({ data: structuredClone(data), error: null });
   const failure = error => ({ data: null, error: { message: error.message } });
@@ -200,6 +200,11 @@
             result = (Array.isArray(payload) ? payload : [payload]).map(value => {
               const input = { ...structuredClone(value) };
               input.id ??= demoId();
+              if (table === "task_progress_logs") {
+                const actor = profile(fixture);
+                Object.assign(input, { author_id: actor.id, author_role: actor.role, author_position: actor.position_title || null,
+                  author_unit: actor.unit_name || actor.requested_unit || null, author_name: actor.full_name || actor.unit_name || "Tài khoản" });
+              }
               const previous = rows.find(row => row[conflict] === input[conflict]);
               if (previous) {
                 if (operation === "insert") throw Error("Bản ghi đã tồn tại.");
@@ -319,7 +324,7 @@
       if (["ubnd_giao_don_vi","ubnd_thu_hoi_don_vi","don_vi_de_nghi_xong","ubnd_tham_dinh_don_vi"].includes(name)) {
         const pc = source(fixture, "ubnd_phan_cong"), me = canonical(profile(fixture).unit_name), task = tasks.find(t => t.id === args.p_task_id);
         const log = content => source(fixture, "task_progress_logs").unshift({ id: demoId(), task_id: args.p_task_id, author_id: profile(fixture).id, author_name: profile(fixture).full_name,
-          author_role: "unit", entry_type: name === "don_vi_de_nghi_xong" ? "de_nghi_xong_phan_viec" : name === "ubnd_tham_dinh_don_vi" ? "tham_dinh_cap_mot" : "phan_cong", content, created_at: iso() });
+          author_role: "unit", author_position: profile(fixture).position_title, author_unit: profile(fixture).unit_name, entry_type: name === "don_vi_de_nghi_xong" ? "de_nghi_xong_phan_viec" : name === "ubnd_tham_dinh_don_vi" ? "tham_dinh_cap_mot" : "phan_cong", content, created_at: iso() });
         const lead = role === "unit" && me === "ubnd phường" && canonical(task?.data?.unit) === "ubnd phường";
         if (name === "don_vi_de_nghi_xong") {
           const row = pc.find(r => r.task_id === args.p_task_id && canonical(r.don_vi) === me && ["dang_thuc_hien","tra_lai"].includes(r.trang_thai));
@@ -419,7 +424,7 @@
       function addLog(entry) {
         const created_at = iso(), id = demoId();
         const log = { ...entry, task_id: row.id, id, author_id: actor.id, author_name: actor.full_name,
-          author_role: actor.role, author_position: actor.position_title, created_at };
+          author_role: actor.role, author_position: actor.position_title, author_unit: actor.unit_name || actor.requested_unit || null, created_at };
         logs.unshift(log);
         return log;
       }
