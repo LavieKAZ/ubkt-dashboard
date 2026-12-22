@@ -61,7 +61,7 @@ function readDraft(unit: Unit, period: Period): ReportDraft {
 
 export default function PublicSubmission() {
   const [plans, setPlans] = useState(false)
-  function notifyFailure(message:string) {
+  function notifyFailure(message:string, code?:string) {
     if (message === codeError) {
       setAskCode(true)
       setNotice('Đề nghị nhập lại mã xác nhận.')
@@ -69,6 +69,8 @@ export default function PublicSubmission() {
       setNotice('Kỳ báo cáo đã kết thúc. Đề nghị liên hệ Ủy ban Kiểm tra.')
     } else if (!navigator.onLine || /fetch|network|timeout/i.test(message)) {
       setNotice('Chưa xác nhận được việc tiếp nhận. Đề nghị kiểm tra kết nối và thử lại.')
+    } else if (code === 'P0001' && message.length < 200) {
+      setNotice(message)
     } else setNotice('Chưa nộp được báo cáo. Đề nghị thử lại sau.')
   }
   const [units, setUnits] = useState<Unit[]>([])
@@ -168,7 +170,7 @@ export default function PublicSubmission() {
         muc: muc.map(m => ({ loai: m.loai, mo_ta: m.mo_ta, so_vb: m.so_vb, ngay_vb: ngayISO(m.ngay_vb), so_lieu: quySoLieu(m), thong_tin: m.thong_tin })) },
     })
     if (error) {
-      notifyFailure(error.message)
+      notifyFailure(error.message, error.code)
       return
     }
     if (data !== 'ok') throw new Error()
@@ -215,7 +217,7 @@ export default function PublicSubmission() {
           nguoi_nop: sender, bao_cao, cuoc },
       })
       if (error) {
-        notifyFailure(error.message)
+        notifyFailure(error.message, error.code)
         return
       }
       if (data !== 'ok') throw new Error()

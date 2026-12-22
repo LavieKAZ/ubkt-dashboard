@@ -169,7 +169,8 @@ language plpgsql security invoker set search_path='' as $$
 begin
   return tdk_private.nop_cong_khai(p);
 exception when others then
-  if sqlerrm in ('Mã nộp không đúng.','Kỳ báo cáo không mở.') then
+  -- Câu nghiệp vụ do hàm nộp tự nêu (mã P0001) giữ nguyên để đơn vị biết cần sửa gì.
+  if sqlstate='P0001' then
     raise exception '%',sqlerrm;
   end if;
   raise log 'tdk_nop_cong_khai %',sqlstate;
@@ -180,7 +181,8 @@ language plpgsql security invoker set search_path='' as $$
 begin
   return tdk_private.nop_thang(p);
 exception when others then
-  if sqlerrm in ('Mã nộp không đúng.','Kỳ báo cáo không mở.') then
+  -- Câu nghiệp vụ do hàm nộp tự nêu (mã P0001) giữ nguyên để đơn vị biết cần sửa gì.
+  if sqlstate='P0001' then
     raise exception '%',sqlerrm;
   end if;
   raise log 'tdk_nop_thang %',sqlstate;
