@@ -19,7 +19,7 @@ export const supabase: SupabaseClient = DEMO
 
 export type Unit = {
   id: string; ten: string; nhom: string; bieu: 'A' | 'B' | 'C' | 'D' | 'E' | 'X'
-  cap_tren: string | null; linh_vuc: string[]; tai_khoan: string | null; stt: number | null
+  hieu_luc?: boolean; cap_tren: string | null; linh_vuc: string[]; tai_khoan: string | null; stt: number | null
 }
 export type Period = { id: string; ten: string; loai: 'nam' | '6_thang' | 'thang'; tu_ngay: string; den_ngay: string; han_nop: string | null; han_nop_luc?: string | null; mo: boolean }
 export type CatalogItem = {

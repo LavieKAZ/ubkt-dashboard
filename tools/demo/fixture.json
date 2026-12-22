@@ -1,4 +1,5 @@
 {
+  "keHoachNam": {"nam": 2027, "donVi": "CB001", "dangBo": "TT001", "hetHieuLuc": ["TT011"], "canBo": "Cán bộ địa bàn 01"},
   "profile": {
     "id": "demo-vpdu",
     "email": "vpdu@example.test",

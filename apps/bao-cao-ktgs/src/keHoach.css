@@ -1,0 +1,265 @@
+.kh-entry {
+  padding: 8px 16px;
+  text-align: center;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+.kh-entry button,
+.kh button {
+  color: var(--info-hover);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-height: 36px;
+  padding: 6px 14px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: normal;
+}
+main.kh {
+  width: min(1240px, 96%);
+  max-width: none;
+  margin: 24px auto;
+  padding: 0;
+  font-size: 14px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+main.kh-form {
+  width: min(1040px, 96%);
+}
+.kh header,
+.kh-tools,
+.kh footer {
+  position: static;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  margin: 0 0 14px;
+  background: none;
+  border: none;
+  box-shadow: none;
+  height: auto;
+}
+.kh footer {
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+.kh h1,
+.kh h2 {
+  margin: 0;
+  line-height: 1.35;
+}
+.kh h2 {
+  font-size: 17px;
+  margin-bottom: 10px;
+}
+.kh header h2 {
+  margin: 0;
+}
+.kh section,
+.kh table {
+  margin: 12px 0;
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 12px;
+  box-shadow: var(--sh);
+  padding: 18px;
+}
+.kh fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.kh .kh-cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px;
+}
+.kh section.kh-cols {
+  align-items: start;
+}
+.kh .kh-cols + label,
+.kh-line {
+  margin-top: 14px;
+}
+.kh-line {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.kh label {
+  display: block;
+  font-size: 14px;
+  color: var(--body);
+  font-weight: 600;
+}
+.kh label > span {
+  color: var(--err);
+}
+.kh input,
+.kh select,
+.kh output {
+  margin-top: 5px;
+  display: block;
+  width: 100%;
+  font: inherit;
+  font-weight: 400;
+  background: var(--card);
+  border: 1px solid var(--input);
+  border-radius: 8px;
+  padding: 6px 10px;
+  height: 36px;
+  color: var(--ink);
+}
+.kh button:hover,
+.kh-entry button:hover,
+.kh tbody tr:hover td {
+  background: var(--info-soft);
+}
+.kh button.primary,
+.kh button[aria-pressed='true'] {
+  color: var(--card);
+  background: var(--info);
+  border-color: var(--info);
+}
+.kh .kh-tools {
+  justify-content: flex-start;
+}
+.kh-tools select {
+  width: auto;
+  max-width: 100%;
+}
+.kh-tools select:first-of-type {
+  margin-left: auto;
+}
+.kh-summary {
+  color: var(--body);
+  margin: 10px 0;
+}
+.kh table {
+  width: 100%;
+  min-width: 0;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  padding: 0;
+}
+.kh th,
+.kh td {
+  text-align: left;
+  white-space: normal;
+  padding: 10px 14px;
+  font-size: 14px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--body);
+  height: auto;
+}
+.kh th {
+  background: var(--table);
+  color: var(--ink);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.kh th:first-child {
+  width: 40%;
+}
+.kh th:nth-child(3) {
+  width: 28%;
+}
+.kh td button {
+  padding: 0;
+  border: 0;
+  text-align: left;
+  background: none;
+  min-height: 24px;
+}
+.kh .kh-bad,
+.kh [role='alert'],
+.kh .kh-late button {
+  color: var(--err);
+}
+.kh .kh-good {
+  color: var(--ok);
+  font-weight: 600;
+}
+.kh li {
+  margin: 6px 0;
+}
+@media (max-width: 800px) {
+  main.kh,
+  main.kh-form {
+    width: 100%;
+    padding: 0 12px;
+    margin: 16px auto;
+  }
+  .kh h1 {
+    font-size: 21px;
+  }
+  .kh-entry button,
+  .kh button,
+  .kh td button,
+  .kh input,
+  .kh select,
+  .kh output {
+    min-height: 44px;
+  }
+  .kh input,
+  .kh select {
+    font-size: 16px;
+  }
+  .kh .kh-cols,
+  .kh .kh-tools {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .kh section {
+    padding: 14px;
+  }
+  .kh-tools select,
+  .kh footer button {
+    width: 100%;
+  }
+  .kh table,
+  .kh tbody,
+  .kh tr {
+    display: block;
+    width: 100%;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .kh thead {
+    display: none;
+  }
+  .kh tr {
+    padding: 8px 12px;
+    margin: 10px 0;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  .kh td {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    padding: 6px 0;
+    width: 100%;
+    border: none;
+  }
+  .kh td:first-child {
+    display: block;
+    border-bottom: 1px solid var(--line);
+    padding: 0;
+  }
+  .kh td[data-label]::before {
+    content: attr(data-label);
+    color: var(--sub);
+    font-weight: 400;
+  }
+}

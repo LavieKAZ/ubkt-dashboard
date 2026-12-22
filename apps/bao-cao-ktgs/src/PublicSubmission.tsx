@@ -1,3 +1,5 @@
+import { PlanForm } from './PlanForm'
+import { tenKeHoach } from './planYear'
 import { useEffect, useRef, useState } from 'react'
 import { activityStage, CHU_THE_D, invalidNumber, requiredActivityNumbers, requiredReportNumbers, ubktNumbers, UBKT_INSPECTION_TARGET, DOI_TUONG_GIAM_SAT_UBKT } from './numbers'
 import { hasPlanDocument, normalizeDraftReport } from './planDocuments'
@@ -58,6 +60,19 @@ function readDraft(unit: Unit, period: Period): ReportDraft {
 }
 
 export default function PublicSubmission() {
+  const [plans, setPlans] = useState(false)
+  function notifyFailure(message:string, code?:string) {
+    if (message === codeError) {
+      setAskCode(true)
+      setNotice('Đề nghị nhập lại mã xác nhận.')
+    } else if (message === 'Kỳ báo cáo không mở.') {
+      setNotice('Kỳ báo cáo đã kết thúc. Đề nghị liên hệ Ủy ban Kiểm tra.')
+    } else if (!navigator.onLine || /fetch|network|timeout/i.test(message)) {
+      setNotice('Chưa xác nhận được việc tiếp nhận. Đề nghị kiểm tra kết nối và thử lại.')
+    } else if (code === 'P0001' && message.length < 200) {
+      setNotice(message)
+    } else setNotice('Chưa nộp được báo cáo. Đề nghị thử lại sau.')
+  }
   const [units, setUnits] = useState<Unit[]>([])
   const [catalog, setCatalog] = useState<CatalogItem[]>([])
   const [periods, setPeriods] = useState<Period[]>([])
@@ -91,14 +106,14 @@ export default function PublicSubmission() {
     async function load() {
       try {
         const [un, pe, ca] = await Promise.all([
-          supabase.from('tdk_units').select('id,ten,nhom,bieu,cap_tren,linh_vuc,stt').order('stt'),
+          supabase.from('tdk_units').select('id,ten,nhom,bieu,cap_tren,linh_vuc,stt,hieu_luc').order('stt'),
           supabase.from('tdk_periods').select('*').eq('mo', true).order('tu_ngay', { ascending: false }),
           supabase.from('tdk_catalog').select('*').order('stt'),
         ])
         const error = un.error || pe.error || ca.error
         if (error) throw error
         if (!active) return
-        setUnits((un.data ?? []) as Unit[])
+        setUnits(((un.data ?? []) as Unit[]).filter(u => u.hieu_luc !== false))
         setPeriods((pe.data ?? []) as Period[])
         setPeriodId(pe.data?.[0]?.id ?? '')
         setCatalog((ca.data ?? []) as CatalogItem[])
@@ -155,8 +170,7 @@ export default function PublicSubmission() {
         muc: muc.map(m => ({ loai: m.loai, mo_ta: m.mo_ta, so_vb: m.so_vb, ngay_vb: ngayISO(m.ngay_vb), so_lieu: quySoLieu(m), thong_tin: m.thong_tin })) },
     })
     if (error) {
-      if (error.message === codeError) setAskCode(true)
-      setNotice(error.message)
+      notifyFailure(error.message, error.code)
       return
     }
     if (data !== 'ok') throw new Error()
@@ -203,8 +217,7 @@ export default function PublicSubmission() {
           nguoi_nop: sender, bao_cao, cuoc },
       })
       if (error) {
-        if (error.message === codeError) setAskCode(true)
-        setNotice(error.message)
+        notifyFailure(error.message, error.code)
         return
       }
       if (data !== 'ok') throw new Error()
@@ -220,7 +233,7 @@ export default function PublicSubmission() {
       setAskCode(false)
       window.scrollTo(0, 0)
     } catch {
-      setNotice('Chưa nộp được báo cáo. Vui lòng thử lại.')
+      notifyFailure('network')
     } finally {
       setBusy(false)
     }
@@ -293,6 +306,7 @@ export default function PublicSubmission() {
     go(step + 1)
   }
 
+  if (plans) return <PlanForm units={units} close={()=>setPlans(false)} />
   const inspections = activities.filter(a => a.loai_hd === 'kiem_tra').length
 
   return <div className="app public-app public-submission-page">
@@ -303,6 +317,7 @@ export default function PublicSubmission() {
         <h1>Báo cáo công tác kiểm tra, giám sát</h1>
         {period && <p>Kỳ báo cáo: {period.ten}</p>}
       </div>
+      {!loading && !loadError && !receipt && step === 0 && <div className="kh-entry"><button onClick={()=>setPlans(true)}>{tenKeHoach}</button></div>}
       {loading && <Skeleton />}
       {loadError && <p className="alert err" role="alert">{loadError}</p>}
       {!loading && !loadError && !period && <p className="empty">Kỳ báo cáo không mở.</p>}
@@ -404,7 +419,7 @@ export default function PublicSubmission() {
           </form>
         </section>}
         <div className="public-actions">
-          {validateNumbers && numbersMissing && <p className="number-error" role="alert">Chưa nhập đủ số liệu.</p>}<div>
+          {validateNumbers && numbersMissing && <p className="number-error" role="alert">Đề nghị nhập số lượng. Nếu không phát sinh, nhập 0.</p>}<div>
           {step > 0 && <button disabled={busy} onClick={() => go(step - 1)}><Icon name="back" />Quay lại</button>}
           {stage === 'preview'
             ? <button key="submit" className="primary" disabled={busy} type="submit" form="submit-report"><Icon name="check" />Nộp báo cáo</button>
