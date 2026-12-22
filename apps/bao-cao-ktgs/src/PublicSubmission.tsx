@@ -113,7 +113,7 @@ export default function PublicSubmission() {
         const error = un.error || pe.error || ca.error
         if (error) throw error
         if (!active) return
-        setUnits((un.data ?? []) as Unit[])
+        setUnits(((un.data ?? []) as Unit[]).filter(u => u.hieu_luc !== false))
         setPeriods((pe.data ?? []) as Period[])
         setPeriodId(pe.data?.[0]?.id ?? '')
         setCatalog((ca.data ?? []) as CatalogItem[])

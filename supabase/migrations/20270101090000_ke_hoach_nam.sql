@@ -1,6 +1,8 @@
 -- Đợt 1. Chỉ các hàm bên dưới truy cập dữ liệu kế hoạch.
 alter table public.tdk_units add column if not exists hieu_luc boolean not null default true;
-update public.tdk_units set hieu_luc=false where id='TT011' and hieu_luc;
+-- Đảng bộ Bệnh viện đa khoa Nguyễn Thị Thập (và các chi bộ của đảng bộ) đã chuyển đi;
+-- Chi bộ phòng Văn hóa - Xã hội đã đổi thành Chi bộ phòng Văn hóa - Khoa học (CB008B). Giữ dòng, chỉ thôi hiệu lực.
+update public.tdk_units set hieu_luc=false where (id in ('TT011','CB008') or cap_tren='TT011') and hieu_luc;
 
 create table if not exists tdk_private.kh_han (
   nam int not null, bieu text not null check (bieu in ('A','B')), han date,

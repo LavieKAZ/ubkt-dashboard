@@ -7,7 +7,7 @@ import { CHU_THE_D, invalidNumber, requiredActivityNumbers, requiredReportNumber
 
 type Row = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
 const db: Record<string, Row[]> = {
-  tdk_units: data.tdk_units.map(u => ({ ...u, hieu_luc: u.id !== 'TT011' })),
+  tdk_units: data.tdk_units.map(u => ({ ...u, hieu_luc: !(u.id === 'TT011' || u.id === 'CB008' || u.cap_tren === 'TT011') })),
   tdk_periods: data.tdk_periods as Row[],
   tdk_catalog: data.tdk_catalog as Row[],
   tdk_rules: data.tdk_rules as Row[],

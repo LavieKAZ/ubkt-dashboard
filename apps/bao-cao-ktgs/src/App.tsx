@@ -53,7 +53,7 @@ function Dashboard({ userId, account, onLogout }: { userId: string; account: str
         if (!active) return
         if (un.error || pe.error || ca.error || ru.error) throw new Error()
         const ps = (pe.data ?? []) as Period[]
-        setUnits((un.data ?? []) as Unit[])
+        setUnits(((un.data ?? []) as Unit[]).filter(u => u.hieu_luc !== false))
         setPeriods(ps)
         setPeriodId(ps.find(p => p.mo)?.id ?? ps[0]?.id ?? '')
         setCatalog((ca.data ?? []) as CatalogItem[])

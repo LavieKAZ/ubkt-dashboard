@@ -56,8 +56,8 @@ const sample = {
 }
 async function tests() {
   const d = await read()
-  assert.equal(d.rows.length, 53)
-  assert(!d.rows.some((r) => r.id === 'TT011' || r.id.includes('.')))
+  assert(!d.rows.some((r) => r.id === 'TT011' || r.id === 'CB008' || r.id.includes('.')))
+  assert.equal(d.rows.length, 52)
   assert.equal(d.rows[0].han, 'Chưa đặt hạn')
   assert.equal(
     await one('select tdk_kh_dat_han($1)', [{ nam: 2027, bieu: 'A', han: '2027-01-15', ly_do: 'Đặt hạn' }]),

@@ -56,7 +56,7 @@ def test(browser, db):
 
     def submit(count=30, committee=False, special=False, incomplete=False, draft=False, first=False):
         select=unit.locator('section select').first
-        expect(select.locator('option')).to_have_count(54)
+        expect(select.locator('option')).to_have_count(53)
         for inactive in sample['hetHieuLuc']:
             expect(select.locator(f'option[value="{inactive}"]')).to_have_count(0)
         select.select_option(sample['donVi'])
@@ -100,10 +100,10 @@ def test(browser, db):
         button(admin,'Lưu thời hạn')
         expect(admin.locator('.kh-summary')).to_contain_text(date)
     board=open_page('ubkt')
-    expect(board.locator('tbody tr')).to_have_count(53)
+    expect(board.locator('tbody tr')).to_have_count(52)
     expect(board.get_by_text('Đặt thời hạn')).to_have_count(0)
     button(board,'Danh sách nhắc')
-    expect(board.locator('section')).to_contain_text('Chưa khai (52)')
+    expect(board.locator('section')).to_contain_text('Chưa khai (51)')
     expect(board.locator('section')).to_contain_text('Chưa ban hành (1)')
     for args,ok in [({'first':True},True),({'count':31},False),({'committee':True},False),
                     ({'committee':True,'special':True},True),({'incomplete':True},False)]:
