@@ -4,6 +4,14 @@
   const demo = new URLSearchParams(location.search).get("demo") || "vpdu";
   const nativeFetch = window.fetch.bind(window);
   const fixtureUrl = new URL("/tools/demo/fixture.json", location.origin);
+  // p39 dùng PostgreSQL trong bộ nhớ qua cầu nối của trình chạy thử.
+  if (window.ktgsLocal) {
+    window.planDemo = async (name, p) => {
+      const { keHoachNam } = await ready;
+      if (p.nam !== keHoachNam.nam) throw Error("Sai năm thử nghiệm");
+      return window.ktgsLocal({ name: name.slice(4), p, role: demo });
+    };
+  }
   const proofUrl = new URL("/tools/demo/minh-chung-mau.pdf", location.origin);
   const ready = nativeFetch(fixtureUrl).then(response => {
     if (!response.ok) throw Error("Chưa tải được bộ dữ liệu trình diễn.");

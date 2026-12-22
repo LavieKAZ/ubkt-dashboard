@@ -1,3 +1,4 @@
+import PlanBoard from './PlanBoard'
 import '@fontsource-variable/inter'
 import { useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
@@ -30,6 +31,7 @@ function Dashboard({ userId, account, onLogout }: { userId: string; account: str
   const [periodId, setPeriodId] = useState('')
   const [error, setError] = useState('')
   const [ready, setReady] = useState(false)
+  const [plans, setPlans] = useState(false)
   const [denied, setDenied] = useState(false)
 
   useEffect(() => {
@@ -67,12 +69,14 @@ function Dashboard({ userId, account, onLogout }: { userId: string; account: str
 
   const period = periods.find(p => p.id === periodId)
   if (denied) return <AccessNotice denied />
-  if (ready && period?.loai === 'thang') return <MonthlyReview units={units} period={period} periods={periods}
-    account={account} onPeriodChange={setPeriodId} onLogout={onLogout} />
-  if (ready && period) return <Review units={units} period={period} periods={periods} catalog={catalog} rules={rules}
-    account={account} onPeriodChange={setPeriodId} onLogout={onLogout} />
+  if (ready && plans) return <PlanBoard close={()=>setPlans(false)} />
+  const openPlans = <div className="kh-entry"><button onClick={()=>setPlans(true)}>Theo dõi kế hoạch năm 2027</button></div>
+  if (ready && period?.loai === 'thang') return <>{openPlans}<MonthlyReview units={units} period={period} periods={periods}
+    account={account} onPeriodChange={setPeriodId} onLogout={onLogout} /></>
+  if (ready && period) return <>{openPlans}<Review units={units} period={period} periods={periods} catalog={catalog} rules={rules}
+    account={account} onPeriodChange={setPeriodId} onLogout={onLogout} /></>
   return <main>
-    {error ? <p className="alert err" role="alert">{error}</p>
+    {ready && openPlans}{error ? <p className="alert err" role="alert">{error}</p>
       : ready ? <p className="empty">Chưa có kỳ báo cáo.</p> : <Skeleton />}
     <button onClick={onLogout}><Icon name="logout" />Đăng xuất</button>
   </main>

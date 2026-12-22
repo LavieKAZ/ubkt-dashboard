@@ -7,7 +7,7 @@ import { CHU_THE_D, invalidNumber, requiredActivityNumbers, requiredReportNumber
 
 type Row = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
 const db: Record<string, Row[]> = {
-  tdk_units: data.tdk_units as Row[],
+  tdk_units: data.tdk_units.map(u => ({ ...u, hieu_luc: u.id !== 'TT011' })),
   tdk_periods: data.tdk_periods as Row[],
   tdk_catalog: data.tdk_catalog as Row[],
   tdk_rules: data.tdk_rules as Row[],
@@ -283,6 +283,11 @@ export const demoClient = {
     }
   },
   async rpc(name: string, args: Row) {
+    if (name.startsWith('tdk_kh_')) {
+      const bridge = (window as Window & { planDemo?: (n:string, p:Row)=>Promise<{data:unknown;error:unknown}> }).planDemo
+      if (bridge) return bridge(name,args.p)
+      return {data:null,error:{message:'Chưa kết nối dữ liệu mẫu.'}}
+    }
     const thang = rpcThang(db, myProfile()?.role === 'ubkt', session?.user.email ?? 'UBKT', name, args)
     if (thang) return thang
     if (name === 'tdk_is_ubkt') return { data: myProfile()?.role === 'ubkt', error: null }
