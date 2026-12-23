@@ -5,15 +5,7 @@ import './keHoach.css'
 
 import { tenKeHoach, tinhTrang, ngayHopLe } from './planYear'
 
-export function DateField({
-  label,
-  value,
-  onChange,
-}: {
-  label: string
-  value: string
-  onChange: (v: string) => void
-}) {
+export function DateField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return (
     <label>
       {label} <span aria-hidden="true">*</span>
@@ -27,9 +19,7 @@ export function DateField({
           onChange(e.target.value)
         }}
         onBlur={(e) =>
-          e.target.setCustomValidity(
-            ngayHopLe(e.target.value) ? '' : 'Đề nghị nhập ngày hợp lệ theo dạng dd/mm/yyyy.',
-          )
+          e.target.setCustomValidity(ngayHopLe(e.target.value) ? '' : 'Đề nghị nhập ngày hợp lệ theo dạng dd/mm/yyyy.')
         }
       />
     </label>
@@ -58,7 +48,12 @@ export function mucBieu(bieu: string, loai: string): [string, string[]][] {
   const capUy = loai === 'kt' ? ['I_K30', 'I_KDH'] : loai === 'cd' ? ['I_GSCD'] : []
   const ubkt = loai === 'kt' ? ['II_KNV', 'II_KTHKL', 'II_TCD', 'II_DP', 'II_KDH'] : loai === 'cd' ? ['II_GSCD'] : []
   if (!capUy.length) return []
-  return bieu === 'B' ? [['Cấp ủy', capUy], ['Ủy ban kiểm tra', ubkt]] : [['Cấp ủy', capUy]]
+  return bieu === 'B'
+    ? [
+        ['Cấp ủy', capUy],
+        ['Ủy ban kiểm tra', ubkt],
+      ]
+    : [['Cấp ủy', capUy]]
 }
 const thang = Array.from({ length: 12 }, (_, i) => String(i + 1))
 const messages: Record<string, string> = {
@@ -92,7 +87,11 @@ export function PlanForm({ units, close }: { units: Unit[]; close: () => void })
   const [code, setCode] = useState(false)
   const [reason, setReason] = useState(false)
   const [done, setDone] = useState(false)
-  const [sent, setSent] = useState(0)
+  const [sent, setSent] = useState({ count: 0, number: '' })
+  const [preview, setPreview] = useState<Record<number, Record<string, string>>>({})
+  function updateLine(i: number, field: string, value: string) {
+    setPreview((old) => ({ ...old, [i]: { ...old[i], [field]: value } }))
+  }
   const issued = status === 'ban_hanh'
   function reset(value: string) {
     select(value)
@@ -100,6 +99,7 @@ export function PlanForm({ units, close }: { units: Unit[]; close: () => void })
     setDate('')
     setLines([])
     setKinds({})
+    setPreview({})
     setNotice('')
     setCode(false)
     setReason(false)
@@ -112,9 +112,13 @@ export function PlanForm({ units, close }: { units: Unit[]; close: () => void })
     const data = new FormData(e.currentTarget)
     const get = (key: string) => String(data.get(key) ?? '').trim()
     const dong = lines.map((i) =>
-      Object.fromEntries(['loai', ...Object.keys(fields), 'tu_thang', 'den_thang', 'ma_bieu'].map((k) => [k, get(k + i)])),
+      Object.fromEntries(
+        ['loai', ...Object.keys(fields), 'tu_thang', 'den_thang', 'ma_bieu'].map((k) => [k, get(k + i)]),
+      ),
     )
-    const sai = lines.find((i) => get('loai' + i) !== 'tx' && Number(get('den_thang' + i)) < Number(get('tu_thang' + i)))
+    const sai = lines.find(
+      (i) => get('loai' + i) !== 'tx' && Number(get('den_thang' + i)) < Number(get('tu_thang' + i)),
+    )
     if (sai !== undefined) return setNotice('Đề nghị chọn tháng kết thúc không trước tháng bắt đầu.')
     const p = {
       nam: 2027,
@@ -136,7 +140,7 @@ export function PlanForm({ units, close }: { units: Unit[]; close: () => void })
       const result = await supabase.rpc('tdk_kh_nop', { p })
       if (result.error) throw Error()
       if (result.data === 'ok') {
-        setSent(dong.length)
+        setSent({ count: dong.length, number: issued ? p.so : '' })
         return setDone(true)
       }
       if (result.data === 'ma') setCode(true)
@@ -160,7 +164,9 @@ export function PlanForm({ units, close }: { units: Unit[]; close: () => void })
         <section role="status">
           <h2>Đã tiếp nhận thông tin</h2>
           <p>{unit?.ten}</p>
-          <p>{sent ? `Kế hoạch kiểm tra, giám sát năm 2027 gồm ${sent} nội dung.` : 'Kế hoạch kiểm tra, giám sát năm 2027.'}</p>
+          <p>
+            Kế hoạch kiểm tra, giám sát năm 2027{sent.number && `, số ${sent.number}`}, gồm {sent.count} nội dung.
+          </p>
           <button onClick={() => reset('')}>Khai cho đơn vị khác</button>
         </section>
       ) : (
@@ -251,12 +257,39 @@ export function PlanForm({ units, close }: { units: Unit[]; close: () => void })
                 <section>
                   <header>
                     <h2>Nội dung kế hoạch ({lines.length})</h2>
-                    <button type="button" onClick={() => setLines([...lines, (lines.at(-1) ?? 0) + 1])}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = (lines.at(-1) ?? 0) + 1
+                        setPreview({ ...preview, [next]: {} })
+                        setKinds({ ...kinds, [next]: 'kt' })
+                        setLines([...lines, next])
+                      }}
+                    >
                       Thêm nội dung
                     </button>
                   </header>
                   {lines.map((i, index) => (
-                    <div className="kh-line" key={i}>
+                    <div
+                      className="kh-line"
+                      key={i}
+                      onChange={(event) => {
+                        const field = event.target as HTMLInputElement | HTMLSelectElement
+                        const key = field.name.slice(0, -String(i).length)
+                        if (key === 'loai') {
+                          setPreview({
+                            ...preview,
+                            [i]: {
+                              ...preview[i],
+                              ma_bieu: '',
+                              ...(field.value === 'tx' ? { tu_thang: '', den_thang: '' } : {}),
+                            },
+                          })
+                        } else if (['noi_dung', 'thoi_gian', 'ma_bieu', 'tu_thang', 'den_thang'].includes(key)) {
+                          updateLine(i, key, field.value)
+                        }
+                      }}
+                    >
                       <header>
                         <strong>Nội dung {index + 1}</strong>
                         <button type="button" onClick={() => setLines(lines.filter((n) => n !== i))}>
@@ -338,6 +371,64 @@ export function PlanForm({ units, close }: { units: Unit[]; close: () => void })
                   Mã xác nhận <span aria-hidden="true">*</span>
                   <input required type="password" autoComplete="off" name="ma_nop" />
                 </label>
+              )}
+              {lines.length > 0 && (
+                <section className="kh-preview">
+                  <h2>Tóm tắt nội dung kế hoạch</h2>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Số thứ tự</th>
+                        <th>Loại hoạt động</th>
+                        <th>Tháng</th>
+                        <th>Mục của Biểu thống kê</th>
+                        <th>Nội dung</th>
+                        <th>Thao tác</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {lines.map((i, index) => {
+                        const row = preview[i] ?? {}
+                        const kind = kinds[i] ?? 'kt'
+                        const item = row.ma_bieu || mucBieu(unit.bieu, kind)[0]?.[1][0]
+                        const months = !row.tu_thang
+                          ? ''
+                          : row.tu_thang === row.den_thang || !row.den_thang
+                            ? `Tháng ${row.tu_thang}`
+                            : `Tháng ${row.tu_thang} đến tháng ${row.den_thang}`
+                        return (
+                          <tr key={i}>
+                            <td data-label="Số thứ tự ">{index + 1}</td>
+                            <td data-label="Loại">
+                              {kind === 'tx'
+                                ? 'Giám sát thường xuyên'
+                                : kind === 'cd'
+                                  ? 'Giám sát chuyên đề'
+                                  : 'Kiểm tra'}
+                            </td>
+                            <td data-label="Tháng">{(kind === 'tx' ? row.thoi_gian : months) || '—'}</td>
+                            <td data-label="Mục của Biểu thống kê">{kind === 'tx' ? 'Không áp dụng' : muc[item]}</td>
+                            <td data-label="Nội dung">{row.noi_dung || '—'}</td>
+                            <td data-label="Thao tác">
+                              <button
+                                type="button"
+                                onClick={(event) => {
+                                  const target = event.currentTarget.form?.elements.namedItem('loai' + i)
+                                  if (target instanceof HTMLSelectElement) {
+                                    target.scrollIntoView({ block: 'center' })
+                                    target.focus({ preventScroll: true })
+                                  }
+                                }}
+                              >
+                                Sửa
+                              </button>
+                            </td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </section>
               )}
               {notice && <p role="alert">{notice}</p>}
               <footer>

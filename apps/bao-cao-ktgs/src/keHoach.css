@@ -263,3 +263,15 @@ main.kh-form {
     font-weight: 400;
   }
 }
+
+.kh-preview th:first-child,
+.kh-preview th:last-child { width: 11%; }
+.kh-preview th:nth-child(3) { width: 14%; }
+.kh-preview td { overflow-wrap: anywhere; column-gap: 14px; }
+.kh-preview td::before { overflow-wrap: normal; }
+.kh-preview td button {
+  min-width: 44px;
+  min-height: 44px;
+  text-align: center;
+  text-decoration: underline;
+}
