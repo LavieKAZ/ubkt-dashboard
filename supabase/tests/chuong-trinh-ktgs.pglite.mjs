@@ -49,7 +49,10 @@ async function seedLienThong() {
     insert into public.tdk_periods(id, ten, loai, tu_ngay, den_ngay, mo) values ('2027-T03','Tháng 3 năm 2027','thang','2027-03-01','2027-03-31',true) on conflict do nothing;
     update private.ctkg_cuoc set so_qd='15-QĐ/ĐU' where ten='Kiểm tra việc thi hành kỷ luật trong Đảng';
     insert into public.tdk_tk_bao_cao(id, unit_id, period_id, trang_thai) values ('00000000-0000-0000-0000-0000000000b1','UBKT','2027-T03','dat');
-    insert into public.tdk_tk_muc(bao_cao_id, loai, mo_ta, so_vb) values ('00000000-0000-0000-0000-0000000000b1','II_KTHKL','Kiểm tra thi hành kỷ luật','15 - QĐ/ĐU');`)
+    insert into public.tdk_tk_muc(bao_cao_id, loai, mo_ta, so_vb) values ('00000000-0000-0000-0000-0000000000b1','II_KTHKL','Kiểm tra thi hành kỷ luật','15 - QĐ/ĐU');
+    insert into public.tdk_periods(id, ten, loai, tu_ngay, den_ngay, mo) values ('2027-T05','Tháng 5 năm 2027','thang','2027-05-01','2027-05-31',true) on conflict do nothing;
+    insert into public.tdk_tk_bao_cao(id, unit_id, period_id, trang_thai) values ('00000000-0000-0000-0000-0000000000b2','TT001','2027-T05','da_nop');
+    insert into public.tdk_tk_muc(bao_cao_id, loai, mo_ta) values ('00000000-0000-0000-0000-0000000000b2','I_K30','Kiểm tra Chi bộ 1');`)
 }
 async function tests() {
   // Nạp dữ liệu dự thảo đúng một lần, chạy lại tệp không nạp trùng.
@@ -120,6 +123,9 @@ async function lienThongTests() {
   // Kế hoạch của đơn vị: tháng nhập bằng ô chọn, hoặc suy ra từ mốc ghi bằng chữ; mục sai bị bỏ trống.
   const tt = d.don_vi.find((u) => u.id === 'TT001').tu_thuc_hien
   assert.deepEqual(tt.map((x) => [x.tu, x.den, x.ma_bieu, x.uoc]), [[4, 5, 'I_K30', false], [9, 9, 'II_GSCD', false], [null, null, null, true]])
+  const dv = d.don_vi.find((u) => u.id === 'TT001')
+  assert.deepEqual(dv.thang_nop, [{ thang: 5, trang_thai: 'da_nop', khong_phat_sinh: false }])
+  assert.deepEqual(dv.so_lieu, [{ loai: 'I_K30', thang: 5, dat: false }])
   const cb = d.don_vi.find((u) => u.id === 'CB014').tu_thuc_hien
   assert.deepEqual(cb.map((x) => [x.tu, x.den, x.ma_bieu, x.uoc]), [[4, 6, null, true], [null, null, null, true]])
   // Lưu mục, quyết định, thông báo kết luận; kiểm tra phù hợp chủ thể, loại cuộc.

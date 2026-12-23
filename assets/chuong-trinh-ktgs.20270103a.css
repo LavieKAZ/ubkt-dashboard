@@ -135,6 +135,9 @@ dialog.modal-card.ctkg-dc-box{width:min(64rem,calc(100vw - 2rem))!important;max-
 .ctkg-dc-t{width:100%;border-collapse:collapse;font-size:14px}
 .ctkg-dc-t th,.ctkg-dc-t td{padding:8px 10px;border-bottom:1px solid #EDF0F4;text-align:left;vertical-align:top}
 .ctkg-dc-t thead th{position:sticky;top:0;background:#F6F8FB;font-size:13px;font-weight:600;color:#334155}
-.ctkg-dc-t td{text-align:center;width:7.5rem}.ctkg-dc-t tbody th{min-width:16rem}.ctkg-dc-t td span{color:#94A3B8}
+.ctkg-dc-t td{text-align:center;width:6.8rem}.ctkg-dc-t tbody th{min-width:16rem}.ctkg-dc-t td span{color:#94A3B8}
 .ctkg-dc-t tbody th{font-weight:500}
 .ctkg-dc-g th{background:#EAEFF5;font-weight:700;color:var(--ui-heading,#112D4E)}
+.ctkg-mini-dv.is-kt.is-xong{fill:#15803D}
+.ctkg-mini-dv.is-cd.is-xong{fill:#DCFCE7;stroke:#15803D}.ctkg-mini-dv.is-thin.is-cd.is-xong{fill:#15803D}
+.ctkg-card .ctkg-dvl em.is-ok{color:#15803D;font-weight:600}

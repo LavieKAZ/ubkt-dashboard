@@ -89,7 +89,16 @@ begin
             'den', coalesce(d.den_thang, d.tu_thang, (tdk_private.kh_thang_chu(d.thoi_gian))[2]),
             'uoc', d.tu_thang is null) order by d.stt)
           from tdk_private.kh_nam k join tdk_private.kh_dong d on d.ke_hoach = k.id and d.phien_ban = k.phien_ban
-          where k.don_vi = u.id and k.nam = n), '[]')
+          where k.don_vi = u.id and k.nam = n), '[]'),
+        'thang_nop', coalesce((select jsonb_agg(jsonb_build_object('thang', extract(month from pe.tu_ngay)::int, 'trang_thai', b.trang_thai,
+            'khong_phat_sinh', b.khong_phat_sinh) order by pe.tu_ngay)
+          from public.tdk_tk_bao_cao b join public.tdk_periods pe on pe.id = b.period_id
+          where b.unit_id = u.id and pe.loai = 'thang' and extract(year from pe.tu_ngay) = n), '[]'),
+        'so_lieu', coalesce((select jsonb_agg(jsonb_build_object('loai', m.loai, 'thang', extract(month from pe.tu_ngay)::int, 'dat', b.trang_thai = 'dat')
+            order by pe.tu_ngay, m.stt)
+          from public.tdk_tk_muc m join public.tdk_tk_bao_cao b on b.id = m.bao_cao_id join public.tdk_periods pe on pe.id = b.period_id
+          join public.tdk_tk_loai l on l.ma = m.loai and l.kieu = 'cuoc'
+          where b.unit_id = u.id and extract(year from pe.tu_ngay) = n), '[]')
       ) order by u.stt) from public.tdk_units u where u.hieu_luc and u.cap_tren is null and u.bieu in ('A','B')), '[]')
   );
 end $$;

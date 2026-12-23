@@ -60,9 +60,13 @@
     }catch(e){state.error="Chưa tải được chương trình. Đề nghị tải lại trang hoặc thử lại sau.";console.warn("ctkg_xem",e);}
     finally{state.loading=false;render();}
   }
+  /* Ghép từng nội dung kế hoạch của đơn vị với cuộc đã khai trong số liệu tháng: cùng mục của Biểu thống kê, khai từ tháng bắt đầu trở đi. */
+  function ghep(ds,sl){const dung=new Set();
+    return ds.map(x=>({...x,loaiC:LOAI_DV[x.loai]||"kiem_tra"})).sort((a,b)=>(a.tu||99)-(b.tu||99)||a.stt-b.stt).map(x=>{
+      if(x.ma_bieu&&x.tu){const i=sl.findIndex((m,j)=>!dung.has(j)&&m.loai===x.ma_bieu&&m.thang>=x.tu);if(i>=0){dung.add(i);x.daKhai=sl[i];}}return x;}).sort((a,b)=>a.stt-b.stt);}
   function prepare(d){
     const units=(d.don_vi||[]).map(u=>({...u,khoi:khoiOf(u),ten:fullName(u.ten),ngan:shortName(u.ten),chi_bo:(u.chi_bo||[]).map(fullName),
-      tu:(u.tu_thuc_hien||[]).map(x=>({...x,loaiC:LOAI_DV[x.loai]||"kiem_tra"}))}));
+      tu:ghep(u.tu_thuc_hien||[],u.so_lieu||[]),thang_nop:u.thang_nop||[]}));
     const order=Object.fromEntries(KHOI.map(([k],i)=>[k,i]));
     units.sort((a,b)=>order[a.khoi]-order[b.khoi]||a.stt-b.stt);
     const byId=Object.fromEntries(units.map(u=>[u.id,u]));
@@ -210,6 +214,7 @@
       keep(txt(gNames,XL+18,top+26,"Tổ chức đảng trực thuộc",{class:"ctkg-lane-h","font-size":15}),XL+18,top+26,12,15);
       const coKh=units.filter(u=>u.tu.length).length;
       txt(gNames,XL+18,top+46,coKh+"/"+units.length+" đơn vị đã khai kế hoạch",{class:"ctkg-lane-n ctkg-lod1","font-size":13});
+      txt(gNames,XL+18,top+64,units.filter(u=>u.thang_nop.length).length+"/"+units.length+" đơn vị đã nộp số liệu tháng",{class:"ctkg-lane-n ctkg-lod1","font-size":13});
       for(let m=1;m<=12;m++){const o=ds.filter(x=>x.tu<=m&&(x.den||x.tu)>=m);const kt=o.filter(x=>x.loai==="kt").length,gs=o.filter(x=>x.loai!=="kt").length;
         if(!kt&&!gs)continue;const x0=mx(m)+8;
         if(kt){const b=el("g",{class:"ctkg-dem is-kt"},gLane);el("rect",{x:x0,y:top+12,width:MW-16,height:22,rx:6},b);txt(b,x0+(MW-16)/2,top+27,kt+" kiểm tra",{"text-anchor":"middle"});}
@@ -236,8 +241,9 @@
           fill:fillOf(c),stroke:c.loai==="giam_sat"?col(c.chu_the):null},g);});
         const tuHien=u.tuHien.filter(x=>x.tu);
         tuHien.forEach((x,j)=>{const w=((x.den||x.tu)-x.tu+1)*MW-16;
-          if(cheDv)el("rect",{x:mx(x.tu)+8,y:tuHien.length>1&&tuHien.some(o=>o!==x&&o.tu<=(x.den||x.tu)&&(o.den||o.tu)>=x.tu)?y+5+(j%2)*13:y+h/2-6,width:w,height:11,rx:4,class:"ctkg-mini-dv is-"+x.loai},g);
-          else el("rect",{x:mx(x.tu)+8,y:y+h-7,width:w,height:4,rx:2,class:"ctkg-mini-dv is-thin is-"+x.loai},g);});
+          const xong=x.daKhai?" is-xong":"";
+          if(cheDv)el("rect",{x:mx(x.tu)+8,y:tuHien.length>1&&tuHien.some(o=>o!==x&&o.tu<=(x.den||x.tu)&&(o.den||o.tu)>=x.tu)?y+5+(j%2)*13:y+h/2-6,width:w,height:11,rx:4,class:"ctkg-mini-dv is-"+x.loai+xong},g);
+          else el("rect",{x:mx(x.tu)+8,y:y+h-7,width:w,height:4,rx:2,class:"ctkg-mini-dv is-thin is-"+x.loai+xong},g);});
         const n=el("g",{class:"ctkg-nmrow"+(i%2?" is-alt":"")+(loc&&!(cheDv?tuHien.length:u.cuoc.length)?" is-empty":""),"data-u":u.id,tabindex:0,role:"button","aria-label":u.ten+", nhận "+u.all.length+" cuộc"},gNames);
         el("rect",{x:XL,y,width:X0-4-XL,height:h,class:"ctkg-row-bg"},n);
         el("line",{x1:XL,y1:y+h,x2:X0-4,y2:y+h,class:"ctkg-row-line"},n);
@@ -323,7 +329,9 @@
       <h4>Các cuộc đơn vị sẽ nhận</h4>
       ${u.all.length?`<ul>${u.all.map(c=>`<li><button type="button" data-open="${esc(c.id)}"><span>${esc(thang(c))}</span>${esc(CHU_NGAN[c.chu_the])} ${esc(LOAI[c.loai].toLowerCase())}: ${esc(c.ten)}</button></li>`).join("")}</ul>`:`<p>Chưa có trong chương trình của Ban Thường vụ, Ủy ban Kiểm tra.</p>`}
       <h4>Kế hoạch của đơn vị</h4>
-      ${u.tu.length?`<ul class="ctkg-dvl">${u.tu.map(x=>`<li><span>${esc(x.tu?("Tháng "+x.tu+(x.den>x.tu?" đến tháng "+x.den:"")):"Chưa ghi tháng")}${x.uoc&&x.thoi_gian?esc(" · "+x.thoi_gian):""} · ${esc(TEN_DV[x.loai]||"")}</span>${esc(x.noi_dung||"")}${x.doi_tuong?`<em>${esc(x.doi_tuong)}</em>`:""}${x.ma_bieu&&state.data.bieu[x.ma_bieu]?`<em>${esc(state.data.bieu[x.ma_bieu].ten)}</em>`:""}</li>`).join("")}</ul>`:`<p>Chưa khai nội dung kế hoạch.</p>`}
+      ${u.tu.length?`<ul class="ctkg-dvl">${u.tu.map(x=>`<li><span>${esc(x.tu?("Tháng "+x.tu+(x.den>x.tu?" đến tháng "+x.den:"")):"Chưa ghi tháng")}${x.uoc&&x.thoi_gian?esc(" · "+x.thoi_gian):""} · ${esc(TEN_DV[x.loai]||"")}</span>${esc(x.noi_dung||"")}${x.doi_tuong?`<em>${esc(x.doi_tuong)}</em>`:""}${x.ma_bieu&&state.data.bieu[x.ma_bieu]?`<em>${esc(state.data.bieu[x.ma_bieu].ten)}</em>`:""}${x.loai!=="tx"?`<em class="${x.daKhai?"is-ok":""}">${esc(x.daKhai?"Đã khai số liệu tháng "+x.daKhai.thang+(x.daKhai.dat?"":" (chờ xác nhận)"):"Chưa khai số liệu tháng")}</em>`:""}</li>`).join("")}</ul>`:`<p>Chưa khai nội dung kế hoạch.</p>`}
+      <h4>Số liệu kiểm tra, giám sát hằng tháng</h4>
+      <p>${u.thang_nop.length?esc("Đã nộp: "+u.thang_nop.map(t=>"tháng "+t.thang+(t.trang_thai==="dat"?"":t.trang_thai==="tra_lai"?" (trả lại)":" (chờ xác nhận)")).join("; ")):"Chưa nộp"}</p>
       ${u.trung.length?`<p class="is-warn">Trùng tháng ${esc(u.trung.join(", "))}: cần cân đối lịch.</p>`:""}`;
   }
   function select(sel,move){
@@ -469,15 +477,15 @@
   function doiChieu(){
     const d=state.data;const ct=d.cuoc.filter(c=>c.loai!=="thuong_xuyen");const dv=d.units.flatMap(u=>u.tu.filter(x=>x.loai!=="tx"));
     const dong=ma=>{const cs=ct.filter(c=>c.ma_bieu===ma),ds=dv.filter(x=>x.ma_bieu===ma);
-      return [cs.length,cs.filter(c=>c.so_qd).length,cs.filter(c=>c.so_tb).length,cs.filter(c=>(c.da_khai||[]).length).length,ds.length];};
+      return [cs.length,cs.filter(c=>c.so_qd).length,cs.filter(c=>c.so_tb).length,cs.filter(c=>(c.da_khai||[]).length).length,ds.length,ds.filter(x=>x.daKhai).length];};
     const o=n=>n?`<b>${n}</b>`:`<span>0</span>`;
     const tr=(ten,v)=>`<tr><th scope="row">${esc(ten)}</th>${v.map(n=>`<td>${o(n)}</td>`).join("")}</tr>`;
     const phan=ph=>d.bieuDs.filter(m=>d.bieu[m].phan===ph).map(m=>tr(d.bieu[m].ten,dong(m))).join("");
-    const khong=[ct.filter(c=>!c.ma_bieu).length,ct.filter(c=>!c.ma_bieu&&c.so_qd).length,ct.filter(c=>!c.ma_bieu&&c.so_tb).length,0,dv.filter(x=>!x.ma_bieu).length];
+    const khong=[ct.filter(c=>!c.ma_bieu).length,ct.filter(c=>!c.ma_bieu&&c.so_qd).length,ct.filter(c=>!c.ma_bieu&&c.so_tb).length,0,dv.filter(x=>!x.ma_bieu).length,0];
     const box=document.createElement("dialog");box.className="task-progress-dialog modal-card ctkg-dialog ctkg-dc-box";box.setAttribute("aria-label","Đối chiếu Biểu thống kê");
     box.innerHTML=`<form method="dialog"><h3>Đối chiếu Biểu thống kê năm ${d.nam}</h3>
-      <div class="ctkg-dc-wrap"><table class="ctkg-dc-t"><thead><tr><th scope="col">Mục của Biểu thống kê</th><th scope="col">Cuộc trong chương trình</th><th scope="col">Đã có quyết định</th><th scope="col">Đã có thông báo kết luận</th><th scope="col">Đã khai số liệu tháng</th><th scope="col">Kế hoạch của tổ chức đảng trực thuộc</th></tr></thead>
-      <tbody><tr class="ctkg-dc-g"><th colspan="6">Phần I</th></tr>${phan("I")}<tr class="ctkg-dc-g"><th colspan="6">Phần II</th></tr>${phan("II")}
+      <div class="ctkg-dc-wrap"><table class="ctkg-dc-t"><thead><tr><th scope="col">Mục của Biểu thống kê</th><th scope="col">Cuộc trong chương trình</th><th scope="col">Đã có quyết định</th><th scope="col">Đã có thông báo kết luận</th><th scope="col">Đã khai số liệu tháng</th><th scope="col">Kế hoạch của tổ chức đảng trực thuộc</th><th scope="col">Tổ chức đảng trực thuộc đã khai số liệu tháng</th></tr></thead>
+      <tbody><tr class="ctkg-dc-g"><th colspan="7">Phần I</th></tr>${phan("I")}<tr class="ctkg-dc-g"><th colspan="7">Phần II</th></tr>${phan("II")}
       ${khong.some(Boolean)?tr("Chưa gắn mục của Biểu thống kê",khong):""}</tbody></table></div>
       <footer><span class="ctkg-gap"></span><button type="submit" class="btn btn-primary">Đóng</button></footer></form>`;
     document.body.append(box);box.addEventListener("close",()=>box.remove(),{once:true});box.showModal();

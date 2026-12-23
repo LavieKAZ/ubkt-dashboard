@@ -135,6 +135,7 @@ def run(browser, db):
     expect(vp.locator(".ctkg-bar")).to_have_count(23)
     # Kế hoạch tự kiểm tra, giám sát của tổ chức đảng trực thuộc.
     expect(vp.locator(".ctkg-mini-dv.is-thin")).to_have_count(3)
+    expect(vp.locator(".ctkg-mini-dv.is-thin.is-xong")).to_have_count(1)
     seg("chu", "don_vi")
     expect(vp.locator(".ctkg-bar")).to_have_count(0)
     expect(vp.locator(".ctkg-mini-dv:not(.is-thin)")).to_have_count(3)
@@ -146,6 +147,7 @@ def run(browser, db):
     bang = vp.locator(".ctkg-dc-t")
     expect(bang.locator("tr", has_text="Kiểm tra việc thi hành kỷ luật của tổ chức đảng cấp dưới").locator("td").nth(3)).to_have_text("1")
     expect(bang.locator("tr", has_text="Kiểm tra theo Điều 30 Điều lệ Đảng").locator("td").nth(1)).to_have_text("1")
+    expect(bang.locator("tr", has_text="Kiểm tra theo Điều 30 Điều lệ Đảng").locator("td").nth(5)).to_have_text("1")
     shot(vp, "09-doi-chieu")
     vp.locator(".ctkg-dc-box").get_by_role("button", name="Đóng").click()
     # Cuộn xuống cuối: hàng tháng vẫn ở trên, không cuộn quá phần sơ đồ.
