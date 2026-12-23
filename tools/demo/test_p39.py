@@ -83,7 +83,7 @@ def test(browser, db):
             expect(rows.first).to_contain_text('Giám sát thường xuyên')
             expect(rows.first).to_contain_text('Thực hiện nghị quyết')
             if special:
-                expect(rows.last).to_contain_text('4 – 5')
+                expect(rows.last).to_contain_text('Tháng 4 đến tháng 5')
                 expect(rows.last).to_contain_text(unit.locator('[name=ma_bieu2] option:checked').inner_text())
                 rows.last.get_by_role('button',name='Sửa').click()
                 expect(unit.locator('[name=loai2]')).to_be_focused()

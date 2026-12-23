@@ -391,10 +391,11 @@ export function PlanForm({ units, close }: { units: Unit[]; close: () => void })
                         const row = preview[i] ?? {}
                         const kind = kinds[i] ?? 'kt'
                         const item = row.ma_bieu || mucBieu(unit.bieu, kind)[0]?.[1][0]
-                        const months =
-                          row.tu_thang === row.den_thang
-                            ? row.tu_thang
-                            : `${row.tu_thang || '…'} – ${row.den_thang || '…'}`
+                        const months = !row.tu_thang
+                          ? ''
+                          : row.tu_thang === row.den_thang || !row.den_thang
+                            ? `Tháng ${row.tu_thang}`
+                            : `Tháng ${row.tu_thang} đến tháng ${row.den_thang}`
                         return (
                           <tr key={i}>
                             <td data-label="Số thứ tự ">{index + 1}</td>

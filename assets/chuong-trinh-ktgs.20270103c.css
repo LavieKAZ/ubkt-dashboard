@@ -202,3 +202,11 @@ body:has(#page-chuong-trinh:not(.hidden)) #moduleToast.ctkg-pending{display:none
 .ctkg-dc-nop{display:grid;gap:6px}.ctkg-dc-nop summary{cursor:pointer;padding:8px 10px;border:1px solid var(--ui-border,#E2E8F0);border-radius:8px;min-height:40px;font-size:14px}
 dialog.modal-card.ctkg-dc-box form{display:flex;flex-direction:column;min-height:0;overflow:auto}
 @media(max-width:640px){.ctkg-dc-t tbody th[scope=row]{min-width:10rem;max-width:12rem}.ctkg-dc-t td{width:4.5rem}.ctkg-ky{right:62px}}
+/* điện thoại: thu gọn phần trên để sơ đồ hiện sớm hơn */
+@media(max-width:640px){
+  .ctkg-tools{display:flex!important;flex-wrap:wrap;gap:6px}
+  .ctkg-tools .ctkg-find{flex:1 1 55%;min-width:0}.ctkg-tools .ctkg-find input{width:100%}
+  .ctkg-tools .ctkg-dc,.ctkg-tools #ctkgAdd{flex:1 1 auto;min-height:44px;font-size:13px;padding:0 10px;white-space:nowrap}
+  #ctkgStats{flex-wrap:nowrap!important;overflow-x:auto;gap:6px!important;padding:6px 8px}
+  #ctkgStats>*{flex:none}#ctkgStats button{width:auto!important;white-space:nowrap;min-height:44px}
+}
