@@ -105,10 +105,39 @@ def run(browser, db):
     expect(card).to_contain_text("Kế hoạch kiểm tra, giám sát năm 2027")
     expect(card.locator("li")).to_have_count(3)
     shot(vp, "04-chon-don-vi")
-    # Lọc: tắt Ban Thường vụ.
+    # Lọc theo chủ thể và loại cuộc: chỉ hiện đúng các cuộc được chọn.
     vp.locator("[data-close]").click()
-    vp.locator('.ctkg-chip[data-f="ban_thuong_vu"]').click()
-    expect(vp.locator(".ctkg-bar:not(.is-off)")).to_have_count(14)
+    seg = lambda g, v: vp.locator(f'.ctkg-seg[data-g="{g}"] button[data-v="{v}"]').click()
+    seg("chu", "ban_thuong_vu")
+    expect(vp.locator(".ctkg-bar")).to_have_count(9)
+    seg("loai", "giam_sat")
+    expect(vp.locator(".ctkg-bar")).to_have_count(5)
+    expect(vp.locator(".ctkg-bar.is-kiem_tra")).to_have_count(0)
+    seg("chu", "all")
+    expect(vp.locator(".ctkg-bar")).to_have_count(10)
+    assert vp.locator(".ctkg-nmrow.is-empty").count() > 30
+    shot(vp, "06-loc-giam-sat")
+    seg("loai", "kiem_tra")
+    expect(vp.locator(".ctkg-bar")).to_have_count(8)
+    expect(vp.locator(".ctkg-bar.is-giam_sat")).to_have_count(0)
+    seg("loai", "all")
+    expect(vp.locator(".ctkg-bar")).to_have_count(23)
+    # Cuộn xuống cuối: hàng tháng vẫn ở trên, không cuộn quá phần sơ đồ.
+    box = vp.locator("#ctkgSvg").bounding_box()
+    vp.mouse.move(box["x"] + 700, box["y"] + 400)
+    for _ in range(12):
+        vp.mouse.wheel(0, 2000)
+    vp.wait_for_timeout(200)
+    head = vp.locator(".ctkg-head .ctkg-mon-l").first.bounding_box()
+    assert box["y"] <= head["y"] <= box["y"] + 40, head
+    last = vp.locator(".ctkg-nmrow").last.bounding_box()
+    assert box["y"] + box["height"] - 80 <= last["y"] + last["height"] <= box["y"] + box["height"], last
+    for _ in range(6):
+        vp.mouse.wheel(3000, 0)
+    vp.wait_for_timeout(200)
+    name = vp.locator(".ctkg-nmrow .ctkg-nm").first.bounding_box()
+    assert box["x"] <= name["x"] <= box["x"] + 260, name
+    shot(vp, "07-cuon-cuoi")
     vp.context.close()
 
     # Ủy ban Kiểm tra: sửa phần của mình, không sửa phần Ban Thường vụ.
