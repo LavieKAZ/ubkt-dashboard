@@ -92,6 +92,7 @@ export function PlanForm({ units, close }: { units: Unit[]; close: () => void })
   const [code, setCode] = useState(false)
   const [reason, setReason] = useState(false)
   const [done, setDone] = useState(false)
+  const [sent, setSent] = useState(0)
   const issued = status === 'ban_hanh'
   function reset(value: string) {
     select(value)
@@ -134,7 +135,10 @@ export function PlanForm({ units, close }: { units: Unit[]; close: () => void })
     try {
       const result = await supabase.rpc('tdk_kh_nop', { p })
       if (result.error) throw Error()
-      if (result.data === 'ok') return setDone(true)
+      if (result.data === 'ok') {
+        setSent(dong.length)
+        return setDone(true)
+      }
       if (result.data === 'ma') setCode(true)
       if (result.data === 'ly_do') setReason(true)
       setNotice(messages[result.data] ?? 'Chưa gửi được thông tin. Đề nghị kiểm tra và thử lại.')
@@ -156,6 +160,7 @@ export function PlanForm({ units, close }: { units: Unit[]; close: () => void })
         <section role="status">
           <h2>Đã tiếp nhận thông tin</h2>
           <p>{unit?.ten}</p>
+          <p>{sent ? `Kế hoạch kiểm tra, giám sát năm 2027 gồm ${sent} nội dung.` : 'Kế hoạch kiểm tra, giám sát năm 2027.'}</p>
           <button onClick={() => reset('')}>Khai cho đơn vị khác</button>
         </section>
       ) : (
@@ -313,7 +318,7 @@ export function PlanForm({ units, close }: { units: Unit[]; close: () => void })
                         )}
                         {Object.entries(fields).map(([k, t]) => (
                           <label key={k}>
-                            {t}
+                            {k === 'thoi_gian' && (kinds[i] ?? 'kt') !== 'tx' ? 'Mốc cụ thể (nếu có)' : t}
                             <input name={k + i} />
                           </label>
                         ))}
