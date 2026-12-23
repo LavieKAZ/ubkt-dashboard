@@ -8,6 +8,8 @@ const db = new PGlite({ extensions: { pgcrypto } })
 const sql = (name) => readFile(new URL('../' + name + '.sql', import.meta.url), 'utf8')
 const migration = 'migrations/20270102090000_chuong_trinh_ktgs'
 const lienThong = 'migrations/20270103090000_lien_thong_chuong_trinh'
+const dangVien = 'migrations/20270104090000_so_dang_vien_doi_tuong'
+const vpdu = 'migrations/20270105090000_vpdu_khong_truy_cap_chuong_trinh'
 const uid = '00000000-0000-0000-0000-000000000001'
 const query = async (s, a = []) => (await db.query(s, a)).rows
 const one = async (s, a) => Object.values((await query(s, a))[0])[0]
@@ -28,7 +30,7 @@ async function setup() {
     insert into auth.users values ('${uid}', 'test@example.local');
     insert into public.user_profiles values ('${uid}', 'admin', 'approved', true, 'Cán bộ');`)
   for (const f of ['migrations/20261203090000_tham_dinh_ktgs_qd225', 'migrations/20261203110000_ubkt_dieu_32',
-    'migrations/20261231140000_so_lieu_ktgs_thang', 'migrations/20270101090000_ke_hoach_nam', migration, migration, lienThong, lienThong])
+    'migrations/20261231140000_so_lieu_ktgs_thang', 'migrations/20270101090000_ke_hoach_nam', migration, migration, lienThong, lienThong, dangVien, dangVien, vpdu, vpdu])
     await db.exec(await sql(f))
   await db.exec(`set test.uid='${uid}'`)
   await seedLienThong()
@@ -78,14 +80,13 @@ async function tests() {
   assert.match((await luu({ chu_the: 'uy_ban_kiem_tra', loai: 'kiem_tra', ten: 'Đối tượng sai', tu_thang: 1, den_thang: 1, doi_tuong: ['TT011'] })).loi, /đối tượng/)
   assert.match((await luu({ chu_the: 'uy_ban_kiem_tra', loai: 'kiem_tra', ten: 'X', tu_thang: 1, den_thang: 1 })).loi, /hợp lệ/)
 
-  // Văn phòng Đảng ủy chỉ sửa phần Ban Thường vụ; Ủy ban Kiểm tra chỉ sửa phần của mình.
-  await as('vpdu')
-  d = await xem()
-  assert.deepEqual(d.quyen, { ban_thuong_vu: true, uy_ban_kiem_tra: false })
-  assert(await denied(() => xoa(r.id)))
-  assert(await denied(() => luu({ chu_the: 'uy_ban_kiem_tra', loai: 'kiem_tra', ten: 'Không được', tu_thang: 1, den_thang: 1 })))
+  // Văn phòng Đảng ủy không xem, không sửa chương trình; cuộc của Ban Thường vụ chỉ tài khoản quản trị sửa.
   const tv = d.cuoc.find((c) => c.chu_the === 'ban_thuong_vu')
-  assert(await denied(() => luu({ ...tv, chu_the: 'uy_ban_kiem_tra' })), 'không chuyển cuộc sang chủ thể mình không được sửa')
+  await as('vpdu')
+  assert(await denied(xem))
+  assert(await denied(() => xoa(r.id)))
+  assert(await denied(() => luu({ ...tv, ten: tv.ten + ' (sửa)' })))
+  await as('admin')
   assert((await luu({ ...tv, ten: tv.ten + ' (sửa)' })).id)
   await as('ubkt')
   assert(await denied(() => luu({ ...tv, ten: 'Không được' })))
@@ -145,7 +146,17 @@ async function lienThongTests() {
   assert.deepEqual(await one(`select tdk_private.kh_thang_chu('Tháng 10 và tháng 12')`), [10, 12])
   assert.deepEqual(await one(`select tdk_private.kh_thang_chu('quý IV')`), [10, 12])
   assert.equal(await one(`select tdk_private.kh_thang_chu('Thường xuyên')`), null)
-  await db.exec(`delete from private.ctkg_cuoc where ten in ('Kiểm tra đảng phí','Mặc định')`)
+  // Số đảng viên là đối tượng và chức danh.
+  await as('admin')
+  const dvc = await luu({ chu_the: 'uy_ban_kiem_tra', loai: 'giam_sat', ten: 'Giám sát đảng viên', tu_thang: 7, den_thang: 7, dv_so: 3, dv_chuc_danh: 'Bí thư, Phó Bí thư chi bộ' })
+  let g = (await xem()).cuoc.find((x) => x.id === dvc.id)
+  assert.deepEqual([g.dv_so, g.dv_chuc_danh], [3, 'Bí thư, Phó Bí thư chi bộ'])
+  assert.match((await luu({ id: dvc.id, chu_the: 'uy_ban_kiem_tra', loai: 'giam_sat', ten: 'Giám sát đảng viên', tu_thang: 7, den_thang: 7, dv_so: -1 })).loi, /hợp lệ/)
+  assert((await luu({ id: dvc.id, chu_the: 'uy_ban_kiem_tra', loai: 'giam_sat', ten: 'Giám sát đảng viên', tu_thang: 7, den_thang: 7, dv_so: '' })).id)
+  g = (await xem()).cuoc.find((x) => x.id === dvc.id)
+  assert.equal(g.dv_so, null)
+  await db.exec('reset role')
+  await db.exec(`delete from private.ctkg_cuoc where ten in ('Kiểm tra đảng phí','Mặc định','Giám sát đảng viên')`)
 }
 /* Cầu nối cho kiểm thử giao diện p40: mỗi dòng {name,p,role} → {data,error}. */
 async function bridge() {
