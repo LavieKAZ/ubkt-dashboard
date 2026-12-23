@@ -310,6 +310,11 @@
     try {
       const fixture = await ready;
       if (!active) throw Error("Chưa đăng nhập.");
+      // Chương trình kiểm tra, giám sát: p40 nối tới PostgreSQL trong bộ nhớ chạy đúng các hàm thật.
+      if (name.startsWith("ctkg_")) {
+        if (!window.ctkgLocal) return { data: null, error: { message: "Chưa có dữ liệu chương trình trong bản trình diễn." } };
+        return await window.ctkgLocal({ name, p: args.p, role });
+      }
       if (name === "list_task_update_requests") return ok(source(fixture, "task_update_requests").filter(row => canRead(fixture, "task_update_requests", row)));
       if (name === "admin_list_user_accounts") return ok(demoAccounts(fixture));
       if (name === "xuat_nhiem_vu_luu_tru") {
