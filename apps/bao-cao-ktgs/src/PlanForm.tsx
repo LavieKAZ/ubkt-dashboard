@@ -43,6 +43,24 @@ const fields = {
   phuong_phap: 'Phương pháp tiến hành',
   phan_cong: 'Phân công theo chức danh',
 }
+const muc: Record<string, string> = {
+  I_K30: 'Kiểm tra theo Điều 30 Điều lệ Đảng',
+  I_KDH: 'Kiểm tra khi có dấu hiệu vi phạm',
+  I_GSCD: 'Giám sát chuyên đề',
+  II_KNV: 'Kiểm tra thực hiện nhiệm vụ kiểm tra, giám sát của tổ chức đảng và Ủy ban kiểm tra cấp dưới',
+  II_KTHKL: 'Kiểm tra việc thi hành kỷ luật của tổ chức đảng cấp dưới',
+  II_TCD: 'Kiểm tra tài chính đảng về thu chi ngân sách và sản xuất kinh doanh',
+  II_DP: 'Kiểm tra tài chính đảng về việc thu, nộp, quản lý và sử dụng đảng phí',
+  II_KDH: 'Kiểm tra khi có dấu hiệu vi phạm',
+  II_GSCD: 'Giám sát chuyên đề',
+}
+export function mucBieu(bieu: string, loai: string): [string, string[]][] {
+  const capUy = loai === 'kt' ? ['I_K30', 'I_KDH'] : loai === 'cd' ? ['I_GSCD'] : []
+  const ubkt = loai === 'kt' ? ['II_KNV', 'II_KTHKL', 'II_TCD', 'II_DP', 'II_KDH'] : loai === 'cd' ? ['II_GSCD'] : []
+  if (!capUy.length) return []
+  return bieu === 'B' ? [['Cấp ủy', capUy], ['Ủy ban kiểm tra', ubkt]] : [['Cấp ủy', capUy]]
+}
+const thang = Array.from({ length: 12 }, (_, i) => String(i + 1))
 const messages: Record<string, string> = {
   ma: 'Đề nghị nhập lại mã xác nhận.',
   ly_do: 'Đề nghị ghi lý do điều chỉnh kế hoạch đã ban hành.',
@@ -68,6 +86,7 @@ export function PlanForm({ units, close }: { units: Unit[]; close: () => void })
   const [status, setStatus] = useState('chua')
   const [date, setDate] = useState('')
   const [lines, setLines] = useState<number[]>([])
+  const [kinds, setKinds] = useState<Record<number, string>>({})
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [code, setCode] = useState(false)
@@ -79,6 +98,7 @@ export function PlanForm({ units, close }: { units: Unit[]; close: () => void })
     setStatus('chua')
     setDate('')
     setLines([])
+    setKinds({})
     setNotice('')
     setCode(false)
     setReason(false)
@@ -90,7 +110,11 @@ export function PlanForm({ units, close }: { units: Unit[]; close: () => void })
     if (issued && !ngayHopLe(date)) return setNotice('Đề nghị nhập ngày hợp lệ theo dạng dd/mm/yyyy.')
     const data = new FormData(e.currentTarget)
     const get = (key: string) => String(data.get(key) ?? '').trim()
-    const dong = lines.map((i) => Object.fromEntries(['loai', ...Object.keys(fields)].map((k) => [k, get(k + i)])))
+    const dong = lines.map((i) =>
+      Object.fromEntries(['loai', ...Object.keys(fields), 'tu_thang', 'den_thang', 'ma_bieu'].map((k) => [k, get(k + i)])),
+    )
+    const sai = lines.find((i) => get('loai' + i) !== 'tx' && Number(get('den_thang' + i)) < Number(get('tu_thang' + i)))
+    if (sai !== undefined) return setNotice('Đề nghị chọn tháng kết thúc không trước tháng bắt đầu.')
     const p = {
       nam: 2027,
       don_vi: id,
@@ -237,12 +261,56 @@ export function PlanForm({ units, close }: { units: Unit[]; close: () => void })
                       <div className="kh-cols">
                         <label>
                           Loại hoạt động
-                          <select name={'loai' + i}>
+                          <select
+                            name={'loai' + i}
+                            value={kinds[i] ?? 'kt'}
+                            onChange={(e) => setKinds({ ...kinds, [i]: e.target.value })}
+                          >
                             <option value="kt">Kiểm tra</option>
                             <option value="tx">Giám sát thường xuyên</option>
                             <option value="cd">Giám sát chuyên đề</option>
                           </select>
                         </label>
+                        {(kinds[i] ?? 'kt') !== 'tx' && (
+                          <>
+                            <label>
+                              Thuộc mục của Biểu thống kê <span aria-hidden="true">*</span>
+                              <select required name={'ma_bieu' + i} key={(kinds[i] ?? 'kt') + unit.bieu}>
+                                {mucBieu(unit.bieu, kinds[i] ?? 'kt').map(([nhom, ds]) => (
+                                  <optgroup key={nhom} label={nhom}>
+                                    {ds.map((m) => (
+                                      <option key={m} value={m}>
+                                        {muc[m]}
+                                      </option>
+                                    ))}
+                                  </optgroup>
+                                ))}
+                              </select>
+                            </label>
+                            <label>
+                              Từ tháng <span aria-hidden="true">*</span>
+                              <select required name={'tu_thang' + i} defaultValue="">
+                                <option value="">Chọn</option>
+                                {thang.map((m) => (
+                                  <option key={m} value={m}>
+                                    Tháng {m}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                            <label>
+                              Đến tháng <span aria-hidden="true">*</span>
+                              <select required name={'den_thang' + i} defaultValue="">
+                                <option value="">Chọn</option>
+                                {thang.map((m) => (
+                                  <option key={m} value={m}>
+                                    Tháng {m}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                          </>
+                        )}
                         {Object.entries(fields).map(([k, t]) => (
                           <label key={k}>
                             {t}

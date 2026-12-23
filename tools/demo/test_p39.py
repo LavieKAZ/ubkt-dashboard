@@ -71,6 +71,10 @@ def test(browser, db):
             for i,kind in enumerate(['tx','cd'] if special else ['tx'],1):
                 button(unit,'Thêm nội dung')
                 unit.select_option(f'[name=loai{i}]',kind)
+                if kind!='tx':
+                    expect(unit.locator(f'[name=ma_bieu{i}] option')).to_have_count(1)
+                    unit.select_option(f'[name=tu_thang{i}]','4')
+                    unit.select_option(f'[name=den_thang{i}]','5')
                 for k,v in dict(noi_dung='Thực hiện nghị quyết',doi_tuong='Bí thư',thoi_gian='Quý I',
                                 phuong_phap='' if incomplete else 'Qua báo cáo',phan_cong='Phó Bí thư').items():
                     unit.fill(f'[name={k}{i}]',v)

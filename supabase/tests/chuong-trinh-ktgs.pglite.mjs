@@ -7,6 +7,7 @@ const { pgcrypto } = require('@electric-sql/pglite/contrib/pgcrypto')
 const db = new PGlite({ extensions: { pgcrypto } })
 const sql = (name) => readFile(new URL('../' + name + '.sql', import.meta.url), 'utf8')
 const migration = 'migrations/20270102090000_chuong_trinh_ktgs'
+const lienThong = 'migrations/20270103090000_lien_thong_chuong_trinh'
 const uid = '00000000-0000-0000-0000-000000000001'
 const query = async (s, a = []) => (await db.query(s, a)).rows
 const one = async (s, a) => Object.values((await query(s, a))[0])[0]
@@ -27,9 +28,28 @@ async function setup() {
     insert into auth.users values ('${uid}', 'test@example.local');
     insert into public.user_profiles values ('${uid}', 'admin', 'approved', true, 'Cán bộ');`)
   for (const f of ['migrations/20261203090000_tham_dinh_ktgs_qd225', 'migrations/20261203110000_ubkt_dieu_32',
-    'migrations/20261231140000_so_lieu_ktgs_thang', 'migrations/20270101090000_ke_hoach_nam', migration, migration])
+    'migrations/20261231140000_so_lieu_ktgs_thang', 'migrations/20270101090000_ke_hoach_nam', migration, migration, lienThong, lienThong])
     await db.exec(await sql(f))
   await db.exec(`set test.uid='${uid}'`)
+  await seedLienThong()
+}
+/* Dữ liệu liên thông: kế hoạch của hai đơn vị, một mục số liệu tháng của Ủy ban Kiểm tra. */
+async function seedLienThong() {
+  await db.exec(`reset role; delete from public.tdk_settings where key='ma_nop'; set role anon`)
+  const nop = (p) => one('select public.tdk_kh_nop($1)', [p])
+  assert.equal(await nop({ nam: 2027, don_vi: 'TT001', dang_vien: 40, to_dang: true, trang_thai: 'du_thao', dong: [
+    { loai: 'kt', noi_dung: 'Kiểm tra chi bộ trực thuộc', doi_tuong: 'Chi bộ 1', tu_thang: '4', den_thang: '5', ma_bieu: 'I_K30' },
+    { loai: 'cd', noi_dung: 'Giám sát chuyên đề', doi_tuong: 'Chi bộ 2', tu_thang: '9', den_thang: '9', ma_bieu: 'II_GSCD' },
+    { loai: 'kt', noi_dung: 'Mục sai', doi_tuong: 'Chi bộ 3', tu_thang: '13', ma_bieu: 'I_GSCD' }] }), 'ok')
+  assert.equal(await nop({ nam: 2027, don_vi: 'CB014', chi_uy: true, dang_vien: 35, to_dang: false, trang_thai: 'du_thao', dong: [
+    { loai: 'cd', noi_dung: 'Giám sát cấp ủy viên', doi_tuong: 'Bí thư chi bộ', thoi_gian: 'Quý II năm 2027', ma_bieu: 'II_GSCD' },
+    { loai: 'tx', noi_dung: 'Giám sát thường xuyên', doi_tuong: 'Đảng viên', thoi_gian: 'Thường xuyên' }] }), 'ok')
+  await db.exec(`reset role;
+    update public.tdk_units set cap_tk='F' where id='UBKT';
+    insert into public.tdk_periods(id, ten, loai, tu_ngay, den_ngay, mo) values ('2027-T03','Tháng 3 năm 2027','thang','2027-03-01','2027-03-31',true) on conflict do nothing;
+    update private.ctkg_cuoc set so_qd='15-QĐ/ĐU' where ten='Kiểm tra việc thi hành kỷ luật trong Đảng';
+    insert into public.tdk_tk_bao_cao(id, unit_id, period_id, trang_thai) values ('00000000-0000-0000-0000-0000000000b1','UBKT','2027-T03','dat');
+    insert into public.tdk_tk_muc(bao_cao_id, loai, mo_ta, so_vb) values ('00000000-0000-0000-0000-0000000000b1','II_KTHKL','Kiểm tra thi hành kỷ luật','15 - QĐ/ĐU');`)
 }
 async function tests() {
   // Nạp dữ liệu dự thảo đúng một lần, chạy lại tệp không nạp trùng.
@@ -77,7 +97,49 @@ async function tests() {
   await db.exec('reset role; set role anon')
   assert(await denied(xem))
   assert(await denied(() => luu({ chu_the: 'uy_ban_kiem_tra', loai: 'kiem_tra', ten: 'Không được', tu_thang: 1, den_thang: 1 })))
+  await lienThongTests()
   console.log('Đạt chương trình kiểm tra, giám sát')
+}
+async function lienThongTests() {
+  await as('admin')
+  const d = await xem()
+  // Mục của Biểu thống kê gắn sẵn theo chủ thể, loại cuộc.
+  const ma = (ten) => d.cuoc.find((c) => c.ten.startsWith(ten)).ma_bieu
+  assert.equal(ma('Chỉnh trang'), 'I_K30')
+  assert.equal(ma('Nghị quyết số 80'), 'I_GSCD')
+  assert.equal(ma('Kiểm tra việc thực hiện nhiệm vụ'), 'II_KNV')
+  assert.equal(ma('Kiểm tra việc thi hành kỷ luật'), 'II_KTHKL')
+  assert.equal(ma('Kiểm tra tài chính cấp ủy cấp dưới'), 'II_TCD')
+  assert.equal(ma('Chỉ thị số 15'), 'II_GSCD')
+  assert.equal(ma('Kiểm soát tài sản'), null)
+  assert(d.bieu.some((b) => b.ma === 'II_KNV') && !d.bieu.some((b) => b.ma === 'II_KL'))
+  // Số liệu tháng của Ủy ban Kiểm tra được đối chiếu theo số quyết định.
+  const kl = d.cuoc.find((c) => c.ten === 'Kiểm tra việc thi hành kỷ luật trong Đảng')
+  assert.deepEqual(kl.da_khai, [{ ky: 'Tháng 3 năm 2027', thang: 3, dat: true }])
+  assert.deepEqual(d.cuoc.find((c) => c.ten.startsWith('Chỉnh trang')).da_khai, [])
+  // Kế hoạch của đơn vị: tháng nhập bằng ô chọn, hoặc suy ra từ mốc ghi bằng chữ; mục sai bị bỏ trống.
+  const tt = d.don_vi.find((u) => u.id === 'TT001').tu_thuc_hien
+  assert.deepEqual(tt.map((x) => [x.tu, x.den, x.ma_bieu, x.uoc]), [[4, 5, 'I_K30', false], [9, 9, 'II_GSCD', false], [null, null, null, true]])
+  const cb = d.don_vi.find((u) => u.id === 'CB014').tu_thuc_hien
+  assert.deepEqual(cb.map((x) => [x.tu, x.den, x.ma_bieu, x.uoc]), [[4, 6, null, true], [null, null, null, true]])
+  // Lưu mục, quyết định, thông báo kết luận; kiểm tra phù hợp chủ thể, loại cuộc.
+  const r = await luu({ chu_the: 'uy_ban_kiem_tra', loai: 'kiem_tra', ten: 'Kiểm tra đảng phí', tu_thang: 6, den_thang: 6, ma_bieu: 'II_DP',
+    so_qd: '20-QĐ/UBKT', ngay_qd: '2027-06-02', so_tb: '21-TB/UBKT', ngay_tb: '2027-06-28' })
+  assert(r.id)
+  const c = (await xem()).cuoc.find((x) => x.id === r.id)
+  assert.deepEqual([c.ma_bieu, c.so_qd, c.ngay_qd, c.so_tb, c.ngay_tb], ['II_DP', '20-QĐ/UBKT', '2027-06-02', '21-TB/UBKT', '2027-06-28'])
+  assert.match((await luu({ chu_the: 'ban_thuong_vu', loai: 'kiem_tra', ten: 'Mục sai', tu_thang: 1, den_thang: 1, ma_bieu: 'II_KNV' })).loi, /Biểu thống kê/)
+  assert.match((await luu({ id: r.id, chu_the: 'uy_ban_kiem_tra', loai: 'kiem_tra', ten: 'Kiểm tra đảng phí', tu_thang: 6, den_thang: 6,
+    ngay_qd: '2027-06-10', ngay_tb: '2027-06-01' })).loi, /thông báo kết luận/)
+  assert.equal((await luu({ chu_the: 'ban_thuong_vu', loai: 'giam_sat', ten: 'Mặc định', tu_thang: 2, den_thang: 2 })).id.length, 36)
+  assert.equal((await xem()).cuoc.find((x) => x.ten === 'Mặc định').ma_bieu, 'I_GSCD')
+  // Đánh giá kế hoạch: có tháng thì không thiếu mốc thời gian.
+  await db.exec('reset role')
+  assert.equal(await one(`select tdk_private.kh_danh_gia(k) from tdk_private.kh_nam k where don_vi='TT001'`), 'Chưa xét')
+  assert.deepEqual(await one(`select tdk_private.kh_thang_chu('Tháng 10 và tháng 12')`), [10, 12])
+  assert.deepEqual(await one(`select tdk_private.kh_thang_chu('quý IV')`), [10, 12])
+  assert.equal(await one(`select tdk_private.kh_thang_chu('Thường xuyên')`), null)
+  await db.exec(`delete from private.ctkg_cuoc where ten in ('Kiểm tra đảng phí','Mặc định')`)
 }
 /* Cầu nối cho kiểm thử giao diện p40: mỗi dòng {name,p,role} → {data,error}. */
 async function bridge() {
