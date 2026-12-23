@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright, expect
 ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(os.environ.get('P39_OUT', ROOT / 'tools/demo/out/p39'))
 OUT.mkdir(parents=True, exist_ok=True)
-BASE = 'http://127.0.0.1:5199/bao-cao-ktgs/'
+BASE = os.environ.get('P39_BASE', 'http://127.0.0.1:5199/bao-cao-ktgs/')
 fixture = json.loads((ROOT/'tools/demo/fixture.json').read_text(encoding='utf8'))
 sample = fixture['keHoachNam']
 errors = []
@@ -26,7 +26,7 @@ def test(browser, db):
         page.set_default_timeout(20000)
         page.on('pageerror',lambda err: errors.append(str(err)))
         page.on('console',lambda msg: errors.append(msg.text) if msg.type=='error' else None)
-        page.route('**/*',lambda route: route.continue_() if route.request.url.startswith('http://127.0.0.1:5199/') else route.abort())
+        page.route('**/*',lambda route: route.continue_() if route.request.url.startswith(BASE.split('/bao-cao-ktgs')[0] + '/') else route.abort())
         page.route('**/config.js',lambda r:r.fulfill(body='',content_type='application/javascript'))
         page.route('**/tools/demo/fixture.json',lambda r:r.fulfill(json=fixture))
         page.expose_function('ktgsLocal',rpc)
@@ -78,6 +78,18 @@ def test(browser, db):
                 for k,v in dict(noi_dung='Thực hiện nghị quyết',doi_tuong='Bí thư',thoi_gian='Quý I',
                                 phuong_phap='' if incomplete else 'Qua báo cáo',phan_cong='Phó Bí thư').items():
                     unit.fill(f'[name={k}{i}]',v)
+            rows = unit.locator('.kh-preview tbody tr')
+            expect(rows).to_have_count(2 if special else 1)
+            expect(rows.first).to_contain_text('Giám sát thường xuyên')
+            expect(rows.first).to_contain_text('Thực hiện nghị quyết')
+            if special:
+                expect(rows.last).to_contain_text('4 – 5')
+                expect(rows.last).to_contain_text(unit.locator('[name=ma_bieu2] option:checked').inner_text())
+                rows.last.get_by_role('button',name='Sửa').click()
+                expect(unit.locator('[name=loai2]')).to_be_focused()
+                unit.fill('[name=noi_dung2]', 'Thực hiện nghị quyết bổ sung')
+                expect(rows.last).to_contain_text('Thực hiện nghị quyết bổ sung')
+                unit.fill('[name=noi_dung2]', 'Thực hiện nghị quyết')
             if first:
                 photo(unit,'B1')
         button(unit,'Gửi thông tin')
@@ -86,6 +98,13 @@ def test(browser, db):
             button(unit,'Gửi thông tin')
         expect(unit.get_by_role('heading',name='Đã tiếp nhận thông tin')).to_be_visible()
         expect(unit.locator('main')).not_to_contain_text('Chưa đạt')
+        receipt = unit.locator('section[role=status]')
+        expect(receipt).to_contain_text('2027')
+        expect(receipt).to_contain_text(f"{0 if draft else 2 if special else 1} nội dung")
+        if draft:
+            expect(receipt).not_to_contain_text('01-KH/CB')
+        else:
+            expect(receipt).to_contain_text('01-KH/CB')
         button(unit,'Khai cho đơn vị khác')
 
     unit.locator('section select').first.select_option(sample['dangBo'])

@@ -23,7 +23,7 @@ def run(browser, db):
         return json.loads(db.stdout.readline())
 
     def visit(role, width=1440, height=900):
-        context = browser.new_context(viewport={"width": width, "height": height}, locale="vi-VN", timezone_id="Asia/Ho_Chi_Minh")
+        context = browser.new_context(viewport={"width": width, "height": height}, locale="vi-VN", timezone_id="Asia/Ho_Chi_Minh", has_touch=width < 640, is_mobile=width < 640)
         context.route("**/*", lambda route: route.continue_() if route.request.url.startswith(BASE) else route.abort())
         context.expose_function("ctkgLocal", rpc)
         context.add_init_script(path=ROOT / "tools/demo/mock-supabase.js")
@@ -116,6 +116,19 @@ def run(browser, db):
     expect(card).to_contain_text("Kế hoạch kiểm tra, giám sát năm 2027")
     expect(card.locator("ul:not(.ctkg-dvl) li")).to_have_count(3)
     shot(vp, "04-chon-don-vi")
+    selected = card.locator("h3").inner_text()
+    expect(vp.locator("#ctkgFind")).to_have_value(selected)
+    for i in range(3):
+        card.locator("[data-open]").nth(i).click()
+        expect(vp.locator(".ctkg-bar.is-hot")).to_have_count(1)
+        card.get_by_role("button", name="Quay lại đơn vị").click()
+        expect(card.locator("h3")).to_have_text(selected)
+    vp.locator("[data-z=fit]").click()
+    expect(card).to_be_visible()
+    vp.locator("[data-z=back]").click()
+    expect(card.locator("h3")).to_have_text(selected)
+    vp.locator("#ctkgClear").click()
+    expect(vp.locator("#ctkgFind")).to_have_value("")
     # Lọc theo chủ thể và loại cuộc: chỉ hiện đúng các cuộc được chọn.
     vp.locator("[data-close]").click()
     seg = lambda g, v: vp.locator(f'.ctkg-seg[data-g="{g}"] button[data-v="{v}"]').click()
@@ -210,6 +223,64 @@ def run(browser, db):
     ph = visit("vpdu", 390, 844)
     assert ph.evaluate("document.documentElement.scrollWidth<=innerWidth")
     shot(ph, "05-dien-thoai")
+    expect(ph.locator("#ctkgFilters")).to_be_hidden()
+    ph.locator("#ctkgToggle").click()
+    ph.locator("[data-v=don_vi]").click()
+    ph.locator("[data-v=giam_sat]").click()
+    ph.locator("#ctkgToggle").click()
+    scope = "Giám sát · Tổ chức đảng trực thuộc"
+    expect(ph.locator("#ctkgScope")).to_contain_text(scope)
+    expect(ph.locator("#ctkgToggle")).to_contain_text(scope)
+    expect(ph.locator(".ctkg-row")).to_have_count(52)
+    ph.locator("#ctkgHide").check()
+    assert 0 < ph.locator(".ctkg-row").count() < 52
+    ph.locator("#ctkgReset").click()
+    expect(ph.locator(".ctkg-row")).to_have_count(52)
+    expect(ph.locator("#ctkgScope")).to_be_hidden()
+    for i, count in enumerate([2, 2, 0]):
+        stat = ph.locator("#ctkgStats button").nth(i)
+        expect(stat).to_contain_text(f"{count}/52")
+        stat.click()
+        expect(ph.locator("dialog .ctkg-ds button")).to_have_count(count)
+        ph.get_by_role("dialog").get_by_role("button", name="Đóng").click()
+    toast = ph.locator("#moduleToast")
+    ph.evaluate("showModuleToast('Có tài khoản chờ phê duyệt','Một tài khoản đang chờ cấp quyền.')")
+    expect(toast).to_be_hidden()
+    ph.emulate_media(reduced_motion="reduce")
+    assert ph.evaluate("getComputedStyle(document.querySelector('#ctkgSvg')).touchAction === 'none'")
+    assert ph.evaluate("getComputedStyle(document.body).touchAction !== 'none'")
+    assert "user-scalable=no" not in ph.locator('meta[name=viewport]').get_attribute('content')
+    ph.select_option("#ctkgMonth", "5")
+    svg = ph.locator("#ctkgSvg")
+    svg.evaluate("e=>e.scrollIntoView({block:'center'})")
+    center = """() => {
+        const svg=document.querySelector('#ctkgSvg').getBoundingClientRect();
+        const m=document.querySelector('.ctkg-head [data-month="5"]:not([style*="display:none"])');
+        const r=[m,m.nextElementSibling].find(x=>x.getBoundingClientRect().width).getBoundingClientRect();
+        return Math.abs(r.x+r.width/2-svg.x-svg.width/2)<2;
+    }"""
+    for mode in ["in","out"]:
+        ph.locator(f"[data-z={mode}]").click()
+        ph.wait_for_function(center)
+    box = svg.bounding_box()
+    x,y = box["x"]+box["width"]/2,box["y"]+box["height"]/2
+    scale = "()=>document.querySelector('#ctkgWorld').getCTM().a"
+    before = ph.evaluate(scale)
+    viewport = ph.evaluate("visualViewport.scale")
+    session = ph.context.new_cdp_session(ph)
+    for dist in (30,50,80,100,0):
+        session.send("Input.dispatchTouchEvent", {
+            "type":"touchStart" if dist==30 else "touchMove" if dist else "touchEnd",
+            "touchPoints":[{"x":x+sign*dist,"y":y,"id":sign+1} for sign in [-1,1]] if dist else []
+        })
+    ph.wait_for_function(f"({scale})() > {before}")
+    assert ph.evaluate("visualViewport.scale")==viewport
+    ph.locator("[data-z=fit]").click()
+    expect(ph.locator("[data-z=back]")).to_be_hidden()
+    ph.evaluate("showModuleToast('Đã lưu','Đã lưu thông tin.')")
+    expect(toast).to_be_visible()
+    ph.evaluate("switchPage('tasks');showModuleToast('Có tài khoản chờ phê duyệt','Một tài khoản đang chờ cấp quyền.')")
+    expect(toast).to_be_visible()
     ph.context.close()
 
 
