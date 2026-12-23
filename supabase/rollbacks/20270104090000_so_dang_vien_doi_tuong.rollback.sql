@@ -1,0 +1,1 @@
+-- Hoàn tác: chạy lại phần hàm ctkg_luu trong supabase/migrations/20270103090000_lien_thong_chuong_trinh.sql; giữ hai cột dv_so, dv_chuc_danh và dữ liệu.
