@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Khung mẫu giao diện</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* 1. Biến màu: giữ nguyên, lấy từ hệ thống đang chạy */
+:root{--ui-font:"Inter Variable",Inter,system-ui,sans-serif;--ui-page:#F5F7FA;--ui-surface:#fff;--ui-border:#E2E8F0;--ui-heading:#112D4E;--ui-text:#0F172A;--ui-muted:#64748B;--ui-subtle:#94A3B8;--ui-primary:#2563EB;--ui-hover:#1D4ED8;--ui-selected:#E8EFFB;--ui-done:#16A34A;--ui-warning:#D97706;--ui-error:#DC2626;--ui-shadow:0 1px 2px rgba(15,23,42,.06);--ui-card-radius:12px;--ui-control-radius:8px;
+/* Màu chủ thể: đậm / nhạt */
+--c-tv:#B42318;--c-tv-t:#FDECEA;--c-ub:#1D4ED8;--c-ub-t:#E8EFFD;--c-ts:#0F766E;--c-ts-t:#F0FDFA;--c-mt:#B45309;--c-mt-t:#FEF3C7;--c-dt:#15803D;--c-dt-t:#DCFCE7;--c-hd:#6D28D9;--c-hd-t:#EDE9FE}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--ui-page);color:var(--ui-text);font:14px/1.5 var(--ui-font)}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--ui-primary);outline-offset:2px}
+
+/* 2. Khung trang của hệ thống: thanh biểu tượng trái + đầu trang trắng */
+.app{display:grid;grid-template-columns:76px minmax(0,1fr);min-height:100vh}
+.rail{background:var(--ui-surface);border-right:1px solid var(--ui-border);display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 0}
+.rail span{width:40px;height:40px;border:1px solid var(--ui-border);border-radius:10px;display:grid;place-items:center;color:var(--ui-muted)}
+.rail span.on{background:var(--ui-primary);border-color:var(--ui-primary);color:#fff}
+.rail svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6}
+.top{background:var(--ui-surface);border-bottom:1px solid var(--ui-border);padding:14px 24px}
+.duong{font-size:12px;color:var(--ui-muted)}
+.top h1{margin:2px 0 0;font-size:21px;font-weight:700;color:var(--ui-heading)}
+.top h1 em{font-style:normal;color:var(--ui-primary)}
+.noi{padding:16px 24px 40px;display:flex;flex-direction:column;gap:12px}
+.gia{font-size:12px;color:var(--ui-muted)}
+
+/* 3. Nút phân đoạn (bộ lọc) */
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border:1px solid var(--ui-border);border-radius:10px;background:var(--ui-surface)}
+.seg button{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 12px;border:0;border-radius:7px;background:none;color:var(--ui-text);font-size:14px;font-weight:500}
+.seg button:hover{background:var(--ui-selected)}
+.seg button[aria-pressed=true]{background:var(--ui-selected);color:var(--c-ub);font-weight:600}
+.sw{display:inline-block;width:18px;height:11px;border-radius:3px;flex:none}
+
+/* 4. Nút */
+.nut{min-height:40px;padding:0 14px;border:1px solid var(--ui-border);border-radius:var(--ui-control-radius);background:var(--ui-surface);color:var(--ui-text);font-weight:500}
+.nut.chinh{background:var(--ui-primary);border-color:var(--ui-primary);color:#fff}
+.nut.chinh:hover{background:var(--ui-hover)}
+
+/* 5. Thẻ, khung */
+.the-khoi{background:var(--ui-surface);border:1px solid var(--ui-border);border-radius:var(--ui-card-radius);box-shadow:var(--ui-shadow);padding:16px 18px}
+.the-khoi h2{margin:0 0 10px;font-size:16px;font-weight:700;color:var(--ui-heading)}
+.cuoc{display:flex;flex-direction:column;gap:2px;padding:6px 8px;border:1px solid var(--ui-border);border-left:4px solid var(--ui-muted);border-radius:6px;background:#fff;text-align:left;width:100%}
+.cuoc b{font-size:13px;font-weight:600;line-height:1.35;color:var(--ui-text)}
+.cuoc span{font-size:11.5px;color:var(--ui-muted)}
+.cuoc:hover{border-color:var(--ui-primary)}
+
+/* 6. Khung chi tiết bên phải */
+.hai{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px;align-items:start}
+@media(max-width:960px){.hai{grid-template-columns:1fr}}
+.ben{position:sticky;top:12px;background:var(--ui-surface);border:1px solid var(--ui-border);border-top:3px solid var(--ui-primary);border-radius:12px;box-shadow:var(--ui-shadow);padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.ben h3{margin:0;font-size:18px;line-height:1.3;font-weight:700;color:var(--ui-heading)}
+.so{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.so div{background:#F6F8FB;border-radius:8px;padding:8px 10px;font-size:12px;color:var(--ui-muted)}
+.so b{display:block;font-size:16px;color:var(--ui-heading)}
+
+/* 7. Nhãn trạng thái */
+.nhan{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px}
+.nhan.dat{background:#DCFCE7;color:#166534}.nhan.cho{background:#FFFBEB;color:#92400E}.nhan.tra{background:#FDECEA;color:#912018}.nhan.ct{background:var(--ui-selected);color:#1E40AF}
+.canh{font-size:12px;color:#92400E;background:#FFFBEB;border-radius:6px;padding:4px 8px}
+
+/* 8. Bảng đối tượng × năm: dấu là ô vuông nhỏ */
+.bang{width:100%;border-collapse:collapse;background:var(--ui-surface)}
+.bang th{font-size:12px;font-weight:600;color:var(--ui-muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--ui-border)}
+.bang td{padding:8px 10px;border-bottom:1px solid #EDF0F4;font-size:14px}
+.bang td.ten{font-weight:500;color:var(--ui-heading)}
+.bang tr.nhom td{font-size:13px;font-weight:600;color:var(--ui-heading);background:#F6F8FB}
+.o{text-align:center}.o.m1{background:#F1F5FD}.o.m2{background:#E3EBFB}
+.dau{display:inline-block;width:13px;height:13px;border-radius:3px;margin:0 1px;vertical-align:middle}
+.dau.gs{background:transparent!important;border:1.5px solid currentColor}
+.dau.du{background:transparent!important;border:1.5px dashed currentColor}
+.trong{display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--ui-border)}
+</style></head><body>
+<div class="app">
+ <nav class="rail" aria-label="Điều hướng">
+  <span><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/></svg></span>
+  <span class="on"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
+  <span><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/></svg></span>
+ </nav>
+ <div>
+  <header class="top"><div class="duong">Ủy ban Kiểm tra Đảng ủy phường Tân Mỹ / Nghiệp vụ / Tên trang</div><h1>Tên trang <em>năm 2027</em></h1></header>
+  <main class="noi">
+   <div class="gia">Dữ liệu giả định</div>
+   <div class="seg"><button aria-pressed="true">Tất cả chủ thể</button><button aria-pressed="false"><i class="sw" style="background:var(--c-tv)"></i>Ban Thường vụ</button><button aria-pressed="false"><i class="sw" style="background:var(--c-ub)"></i>Ủy ban Kiểm tra</button><button aria-pressed="false"><i class="sw" style="background:var(--c-mt)"></i>Mặt trận Tổ quốc</button><button aria-pressed="false"><i class="sw" style="background:var(--c-dt)"></i>Các đoàn thể</button><button aria-pressed="false"><i class="sw" style="background:var(--c-hd)"></i>Hội đồng nhân dân</button></div>
+   <div class="hai">
+    <section class="the-khoi"><h2>Tên khối</h2>
+     <table class="bang"><thead><tr><th>Đối tượng</th><th class="o">Năm 2025</th><th class="o">Năm 2026</th><th class="o">Năm 2027</th></tr></thead><tbody>
+      <tr class="nhom"><td colspan="4">Tổ chức đảng</td></tr>
+      <tr><td class="ten">Chi bộ khu phố 3</td><td class="o m2"><i class="dau" style="background:var(--c-tv)"></i><i class="dau gs" style="color:var(--c-ub)"></i></td><td class="o"><i class="trong"></i></td><td class="o"><i class="dau du" style="color:var(--c-ub)"></i></td></tr>
+     </tbody></table>
+     <div style="display:grid;gap:6px;margin-top:12px"><button class="cuoc" style="border-left-color:var(--c-tv);background:var(--c-tv-t)"><b>Tên cuộc kiểm tra</b><span>Kiểm tra · Ban Thường vụ · tháng 3–4</span></button><button class="cuoc" style="border-left-color:var(--c-ub)"><b>Tên cuộc giám sát</b><span>Giám sát · Ủy ban Kiểm tra · tháng 5</span></button></div>
+    </section>
+    <aside class="ben"><div><span class="nhan ct">Trong chương trình</span> <span class="nhan tra">Trùng nội dung</span></div><h3>Tiêu đề chi tiết</h3><div class="so"><div><b>Tháng 3–4</b>Thời gian</div><div><b>2</b>Tổ chức đảng</div><div><b>5</b>Đảng viên</div></div><div class="canh">Cảnh báo nhẹ trong khung</div></aside>
+   </div>
+  </main>
+ </div>
+</div>
+</body></html>
