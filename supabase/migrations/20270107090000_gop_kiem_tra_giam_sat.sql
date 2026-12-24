@@ -75,19 +75,6 @@ end $$;
 revoke all on function private.ctkg_luu(jsonb) from public, anon, authenticated;
 grant execute on function private.ctkg_luu(jsonb) to authenticated;
 
-create or replace function private.tdn_xem_tat_ca() returns boolean
-language sql stable security definer set search_path = '' as $$
-  select coalesce((select n.vai in ('admin','ubkt') or n.don_vi = 'UBKT' from private.tdn_nguoi() n), false)
-$$;
-create or replace function private.tdn_co_quan_toi() returns text[]
-language sql stable security definer set search_path = '' as $$
-  select coalesce(array_agg(c.ma), '{}') from private.tdn_co_quan c, private.tdn_nguoi() n where n.don_vi is not null and c.don_vi = n.don_vi
-$$;
-create or replace function private.tdn_duoc_tham_dinh() returns boolean
-language sql stable security definer set search_path = '' as $$
-  select coalesce((select n.vai = 'admin' or n.don_vi = 'MTTQ' from private.tdn_nguoi() n), false)
-$$;
-
 create or replace function private.tdn_xem(p jsonb) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 declare nhap text[] := private.tdn_chu_nhap(); tat_ca boolean := private.tdn_xem_tat_ca(); cq text[] := private.tdn_co_quan_toi();
