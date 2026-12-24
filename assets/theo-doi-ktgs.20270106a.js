@@ -112,9 +112,9 @@
   }
   function nhenBD(a,b,nhanT){
     const S=320,c=S/2,r=92,n=nhanT.length,max=Math.max(1,...a,...b),p=(v,i,k=1)=>{const g=-Math.PI/2+i*2*Math.PI/n;return [c+Math.cos(g)*r*k*v/max,c+Math.sin(g)*r*k*v/max];};
-    const vong=k=>`<polygon points="${nhanT.map((_,i)=>p(max,i,k).join(",")).join(" ")}" fill="none" stroke="#E4E7EC"/>`;
-    const da=(vs,m,d)=>`<polygon class="vg" points="${vs.map((v,i)=>p(v,i).join(",")).join(" ")}" fill="${m}" fill-opacity=".16" stroke="${m}" stroke-width="1.6" style="animation-delay:${d}ms"/>`+vs.map((v,i)=>`<circle cx="${p(v,i)[0]}" cy="${p(v,i)[1]}" r="2.5" fill="${m}"><title>${nhanT[i]}: ${v} cuộc</title></circle>`).join("");
-    return `<svg class="tdn-bd nhen" viewBox="0 0 ${S} ${S}">${[.33,.66,1].map(vong).join("")}${nhanT.map((_,i)=>`<line x1="${c}" y1="${c}" x2="${p(max,i)[0]}" y2="${p(max,i)[1]}" stroke="#EEF1F5"/>`).join("")}${da(b,"#98A2B3",100)}${da(a,"#2E90FA",300)}${nhanT.map((t,i)=>{const [x,y]=p(max,i,1.24);return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle">${t}</text>`;}).join("")}</svg>`;
+    const vong=(k,j)=>`<polygon points="${nhanT.map((_,i)=>p(max,i,k).join(",")).join(" ")}" fill="${j%2?"#F8FAFC":"#FFFFFF"}" stroke="#D0D5DD" stroke-width="1"/>`;
+    const da=(vs,m,d)=>`<polygon class="vg" points="${vs.map((v,i)=>p(v,i).join(",")).join(" ")}" fill="${m}" fill-opacity=".22" stroke="${m}" stroke-width="2" stroke-linejoin="round" style="animation-delay:${d}ms"/>`+vs.map((v,i)=>`<circle cx="${p(v,i)[0]}" cy="${p(v,i)[1]}" r="3.5" fill="#fff" stroke="${m}" stroke-width="2"><title>${nhanT[i]}: ${v} cuộc</title></circle>`).join("");
+    return `<svg class="tdn-bd nhen" viewBox="0 0 ${S} ${S}">${[1,.75,.5,.25].map(vong).join("")}${nhanT.map((_,i)=>`<line x1="${c}" y1="${c}" x2="${p(max,i)[0]}" y2="${p(max,i)[1]}" stroke="#D0D5DD"/>`).join("")}${da(b,"#98A2B3",100)}${da(a,"#2E90FA",300)}${nhanT.map((t,i)=>{const [x,y]=p(max,i,1.24);return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle">${t}</text>`;}).join("")}</svg>`;
   }
   function veTongQuan(){
     const ds=xem(),[a]=namDL(),ns=st.tam==="all"?Array.from({length:st.cuoi-a+1},(_,i)=>a+i):cuaSo();
