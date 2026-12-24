@@ -311,6 +311,11 @@
       const fixture = await ready;
       if (!active) throw Error("Chưa đăng nhập.");
       // Chương trình kiểm tra, giám sát: p40 nối tới PostgreSQL trong bộ nhớ chạy đúng các hàm thật.
+      // Theo dõi qua các năm: p41 nối tới PostgreSQL trong bộ nhớ chạy đúng các hàm tdn_* thật.
+      if (name.startsWith("tdn_")) {
+        if (!window.tdnLocal) return { data: null, error: { message: "Chưa có dữ liệu theo dõi trong bản trình diễn." } };
+        return await window.tdnLocal({ name, p: args.p, role, unit: role === "unit" ? profile(fixture).unit_name : null });
+      }
       if (name.startsWith("ctkg_")) {
         if (!window.ctkgLocal) return { data: null, error: { message: "Chưa có dữ liệu chương trình trong bản trình diễn." } };
         return await window.ctkgLocal({ name, p: args.p, role });
