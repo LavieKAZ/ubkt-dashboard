@@ -25,12 +25,14 @@ async function setup() {
     grant usage on schema private to authenticated;
     create table auth.users(id uuid primary key, email text);
     create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
-    create table public.user_profiles(id uuid primary key, role text, approval_status text, is_active boolean, full_name text);
+    create table public.user_profiles(id uuid primary key, role text, approval_status text, is_active boolean, full_name text, unit_name text, requested_unit text);
+    create function private.normalize_unit_name(v text) returns text language sql immutable as $$ select v $$;
     create table public.ubkt_base_orgs(id text primary key);
     insert into auth.users values ('${uid}', 'test@example.local');
-    insert into public.user_profiles values ('${uid}', 'admin', 'approved', true, 'Cán bộ');`)
+    insert into public.user_profiles values ('${uid}', 'admin', 'approved', true, 'Cán bộ', null, null);`)
   for (const f of ['migrations/20261203090000_tham_dinh_ktgs_qd225', 'migrations/20261203110000_ubkt_dieu_32',
-    'migrations/20261231140000_so_lieu_ktgs_thang', 'migrations/20270101090000_ke_hoach_nam', migration, migration, lienThong, lienThong, dangVien, dangVien, vpdu, vpdu])
+    'migrations/20261231140000_so_lieu_ktgs_thang', 'migrations/20270101090000_ke_hoach_nam', migration, migration, lienThong, lienThong, dangVien, dangVien, vpdu, vpdu,
+    'migrations/20270106090000_theo_doi_nhieu_nam', 'migrations/20270107090000_gop_kiem_tra_giam_sat'])
     await db.exec(await sql(f))
   await db.exec(`set test.uid='${uid}'`)
   await seedLienThong()
@@ -165,7 +167,7 @@ async function bridge() {
   for await (const line of createInterface({ input: process.stdin })) {
     const { name, p, role } = JSON.parse(line)
     try {
-      if (!['ctkg_xem', 'ctkg_luu', 'ctkg_xoa'].includes(name)) throw Error('sai hàm')
+      if (!['ctkg_xem', 'ctkg_luu', 'ctkg_xoa', 'tdn_xem'].includes(name)) throw Error('sai hàm')
       await db.exec(`reset role; update public.user_profiles set role='${['admin', 'vpdu', 'ubkt'].includes(role) ? role : 'unit'}'; set role authenticated`)
       console.log(JSON.stringify({ data: await one('select public.' + name + '($1)', [p]), error: null }))
     } catch (e) {

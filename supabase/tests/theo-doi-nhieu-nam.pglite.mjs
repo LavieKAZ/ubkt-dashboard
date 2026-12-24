@@ -34,7 +34,8 @@ async function setup() {
   for (const f of ['migrations/20261203090000_tham_dinh_ktgs_qd225', 'migrations/20261203110000_ubkt_dieu_32', 'migrations/20261231140000_so_lieu_ktgs_thang',
     'migrations/20270101090000_ke_hoach_nam', 'migrations/20270102090000_chuong_trinh_ktgs', 'migrations/20270103090000_lien_thong_chuong_trinh',
     'migrations/20270104090000_so_dang_vien_doi_tuong', 'migrations/20270105090000_vpdu_khong_truy_cap_chuong_trinh',
-    'migrations/20270106090000_theo_doi_nhieu_nam', 'migrations/20270106090000_theo_doi_nhieu_nam'])
+    'migrations/20270106090000_theo_doi_nhieu_nam', 'migrations/20270106090000_theo_doi_nhieu_nam',
+    'migrations/20270107090000_gop_kiem_tra_giam_sat', 'migrations/20270107090000_gop_kiem_tra_giam_sat'])
     await db.exec(await sql(f))
   await db.exec(`set test.uid='${uid}'`)
 }
@@ -51,6 +52,21 @@ async function tests() {
   assert.ok(d.to_chuc.length >= 40)
   const tuChuongTrinh = d.cuoc.filter(c => c.nguon === 'chuong_trinh')
   assert.ok(tuChuongTrinh.length > 0 && tuChuongTrinh.every(c => c.sua === false && c.loai !== 'thuong_xuyen'))
+  // Cuộc trong chương trình có ưu điểm, hạn chế, kiến nghị; trang theo dõi nhận đủ quyết định, thông báo kết luận và kết quả.
+  const kq = await one('select private.ctkg_luu($1)', [{ nam: 2027, chu_the: 'uy_ban_kiem_tra', loai: 'kiem_tra', ten: 'Kiểm tra tài chính đảng', tu_thang: 2, den_thang: 2,
+    doi_tuong: [tc1], chi_dao: 'Chủ nhiệm Ủy ban Kiểm tra', so_qd: '50-QĐ/UBKTĐU', ngay_qd: '2027-01-05', so_tb: '61-TB/UBKTĐU', ngay_tb: '2027-03-15',
+    uu_diem: 'Hồ sơ đầy đủ.', han_che: 'Chậm nộp đảng phí.', kien_nghi: 'Khắc phục trong quý II.' }])
+  assert.ok(kq.id, JSON.stringify(kq))
+  const ctx = await one(`select private.ctkg_xem('{"nam":2027}')`)
+  const cx = ctx.cuoc.find(c => c.id === kq.id)
+  assert.equal(cx.uu_diem, 'Hồ sơ đầy đủ.'); assert.equal(cx.kien_nghi, 'Khắc phục trong quý II.')
+  d = await xem()
+  const td = d.cuoc.find(c => c.id === kq.id)
+  assert.equal(td.nguon, 'chuong_trinh'); assert.equal(td.han_che, 'Chậm nộp đảng phí.'); assert.equal(td.so_qd, '50-QĐ/UBKTĐU'); assert.equal(td.so_tb, '61-TB/UBKTĐU'); assert.equal(td.chi_dao, 'Chủ nhiệm Ủy ban Kiểm tra')
+  const kq2 = await one('select private.ctkg_luu($1)', [{ id: kq.id, nam: 2027, chu_the: 'uy_ban_kiem_tra', loai: 'kiem_tra', ten: 'Kiểm tra tài chính đảng', tu_thang: 2, den_thang: 2, doi_tuong: [tc1], han_che: '' }])
+  assert.ok(kq2.id)
+  assert.equal((await one(`select private.ctkg_xem('{"nam":2027}')`)).cuoc.find(c => c.id === kq.id).han_che, null)
+  await one('select private.ctkg_xoa($1)', [{ id: kq.id }])
 
   // Ủy ban Kiểm tra: nhập cuộc năm trước của mình; không nhập cuộc năm sau (thuộc trang Chương trình), không nhập của Ban Thường vụ.
   await as('ubkt')

@@ -1,0 +1,2 @@
+-- Hoàn tác: chạy lại hai hàm ở các tệp 20270104090000_so_dang_vien_doi_tuong.sql (ctkg_luu) và 20270106090000_theo_doi_nhieu_nam.sql (tdn_xem).
+-- Giữ ba cột ưu điểm, hạn chế, kiến nghị để không mất dữ liệu đã nhập.
