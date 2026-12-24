@@ -1,9 +1,10 @@
-"""Nghiệm thu trang Theo dõi kiểm tra, giám sát qua các năm.
+"""Nghiệm thu nhóm Kiểm tra, giám sát: các trang con và bộ lọc nằm trên thanh điều hướng chính.
 
 Chạy với máy chủ tĩnh ở cổng 8777. Các hàm tdn_* chạy thật trên PostgreSQL trong bộ nhớ (PGlite) qua cầu nối,
 nên quyền theo tài khoản đơn vị (quản trị, Ủy ban Kiểm tra, Văn phòng Đảng ủy, Mặt trận, đơn vị chính quyền) được kiểm đúng như trên máy chủ.
 """
 import json
+import re
 import os
 import subprocess
 from pathlib import Path
@@ -28,6 +29,7 @@ def run(browser, db):
         context = browser.new_context(viewport={"width": width, "height": height}, locale="vi-VN", timezone_id="Asia/Ho_Chi_Minh", has_touch=width < 640, is_mobile=width < 640)
         context.route("**/*", lambda route: route.continue_() if route.request.url.startswith(BASE) else route.abort())
         context.expose_function("tdnLocal", rpc)
+        context.expose_function("ctkgLocal", rpc)
         context.add_init_script(path=ROOT / "tools/demo/mock-supabase.js")
         page = context.new_page()
         page.set_default_timeout(8000)
@@ -35,8 +37,11 @@ def run(browser, db):
         page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
         page.goto(BASE + "?demo=" + role + "#tasks")
         page.wait_for_function("window.uxTasksLoaded && typeof switchPage==='function'")
-        page.evaluate("switchPage('theo-doi')")
-        page.wait_for_selector("#tdnSide [data-trang]", state="attached")
+        if width >= 1024:
+            page.locator('.nav-item[data-nhom="kgs"]').click()
+        else:
+            page.evaluate("switchPage('theo-doi')")
+        page.wait_for_selector("#navKgs [data-kgs-k], #navKgs [data-kgs-dtn]", state="attached")
         return page
 
     def shot(page, name, full=False):
@@ -51,13 +56,15 @@ def run(browser, db):
 
     # Quản trị: tổng quan 6 thẻ biểu đồ; đủ 6 nhóm chủ thể; tiêu đề trang.
     ad = open_page("admin")
-    expect(ad.locator("#pageTitle")).to_have_text("Theo dõi kiểm tra, giám sát qua các năm")
+    expect(ad.locator("#pageTitle")).to_have_text("Tổng quan kiểm tra, giám sát")
+    expect(ad.locator('.nav-item[data-nhom="kgs"]')).to_have_class(re.compile("active"))
+    expect(ad.locator("#navKgs [data-kgs]")).to_have_count(7)
     expect(ad.locator(".tdn-the")).to_have_count(6)
-    expect(ad.locator("#tdnSide [data-k]")).to_have_count(7)
+    expect(ad.locator("#navKgs [data-kgs-k]")).to_have_count(7)
     no_abbr(ad)
     shot(ad, "01-tong-quan")
     # Lịch qua các năm: cuộc từ chương trình năm sau và cuộc nhập theo phiếu cùng hiện; bấm cuộc hiện chi tiết tại chỗ, có thẻ tóm tắt.
-    ad.locator('#tdnSide [data-trang="lich"]').click()
+    ad.locator('#navKgs [data-kgs="lich"]').click()
     expect(ad.locator(".tdn-lich .cot")).to_have_count(5)
     ad.locator(".tdn-thc").first.click()
     expect(ad.locator("#tdnPhai .tdn-ben.chon")).to_be_visible()
@@ -65,11 +72,11 @@ def run(browser, db):
     no_abbr(ad)
     shot(ad, "02-lich")
     # Theo đối tượng: 52 tổ chức đảng và 11 cơ quan, đơn vị chính quyền; lọc Mặt trận chỉ còn chính quyền.
-    ad.locator('#tdnSide [data-trang="dt"]').click()
+    ad.locator('#navKgs [data-kgs="dt"]').click()
     expect(ad.locator("#tdnChinh tr.d")).to_have_count(63)
-    ad.locator('#tdnSide [data-k="mt"]').click()
+    ad.locator('#navKgs [data-kgs-k="mt"]').click()
     expect(ad.locator("#tdnChinh tr.d")).to_have_count(11)
-    ad.locator('#tdnSide [data-k=""]').click()
+    ad.locator('#navKgs [data-kgs-k=""]').click()
     ad.locator("#tdnChuY").check()
     assert ad.locator("#tdnChinh tr.d").count() < 63
     shot(ad, "03-doi-tuong")
@@ -104,7 +111,7 @@ def run(browser, db):
     # Sửa và xóa chỉ hiện với cuộc của mình; xóa phải xác nhận.
     ub.locator("#tdnChinh tr.d.moi").click()
     expect(ub.locator("#tdnPhai")).to_contain_text("Hạn chế")
-    ub.locator('#tdnSide [data-trang="lich"]').click()
+    ub.locator('#navKgs [data-kgs="lich"]').click()
     own = ub.locator(".tdn-lich .cot.nay .tdn-thc", has_text="Chỉ thị số 50-CT/TW").first
     own.click()
     expect(ub.locator("#tdnPhai [data-sua]")).to_be_visible()
@@ -113,22 +120,35 @@ def run(browser, db):
     ub.locator("#tdnPhai [data-xoa-huy]").click()
     # Cuộc trong chương trình năm sau của Ủy ban Kiểm tra: chỉ xem, cập nhật tại trang Chương trình.
     ub.locator(".tdn-lich .cot").last.locator(".tdn-thc").first.click()
-    expect(ub.locator("#tdnPhai")).to_contain_text("cập nhật tại trang Chương trình kiểm tra, giám sát")
+    expect(ub.locator("#tdnPhai")).to_contain_text("Kết quả")
     expect(ub.locator("#tdnPhai [data-sua]")).to_have_count(0)
+    # Mở chương trình năm tại đúng cuộc; trang chương trình nằm trong cùng nhóm.
+    ub.locator("#tdnPhai [data-mo-ct]").click()
+    expect(ub.locator("#page-chuong-trinh")).to_be_visible()
+    expect(ub.locator("#ctkgBen h3")).to_be_visible()
+    expect(ub.locator('#navKgs [data-kgs="ct"]')).to_have_class(re.compile("on"))
+    expect(ub.locator("#ctkgBen")).to_contain_text("Kết quả")
+    shot(ub, "08-chuong-trinh")
+    ub.locator('#navKgs [data-kgs="bt"]').click()
+    expect(ub.locator("#page-doi-chieu .ctkg-dc-t")).to_be_visible()
+    expect(ub.locator("#pageTitle")).to_have_text("Đối chiếu Biểu thống kê")
+    shot(ub, "09-doi-chieu")
     ub.context.close()
 
     # Văn phòng Đảng ủy: chỉ thấy chương trình của mình, không có nhóm khác, không có thẩm định.
     vp = open_page("vpdu")
-    expect(vp.locator("#tdnSide [data-k]")).to_have_count(1)
-    expect(vp.locator('#tdnSide [data-trang="td"]')).to_have_count(0)
-    vp.locator('#tdnSide [data-trang="lich"]').click()
+    expect(vp.locator("#navKgs [data-kgs-k]")).to_have_count(1)
+    expect(vp.locator('#navKgs [data-kgs="td"]')).to_have_count(0)
+    expect(vp.locator('#navKgs [data-kgs="ct"]')).to_have_count(0)
+    expect(vp.locator('#navKgs [data-kgs="bt"]')).to_have_count(0)
+    vp.locator('#navKgs [data-kgs="lich"]').click()
     expect(vp.locator(".tdn-thc")).to_have_count(1)
     no_abbr(vp)
     vp.context.close()
 
     # Mặt trận: thấy cuộc của Mặt trận và đoàn thể; trả lại phải ghi lý do; thẩm định đạt.
     mt = open_page("unit:Ủy ban MTTQ phường")
-    mt.locator('#tdnSide [data-trang="td"]').click()
+    mt.locator('#navKgs [data-kgs="td"]').click()
     mt.locator("#tdnChinh tr.d").first.click()
     mt.locator('[data-td="tra"]').click()
     expect(mt.locator("#tdnYkLoi")).to_have_text("Ghi lý do trả lại.")
@@ -142,9 +162,12 @@ def run(browser, db):
     expect(ty.locator("[data-them]")).to_be_hidden()
     ty.context.close()
 
-    # Điện thoại: bộ lọc thu gọn thành một nút, không tràn ngang.
+    # Điện thoại: trang con và bộ lọc nằm trong menu của hệ thống; không tràn ngang.
     ph = open_page("admin", 390, 844)
-    expect(ph.locator(".tdn-mo-nut")).to_be_visible()
+    ph.evaluate("toggleSidebar(true)")
+    expect(ph.locator("#navKgs")).to_be_visible()
+    ph.locator('#navKgs [data-kgs="lich"]').click()
+    expect(ph.locator(".tdn-lich")).to_be_visible()
     assert ph.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
     shot(ph, "07-dien-thoai")
     ph.context.close()
