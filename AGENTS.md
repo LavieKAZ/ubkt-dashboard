@@ -8,6 +8,12 @@ Trước khi sửa giao diện, cơ sở dữ liệu hoặc rà soát trải ngh
 
 Khi thiết kế màn hình hoặc phân tích luồng xử lý, đọc thêm `docs/ky-nang/giao-dien-va-logic.md` (ngôn ngữ thiết kế, mô hình nghiệp vụ, cách phân tích logic, phiếu thiết kế, tự kiểm).
 
+## Ngôn ngữ thiết kế chuẩn và phối hợp Claude Code với Codex
+
+- Trước khi vẽ hoặc sửa bất kỳ giao diện, bản mẫu nào: đọc `docs/ky-nang/ngon-ngu-thiet-ke-chuan.md` (biến màu, chữ, thành phần chép từ trang Chương trình kiểm tra, giám sát; ảnh mẫu `tools/demo/out/p40/`; khung mẫu `docs/ky-nang/mau/khung-mau.html`; tự kiểm bằng mắt).
+- Khi Claude Code và Codex cùng làm một việc: đọc `docs/ky-nang/phoi-hop-claude-codex.md`.
+- Kỹ năng tự nạp: `.claude/skills/` (Claude Code) và `.agents/skills/` (Codex), cùng nội dung.
+
 ## Rà soát cấu trúc mã bằng deslop-please
 
 Dùng [`deslop-please`](https://github.com/deterministic-machines/deslop-please) để kiểm tra cấu trúc mã theo nguyên tắc "mô-đun sâu, giao diện hẹp".
