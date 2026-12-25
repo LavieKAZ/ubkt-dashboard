@@ -73,7 +73,7 @@ def run(browser):
     shot(admin, "01-tong-quan-phan-tang")
 
     # Nhắc tổng hợp: tách nhiệm vụ kết luận, chỉ đạo và nhiệm vụ Nghị quyết.
-    admin.get_by_role("button", name="Nhắc đơn vị báo cáo").click()
+    admin.locator(".nq-hero [data-action=remind]").click()
     remind = admin.locator("#nqFormDialog")
     expect(remind.locator(".nq-remind thead")).to_contain_text("Nhiệm vụ thực hiện Nghị quyết chưa báo cáo tuần")
     shot(admin, "02-nhac-tong-hop", full_page=False)
@@ -135,7 +135,7 @@ def run(browser):
     form.locator("[name=phoi_hop][value='MTTQ']").check()
     form.get_by_role("button", name="Lưu").click()
     expect(form).to_be_hidden()
-    expect(row).to_contain_text("Ủy ban nhân dân phường · Phối hợp: Ủy ban MTTQ Việt Nam phường")
+    expect(row).to_contain_text("Ủy ban nhân dân phường · Phối hợp: Ủy ban Mặt trận Tổ quốc Việt Nam phường")
 
     # Nhiệm vụ mới có ngay ở Tab Nhiệm vụ, nguồn "Nghị quyết".
     admin.evaluate("switchPage('tasks')")
@@ -154,7 +154,7 @@ def run(browser):
     # Tổng quan theo nguồn "Nghị quyết": thống kê riêng, kể cả nhiệm vụ thường xuyên; bấm đơn vị mở đúng nguồn.
     admin.evaluate("switchPage('dashboard')")
     admin.evaluate("setDashboardSource('resolution')")
-    expect(admin.locator(".dov-kpi[aria-label^='Tổng nhiệm vụ']")).to_contain_text("9")
+    expect(admin.locator("#dovOverall [aria-label^='Tổng nhiệm vụ: 9']")).to_have_count(1)
     expect(admin.locator(".dov-unit-name[data-unit='Chưa giao đơn vị']")).to_have_count(0)
     week = admin.locator(".dov-unit-row", has=admin.locator(".dov-unit-name[data-unit='UBND Phường']")).locator(".dov-unit-num", has_text="Báo cáo tuần").locator("b")
     total_ubnd = admin.evaluate("tasks.filter(t=>t.ldVanBanId&&t.unit==='UBND Phường'&&!['Hoàn thành','Tạm dừng','Không hoàn thành'].includes(taskFinalAssessment(t))&&t.tinhTrangThucHien!=='de_nghi_ket_thuc').length")

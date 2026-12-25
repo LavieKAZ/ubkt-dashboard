@@ -96,7 +96,7 @@ def run(browser):
     assert "Phối hợp:" in ubkt.locator("#taskLogChips").inner_text()
     shot(ubkt,"05-nhat-ky-vai-tro")
     ubkt.evaluate("closeTaskLogModal(true);switchPage('dashboard')")
-    row=ubkt.locator(".dov-unit-row").filter(has_text="UBND").first
+    row=ubkt.locator(".dov-unit-row",has=ubkt.locator(".dov-unit-name[data-unit='UBND Phường']")).first
     row.scroll_into_view_if_needed()
     partner=row.locator(".dov-unit-partners")
     assert int(partner.locator("b").inner_text())>0
