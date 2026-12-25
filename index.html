@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="assets/task-workmode.20261230.css">
   <link rel="stylesheet" href="./assets/task-approvals.20261210.css">
   <link rel="stylesheet" href="./assets/dashboard-overview.20261231c.css">
+  <link rel="stylesheet" href="./assets/tong-quan-the.20261225a.css">
   <link rel="stylesheet" href="./assets/task-queue.20261231.css">
   <link rel="stylesheet" href="./assets/task-grid-pro.20261231a.css">
   <link rel="stylesheet" href="./assets/task-unit-layout.20261231a.css">
@@ -293,46 +294,49 @@
             </header>
 
             <div id="dovDailyBrief" class="dov-card ux-review-queue" hidden></div>
-            <div id="dovKpis" class="dov-kpis" aria-label="Chỉ số chính"></div>
-
-            <section class="dov-card dov-progress-card" aria-labelledby="dovOverallTitle">
-              <div class="dov-progress-pane dov-progress-overall">
-                <div class="dov-card-head">
-                  <div><h3 id="dovOverallTitle">Tiến độ tổng thể</h3></div>
-                </div>
+            <div class="tqx-luoi dov-luoi">
+              <section class="tqx-the" style="--i:0" aria-labelledby="dovOverallTitle">
+                <div class="tqx-dau"><div class="tqx-dau-chu"><small id="dovOverallTitle">Tiến độ tổng thể</small><div class="tqx-so" id="dovTongSo"></div></div><div class="tqx-nut"><button type="button" class="tqx-btn" onclick="openDashboardGrid({})">Chi tiết</button></div></div>
                 <div id="dovOverall"></div>
-              </div>
-              <div class="dov-progress-pane dov-progress-units">
-                <div class="dov-card-head">
-                  <div><h3 id="dovUnitsTitle">Tiến độ theo đơn vị</h3></div>
-                  <div class="dov-units-actions">
-                  <button id="dovRemindBtn" type="button" class="dov-btn dov-remind-btn" hidden onclick="remindWeeklyReports(this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.86 17.08a23.8 23.8 0 0 0 5.45-1.31A9 9 0 0 1 18 9.75V9a6 6 0 0 0-12 0v.75a9 9 0 0 1-2.31 6.02c1.73.64 3.56 1.09 5.45 1.31m5.72 0a3 3 0 1 1-5.72 0"/></svg><span data-label>Nhắc đơn vị báo cáo</span></button>
+              </section>
+              <section class="tqx-the" style="--i:1" aria-labelledby="dovDonDocTitle">
+                <div class="tqx-dau"><div class="tqx-dau-chu"><small id="dovDonDocTitle">Cần đôn đốc</small><div class="tqx-so" id="dovDonDocSo"></div></div><div class="tqx-nut"><button type="button" class="tqx-btn" onclick="openDashboardGrid({assessment:'date:overdue'})">Chi tiết</button></div></div>
+                <div id="dovKpis" class="tqx-cot3" aria-label="Chỉ số cần đôn đốc"></div>
+              </section>
+              <section class="tqx-the" style="--i:2" aria-labelledby="dovNguonTitle">
+                <div class="tqx-dau"><div class="tqx-dau-chu"><small id="dovNguonTitle">Theo nguồn nhiệm vụ</small><div class="tqx-so" id="dovNguonSo"></div></div><div class="tqx-nut"><button type="button" class="tqx-btn" onclick="openDashboardGrid({})">Chi tiết</button></div></div>
+                <div id="dovNguon"></div>
+              </section>
+              <section class="tqx-the rong2" style="--i:3" aria-labelledby="dovUnitsTitle">
+                <div class="tqx-dau"><div class="tqx-dau-chu"><small id="dovUnitsTitle">Tiến độ theo đơn vị</small><div class="tqx-so" id="dovUnitsSo"></div></div>
+                  <div class="tqx-nut dov-units-actions">
+                  <button id="dovRemindBtn" type="button" class="tqx-btn dov-remind-btn" hidden onclick="remindWeeklyReports(this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.86 17.08a23.8 23.8 0 0 0 5.45-1.31A9 9 0 0 1 18 9.75V9a6 6 0 0 0-12 0v.75a9 9 0 0 1-2.31 6.02c1.73.64 3.56 1.09 5.45 1.31m5.72 0a3 3 0 1 1-5.72 0"/></svg><span data-label>Nhắc đơn vị báo cáo</span></button>
                   <div class="dov-export" data-task-oversight hidden>
-                    <button id="dovUnitsExportBtn" type="button" class="dov-btn dov-export-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="dovUnitsExportMenu" onclick="toggleUnitProgressExportMenu()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5"/><path d="M5 19h14"/></svg><span data-label>Xuất ảnh</span></button>
+                    <button id="dovUnitsExportBtn" type="button" class="tqx-btn dov-export-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="dovUnitsExportMenu" onclick="toggleUnitProgressExportMenu()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5"/><path d="M5 19h14"/></svg><span data-label>Xuất ảnh</span></button>
                     <div id="dovUnitsExportMenu" class="dov-export-menu" role="menu" aria-labelledby="dovUnitsExportBtn" hidden>
                       <button type="button" role="menuitem" onclick="exportUnitProgressImage({format:'png'})"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span><b>Tải ảnh PNG</b><small>Ảnh nét để chèn vào báo cáo Word</small></span></button>
                       <button type="button" role="menuitem" onclick="exportUnitProgressImage({format:'clipboard'})"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span><b>Sao chép ảnh</b><small>Dán thẳng vào Word, Zalo, email</small></span></button>
                     </div>
                   </div>
+                  <button id="dovUnitsFull" type="button" class="tqx-btn" aria-expanded="false" aria-controls="dovUnits" onclick="toggleDashboardUnitsTable()">Bảng đầy đủ</button>
                   </div>
                 </div>
                 <div id="dovUnits"></div>
-              </div>
-            </section>
-
-            <section class="dov-card dov-card-deadlines" aria-labelledby="dovDeadlineTitle">
-              <div class="dov-card-head">
-                <div><h3 id="dovDeadlineTitle">Lịch xử lý sắp đến hạn</h3></div>
-                <button id="dovDeadlineAll" type="button" class="dov-link-btn" onclick="toggleDashboardDeadlines()" aria-expanded="false" aria-controls="dovDeadlines" hidden>Xem tất cả</button>
-              </div>
-              <div id="dovDeadlines"></div>
-            </section>
-
-            <section id="dovBacklog" class="dov-card is-collapsed" aria-labelledby="dovBacklogTitle">
-              <div class="dov-card-head">
-                <div><h3 id="dovBacklogTitle">Nhiệm vụ tồn đọng — cần theo dõi xử lý <span id="dovBacklogCount" class="dov-count"></span></h3></div>
-                <button id="dovBacklogToggle" type="button" class="dov-btn" aria-expanded="false" aria-controls="dovBacklogBody" onclick="toggleDashboardBacklog()">Mở rộng</button>
-              </div>
+              </section>
+              <section class="tqx-the" style="--i:4" aria-labelledby="dovTuanTitle">
+                <div class="tqx-dau"><div class="tqx-dau-chu"><small id="dovTuanTitle">Hạn xử lý các tuần tới</small><div class="tqx-so" id="dovTuanSo"></div></div><div class="tqx-nut"><button type="button" class="tqx-btn" onclick="openDashboardGrid({assessment:'date:overdue'})">Việc quá hạn</button></div></div>
+                <div id="dovTuan"></div>
+              </section>
+              <section class="tqx-the rong2" style="--i:5" aria-labelledby="dovDeadlineTitle">
+                <div class="tqx-dau"><div class="tqx-dau-chu"><small id="dovDeadlineTitle">Lịch xử lý sắp đến hạn</small><div class="tqx-so" id="dovLichSo"></div></div><div class="tqx-nut"><button id="dovDeadlineAll" type="button" class="tqx-btn" onclick="toggleDashboardDeadlines()" aria-expanded="false" aria-controls="dovDeadlines" hidden>Xem tất cả</button></div></div>
+                <div id="dovDeadlines"></div>
+              </section>
+              <section class="tqx-the" style="--i:6" aria-labelledby="dovBacklogTitle">
+                <div class="tqx-dau"><div class="tqx-dau-chu"><small id="dovBacklogTitle">Nhiệm vụ tồn đọng</small><div class="tqx-so"><span id="dovBacklogCount"></span><em class="tqx-chip is-xau">cần theo dõi xử lý</em></div></div><div class="tqx-nut"><button id="dovBacklogToggle" type="button" class="tqx-btn" aria-expanded="false" aria-controls="dovBacklogBody" onclick="toggleDashboardBacklog()">Mở rộng</button></div></div>
+                <div id="dovTonDong"></div>
+              </section>
+            </div>
+            <section id="dovBacklog" class="tqx-the rong3 is-collapsed" hidden aria-label="Danh sách nhiệm vụ tồn đọng">
               <div id="dovBacklogBody" hidden>
                 <label class="dov-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="dovBacklogSearch" type="search" autocomplete="off" placeholder="Tìm số văn bản, nội dung hoặc đơn vị" aria-label="Tìm trong nhiệm vụ tồn đọng" oninput="queueDashboardBacklogSearch(this.value)"></label>
                 <div id="dovBacklogList"></div>
@@ -1349,7 +1353,8 @@
   <script src="./assets/app-core.20270102a.js"></script>
   <script src="./assets/task-progress.20261219a.js"></script>
   <link rel="stylesheet" href="./assets/task-progress.20261218.css">
-  <script src="./assets/lanh-dao.20261221a.js"></script>
+  <script src="./assets/tong-quan-the.20261225a.js"></script>
+  <script src="./assets/lanh-dao.20261225a.js"></script>
   <script src="./assets/chuong-trinh-ktgs.20270107a.js"></script>
   <script src="./assets/task-grid-final.20270107a.js"></script>
   <script src="./assets/theo-doi-ktgs.20270107a.js"></script>
@@ -1359,7 +1364,7 @@
   <script src="./assets/task-intake.20261230.js"></script>
 <script src="assets/task-workmode.20261230.js"></script>
   <script src="./assets/task-approvals.20261221.js"></script>
-  <script src="./assets/dashboard-overview.20261231f.js"></script>
+  <script src="./assets/dashboard-overview.20261225a.js"></script>
   <script src="./assets/task-queue.20261231b.js"></script>
   <script src="./assets/auth-experience.20261221a.js"></script>
   <script src="./assets/auth-register.20261006rg2.js"></script>

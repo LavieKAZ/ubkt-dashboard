@@ -68,13 +68,12 @@ def run(browser):
     # 2. Tổng quan: số liệu thống nhất, ô chờ thẩm định kết thúc, cột báo cáo tuần
     page.evaluate("switchPage('dashboard')")
     expect(kpi(page, "Chờ thẩm định kết thúc").locator(".dov-kpi-value")).to_have_text("4")
-    processing = kpi(page, "Đang xử lý").locator(".dov-kpi-value").inner_text()
-    legend = page.locator(".dov-legend-row", has_text="Đang xử lý").locator("b").inner_text()
-    assert processing == legend, (processing, legend)
-    total = int(kpi(page, "Tổng nhiệm vụ").locator(".dov-kpi-value").inner_text())
+    # Thẻ Tiến độ tổng thể: tổng của 5 tình trạng bằng tổng nhiệm vụ trên vòng tròn.
+    total = int(re.search(r"Tổng nhiệm vụ: (\d+)", page.locator("#dovOverall [role=img]").get_attribute("aria-label")).group(1))
     parts = [int(page.locator(".dov-legend-row").nth(i).locator("b").inner_text()) for i in range(5)]
     assert sum(parts) == total, (parts, total)
-    ubnd = page.locator(".dov-unit-row", has=page.locator(".dov-unit-name", has_text="UBND"))
+    expect(page.locator(".tqx-luoi > .tqx-the")).to_have_count(7)
+    ubnd = page.locator(".dov-unit-row", has=page.locator(".dov-unit-name[data-unit='UBND Phường']"))
     expect(ubnd.locator(".dov-unit-num", has_text="Báo cáo tuần").locator("b")).to_have_text(re.compile(r"^1/\d+$"))
     remind = page.locator("#dovRemindBtn")
     expect(remind).to_be_enabled()
