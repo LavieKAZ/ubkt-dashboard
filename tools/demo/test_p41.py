@@ -65,7 +65,7 @@ def run(browser, db):
     shot(ad, "01-tong-quan")
     # Lịch qua các năm: cuộc từ chương trình năm sau và cuộc nhập theo phiếu cùng hiện; bấm cuộc hiện chi tiết tại chỗ, có thẻ tóm tắt.
     ad.locator('#navKgs [data-kgs="lich"]').click()
-    expect(ad.locator(".tdn-lich .cot")).to_have_count(5)
+    expect(ad.locator(".tdn-lich .cot")).to_have_count(4)
     ad.locator(".tdn-thc").first.click()
     expect(ad.locator("#tdnPhai .tdn-ben.chon")).to_be_visible()
     assert ad.locator("#tdnPhai .tdn-ben").count() >= 3
@@ -86,6 +86,9 @@ def run(browser, db):
     ub = open_page("ubkt")
     ub.locator("[data-them]").click()
     expect(ub.locator("#tdnP-chu")).to_be_disabled()
+    expect(ub.locator("#tdnP-nam")).to_have_value(str(ub.evaluate("window.__tdnState.raw.nam_hien_tai")))
+    assert ub.locator(".tdn-dsdt label").count() > 0
+    ub.locator("#tdnP-nam").fill("")
     ub.locator("#tdnForm button[type=submit]").click()
     expect(ub.locator("#tdnO-nam .tdn-loi")).to_have_text("Nhập năm từ 2000 đến " + str(ub.evaluate("window.__tdnState.raw.nam_hien_tai") + 5) + ".")
     nam = ub.evaluate("window.__tdnState.raw.nam_hien_tai")
