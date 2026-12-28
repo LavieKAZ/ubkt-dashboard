@@ -106,7 +106,7 @@ def run(browser, db):
     expect(dialog.locator('select[name="chu_the"] option')).to_have_count(2)
     dialog.locator("#ctkgPickFind").fill("khu pho 3")
     dialog.get_by_label("Khu phố 3", exact=True).check()
-    expect(dialog.locator("[data-count]")).to_have_text("Đã chọn 2 tổ chức đảng")
+    expect(dialog.locator("[data-count]")).to_have_text("Đã chọn 2 đối tượng")
     dialog.locator('select[name="den_thang"]').select_option("2")
     dialog.get_by_role("button", name="Lưu").click()
     expect(dialog.locator("[role=alert]")).to_have_text("Tháng kết thúc không được trước tháng bắt đầu.")
