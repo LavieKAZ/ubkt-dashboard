@@ -32,7 +32,8 @@ async function setup() {
     insert into public.user_profiles values ('${uid}', 'admin', 'approved', true, 'Cán bộ', null, null);`)
   for (const f of ['migrations/20261203090000_tham_dinh_ktgs_qd225', 'migrations/20261203110000_ubkt_dieu_32',
     'migrations/20261231140000_so_lieu_ktgs_thang', 'migrations/20270101090000_ke_hoach_nam', migration, migration, lienThong, lienThong, dangVien, dangVien, vpdu, vpdu,
-    'migrations/20270106090000_theo_doi_nhieu_nam', 'migrations/20270107090000_gop_kiem_tra_giam_sat'])
+    'migrations/20270106090000_theo_doi_nhieu_nam', 'migrations/20270107090000_gop_kiem_tra_giam_sat',
+    'migrations/20270108090000_chuong_trinh_ubkt_2027_chinh_thuc', 'migrations/20270108100000_doi_tuong_co_quan_tham_muu', 'migrations/20270108100000_doi_tuong_co_quan_tham_muu'])
     await db.exec(await sql(f))
   await db.exec(`set test.uid='${uid}'`)
   await seedLienThong()
@@ -159,6 +160,20 @@ async function lienThongTests() {
   assert.equal(g.dv_so, null)
   await db.exec('reset role')
   await db.exec(`delete from private.ctkg_cuoc where ten in ('Kiểm tra đảng phí','Mặc định','Giám sát đảng viên')`)
+  // Cơ quan tham mưu, giúp việc được chọn làm đối tượng; danh sách trả về riêng, không lẫn vào tổ chức đảng trực thuộc.
+  await as('ubkt')
+  const d2 = await xem()
+  assert.deepEqual(d2.co_quan_tm.map((u) => u.id), ['TM-VP', 'TM-BXD', 'TM-UBKT', 'TM-TTCT'])
+  assert(!d2.don_vi.some((u) => u.id.startsWith('TM-')))
+  const cq = await luu({ chu_the: 'uy_ban_kiem_tra', loai: 'kiem_tra', ten: 'Kiểm tra Ban Xây dựng Đảng', tu_thang: 1, den_thang: 1, doi_tuong: ['TM-BXD', 'TT003'] })
+  assert(cq.id, JSON.stringify(cq))
+  assert.deepEqual([...(await xem()).cuoc.find((x) => x.id === cq.id).doi_tuong].sort(), ['TM-BXD', 'TT003'])
+  assert.match((await luu({ chu_the: 'uy_ban_kiem_tra', loai: 'kiem_tra', ten: 'Sai đối tượng', tu_thang: 1, den_thang: 1, doi_tuong: ['HDND'] })).loi, /không thuộc/)
+  await as('admin')
+  const t = await one(`select public.tdn_xem('{}')`)
+  assert(t.co_quan_tm.some((u) => u.ma === 'TM-BXD'))
+  await db.exec('reset role')
+  await db.exec(`delete from private.ctkg_cuoc where ten = 'Kiểm tra Ban Xây dựng Đảng'`)
 }
 /* Cầu nối cho kiểm thử giao diện p40: mỗi dòng {name,p,role} → {data,error}. */
 async function bridge() {
