@@ -35,7 +35,8 @@ async function setup() {
     'migrations/20270101090000_ke_hoach_nam', 'migrations/20270102090000_chuong_trinh_ktgs', 'migrations/20270103090000_lien_thong_chuong_trinh',
     'migrations/20270104090000_so_dang_vien_doi_tuong', 'migrations/20270105090000_vpdu_khong_truy_cap_chuong_trinh',
     'migrations/20270106090000_theo_doi_nhieu_nam', 'migrations/20270106090000_theo_doi_nhieu_nam',
-    'migrations/20270107090000_gop_kiem_tra_giam_sat', 'migrations/20270107090000_gop_kiem_tra_giam_sat'])
+    'migrations/20270107090000_gop_kiem_tra_giam_sat', 'migrations/20270107090000_gop_kiem_tra_giam_sat',
+    'migrations/20270108100000_doi_tuong_co_quan_tham_muu', 'migrations/20271228090000_doan_to_kiem_tra_giam_sat', 'migrations/20271228090000_doan_to_kiem_tra_giam_sat'])
     await db.exec(await sql(f))
   await db.exec(`set test.uid='${uid}'`)
 }
@@ -103,6 +104,53 @@ async function tests() {
   assert.match(await loi(() => luu({ nam: NAM, chu_the: 'mat_tran', loai: 'kiem_tra', linh_vuc: 'dan_chu_co_so', noi_dung: 'Loại sai', tu_thang: 6, den_thang: 6, doi_tuong: ['UBND'] })), /Loại cuộc/)
   const mt = await luu({ nam: NAM, chu_the: 'mat_tran', loai: 'giam_sat', linh_vuc: 'dan_chu_co_so', noi_dung: 'Tiếp công dân, giải quyết khiếu nại, tố cáo', tu_thang: 6, den_thang: 6, doi_tuong: ['UBND'] })
   const dtn = await luu({ nam: NAM, chu_the: 'doan_thanh_nien', loai: 'giam_sat', linh_vuc: 'hanh_chinh_cong', noi_dung: 'Giải quyết thủ tục hành chính cho người dân', tu_thang: 7, den_thang: 7, doi_tuong: ['TYT'], han_che: 'Thời gian chờ còn dài.' })
+  // Đoàn, Tổ: mỗi Đoàn, Tổ có thành viên, đảng viên, cấp ủy viên và đối tượng riêng; tổng cấp ủy viên lưu ở dv_cap_uy.
+  const mt2 = await luu({ nam: NAM, chu_the: 'mat_tran', loai: 'giam_sat', linh_vuc: 'dan_chu_co_so', noi_dung: 'Thực hiện quy chế dân chủ ở cơ sở', tu_thang: 8, den_thang: 8,
+    doi_tuong: ['UBND', 'TYT'], so_dang_vien: 9, doan: [{ tv: 7, dv: 5, cu: 3, cd: 'Bí thư chi bộ', dt: ['UBND'] }, { tv: 4, dv: 4, cu: 2, dt: ['TYT'] }] })
+  let c2 = (await xem()).cuoc.find(c => c.id === mt2.id)
+  assert.equal(c2.doan.length, 2)
+  assert.equal(c2.doan[0].tv, 7)
+  assert.deepEqual(c2.doan[1].dt, ['TYT'])
+  assert.equal(c2.dv_cap_uy, 5)
+  assert.match(await loi(() => luu({ nam: NAM, chu_the: 'mat_tran', loai: 'giam_sat', linh_vuc: 'dan_chu_co_so', noi_dung: 'Kiểm tra số liệu không hợp lệ', tu_thang: 8, den_thang: 8,
+    doi_tuong: ['UBND'], doan: [{ tv: 3, dv: 1, cu: 2, dt: ['UBND'] }] })), /cấp ủy viên không được lớn hơn/)
+  assert.match(await loi(() => luu({ nam: NAM, chu_the: 'mat_tran', loai: 'giam_sat', linh_vuc: 'dan_chu_co_so', noi_dung: 'Kiểm tra số liệu không hợp lệ', tu_thang: 8, den_thang: 8,
+    doi_tuong: ['UBND'], doan: [{ tv: 0, dt: ['UBND'] }] })), /số thành viên/)
+  assert.match(await loi(() => luu({ nam: NAM, chu_the: 'mat_tran', loai: 'giam_sat', linh_vuc: 'dan_chu_co_so', noi_dung: 'Kiểm tra số liệu không hợp lệ', tu_thang: 8, den_thang: 8,
+    doi_tuong: ['UBND'], doan: [{ tv: 5, dt: ['TYT'] }] })), /không thuộc danh sách đối tượng/)
+  await one('select public.tdn_xoa($1)', [{ id: mt2.id }])
+  // Khối ngoài Đảng ghi tên đối tượng tự do; không tự ghi được kết quả đối chiếu; gửi Ủy ban Kiểm tra thẩm định.
+  const tu = await luu({ nam: NAM, chu_the: 'mat_tran', loai: 'giam_sat', linh_vuc: 'dan_chu_co_so', noi_dung: 'Giám sát thực hiện quy chế dân chủ ở cơ sở', tu_thang: 9, den_thang: 9,
+    doi_tuong: [], gui: true, doan: [{ tv: 7, dv: 2, cu: 1, ten: [{ t: 'Ủy ban nhân dân phường', ma: 'UBND' }, { t: 'Bộ phận một cửa' }] }, { tv: 3, ten: [{ t: 'Hội người cao tuổi khu phố 5' }] }] })
+  let ct = (await xem()).cuoc.find(c => c.id === tu.id)
+  assert.equal(ct.ubkt_tham_dinh, 'cho')
+  assert.equal(ct.doan[0].ten[0].ma, null)
+  assert.deepEqual(ct.doi_tuong_cq, [])
+  assert.match(await loi(() => luu({ nam: NAM, chu_the: 'mat_tran', loai: 'giam_sat', linh_vuc: 'dan_chu_co_so', noi_dung: 'Không có đối tượng nào cả', tu_thang: 9, den_thang: 9,
+    doi_tuong: [], doan: [{ tv: 7, ten: [{ t: '  ' }] }] })), /ghi tên ít nhất một đối tượng/)
+  assert.match(await loi(() => one('select public.tdn_ubkt_tham_dinh($1)', [{ id: tu.id, ket_qua: 'dat', doi_chieu: [['UBND', 'TT_HCC'], ['']] }])), /permission|privilege/)
+  await as('ubkt')
+  assert.equal((await xem()).quyen.ubkt_tham_dinh, true)
+  assert.match(await loi(() => one('select public.tdn_ubkt_tham_dinh($1)', [{ id: tu.id, ket_qua: 'dat', doi_chieu: [['UBND', null], ['']] }])), /Còn 1 đối tượng chưa đối chiếu/)
+  assert.match(await loi(() => one('select public.tdn_ubkt_tham_dinh($1)', [{ id: tu.id, ket_qua: 'tra' }])), /lý do/)
+  assert.equal((await one('select public.tdn_ubkt_tham_dinh($1)', [{ id: tu.id, ket_qua: 'dat', doi_chieu: [['UBND', 'TT_HCC'], ['']] }])).ubkt_tham_dinh, 'dat')
+  ct = (await xem()).cuoc.find(c => c.id === tu.id)
+  assert.deepEqual([...ct.doi_tuong_cq].sort(), ['TT_HCC', 'UBND'])
+  assert.equal(ct.doan[1].ten[0].ma, '')
+  // Ủy ban Kiểm tra nhập thay Hội đồng nhân dân, ghi luôn kết quả đối chiếu.
+  const hd = await luu({ nam: NAM, chu_the: 'thuong_truc_hdnd', loai: 'giam_sat', linh_vuc: 'hanh_chinh_cong', noi_dung: 'Giám sát giải quyết thủ tục hành chính', tu_thang: 10, den_thang: 10,
+    doi_tuong: [], doan: [{ tv: 5, ten: [{ t: 'Trạm Y tế phường', ma: 'TYT' }] }] })
+  assert.deepEqual((await xem()).cuoc.find(c => c.id === hd.id).doi_tuong_cq, ['TYT'])
+  await one('select public.tdn_xoa($1)', [{ id: hd.id }])
+  await one('select public.tdn_xoa($1)', [{ id: tu.id }])
+  await as('mttq')
+  // Mặt trận thẩm định đạt kết quả của đoàn thể thì chuyển Ủy ban Kiểm tra thẩm định.
+  const dt2 = await luu({ nam: NAM, chu_the: 'hoi_phu_nu', loai: 'giam_sat', linh_vuc: 'van_hoa_xa_hoi', noi_dung: 'Giám sát chính sách đối với hội viên khó khăn', tu_thang: 9, den_thang: 9,
+    doi_tuong: [], gui: true, doan: [{ tv: 4, ten: [{ t: 'Phòng Văn hóa - Khoa học' }] }] })
+  assert.equal((await xem()).cuoc.find(c => c.id === dt2.id).ubkt_tham_dinh, null)
+  await one('select public.tdn_tham_dinh($1)', [{ id: dt2.id, ket_qua: 'dat' }])
+  assert.equal((await xem()).cuoc.find(c => c.id === dt2.id).ubkt_tham_dinh, 'cho')
+  await one('select public.tdn_xoa($1)', [{ id: dt2.id }])
   d = await xem()
   assert.equal(d.quyen.tham_dinh, true)
   assert.equal(d.cuoc.find(c => c.id === dtn.id).tham_dinh, 'cho')
@@ -136,7 +184,10 @@ async function tests() {
   d = await xem()
   const phieu = d.cuoc.filter(c => c.nguon === 'phieu')
   assert.equal(phieu.length, 5)
-  assert.deepEqual(phieu.filter(c => c.sua).map(c => c.id), [ub.id])
+  // Ủy ban Kiểm tra sửa được cuộc của mình và cuộc của Mặt trận, đoàn thể, Hội đồng nhân dân (nhập thay); không sửa cuộc của cơ quan tham mưu.
+  assert.ok(phieu.find(c => c.id === ub.id).sua)
+  assert.deepEqual(phieu.filter(c => c.sua && ['van_phong_dang_uy', 'ban_xay_dung_dang', 'ban_thuong_vu'].includes(c.chu_the)), [])
+  assert.ok(phieu.filter(c => ['mat_tran', 'doan_thanh_nien'].includes(c.chu_the)).every(c => c.sua))
 
   // Tài khoản chưa duyệt, khách: không xem được; không gọi được hàm nội bộ.
   await db.exec(`reset role; update public.user_profiles set approval_status='pending'; set role authenticated`)
@@ -167,6 +218,8 @@ async function seedBridge() {
     ['mttq', { nam: NAM - 1, chu_the: 'mat_tran', loai: 'giam_sat', linh_vuc: 'dan_chu_co_so', noi_dung: 'Tiếp công dân, giải quyết khiếu nại, tố cáo', tu_thang: 8, den_thang: 8, doi_tuong: ['UBND'], uu_diem: 'Niêm yết công khai đầy đủ.' }],
     ['mttq', { nam: NAM, chu_the: 'doan_thanh_nien', loai: 'giam_sat', linh_vuc: 'hanh_chinh_cong', noi_dung: 'Giải quyết thủ tục hành chính cho người dân', tu_thang: 6, den_thang: 6, doi_tuong: ['TT_HCC'], han_che: 'Chưa tổ chức đối thoại với thanh niên.' }],
     ['hdnd', { nam: NAM, chu_the: 'ban_kinh_te_ngan_sach', loai: 'giam_sat', linh_vuc: 'hanh_chinh_cong', noi_dung: 'Giải quyết thủ tục hành chính về đất đai', tu_thang: 10, den_thang: 10, doi_tuong: ['TT_HCC', 'P_KTHT'] }],
+    ['mttq', { nam: NAM, chu_the: 'mat_tran', loai: 'giam_sat', linh_vuc: 'dan_chu_co_so', noi_dung: 'Giám sát việc thực hiện quy chế dân chủ ở cơ sở', tu_thang: 4, den_thang: 5, doi_tuong: [], gui: true,
+      doan: [{ tv: 7, dv: 2, cu: 1, cd: 'Bí thư chi bộ', ten: [{ t: 'Ủy ban nhân dân phường' }, { t: 'Bộ phận một cửa' }] }, { tv: 3, ten: [{ t: 'Hội người cao tuổi khu phố 5' }] }], uu_diem: 'Công khai đầy đủ thủ tục hành chính.' }],
     ['bxdd', { nam: NAM + 1, chu_the: 'ban_xay_dung_dang', loai: 'giam_sat', linh_vuc: 'xay_dung_dang', noi_dung: 'Chỉ thị số 50-CT/TW ngày 23/7/2025 của Ban Bí thư về tiếp tục đổi mới và nâng cao chất lượng sinh hoạt chi bộ trong giai đoạn mới', tu_thang: 7, den_thang: 7, doi_tuong: [a] }]]
   for (const [k, p] of rows) { await as(k); await luu(p) }
   await db.exec('reset role')
