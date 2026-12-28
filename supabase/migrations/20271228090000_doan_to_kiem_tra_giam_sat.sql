@@ -57,7 +57,7 @@ end $function$;
 create or replace function private.ktgs_cap_uy(p jsonb, dt text[])
  returns int
  language sql
- immutable
+ stable
  set search_path to ''
 as $function$
   select coalesce(
