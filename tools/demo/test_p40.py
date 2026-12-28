@@ -1,4 +1,4 @@
-"""Nghiệm thu trang Chương trình năm 2027 trong nhóm Kiểm tra, giám sát và trang Đối chiếu Biểu thống kê.
+"""Nghiệm thu Bảng theo dõi kiểm tra, giám sát năm 2027 trong nhóm Kiểm tra, giám sát và trang Đối chiếu Biểu thống kê.
 
 Chạy với máy chủ tĩnh ở cổng 8777. Các hàm ctkg_* chạy thật trên PostgreSQL trong bộ nhớ (PGlite) qua cầu nối,
 nên quyền của quản trị, Ủy ban Kiểm tra, Văn phòng Đảng ủy được kiểm đúng như trên máy chủ.
@@ -16,7 +16,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 for old in OUT.glob("*.png"):
     old.unlink()
 errors = []
-SO_CUOC = "()=>new Set([...document.querySelectorAll('#ctkgLich [data-c],#ctkgTx [data-c]')].map(e=>e.dataset.c)).size"
+SO_CUOC = """()=>document.querySelectorAll('#btdBang tr.btd-r[data-r^="c:"]').length"""
 
 
 def run(browser, db):
@@ -46,7 +46,7 @@ def run(browser, db):
             page.locator('#navKgs [data-kgs="ct"]').click()
         else:
             page.evaluate("switchPage('chuong-trinh')")
-        page.wait_for_selector("#ctkgLich .ctkg-the")
+        page.wait_for_selector("#btdBang tr.btd-r")
         return page
 
     def shot(page, name, full=False):
@@ -68,40 +68,45 @@ def run(browser, db):
     assert vp.evaluate("window.canAccessPage('doi-chieu')") is False
     vp.context.close()
 
-    # Quản trị: lịch năm đủ 12 tháng, không ô nào rớt lẻ.
+    # Quản trị: một bảng chung, cột Nội dung, Đối tượng, Thời gian, Tiến độ; thẻ chủ thể trên đầu bảng.
     ad = visit("admin")
-    ben = ad.locator("#ctkgBen")
-    expect(ad.locator("#pageTitle")).to_have_text("Chương trình kiểm tra, giám sát năm 2027")
-    expect(ad.locator(".ctkg-thang")).to_have_count(12)
-    expect(ad.locator(".ctkg-dv-hang")).to_have_count(0)
-    expect(ad.locator("#ctkgFind, .ctkg-seg, #ctkgDoiChieu, #ctkgTrung")).to_have_count(0)
+    bang = ad.locator("#btdBang")
+    expect(ad.locator("#pageTitle")).to_have_text("Bảng theo dõi kiểm tra, giám sát năm 2027")
+    expect(ad.locator("#navKgs [data-kgs]")).to_have_count(3)
+    expect(ad.locator('#navKgs [data-kgs="ct"]')).to_have_text("Bảng theo dõi")
+    expect(ad.locator('#navKgs [data-kgs="td"]')).to_have_text("Thẩm định, đối chiếu")
     expect(ad.locator('#navKgs [data-kgs="ct"]')).to_have_class("kgs-mi on")
+    expect(ad.locator("#navKgs [data-kgs-k]")).to_have_count(0)
+    expect(ad.locator(".btd-bang thead th")).to_have_text(["Nội dung", "Đối tượng", "Thời gian", "Tiến độ", "Chi tiết"])
     assert ad.evaluate(SO_CUOC) == 23
-    rows = ad.evaluate("[...document.querySelectorAll('.ctkg-thang')].map(e=>Math.round(e.getBoundingClientRect().top))")
-    tops = sorted(set(rows))
-    assert all(rows.count(t) == len(rows) // len(tops) for t in tops), rows
-    expect(ad.locator("#ctkgSvg")).to_have_count(0)
-    expect(ad.locator(".ctkg-card")).to_have_count(0)
+    expect(ad.locator('#btdTabs [data-tab="tv"] .btd-dem')).to_have_text("9")
+    expect(ad.locator("tr.btd-nhom").first).to_contain_text("Quý I năm 2027")
+    expect(ad.locator("tr.btd-nhom").last).to_contain_text("Thường xuyên cả năm")
+    expect(ad.locator("tr.btd-ct")).to_have_count(0)
     text = ad.locator("#page-chuong-trinh").inner_text()
     for abbr in ["UBKT", "BTV", "HĐND", "MTTQ", "THCS", "THPT", "TSTN", "TP.HCM", "KT-GS", "Th1 ", "chốt", "lưu vết"]:
         assert abbr not in text, abbr
-    expect(ben).to_contain_text("năm 2027")
-    shot(ad, "01-lich-nam")
-    shot(ad, "01b-ca-trang", full=True)
+    # Thứ tự đọc từ trái sang phải: các cột cùng một hàng, nội dung trước đối tượng, thời gian, tiến độ.
+    xs = ad.evaluate("[...document.querySelectorAll('.btd-bang thead th')].map(e=>Math.round(e.getBoundingClientRect().left))")
+    assert xs == sorted(xs), xs
+    shot(ad, "01-bang-theo-doi")
 
-    # Bấm cuộc của Ủy ban Kiểm tra: khung bên phải hiện chi tiết, các đơn vị là đối tượng được tô trong bảng.
-    ad.locator('#ctkgLich .ctkg-the[aria-label^="Kiểm tra: Kiểm tra việc thực hiện nhiệm vụ"]').first.click()
-    expect(ben).to_contain_text("Ủy ban Kiểm tra")
-    expect(ben).to_contain_text("Trường Trung học phổ thông Ngô Quyền")
-    expect(ben.locator(".ctkg-buoc li")).to_have_count(4)
-    expect(ben.locator("[data-edit]")).to_be_visible()
-    shot(ad, "02-chon-cuoc")
-    ben.locator("[data-back]").click()
-    expect(ben).to_contain_text("Các cuộc trong tháng")
+    # Mở chi tiết ngay dưới dòng: ba ô Thông tin cuộc, Đối tượng, Tiến độ.
+    dong = ad.locator("tr.btd-r", has_text="Kiểm tra việc thực hiện nhiệm vụ").first
+    dong.locator("td.c-tg").click()
+    ct = ad.locator("tr.btd-ct").first
+    expect(ct.locator("h4")).to_have_text(["Thông tin cuộc", "Đối tượng và các lần kiểm tra, giám sát trước", "Tiến độ"])
+    expect(ct).to_contain_text("Ủy ban Kiểm tra")
+    expect(ct).to_contain_text("Trường Trung học phổ thông Ngô Quyền")
+    expect(ct.locator(".btd-buoc li")).to_have_count(4)
+    expect(ct.get_by_role("button", name="Sửa cuộc")).to_be_visible()
+    shot(ad, "02-mo-chi-tiet")
+    dong.locator("td.c-tg").click()
+    expect(ad.locator("tr.btd-ct")).to_have_count(0)
 
     # Sửa cuộc của Ban Thường vụ: đổi đối tượng, thời gian, quyết định, số đảng viên.
-    ad.locator('#ctkgLich .ctkg-the[aria-label^="Kiểm tra: Chỉnh trang, phát triển đô thị"]').first.click()
-    ben.locator("[data-edit]").click()
+    ad.locator("tr.btd-r", has_text="Chỉnh trang, phát triển đô thị").first.locator("td.c-tg").click()
+    ad.locator("tr.btd-ct").get_by_role("button", name="Sửa cuộc").click()
     dialog = ad.locator("dialog.ctkg-dialog")
     expect(dialog.locator('select[name="chu_the"] option')).to_have_count(2)
     dialog.locator("#ctkgPickFind").fill("khu pho 3")
@@ -130,20 +135,20 @@ def run(browser, db):
     shot(ad, "03-sua-cuoc")
     dialog.get_by_role("button", name="Lưu").click()
     expect(dialog).to_have_count(0)
-    expect(ben).to_contain_text("Khu phố 3")
-    expect(ben).to_contain_text("Tháng 3–5")
-    expect(ben).to_contain_text("Số 05-QĐ/ĐU, ngày 02/03/2027")
-    expect(ben).to_contain_text("Kiểm tra theo Điều 30 Điều lệ Đảng")
-    expect(ben).to_contain_text("5 đảng viên (Bí thư, Phó Bí thư chi bộ)")
-    expect(ben.locator(".ctkg-kq")).to_contain_text("Ban hành kế hoạch chỉnh trang đô thị kịp thời.")
-    expect(ben.locator(".ctkg-kq")).to_contain_text("Chưa phân công theo dõi từng tuyến đường.")
-    expect(ben.locator(".ctkg-kq .is-k")).to_contain_text("Chưa cập nhật")
-    expect(ad.locator('#ctkgLich .ctkg-the[aria-label^="Kiểm tra: Chỉnh trang"]')).to_have_count(3)
-    expect(ad.locator('#ctkgLich .ctkg-the[aria-label^="Kiểm tra: Chỉnh trang"] .ctkg-tt.is-xong')).to_have_count(3)
-    expect(ad.locator('.ctkg-thang[aria-label="Tháng 5"] .ctkg-thang-tom')).to_contain_text("đảng viên")
+    sua = ad.locator("tr.btd-r", has_text="Chỉnh trang, phát triển đô thị").first
+    expect(sua.locator("td.c-tg")).to_have_text("Tháng 3–5")
+    expect(sua.locator(".btd-tt")).to_have_text("Đã có thông báo kết luận")
+    ct = ad.locator("tr.btd-ct").first
+    expect(ct).to_contain_text("Khu phố 3")
+    expect(ct).to_contain_text("Số 05-QĐ/ĐU, ngày 02/03/2027")
+    expect(ct).to_contain_text("Kiểm tra theo Điều 30 Điều lệ Đảng")
+    expect(ct).to_contain_text("5 đảng viên (Bí thư, Phó Bí thư chi bộ)")
+    expect(ct.locator(".btd-kq")).to_contain_text("Ban hành kế hoạch chỉnh trang đô thị kịp thời.")
+    expect(ct.locator(".btd-kq")).to_contain_text("Chưa phân công theo dõi từng tuyến đường.")
+    expect(ct.locator(".btd-buoc li.is-xong")).to_have_count(3)
 
     # Thêm cuộc mới rồi xóa.
-    ad.locator("#ctkgAdd").click()
+    ad.locator("#btdThem").click()
     dialog.locator('input[name="ten"]').fill("Giám sát thử nghiệm")
     dialog.locator('select[name="chu_the"]').select_option("uy_ban_kiem_tra")
     dialog.locator('select[name="loai"]').select_option("giam_sat")
@@ -152,49 +157,53 @@ def run(browser, db):
     dialog.get_by_label("Trạm Y tế", exact=True).check()
     dialog.get_by_role("button", name="Lưu").click()
     ad.wait_for_function("(" + SO_CUOC + ")()===24")
-    expect(ben).to_contain_text("Giám sát thử nghiệm")
-    expect(ad.locator('.ctkg-thang[aria-label="Tháng 9"]')).to_contain_text("Giám sát thử nghiệm")
-    ben.locator("[data-edit]").click()
+    moi = ad.locator("tr.btd-r", has_text="Giám sát thử nghiệm")
+    expect(moi.locator("td.c-tg")).to_have_text("Tháng 9")
+    expect(moi).to_have_attribute("aria-expanded", "true")
+    ad.locator("tr.btd-ct", has_text="Trạm Y tế").get_by_role("button", name="Sửa cuộc").click()
     dialog.locator("[data-del]").click()
     ad.locator("dialog").last.get_by_role("button", name="Xóa cuộc").click()
     ad.wait_for_function("(" + SO_CUOC + ")()===23")
 
-    # Bấm tổ chức đảng là đối tượng trong chi tiết cuộc: thời gian, chủ thể các cuộc đơn vị sẽ nhận, kế hoạch của đơn vị; quay lại cuộc.
-    ad.locator('#ctkgLich .ctkg-the[aria-label^="Kiểm tra: Kiểm tra việc thực hiện nhiệm vụ"]').first.click()
-    ben.locator(".ctkg-chip", has_text="Ngô Quyền").click()
-    expect(ben).to_contain_text("Đảng bộ trực thuộc")
-    expect(ben).to_contain_text("Kế hoạch của đơn vị")
-    expect(ben.locator(".ctkg-ben-ds .ctkg-the")).to_have_count(3)
-    shot(ad, "04-chon-don-vi")
-    selected = ben.locator("h3").inner_text()
-    ben.locator(".ctkg-ben-ds .ctkg-the").first.click()
-    ben.get_by_role("button", name="← Quay lại đơn vị").click()
-    expect(ben.locator("h3")).to_have_text(selected)
-
-    # Bấm tháng: số cuộc, tổ chức đảng, đảng viên của tháng.
-    ad.locator('.ctkg-thang[aria-label="Tháng 4"] .ctkg-thang-h').click()
-    expect(ben.locator("h3")).to_have_text("Tháng 4 năm 2027")
-    expect(ben.locator(".ctkg-o-so")).to_have_count(4)
-    expect(ad.locator('.ctkg-thang[aria-label="Tháng 4"]')).to_have_class("ctkg-thang is-chon")
-    expect(ben).to_contain_text("Số liệu kiểm tra, giám sát tháng 4")
-    shot(ad, "05-thang-4")
-
-    # Bộ lọc chủ thể trên thanh điều hướng chính áp dụng cho chương trình năm.
-    ad.locator('#navKgs [data-kgs-k="tv"]').click()
-    ad.wait_for_function("(" + SO_CUOC + ")()===9")
-    expect(ad.locator('#navKgs [data-kgs-k="mt"]')).to_have_count(0)
-    shot(ad, "06-loc-ban-thuong-vu")
-    ad.locator('#navKgs [data-kgs-k=""]').click()
+    # Bấm tên đối tượng: bảng lọc theo đối tượng, có nhãn bỏ lọc.
+    ad.locator("tr.btd-r", has_text="Kiểm tra việc thực hiện nhiệm vụ").first.locator(".btd-chip").first.click()
+    expect(ad.locator(".btd-nhan-loc")).to_be_visible()
+    loc = ad.evaluate(SO_CUOC)
+    assert 1 <= loc < 23, loc
+    shot(ad, "04-loc-doi-tuong")
+    ad.locator("[data-bo-dt]").click()
     ad.wait_for_function("(" + SO_CUOC + ")()===23")
-    expect(ad.locator(".ctkg-thang-dv")).not_to_have_count(0)
 
-    # Đối chiếu với Biểu thống kê.
-    ad.locator('#navKgs [data-kgs="bt"]').click()
+    # Thẻ chủ thể, tìm kiếm, thời gian, mở chi tiết tất cả.
+    ad.locator('#btdTabs [data-tab="tv"]').click()
+    ad.wait_for_function("(" + SO_CUOC + ")()===9")
+    ad.locator('#btdTabs [data-tab="all"]').click()
+    ad.locator("#btdThang").select_option("4")
+    expect(ad.locator("tr.btd-nhom", has_text="Thường xuyên cả năm")).to_have_count(0)
+    expect(ad.locator("tr.btd-nhom", has_text="Quý III")).to_have_count(0)
+    ad.locator("#btdThang").select_option("0")
+    ad.locator("#btdTim").fill("chinh trang")
+    ad.wait_for_function("(" + SO_CUOC + ")()===1")
+    ad.locator("#btdTim").fill("")
+    ad.locator("#btdMoHet").click()
+    expect(ad.locator("tr.btd-ct")).to_have_count(ad.locator("tr.btd-r").count())
+    ad.locator("#btdMoHet").click()
+    expect(ad.locator("tr.btd-ct")).to_have_count(0)
+    ad.locator('#btdTabs [data-tab="cs"]').click()
+    expect(ad.locator("#btdThem")).to_be_hidden()
+    ad.locator('#btdTabs [data-tab="all"]').click()
+
+    # Thẩm định, đối chiếu: Đối chiếu Biểu thống kê trong cùng mục.
+    ad.locator('#navKgs [data-kgs="td"]').click()
+    expect(ad.locator(".kgs-seg button")).to_have_text(["Thẩm định kết quả giám sát", "Đối chiếu Biểu thống kê"])
+    expect(ad.locator('#navKgs [data-kgs="td"]')).to_have_class("kgs-mi on")
+    ad.locator('.kgs-seg [data-kgs-td="bt"]').click()
     expect(ad.locator("#pageTitle")).to_have_text("Đối chiếu Biểu thống kê")
+    expect(ad.locator('#navKgs [data-kgs="td"]')).to_have_class("kgs-mi on")
     bang = ad.locator("#page-doi-chieu .ctkg-dc-t")
     expect(bang.locator("tr", has_text="Kiểm tra việc thi hành kỷ luật của tổ chức đảng cấp dưới").locator("td").nth(3)).to_have_text("1")
-    expect(bang.locator("tr", has_text="Kiểm tra theo Điều 30 Điều lệ Đảng").locator("td").nth(1)).to_have_text("1")
     dieu30 = bang.locator("tr", has_text="Kiểm tra theo Điều 30 Điều lệ Đảng")
+    expect(dieu30.locator("td").nth(1)).to_have_text("1")
     expect(dieu30.locator("td").nth(5)).to_have_text("1")
     expect(dieu30.locator("td").nth(7)).to_have_text("1")
     expect(bang.locator("tr", has_text="Không thuộc Biểu thống kê").locator("td").nth(0)).to_have_text("1")
@@ -209,25 +218,22 @@ def run(browser, db):
     hop.locator("[data-ky]").select_option("5")
     expect(hop.locator(".ctkg-dc-nop summary").nth(2)).to_contain_text("1 Chờ xác nhận")
     shot(ad, "08-doi-chieu")
-    # Bấm cuộc trong bảng đối chiếu: mở chương trình năm tại đúng cuộc.
+    # Bấm cuộc trong bảng đối chiếu: mở Bảng theo dõi, cuộc được mở chi tiết.
     hop.locator(".ctkg-dc-t td button").first.click()
     ten = hop.locator("[data-ct] [data-mc2] b").first.inner_text()
     hop.locator("[data-ct] [data-mc2]").first.click()
     expect(ad.locator("#page-chuong-trinh")).to_be_visible()
-    expect(ben.locator("h3")).to_have_text(ten)
-
-    # Trùng lịch hiện ngay trên ô tháng.
-    expect(ad.locator(".ctkg-thang-trung")).not_to_have_count(0)
+    expect(ad.locator("tr.btd-r.is-mo").first).to_contain_text(ten)
     ad.context.close()
 
     # Ủy ban Kiểm tra: sửa phần của mình, không sửa phần Ban Thường vụ.
     ub = visit("ubkt")
-    ub.locator('#ctkgLich .ctkg-the[aria-label^="Kiểm tra: Phát triển khoa học"]').first.click()
-    expect(ub.locator("#ctkgBen h3")).to_contain_text("Phát triển khoa học")
-    expect(ub.locator("#ctkgBen [data-edit]")).to_have_count(0)
-    ub.locator('#ctkgLich .ctkg-the[aria-label^="Giám sát: Chỉ thị số 15-CT/TU"]').first.click()
-    expect(ub.locator("#ctkgBen [data-edit]")).to_be_visible()
-    ub.locator("#ctkgAdd").click()
+    ub.locator("tr.btd-r", has_text="Phát triển khoa học").first.locator("td.c-tg").click()
+    expect(ub.locator("tr.btd-ct").first).to_contain_text("Ban Thường vụ Đảng ủy")
+    expect(ub.locator("tr.btd-ct").first.get_by_role("button", name="Sửa cuộc")).to_have_count(0)
+    ub.locator("tr.btd-r", has_text="Chỉ thị số 15-CT/TU").first.locator("td.c-tg").click()
+    expect(ub.locator("tr.btd-ct", has_text="Chỉ thị số 15-CT/TU").get_by_role("button", name="Sửa cuộc")).to_be_visible()
+    ub.locator("#btdThem").click()
     expect(ub.locator('dialog.ctkg-dialog select[name="chu_the"] option')).to_have_count(1)
     ub.locator("dialog.ctkg-dialog [data-cancel]").click()
     ub.context.close()
@@ -236,10 +242,9 @@ def run(browser, db):
     ph = visit("admin", 390, 844)
     assert ph.evaluate("document.documentElement.scrollWidth<=innerWidth")
     shot(ph, "09-dien-thoai")
-    for i, count in enumerate([2, 2, 0]):
-        expect(ph.locator("#ctkgStats .ctkg-kh").nth(i)).to_contain_text(f"{count}/52")
-    ph.locator('#ctkgLich .ctkg-the').first.click()
-    ph.wait_for_function("Math.abs(document.querySelector('#ctkgBen').getBoundingClientRect().top)<120")
+    ph.locator("tr.btd-r td.c-tg").first.click()
+    expect(ph.locator("tr.btd-ct")).to_have_count(1)
+    assert ph.evaluate("document.documentElement.scrollWidth<=innerWidth")
     shot(ph, "10-dien-thoai-chi-tiet")
     toast = ph.locator("#moduleToast")
     ph.evaluate("showModuleToast('Có tài khoản chờ phê duyệt','Một tài khoản đang chờ cấp quyền.')")
@@ -266,7 +271,7 @@ def main():
         db.kill()
     bad = [e for e in errors if "favicon" not in e]
     assert not bad, bad
-    print("Đạt lịch năm chương trình kiểm tra, giám sát")
+    print("Đạt Bảng theo dõi kiểm tra, giám sát")
 
 
 main()
