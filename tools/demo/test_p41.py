@@ -132,6 +132,13 @@ def run(browser, db):
     expect(ub.locator('#navKgs [data-kgs="ct"]')).to_have_class(re.compile("on"))
     expect(ub.locator("tr.btd-ct")).to_contain_text("Tiến độ")
     shot(ub, "08-chuong-trinh")
+    # Lọc theo đối tượng: cuộc năm sau đứng trước, các năm trước thu gọn ở cuối bảng.
+    ub.locator("#btdBang .btd-chip", has_text="Văn phòng Đảng ủy").first.click()
+    expect(ub.locator("tr.btd-nhom").last).to_contain_text("Các năm trước")
+    expect(ub.locator("tr.btd-r.is-ls")).to_have_count(0)
+    ub.locator("[data-ls-mo]").click()
+    expect(ub.locator("tr.btd-r.is-ls")).not_to_have_count(0)
+    ub.locator("[data-bo-dt]").click()
     ub.evaluate("kgsMoTrang('bt')")
     expect(ub.locator("#page-doi-chieu .ctkg-dc-t")).to_be_visible()
     expect(ub.locator("#pageTitle")).to_have_text("Đối chiếu Biểu thống kê")

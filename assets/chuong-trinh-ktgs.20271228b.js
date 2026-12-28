@@ -87,7 +87,7 @@
   const thang=c=>c.loai==="thuong_xuyen"?"Cả năm":"Tháng "+c.tu_thang+(c.den_thang>c.tu_thang?" đến tháng "+c.den_thang+(c.den_du_kien?" (tháng kết thúc dự kiến)":""):"");
 
   /* ---------- Nhóm chủ thể (thẻ trên đầu bảng) ---------- */
-  const TAB=[["all","Tất cả",""],["tv","Ban Thường vụ","#B42318"],["ub","Ủy ban Kiểm tra","#1D4ED8"],["cs","Tổ chức đảng trực thuộc","#0F766E"],
+  const TAB=[["all","Tất cả",""],["tv","Ban Thường vụ Đảng ủy","#B42318"],["ub","Ủy ban Kiểm tra Đảng ủy","#1D4ED8"],["cs","Tổ chức đảng trực thuộc","#0F766E"],
     ["hd","Hội đồng nhân dân","#6D28D9"],["mt","Mặt trận Tổ quốc, đoàn thể","#B45309"],["tm","Cơ quan tham mưu, giúp việc","#0E7490"]];
   const MAU=Object.fromEntries(TAB.map(t=>[t[0],t[2]]));
   const TEN_TAB={tv:"Ban Thường vụ Đảng ủy",ub:"Ủy ban Kiểm tra Đảng ủy",cs:"Tổ chức đảng trực thuộc",hd:"Hội đồng nhân dân phường",mt:"Mặt trận Tổ quốc, các đoàn thể",tm:"Cơ quan tham mưu, giúp việc"};
@@ -128,13 +128,14 @@
             <label class="btd-tim"><span class="sr-only">Tìm</span><input id="btdTim" type="search" placeholder="Tìm nội dung, đối tượng" autocomplete="off"></label>
             <label class="btd-chon"><span>Loại</span><select id="btdLoai"><option value="all">Tất cả</option><option value="kiem_tra">Kiểm tra</option><option value="giam_sat">Giám sát</option><option value="kiem_soat_tai_san">Kiểm soát tài sản, thu nhập</option></select></label>
             <label class="btd-chon"><span>Thời gian</span><select id="btdThang"><option value="0">Cả năm</option>${Array.from({length:12},(_,i)=>`<option value="${i+1}">Tháng ${i+1}</option>`).join("")}</select></label>
+            <label class="btd-chon btd-chon-chu"><span>Chủ thể</span><select id="btdChu"></select></label>
             <span id="btdDt"></span>
           </div>
-          <button type="button" class="btn btn-primary" id="btdThem" hidden>Thêm cuộc</button>
+          <div class="btd-phai"><button type="button" class="btd-mohet" id="btdMoHet" aria-pressed="false">Mở chi tiết tất cả</button><button type="button" class="btn btn-primary" id="btdThem" hidden>Thêm cuộc kiểm tra, giám sát</button></div>
         </div>
         <div class="btd-trang" id="btdTrang" hidden></div>
         <section class="btd-khung" id="btdKhung" hidden>
-          <div class="btd-tabs"><div class="btd-tabs-ds" id="btdTabs" role="tablist" aria-label="Chủ thể"></div><button type="button" class="btd-mohet" id="btdMoHet" aria-pressed="false">Mở chi tiết tất cả</button></div>
+          <div class="btd-tabs"><div class="btd-tabs-ds" id="btdTabs" role="tablist" aria-label="Chủ thể"></div></div>
           <table class="btd-bang"><thead><tr><th scope="col" class="c-nd">Nội dung</th><th scope="col" class="c-dt">Đối tượng</th><th scope="col" class="c-tg">Thời gian</th><th scope="col" class="c-tt">Tiến độ</th><th scope="col" class="c-mo"><span class="sr-only">Chi tiết</span></th></tr></thead><tbody id="btdBang"></tbody></table>
         </section>
       </div>`;
@@ -155,12 +156,16 @@
     $("btdTim").addEventListener("input",e=>{state.q=e.target.value;draw();});
     $("btdLoai").addEventListener("change",e=>{state.loai=e.target.value;draw();});
     $("btdThang").addEventListener("change",e=>{state.thang=+e.target.value;draw();});
-    $("btdMoHet").addEventListener("click",()=>{state.moHet=!state.moHet;if(!state.moHet)state.mo.clear();draw();});
+    $("btdChu").addEventListener("change",e=>{state.tab=e.target.value;draw();});
+    $("btdMoHet").addEventListener("click",()=>{const coMo=state.moHet||hienTai.some(r=>state.mo.has(r.key));state.moHet=!coMo;state.mo.clear();draw();});
     page.querySelector("#btdRoot").addEventListener("click",e=>{
       const t=e.target;
       const tab=t.closest("[data-tab]");if(tab){state.tab=tab.dataset.tab;draw();return;}
-      if(t.closest("[data-bo-dt]")){state.dt="";draw();return;}
-      const dt=t.closest("[data-dt]");if(dt){state.dt=dt.dataset.dt;state.tab="all";draw();$("btdRoot").scrollIntoView({block:"start",behavior:"smooth"});return;}
+      if(t.closest("[data-bo-dt]")){state.dt="";state.lsMo=false;draw();return;}
+      if(t.closest("[data-bo-het]")){state.q="";state.dt="";state.loai="all";state.thang=0;state.lsMo=false;$("btdTim").value="";$("btdLoai").value="all";$("btdThang").value="0";draw();return;}
+      if(t.closest("[data-ls-mo]")){state.lsMo=!state.lsMo;draw();return;}
+      const xt=t.closest("[data-xem-them]");if(xt){state.mo.add(xt.dataset.xemThem);draw();return;}
+      const dt=t.closest("[data-dt]");if(dt){state.dt=dt.dataset.dt;state.lsMo=false;draw();$("btdRoot").scrollIntoView({block:"start",behavior:"smooth"});return;}
       const sua=t.closest("[data-sua]");if(sua){const c=state.data.cuoc.find(x=>x.id===sua.dataset.sua);if(c)edit(c,sua.dataset.qd!==undefined);return;}
       const sp=t.closest("[data-sua-p]");if(sp){window.tdnSua?.(sp.dataset.suaP);return;}
       if(t.closest(".btd-ct"))return;
@@ -180,26 +185,30 @@
     const coTm=all.some(r=>r.k==="tm");
     $("btdTabs").innerHTML=TAB.filter(t=>t[0]!=="tm"||coTm).map(([k,t,m])=>{const n=k==="all"?loc.length:loc.filter(r=>r.k===k).length;
       return `<button type="button" role="tab" data-tab="${k}" aria-selected="${state.tab===k}" class="${state.tab===k?"on":""}">${m?`<i class="btd-o" style="background:${m}"></i>`:""}${esc(t)}<span class="btd-dem">${n}</span></button>`;}).join("");
+    $("btdChu").innerHTML=TAB.filter(t=>t[0]!=="tm"||coTm).map(([k,t])=>`<option value="${k}"${state.tab===k?" selected":""}>${esc(t)} (${k==="all"?loc.length:loc.filter(r=>r.k===k).length})</option>`).join("");
     $("btdDt").innerHTML=state.dt?`<span class="btd-nhan-loc">${esc(tenDT(state.dt))}<button type="button" data-bo-dt aria-label="Bỏ lọc đối tượng">×</button></span>`:"";
-    $("btdMoHet").textContent=state.moHet?"Thu gọn tất cả":"Mở chi tiết tất cả";$("btdMoHet").setAttribute("aria-pressed",String(state.moHet));
     const qn=d.quyen,coThem=["hd","mt","tm"].includes(state.tab)?!!tdn()?.Q?.nhap?.length:(qn.ban_thuong_vu||qn.uy_ban_kiem_tra);
     $("btdThem").hidden=!coThem||state.tab==="cs";
     const thu=r=>r.tu<0?98:r.tu===0?99:r.tu;
     const rows=loc.filter(r=>state.tab==="all"||r.k===state.tab).sort((a,b)=>thu(a)-thu(b)||(a.den||0)-(b.den||0)||a.ten.localeCompare(b.ten,"vi"));
     hienTai=rows;
+    const coMo=state.moHet||rows.some(r=>state.mo.has(r.key));
+    $("btdMoHet").textContent=coMo?"Thu gọn tất cả":"Mở chi tiết tất cả";$("btdMoHet").setAttribute("aria-pressed",String(coMo));$("btdMoHet").hidden=!rows.length;
     let h="";
-    if(state.dt){const ls=lichSu(state.dt,d.nam);if(ls.length){h+=`<tr class="btd-nhom"><td colspan="5">Các năm trước <span>${ls.length} cuộc</span></td></tr>`;
-      h+=ls.map(c=>dongLS(c)).join("");}}
     const nhom=r=>r.tu===0?"Thường xuyên cả năm":r.tu<0?"Chưa ghi tháng":"Quý "+["I","II","III","IV"][Math.ceil(r.tu/3)-1]+" năm "+d.nam;
     let cu=null;
     for(const r of rows){const g=nhom(r);if(g!==cu){cu=g;h+=`<tr class="btd-nhom"><td colspan="5">${esc(g)} <span>${rows.filter(x=>nhom(x)===g).length} cuộc</span></td></tr>`;}
       const mo=state.moHet||state.mo.has(r.key);h+=dong(r,mo);if(mo)h+=chiTiet(r);}
-    if(!rows.length)h+=`<tr class="btd-rong"><td colspan="5">${esc(rong())}</td></tr>`;
+    const locThem=state.q||state.dt||state.thang||state.loai!=="all";
+    if(!rows.length)h+=`<tr class="btd-rong"><td colspan="5"><span>${esc(rong())}</span>${locThem?'<button type="button" class="btn btn-ghost" data-bo-het>Bỏ tất cả điều kiện lọc</button>':""}</td></tr>`;
+    if(state.dt){const ls=lichSu(state.dt,d.nam);if(ls.length){
+      h+=`<tr class="btd-nhom is-ls"><td colspan="5"><button type="button" class="btd-ls-mo" data-ls-mo aria-expanded="${!!state.lsMo}">Các năm trước <span>${ls.length} cuộc</span><i class="btd-mui" aria-hidden="true"></i></button></td></tr>`;
+      if(state.lsMo)h+=ls.map(c=>dongLS(c)).join("");}}
     $("btdBang").innerHTML=h;
     if(state.cuon){const el=$("btdBang").querySelector(`tr[data-r="${CSS.escape(state.cuon)}"]`);state.cuon=null;el?.scrollIntoView({block:"center"});}
   }
   function rong(){
-    if(state.q||state.dt||state.thang||state.loai!=="all")return "Không có cuộc phù hợp bộ lọc. Đề nghị bỏ bớt điều kiện lọc.";
+    if(state.q||state.dt||state.thang||state.loai!=="all")return `Năm ${state.data.nam} không có cuộc nào phù hợp với điều kiện đã chọn.`;
     return ({cs:`Chưa có tổ chức đảng trực thuộc nhập kế hoạch kiểm tra, giám sát năm ${state.data.nam}.`,hd:`Chưa có cuộc giám sát của Hội đồng nhân dân phường năm ${state.data.nam}.`,
       mt:`Chưa có cuộc giám sát của Mặt trận Tổ quốc, các đoàn thể năm ${state.data.nam}.`})[state.tab]||"Chưa có cuộc trong năm.";
   }
@@ -211,11 +220,11 @@
     if(!r.dt.length)return r.kieu==="c"&&r.c.loai==="thuong_xuyen"?"":`<span class="btd-mo-chu">Chưa chọn đối tượng</span>`;
     const hien=r.dt.slice(0,2).map(id=>`<button type="button" class="btd-chip${id===state.dt?" on":""}" data-dt="${esc(id)}">${esc(tenDT(id))}</button>`).join("");
     const them=r.dt.length+(r.c?.so_chua_ro||0)-2;
-    return hien+(them>0?`<span class="btd-mo-chu">và ${them} đối tượng khác</span>`:"");
+    return hien+(them>0?`<button type="button" class="btd-xem-them" data-xem-them="${esc(r.key)}">Xem thêm ${them} đối tượng</button>`:"");
   }
   function dong(r,mo){
     return `<tr class="btd-r${mo?" is-mo":""}" data-r="${esc(r.key)}" style="--cc:${MAU[r.k]}" tabindex="0" aria-expanded="${mo}">
-      <td class="c-nd"><b>${esc(r.ten)}</b>${chuDong(r.k,r.kieu==="d"?r.chuNgan:r.kieu==="c"?(r.k==="tv"?"Ban Thường vụ":"Ủy ban Kiểm tra"):r.chu,r.loai)}</td>
+      <td class="c-nd"><b>${esc(r.ten)}</b>${chuDong(r.k,r.kieu==="d"?r.chuNgan:r.kieu==="c"?(r.k==="tv"?"Ban Thường vụ Đảng ủy":"Ủy ban Kiểm tra Đảng ủy"):r.chu,r.loai)}</td>
       <td class="c-dt">${oDT(r)}</td><td class="c-tg">${esc(tg(r))}</td><td class="c-tt">${nhanTT(r.tt)}</td><td class="c-mo"><span class="btd-mui" aria-hidden="true"></span></td></tr>`;
   }
   function dongLS(c){const T=tdn(),k=NHOM_TDN[c.k]||(c.k==="tv"?"tv":"ub");
@@ -226,7 +235,7 @@
   function oDoiTuong(ids,them){
     if(!ids.length)return `<p class="btd-mo-chu">${esc(them||"Chưa chọn đối tượng.")}</p>`;
     return `<ul class="btd-ls">${ids.map(id=>{const ls=lichSu(id,state.data.nam),cung=hienTai.filter(r=>(r.dt||[]).includes(id)).length;
-      return `<li><button type="button" class="btd-chip" data-dt="${esc(id)}">${esc(tenDT(id))}</button><span>${ls.length?ls.length+" cuộc các năm trước, gần nhất năm "+ls[ls.length-1].nam:"Chưa có cuộc các năm trước"}${cung>1?" · "+cung+" cuộc năm "+state.data.nam:""}</span></li>`;}).join("")}</ul>${them?`<p class="btd-mo-chu">${esc(them)}</p>`:""}`;
+      return `<li><button type="button" class="btd-chip" data-dt="${esc(id)}">${esc(tenDT(id))}</button><span>${cung>1?"Năm "+state.data.nam+" có "+cung+" cuộc. ":""}${ls.length?"Các năm trước có "+ls.length+" cuộc, gần nhất vào năm "+ls[ls.length-1].nam+".":"Các năm trước chưa có cuộc."}</span></li>`;}).join("")}</ul>${them?`<p class="btd-mo-chu">${esc(them)}</p>`:""}`;
   }
   function buoc(ds){return `<ol class="btd-buoc">${ds.map(([t,x],i)=>`<li class="${x?"is-xong":""}"><span>${x?"✓":i+1}</span>${esc(t)}</li>`).join("")}</ol>`;}
   function ketQua(uu,han,kn){if(!uu&&!han&&!kn)return "";return `<div class="btd-kq">${[["Ưu điểm",uu],["Hạn chế",han],["Kiến nghị",kn]].filter(x=>x[1]).map(([t,v])=>`<p><b>${t}:</b> ${esc(v)}</p>`).join("")}</div>`;}
@@ -240,7 +249,7 @@
       b=c.loai==="thuong_xuyen"&&!r.dt.length?`<p class="btd-mo-chu">Các tổ chức đảng, đảng viên theo nhiệm vụ thường xuyên.</p>`:oDoiTuong(r.dt,c.so_chua_ro?c.so_chua_ro+" khu phố chưa ghi tên":c.loai==="kiem_soat_tai_san"&&!r.dt.length?"Người có nghĩa vụ kê khai tài sản, thu nhập theo kế hoạch.":"");
       c3=(c.loai==="thuong_xuyen"?"":buoc([["Kế hoạch",true],["Quyết định",!!c.so_qd],["Thông báo kết luận",!!c.so_tb],["Số liệu tháng",(c.da_khai||[]).some(k=>k.dat)]])
         +((c.da_khai||[]).length?`<p class="btd-mo-chu">Đã nộp số liệu ${esc(c.da_khai.map(nopTxt).join("; "))}</p>`:""))+ketQua(c.uu_diem,c.han_che,c.kien_nghi)
-        +(can?`<div class="btd-nut">${c.loai!=="thuong_xuyen"?`<button type="button" class="btn btn-primary" data-sua="${esc(c.id)}" data-qd>Nhập quyết định, kết luận</button>`:""}<button type="button" class="btn btn-ghost" data-sua="${esc(c.id)}">Sửa cuộc</button></div>`:"");}
+        +(can?`<div class="btd-nut">${c.loai!=="thuong_xuyen"?`<button type="button" class="btn btn-primary" data-sua="${esc(c.id)}" data-qd>Nhập quyết định, thông báo kết luận</button>`:""}<button type="button" class="btn btn-ghost" data-sua="${esc(c.id)}">Sửa thông tin cuộc</button></div>`:"");}
     else if(r.kieu==="d"){const u=r.u,x=r.x;
       a=kv([["Chủ thể",u.ten],["Loại",TEN_DV[x.loai]],["Thời gian",x.tu?tg(r)+(x.uoc&&x.thoi_gian?" (theo kế hoạch: "+x.thoi_gian+")":""):x.thoi_gian||"Chưa ghi tháng"],
         ["Kế hoạch của đơn vị",u.ke_hoach?KE_HOACH[u.ke_hoach]:"Chưa khai"],["Mục của Biểu thống kê",x.ma_bieu&&d.bieu[x.ma_bieu]?d.bieu[x.ma_bieu].ten:""]]);
@@ -250,7 +259,7 @@
       a=kv([["Chủ thể",T.tenChu(p.chu)],["Lĩnh vực",p.lv],["Văn bản",raw.so_vb?[raw.loai_vb,"số "+raw.so_vb,raw.ngay_vb?"ngày "+vn(raw.ngay_vb):"",raw.co_quan_vb?"của "+raw.co_quan_vb:""].filter(Boolean).join(" "):""],
         ["Đảng viên là đối tượng",p.sodv!=null?p.sodv+" đảng viên":""],["Ý kiến thẩm định",p.yk]]);
       b=oDoiTuong(r.dt);
-      c3=buoc([["Thực hiện",true],["Thẩm định",p.td==="dat"]])+ketQua(p.uu,p.han,p.kn)+(p.sua?`<div class="btd-nut"><button type="button" class="btn btn-ghost" data-sua-p="${esc(p.id)}">Sửa cuộc</button></div>`:"");}
+      c3=buoc([["Thực hiện",true],["Thẩm định",p.td==="dat"]])+ketQua(p.uu,p.han,p.kn)+(p.sua?`<div class="btd-nut"><button type="button" class="btn btn-ghost" data-sua-p="${esc(p.id)}">Sửa thông tin cuộc</button></div>`:"");}
     return `<tr class="btd-ct"><td colspan="5"><div class="btd-ct-luoi"><section><h4>Thông tin cuộc</h4>${a}</section><section><h4>Đối tượng và các lần kiểm tra, giám sát trước</h4>${b}</section><section><h4>Tiến độ</h4>${c3}</section></div></td></tr>`;
   }
 
