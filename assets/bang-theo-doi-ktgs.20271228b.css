@@ -5,12 +5,12 @@
 .btd-loc{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .btd-nam{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 12px;border:1px solid var(--btd-b);border-radius:10px;background:#fff;color:var(--btd-m)}
 .btd-nam b{color:var(--btd-h)}
-.btd-tim input{min-height:42px;width:220px;border:1px solid var(--btd-b);border-radius:8px;padding:0 12px;font:inherit;background:#fff}
+.btd-tim input{min-height:42px;width:200px;border:1px solid var(--btd-b);border-radius:8px;padding:0 12px;font:inherit;background:#fff}
 .btd-tim input:focus,.btd-chon select:focus{outline:2px solid var(--btd-p);outline-offset:1px}
 .btd-chon{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 4px 0 12px;border:1px solid var(--btd-b);border-radius:8px;background:#fff;white-space:nowrap}
 .btd-chon span{color:var(--btd-m);font-size:14px}
 #appScreen .btd-chon select{border:0!important;box-shadow:none!important}
-.btd-chon select{width:auto;max-width:170px;border:0;background:transparent;font:inherit;min-height:38px;padding:0 4px;color:var(--ui-text,#0F172A)}
+.btd-chon select{width:auto;max-width:150px;border:0;background:transparent;font:inherit;min-height:38px;padding:0 4px;color:var(--ui-text,#0F172A)}
 .btd-nhan-loc{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 1px 0 12px;background:var(--btd-sel);color:#1E40AF;border-radius:999px;font-size:13px;font-weight:600}
 .btd-nhan-loc button{width:40px;height:40px;border-radius:50%;border:0;background:#fff;color:var(--btd-m);font-size:15px;line-height:1}
 .btd-trang{padding:14px 16px;background:#fff;border:1px solid var(--btd-b);border-radius:12px;color:var(--btd-m)}
