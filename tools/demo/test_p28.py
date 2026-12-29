@@ -23,8 +23,8 @@ def paste(control,text):
 def run(browser):
     OUT.mkdir(parents=True,exist_ok=True)
     page=visit(browser); page.evaluate("""()=>{tasks.push({id:'p28-demo',doc:'12-CV/ĐU',group:'Ý kiến chỉ đạo của TTĐU',coQuanBanHanh:'Đảng ủy phường',ngayVanBan:'2026-12-08',soDen:'88',trichYeu:'Triển khai nhiệm vụ quý IV',nguoiChiDao:'bi_thu',ngayButPhe:'2026-12-09',conclusion:'Rà soát và báo cáo kết quả trước ngày 20/12.',unit:'Ban Xây dựng Đảng',coUnits:['UBND Phường'],deadline:'2026-12-20'});renderTaskListFull();}""")
-    expect(page.locator(".task-source-toggle",has_text="Chỉ đạo TTĐU")).to_be_visible(); shot(page,"01-nguon-toggle")
-    page.get_by_role("button",name="Chỉ đạo TTĐU",exact=False).first.click(); expect(page.locator(".task-directive-doc")).to_be_visible(); shot(page,"02-luoi-chi-dao")
+    expect(page.locator(".task-source-toggle",has_text="Chỉ đạo của Thường trực Đảng ủy")).to_be_visible(); shot(page,"01-nguon-toggle")
+    page.get_by_role("button",name="Chỉ đạo của Thường trực Đảng ủy",exact=False).first.click(); expect(page.locator(".task-directive-doc")).to_be_visible(); shot(page,"02-luoi-chi-dao")
     page.evaluate("toggleTaskGridToolbar()"); page.locator("#taskCenterSearch").fill("Đảng ủy phường"); expect(page.locator(".task-grid-records tr")).to_have_count(1); shot(page,"03-tim-kiem-truong-nguon")
     page.locator("#taskCenterSearch").fill(""); page.evaluate("toggleTaskGridToolbar()")
     page.locator("button[onclick='openGridTaskIntake()']:visible").first.click(); entry=page.locator(".task-intake-entry"); expect(entry.get_by_role("textbox",name="Số, ký hiệu văn bản đến")).to_be_visible(); shot(page,"04-intake-khung")

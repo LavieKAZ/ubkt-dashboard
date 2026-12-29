@@ -165,7 +165,7 @@ def run(browser):
     rows = admin.locator(".task-grid-records > tr")
     expect(rows.first).to_be_visible()
     assert admin.evaluate("[...document.querySelectorAll('.task-grid-records > tr')].length") == admin.evaluate("tasks.filter(t=>t.ldVanBanId&&t.unit==='UBND Phường'&&!t.mergedInto).length")
-    expect(admin.locator(".task-sheet-tab.is-active")).to_contain_text("UBND Phường")
+    expect(admin.locator(".task-sheet-tab.is-active")).to_contain_text("Ủy ban nhân dân phường")
     # Nhiệm vụ chưa giao đơn vị có thẻ riêng.
     admin.evaluate("tasks.find(t=>t.id==='CTR15-3').unit='';setTaskGridSheet('all');")
     expect(admin.locator(".task-sheet-tab", has_text="Chưa giao đơn vị")).to_contain_text("1")

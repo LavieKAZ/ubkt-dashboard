@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import frontend from '../../assets/task-units.20261230.js';
+import frontend from '../../assets/task-units.20271229a.js';
 
 const {PGlite}=await import(process.env.PGLITE_MODULE?pathToFileURL(process.env.PGLITE_MODULE).href:'@electric-sql/pglite');
 const read=file=>readFileSync(new URL(file,import.meta.url),'utf8');

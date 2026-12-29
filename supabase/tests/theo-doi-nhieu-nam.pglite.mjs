@@ -13,7 +13,8 @@ const one = async (s, a) => Object.values((await query(s, a))[0])[0]
 /* Vai trò theo tài khoản đơn vị, đúng danh mục của trang đăng ký tài khoản */
 const VAI = {
   admin: ['admin', null], ubkt: ['ubkt', null], vpdu: ['vpdu', null], bxdd: ['unit', 'Ban Xây dựng Đảng'], mttq: ['unit', 'MTTQ'],
-  hdnd: ['unit', 'HĐND'], tyt: ['unit', 'Trạm Y tế'], ubnd: ['unit', 'UBND Phường'], ca: ['unit', 'Đảng uỷ - BCH Công an phường']
+  hdnd: ['unit', 'HĐND'], tyt: ['unit', 'Trạm Y tế'], ubnd: ['unit', 'UBND Phường'], ca: ['unit', 'Đảng uỷ - BCH Công an phường'],
+  dtn: ['unit', 'Đoàn Thanh niên'], hpn: ['unit', 'Hội Liên hiệp Phụ nữ'], ccb: ['unit', 'Hội Cựu chiến binh']
 }
 const as = async (k) => { const [r, u] = VAI[k]; await db.exec(`reset role; update public.user_profiles set role='${r}', unit_name=${u ? `'${u}'` : 'null'}; set role authenticated`) }
 const xem = () => one(`select public.tdn_xem('{}')`)
@@ -28,7 +29,7 @@ async function setup() {
     create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
     create table public.user_profiles(id uuid primary key, role text, approval_status text, is_active boolean, full_name text, unit_name text, requested_unit text);
     create table public.ubkt_base_orgs(id text primary key);
-    create function private.normalize_unit_name(v text) returns text language sql immutable as $$ select v $$;
+    create function private.normalize_unit_name(p_value text) returns text language sql immutable as $$ select p_value $$;
     insert into auth.users values ('${uid}', 'test@example.local');
     insert into public.user_profiles values ('${uid}', 'admin', 'approved', true, 'Cán bộ', null, null);`)
   for (const f of ['migrations/20261203090000_tham_dinh_ktgs_qd225', 'migrations/20261203110000_ubkt_dieu_32', 'migrations/20261231140000_so_lieu_ktgs_thang',
@@ -36,7 +37,8 @@ async function setup() {
     'migrations/20270104090000_so_dang_vien_doi_tuong', 'migrations/20270105090000_vpdu_khong_truy_cap_chuong_trinh',
     'migrations/20270106090000_theo_doi_nhieu_nam', 'migrations/20270106090000_theo_doi_nhieu_nam',
     'migrations/20270107090000_gop_kiem_tra_giam_sat', 'migrations/20270107090000_gop_kiem_tra_giam_sat',
-    'migrations/20270108100000_doi_tuong_co_quan_tham_muu', 'migrations/20271228090000_doan_to_kiem_tra_giam_sat', 'migrations/20271228090000_doan_to_kiem_tra_giam_sat'])
+    'migrations/20270108100000_doi_tuong_co_quan_tham_muu', 'migrations/20271228090000_doan_to_kiem_tra_giam_sat', 'migrations/20271228090000_doan_to_kiem_tra_giam_sat',
+    'migrations/20271229090000_don_vi_doan_the_ban_quan_ly_du_an', 'migrations/20271229090000_don_vi_doan_the_ban_quan_ly_du_an'])
     await db.exec(await sql(f))
   await db.exec(`set test.uid='${uid}'`)
 }
@@ -203,6 +205,25 @@ async function tests() {
   await one('select public.tdn_xoa($1)', [{ id: ub.id }])
   await db.exec('reset role')
   assert.equal(await one(`select count(*)::int from private.tdn_lich_su where cuoc_id = $1`, [ub.id]), 2)
+  // Tài khoản đoàn thể tự nhập cuộc của mình, chờ Mặt trận thẩm định; không nhập được cuộc của chủ thể khác.
+  for (const [k, chu] of [['dtn', 'doan_thanh_nien'], ['hpn', 'hoi_phu_nu'], ['ccb', 'hoi_cuu_chien_binh']]) {
+    await as(k)
+    const q = (await xem()).quyen
+    assert.deepEqual(q.nhap, [chu])
+    assert.equal(q.tham_dinh, false)
+    assert.match(await loi(() => luu({ nam: NAM, chu_the: 'mat_tran', loai: 'giam_sat', linh_vuc: 'dan_chu_co_so', noi_dung: 'Không được nhập thay Mặt trận', tu_thang: 5, den_thang: 5, doi_tuong: ['UBND'] })), /không được nhập/)
+    const c = await luu({ nam: NAM, chu_the: chu, loai: 'giam_sat', linh_vuc: 'van_hoa_xa_hoi', noi_dung: 'Giám sát do đoàn thể tự nhập', tu_thang: 5, den_thang: 5, doi_tuong: ['UBND'] })
+    const dong = (await xem()).cuoc.find(x => x.id === c.id)
+    assert.equal(dong.tham_dinh, 'cho')
+    assert.equal(dong.sua, true)
+    await as('mttq')
+    assert.equal((await xem()).cuoc.find(x => x.id === c.id).tham_dinh, 'cho')
+  }
+  await db.exec('reset role')
+  assert.equal(await one(`select private.normalize_unit_name('Ban Quản lý dự án đầu tư xây dựng phường')`), 'Ban Quản lý dự án')
+  assert.equal(await one(`select private.normalize_unit_name('Hội Liên hiệp Phụ nữ phường')`), 'Hội Liên hiệp Phụ nữ')
+  assert.equal(await one(`select don_vi from private.tdn_co_quan where ma = 'BQLDA'`), 'Ban Quản lý dự án')
+  assert.ok((await one(`select private.ubnd_don_vi_truc_thuoc()`)).includes('Ban Quản lý dự án'))
   console.log('theo-doi-nhieu-nam: đạt')
 }
 

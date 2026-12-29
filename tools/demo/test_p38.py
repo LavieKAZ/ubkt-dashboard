@@ -52,7 +52,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(400)
     pg.evaluate(f"openTaskLogModal({json.dumps(tid)})"); pg.wait_for_timeout(1200)
     text=pg.inner_text('#taskLogHistory')
-    assert 'Nguyễn Văn An · Chuyên viên · VPĐU' in text, text[:600]
+    assert 'Nguyễn Văn An · Chuyên viên · Văn phòng Đảng ủy' in text, text[:600]
     pg.screenshot(path=OUT+'02-nhat-ky.png')
     assert not errs, errs
     b.close()
