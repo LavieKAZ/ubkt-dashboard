@@ -113,10 +113,10 @@ def run(browser):
     expect(opinions.locator("summary")).to_have_text("Ý kiến của đơn vị phối hợp (2)")
     expect(opinions.locator("details")).to_have_attribute("open", "")
     expect(opinions.locator(".task-partner-new")).to_have_count(1)
-    expect(opinions.locator("article b").first).to_have_text("Ủy ban MTTQ phường")
+    expect(opinions.locator("article b").first).to_have_text("Ủy ban Mặt trận Tổ quốc Việt Nam phường")
     opinions.locator("button", has_text="Đưa vào kết quả").first.click()
     expect(unit.locator("#taskLogContent")).to_have_value(
-        "Đã rà soát 12/15 kiến nghị, đang đôn đốc 3 kiến nghị còn lại.\n- Ủy ban MTTQ phường: MTTQ đã giám sát 3 kiến nghị, kết quả đạt yêu cầu.")
+        "Đã rà soát 12/15 kiến nghị, đang đôn đốc 3 kiến nghị còn lại.\n- Ủy ban Mặt trận Tổ quốc Việt Nam phường: MTTQ đã giám sát 3 kiến nghị, kết quả đạt yêu cầu.")
     expect(opinions.locator("button").first).to_have_text("Đã đưa vào")
     expect(opinions.locator("button").first).to_be_disabled()
     shot(unit, "05-phieu-tra-lai-ky-truoc-phoi-hop")
